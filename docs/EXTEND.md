@@ -20,6 +20,9 @@ sovctx --db /tmp/try.rl why opinion:synthetic:d2                                
 ```
 Rules: nodes are `MERGE`d on `id`, so re-running changes nothing; existing properties are never overwritten; every node and edge carries `prov: import:<file>`; a `Meta` run node records counts; citations that cannot be aligned are listed, never guessed. Citation forms understood: TX, CO and CA codes, 26 USC, IRC, 26 CFR (`src/sovctx/align.py`). A new jurisdiction means adding one pattern there.
 
+## 1b. Load a verified data pack
+`sovctx pack <dir>` loads a folder of `nodes.jsonl` and `edges.jsonl` by MERGE on id (dry run by default). `packs/health-retractions` is a real example: 40 retracted papers and the articles that cite them (OpenAlex and Crossref, CC0); see its README.
+
 ## 2. Align and sync
 - Entity alignment: `sovctx resolve "<citation>"` shows the canonical key, statute node, authority id and aliases.
 - Share a fork: `fork` → work → `delta` → `merge` (idempotent) or `delta-cypher` for Neo4j. Semantics: [`FORKS.md`](FORKS.md).

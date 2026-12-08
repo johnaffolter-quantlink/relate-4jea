@@ -178,3 +178,46 @@ def apply(conn, mapping: dict) -> dict:
             conn.rollback()
         raise
     return {**{k: v for k, v in p.items() if not k.startswith("_")}, "applied": True, "run": run_id}
+
+
+def load_pack(conn, pack_dir, apply=False, domain=None, stale_where=None):
+    """Load a verified data pack (nodes.jsonl + edges.jsonl) by MERGE on id. Dry run unless apply=True.
+
+    `stale_where` is an optional Cypher predicate over `r` (edge) and `b` (target) that marks matching RESTS_ON edges stale,
+    for example "b.retracted = true AND r.cited_before_retraction = true".
+    """
+    d = Path(pack_dir)
+    nodes = [json.loads(x) for x in (d / "nodes.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    edges = [json.loads(x) for x in (d / "edges.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    for n in nodes:
+        if not _IDENT.match(n["label"]):
+            raise ValueError(f"bad label {n['label']!r}")
+    for e in edges:
+        if not _IDENT.match(e["type"]):
+            raise ValueError(f"bad relationship type {e['type']!r}")
+    out = {"pack": d.name, "nodes": len(nodes), "edges": len(edges), "applied": False}
+    if not apply:
+        return out | {"hint": "add --apply to write (use a fork or a copy first)"}
+    for n in nodes:
+        props = {
+            k: v for k, v in n.items() if k not in ("id", "label") and v is not None and not isinstance(v, (dict, list))
+        }
+        if domain:
+            props["domain"] = domain
+        conn.execute(f"MERGE (x:{n['label']} {{id: $id}}) SET x += $p", {"id": n["id"], "p": props})
+    for e in edges:
+        props = {
+            k: v
+            for k, v in e.items()
+            if k not in ("src", "dst", "type") and v is not None and not isinstance(v, (dict, list))
+        }
+        conn.execute(
+            f"MATCH (a {{id: $s}}), (b {{id: $d}}) MERGE (a)-[r:{e['type']}]->(b) SET r += $p",
+            {"s": e["src"], "d": e["dst"], "p": props},
+        )
+    if stale_where:
+        conn.execute(
+            "MATCH (a)-[r:RESTS_ON]->(b) WHERE " + stale_where + " SET r.stale = true, "
+            "r.stale_reason = coalesce(b.title, b.id) + ' was retracted on ' + toString(b.retraction_date)"
+        )
+    return out | {"applied": True}

@@ -205,6 +205,11 @@ def main(argv=None):
     im = sub.add_parser("import")
     im.add_argument("mapping")
     im.add_argument("--apply", action="store_true", help="write; default is a dry run")
+    pk = sub.add_parser("pack")
+    pk.add_argument("dir")
+    pk.add_argument("--apply", action="store_true")
+    pk.add_argument("--domain")
+    pk.add_argument("--stale-where")
     fc = sub.add_parser("forecast")
     fc.add_argument("id")
     fc.add_argument("--months", type=int, default=12)
@@ -304,6 +309,14 @@ def main(argv=None):
                 out = coord.conflicts(conn)
             elif a.cmd == "ontology":
                 out = rs_.ontology(a.term)
+            elif a.cmd == "pack":
+                from . import importer
+
+                out = importer.load_pack(conn, a.dir, a.apply, a.domain, a.stale_where)
+            elif a.cmd == "pack":
+                from . import importer
+
+                out = importer.load_pack(conn, a.dir, a.apply, a.domain, a.stale_where)
             elif a.cmd == "forecast":
                 from . import forecast as fc_
 

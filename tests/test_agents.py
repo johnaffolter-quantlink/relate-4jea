@@ -349,3 +349,27 @@ def test_forecast_is_bounded_and_backtest_beats_nothing_silly():
         assert bt["candidates"] > 100 and 0 <= bt["precision_at_k"] <= 1
     finally:
         c.close()
+
+
+def test_pack_loads_real_retractions_and_flags_citers(tmp_path):
+    import shutil
+    from pathlib import Path
+
+    import relate
+
+    from sovctx import importer
+
+    src = Path(__file__).resolve().parents[1]
+    db = tmp_path / "s.rl"
+    shutil.copy(src / "store" / "sovctx.rl", db)
+    c = relate.connect(str(db))
+    try:
+        pk = src / "packs" / "health-retractions"
+        assert importer.load_pack(c, pk)["applied"] is False
+        importer.load_pack(c, pk, True, "health", "b.retracted = true AND r.cited_before_retraction = true")
+        n = c.execute(
+            "MATCH ()-[r:RESTS_ON {stale: true}]->(s:Study {retracted: true}) RETURN count(r) AS n"
+        ).fetchall()[0]
+        assert (n.data() if hasattr(n, "data") else n)["n"] > 100
+    finally:
+        c.close()
