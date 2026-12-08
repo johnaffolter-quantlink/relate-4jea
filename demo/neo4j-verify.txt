@@ -1,0 +1,14 @@
+export: 11080 statements -> neo4j-export.cypher
+MATCH     nodes: relate=3650 neo4j=3650
+MATCH     relationships: relate=7402 neo4j=7402
+MATCH     stale RESTS_ON edges: relate=303 neo4j=303
+MATCH     review-flagged edges: relate=1 neo4j=1
+MATCH     QPP reach of Tex. Tax Code 151.051 (1..4 hops, distinct): relate=12 neo4j=12
+MATCH     QPP stale-through-fresh nodes: relate=235 neo4j=235
+MATCH     events in the 24 months before 2026-11-20: relate=8 neo4j=8
+MATCH     decisions decided by 2015-01-01 resting on Tex. Tax Code 151.051: relate=9 neo4j=9
+MATCH     counties within 120 km of Austin: relate=20 neo4j=20
+MATCH     counties whose GEOID starts with their state GEOID: relate=376 neo4j=376
+MATCH     statutes aligned to an authority: relate=118 neo4j=118
+neo4j: "Neo4j Kernel", "5.26.0"
+RESULT: all comparisons match

@@ -1,0 +1,4 @@
+CostLemmas.fresh_step: [propext]
+CostLemmas.cached_step: [propext]
+CostLemmas.cached_le_fresh_of_small: []
+CostLemmas.breakeven: []

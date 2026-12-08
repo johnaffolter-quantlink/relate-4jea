@@ -1,0 +1,16 @@
+{"@context":{"sc":"https://example.org/sovctx#","rdfs":"http://www.w3.org/2000/01/rdf-schema#"},
+ "@graph":[
+  {"@id":"sc:Project","rdfs:comment":"A directory with openspec/ and/or Lean library"},
+  {"@id":"sc:Change","rdfs:comment":"OpenSpec change proposal; has Requirements, Scenarios, Tasks"},
+  {"@id":"sc:Requirement"},{"@id":"sc:Scenario"},{"@id":"sc:Task","rdfs:comment":"checkbox; done|open"},
+  {"@id":"sc:Claim","rdfs:comment":"claims.yaml row; status proved|partial|empirical|open|out_of_scope"},
+  {"@id":"sc:Decl","rdfs:comment":"Lean declaration (theorem|lemma|def|structure|instance)"},
+  {"@id":"sc:LeanFile"},{"@id":"sc:Axiom"},
+  {"@id":"sc:Dataset","rdfs:comment":"rights.yaml record; legal_basis, permitted_uses"},
+  {"@id":"sc:Note","rdfs:comment":"agent-written memory attached to any node"},
+  {"@id":"sc:HAS_CHANGE"},{"@id":"sc:SPECIFIES"},{"@id":"sc:HAS_SCENARIO"},{"@id":"sc:HAS_TASK"},
+  {"@id":"sc:HAS_CLAIM"},{"@id":"sc:PROVEN_BY","rdfs:comment":"Claim -> Decl"},
+  {"@id":"sc:DEFINED_IN"},{"@id":"sc:USES","rdfs:comment":"Decl -> Decl, from body text"},
+  {"@id":"sc:IMPORTS"},{"@id":"sc:USES_AXIOM"},{"@id":"sc:HAS_DATASET"},
+  {"@id":"sc:REFERENCES","rdfs:comment":"Project -> Project, from text mention"},
+  {"@id":"sc:NOTE_ON"}]}

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "sovctx": {
+      "command": "python3",
+      "args": ["-m", "sovctx.mcp_server"],
+      "env": {"PYTHONPATH": "src"}
+    }
+  }
+}

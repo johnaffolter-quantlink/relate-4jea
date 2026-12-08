@@ -1,0 +1,50 @@
+{
+ "answers": {
+  "Q1": [
+   "C.R.S. \u00a7 39-26-105"
+  ],
+  "Q2": 131,
+  "Q3": [
+   7,
+   6
+  ],
+  "Q4": 12,
+  "Q5": [
+   "orderset:SYNTH-OS-01",
+   "orderset:SYNTH-OS-02",
+   "orderset:SYNTH-OS-04",
+   "orderset:SYNTH-OS-06",
+   "orderset:SYNTH-OS-07",
+   "orderset:SYNTH-OS-12",
+   "orderset:SYNTH-OS-13",
+   "orderset:SYNTH-OS-14"
+  ],
+  "Q6": "C.R.S. \u00a7 14-10-115",
+  "Q7": [
+   "usc:26/3402",
+   2
+  ],
+  "Q8": [
+   "C.R.S. \u00a7 5-12-102",
+   "C.R.S. \u00a7 14-10-115",
+   "C.R.S. \u00a7 14-10-122"
+  ],
+  "Q9": [
+   "Tex. Tax Code \u00a7 151.051",
+   "C.R.S. \u00a7 39-26-105"
+  ],
+  "Q10": [
+   "48113",
+   254
+  ],
+  "Q11": 10,
+  "Q12": [
+   8,
+   "C.R.S. \u00a7 39-29-109"
+  ],
+  "Q13": 11
+ },
+ "calls": 10,
+ "minutes": 8,
+ "notes": "All from CLI cypher output, post-processed in Python. Flagged recomputed from RESTS_ON + AMENDS events (220 flagged, matches OUTDATES edges). Q1: only day-level in window; 39-26-106 last amended 2024-05-14 (before window). Q4 nearest excluded 100.7/101.4 km in, next 106.7 out. Q10 count uses geoid prefix 48 (254). Q8 tie-free top3 (17,11,5)."
+}

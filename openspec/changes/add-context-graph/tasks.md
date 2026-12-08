@@ -1,0 +1,7 @@
+- [x] 1 ontology/sovctx.jsonld
+- [x] 2 ingest.py (openspec, claims, lean, axioms, manifest, rights)
+- [x] 3 queries.py + cli.py (envelope, limits, read-only guard)
+- [x] 4 agent notes (remember/recall)
+- [x] 5 tests
+- [x] 6 committed store store/sovctx.rl + demo
+- [ ] 7 optional: sync subgraph to Neo4j via Bolt (needs a Neo4j instance)

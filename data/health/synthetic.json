@@ -1,0 +1,821 @@
+{
+ "note": "SYNTHETIC DATA. No real patients, no real clinical claims.",
+ "icd10": {
+  "E11": "Type 2 diabetes mellitus",
+  "I10": "Essential (primary) hypertension",
+  "J45": "Asthma",
+  "N18": "Chronic kidney disease",
+  "F32": "Depressive episode",
+  "M54": "Dorsalgia"
+ },
+ "guidelines": [
+  {
+   "id": "SYNTH-GL-01",
+   "title": "Synthetic guideline for Type 2 diabetes mellitus",
+   "icd10": "E11",
+   "version": 2,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-02",
+   "title": "Synthetic guideline for Essential (primary) hypertension",
+   "icd10": "I10",
+   "version": 3,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-03",
+   "title": "Synthetic guideline for Asthma",
+   "icd10": "J45",
+   "version": 2,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-04",
+   "title": "Synthetic guideline for Chronic kidney disease",
+   "icd10": "N18",
+   "version": 1,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-05",
+   "title": "Synthetic guideline for Depressive episode",
+   "icd10": "F32",
+   "version": 3,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-06",
+   "title": "Synthetic guideline for Dorsalgia",
+   "icd10": "M54",
+   "version": 1,
+   "synthetic": true
+  }
+ ],
+ "recommendations": [
+  {
+   "id": "SYNTH-GL-01-R1",
+   "guideline": "SYNTH-GL-01",
+   "text": "Synthetic recommendation: adjust dose for patients in the type 2 diabetes mellitus group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-001",
+    "SYNTH-ST-002",
+    "SYNTH-ST-003"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-01-R2",
+   "guideline": "SYNTH-GL-01",
+   "text": "Synthetic recommendation: refer for patients in the type 2 diabetes mellitus group.",
+   "status": "withdrawn",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-004",
+    "SYNTH-ST-005",
+    "SYNTH-ST-006"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-01-R3",
+   "guideline": "SYNTH-GL-01",
+   "text": "Synthetic recommendation: screen for patients in the type 2 diabetes mellitus group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-007"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-01-R4",
+   "guideline": "SYNTH-GL-01",
+   "text": "Synthetic recommendation: adjust dose for patients in the type 2 diabetes mellitus group.",
+   "status": "superseded",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-008"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-02-R1",
+   "guideline": "SYNTH-GL-02",
+   "text": "Synthetic recommendation: recheck for patients in the essential (primary) hypertension group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-009",
+    "SYNTH-ST-010"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-02-R2",
+   "guideline": "SYNTH-GL-02",
+   "text": "Synthetic recommendation: screen for patients in the essential (primary) hypertension group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-011",
+    "SYNTH-ST-012"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-02-R3",
+   "guideline": "SYNTH-GL-02",
+   "text": "Synthetic recommendation: screen for patients in the essential (primary) hypertension group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-013",
+    "SYNTH-ST-014",
+    "SYNTH-ST-015"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-02-R4",
+   "guideline": "SYNTH-GL-02",
+   "text": "Synthetic recommendation: recheck for patients in the essential (primary) hypertension group.",
+   "status": "active",
+   "strength": "weak",
+   "studies": [
+    "SYNTH-ST-016",
+    "SYNTH-ST-017",
+    "SYNTH-ST-018"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-03-R1",
+   "guideline": "SYNTH-GL-03",
+   "text": "Synthetic recommendation: screen for patients in the asthma group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-019"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-03-R2",
+   "guideline": "SYNTH-GL-03",
+   "text": "Synthetic recommendation: refer for patients in the asthma group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-020"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-03-R3",
+   "guideline": "SYNTH-GL-03",
+   "text": "Synthetic recommendation: refer for patients in the asthma group.",
+   "status": "withdrawn",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-021",
+    "SYNTH-ST-022",
+    "SYNTH-ST-023"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-03-R4",
+   "guideline": "SYNTH-GL-03",
+   "text": "Synthetic recommendation: refer for patients in the asthma group.",
+   "status": "withdrawn",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-024",
+    "SYNTH-ST-025"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-04-R1",
+   "guideline": "SYNTH-GL-04",
+   "text": "Synthetic recommendation: recheck for patients in the chronic kidney disease group.",
+   "status": "superseded",
+   "strength": "weak",
+   "studies": [
+    "SYNTH-ST-026",
+    "SYNTH-ST-027"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-04-R2",
+   "guideline": "SYNTH-GL-04",
+   "text": "Synthetic recommendation: adjust dose for patients in the chronic kidney disease group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-028"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-04-R3",
+   "guideline": "SYNTH-GL-04",
+   "text": "Synthetic recommendation: refer for patients in the chronic kidney disease group.",
+   "status": "superseded",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-029",
+    "SYNTH-ST-030"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-04-R4",
+   "guideline": "SYNTH-GL-04",
+   "text": "Synthetic recommendation: start therapy for patients in the chronic kidney disease group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-031",
+    "SYNTH-ST-032",
+    "SYNTH-ST-033"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-05-R1",
+   "guideline": "SYNTH-GL-05",
+   "text": "Synthetic recommendation: recheck for patients in the depressive episode group.",
+   "status": "active",
+   "strength": "weak",
+   "studies": [
+    "SYNTH-ST-034",
+    "SYNTH-ST-035",
+    "SYNTH-ST-036"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-05-R2",
+   "guideline": "SYNTH-GL-05",
+   "text": "Synthetic recommendation: start therapy for patients in the depressive episode group.",
+   "status": "withdrawn",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-037",
+    "SYNTH-ST-038"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-05-R3",
+   "guideline": "SYNTH-GL-05",
+   "text": "Synthetic recommendation: start therapy for patients in the depressive episode group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-039",
+    "SYNTH-ST-040"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-05-R4",
+   "guideline": "SYNTH-GL-05",
+   "text": "Synthetic recommendation: recheck for patients in the depressive episode group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-041",
+    "SYNTH-ST-042"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-06-R1",
+   "guideline": "SYNTH-GL-06",
+   "text": "Synthetic recommendation: counsel for patients in the dorsalgia group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-043",
+    "SYNTH-ST-044"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-06-R2",
+   "guideline": "SYNTH-GL-06",
+   "text": "Synthetic recommendation: recheck for patients in the dorsalgia group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-045"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-06-R3",
+   "guideline": "SYNTH-GL-06",
+   "text": "Synthetic recommendation: counsel for patients in the dorsalgia group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-046"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-GL-06-R4",
+   "guideline": "SYNTH-GL-06",
+   "text": "Synthetic recommendation: recheck for patients in the dorsalgia group.",
+   "status": "active",
+   "strength": "strong",
+   "studies": [
+    "SYNTH-ST-047"
+   ],
+   "synthetic": true
+  }
+ ],
+ "studies": [
+  {
+   "id": "SYNTH-ST-001",
+   "title": "Synthetic trial 1",
+   "year": 2022,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-002",
+   "title": "Synthetic trial 2",
+   "year": 2014,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-003",
+   "title": "Synthetic trial 3",
+   "year": 2024,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-004",
+   "title": "Synthetic trial 4",
+   "year": 2017,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-005",
+   "title": "Synthetic trial 5",
+   "year": 2025,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-006",
+   "title": "Synthetic trial 6",
+   "year": 2009,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-007",
+   "title": "Synthetic trial 7",
+   "year": 2024,
+   "retracted": true,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-008",
+   "title": "Synthetic trial 8",
+   "year": 2022,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-009",
+   "title": "Synthetic trial 9",
+   "year": 2023,
+   "retracted": true,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-010",
+   "title": "Synthetic trial 10",
+   "year": 2010,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-011",
+   "title": "Synthetic trial 11",
+   "year": 2018,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-012",
+   "title": "Synthetic trial 12",
+   "year": 2024,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-013",
+   "title": "Synthetic trial 13",
+   "year": 2011,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-014",
+   "title": "Synthetic trial 14",
+   "year": 2020,
+   "retracted": true,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-015",
+   "title": "Synthetic trial 15",
+   "year": 2008,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-016",
+   "title": "Synthetic trial 16",
+   "year": 2020,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-017",
+   "title": "Synthetic trial 17",
+   "year": 2020,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-018",
+   "title": "Synthetic trial 18",
+   "year": 2014,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-019",
+   "title": "Synthetic trial 19",
+   "year": 2021,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-020",
+   "title": "Synthetic trial 20",
+   "year": 2009,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-021",
+   "title": "Synthetic trial 21",
+   "year": 2024,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-022",
+   "title": "Synthetic trial 22",
+   "year": 2012,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-023",
+   "title": "Synthetic trial 23",
+   "year": 2020,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-024",
+   "title": "Synthetic trial 24",
+   "year": 2017,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-025",
+   "title": "Synthetic trial 25",
+   "year": 2008,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-026",
+   "title": "Synthetic trial 26",
+   "year": 2014,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-027",
+   "title": "Synthetic trial 27",
+   "year": 2008,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-028",
+   "title": "Synthetic trial 28",
+   "year": 2010,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-029",
+   "title": "Synthetic trial 29",
+   "year": 2019,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-030",
+   "title": "Synthetic trial 30",
+   "year": 2012,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-031",
+   "title": "Synthetic trial 31",
+   "year": 2013,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-032",
+   "title": "Synthetic trial 32",
+   "year": 2017,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-033",
+   "title": "Synthetic trial 33",
+   "year": 2015,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-034",
+   "title": "Synthetic trial 34",
+   "year": 2023,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-035",
+   "title": "Synthetic trial 35",
+   "year": 2021,
+   "retracted": true,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-036",
+   "title": "Synthetic trial 36",
+   "year": 2011,
+   "retracted": true,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-037",
+   "title": "Synthetic trial 37",
+   "year": 2021,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-038",
+   "title": "Synthetic trial 38",
+   "year": 2023,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-039",
+   "title": "Synthetic trial 39",
+   "year": 2015,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-040",
+   "title": "Synthetic trial 40",
+   "year": 2010,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-041",
+   "title": "Synthetic trial 41",
+   "year": 2021,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-042",
+   "title": "Synthetic trial 42",
+   "year": 2009,
+   "retracted": true,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-043",
+   "title": "Synthetic trial 43",
+   "year": 2012,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-044",
+   "title": "Synthetic trial 44",
+   "year": 2018,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-045",
+   "title": "Synthetic trial 45",
+   "year": 2008,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-046",
+   "title": "Synthetic trial 46",
+   "year": 2010,
+   "retracted": false,
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-ST-047",
+   "title": "Synthetic trial 47",
+   "year": 2010,
+   "retracted": false,
+   "synthetic": true
+  }
+ ],
+ "order_sets": [
+  {
+   "id": "SYNTH-OS-01",
+   "title": "Synthetic order set 1",
+   "recs": [
+    "SYNTH-GL-03-R4",
+    "SYNTH-GL-01-R3"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-OS-02",
+   "title": "Synthetic order set 2",
+   "recs": [
+    "SYNTH-GL-04-R4",
+    "SYNTH-GL-01-R3",
+    "SYNTH-GL-04-R2"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-OS-03",
+   "title": "Synthetic order set 3",
+   "recs": [
+    "SYNTH-GL-04-R4"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-OS-04",
+   "title": "Synthetic order set 4",
+   "recs": [
+    "SYNTH-GL-01-R1",
+    "SYNTH-GL-05-R4",
+    "SYNTH-GL-06-R2"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-OS-05",
+   "title": "Synthetic order set 5",
+   "recs": [
+    "SYNTH-GL-04-R1",
+    "SYNTH-GL-05-R3"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-OS-06",
+   "title": "Synthetic order set 6",
+   "recs": [
+    "SYNTH-GL-05-R4"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-OS-07",
+   "title": "Synthetic order set 7",
+   "recs": [
+    "SYNTH-GL-01-R3"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-OS-08",
+   "title": "Synthetic order set 8",
+   "recs": [
+    "SYNTH-GL-06-R1"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-OS-09",
+   "title": "Synthetic order set 9",
+   "recs": [
+    "SYNTH-GL-03-R1"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-OS-10",
+   "title": "Synthetic order set 10",
+   "recs": [
+    "SYNTH-GL-06-R4",
+    "SYNTH-GL-03-R3"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-OS-11",
+   "title": "Synthetic order set 11",
+   "recs": [
+    "SYNTH-GL-06-R4",
+    "SYNTH-GL-06-R3"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-OS-12",
+   "title": "Synthetic order set 12",
+   "recs": [
+    "SYNTH-GL-04-R3",
+    "SYNTH-GL-05-R2",
+    "SYNTH-GL-01-R3"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-OS-13",
+   "title": "Synthetic order set 13",
+   "recs": [
+    "SYNTH-GL-05-R1",
+    "SYNTH-GL-01-R1",
+    "SYNTH-GL-03-R2"
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "SYNTH-OS-14",
+   "title": "Synthetic order set 14",
+   "recs": [
+    "SYNTH-GL-01-R3",
+    "SYNTH-GL-04-R4",
+    "SYNTH-GL-01-R1"
+   ],
+   "synthetic": true
+  }
+ ],
+ "supersedes": [
+  {
+   "new": "SYNTH-GL-01-R1",
+   "old": "SYNTH-GL-01-R2"
+  },
+  {
+   "new": "SYNTH-GL-02-R2",
+   "old": "SYNTH-GL-02-R3"
+  },
+  {
+   "new": "SYNTH-GL-03-R3",
+   "old": "SYNTH-GL-03-R4"
+  },
+  {
+   "new": "SYNTH-GL-06-R1",
+   "old": "SYNTH-GL-06-R2"
+  }
+ ]
+}

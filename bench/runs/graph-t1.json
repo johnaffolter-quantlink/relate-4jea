@@ -1,0 +1,50 @@
+{
+ "answers": {
+  "Q1": [
+   "C.R.S. \u00a7 39-26-105"
+  ],
+  "Q2": 131,
+  "Q3": [
+   7,
+   6
+  ],
+  "Q4": 12,
+  "Q5": [
+   "SYNTH-OS-01",
+   "SYNTH-OS-02",
+   "SYNTH-OS-04",
+   "SYNTH-OS-06",
+   "SYNTH-OS-07",
+   "SYNTH-OS-12",
+   "SYNTH-OS-13",
+   "SYNTH-OS-14"
+  ],
+  "Q6": "C.R.S. \u00a7 14-10-115",
+  "Q7": [
+   "usc:26/3402",
+   2
+  ],
+  "Q8": [
+   "C.R.S. \u00a7 5-12-102",
+   "C.R.S. \u00a7 14-10-115",
+   "C.R.S. \u00a7 14-10-122"
+  ],
+  "Q9": [
+   "C.R.S. \u00a7 39-26-105",
+   "Tex. Tax Code \u00a7 151.051"
+  ],
+  "Q10": [
+   "48113",
+   254
+  ],
+  "Q11": 10,
+  "Q12": [
+   8,
+   "C.R.S. \u00a7 39-29-109"
+  ],
+  "Q13": 11
+ },
+ "calls": 10,
+ "minutes": 8,
+ "notes": "Computed in Python from Cypher dumps of the graph (CLI cypher only). Order set ids: PROMPTS says 'as written in the data'; graph ids are 'orderset:SYNTH-OS-nn', I gave the SYNTH-OS-nn part (graph node text 'Synthetic order set n'). Q1 window 2024-11-20..2026-11-20. Q3 year-level amendments counted when year > decision year and year <= 2009. Q12 counts corpus-history day events across law and finance domains."
+}

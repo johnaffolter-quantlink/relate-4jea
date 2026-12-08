@@ -1,0 +1,7 @@
+# status: proved | partial | out_of_scope. Illustrative claims about the demo definitions above.
+topic: "Demo: a total made of a dense part and a cross part"
+claims:
+  - {id: eq1, text: "the dense part is symmetric in its arguments", status: proved, lean: [ProofDemo.dense_comm, ProofDemo.dense_swap]}
+  - {id: eq3_8, text: "total = dense + cross", status: proved, lean: [ProofDemo.total_split, ProofDemo.cross_comm]}
+  - {id: thm1, text: "the total is symmetric in its arguments", status: proved, lean: [ProofDemo.total_comm]}
+  - {id: thm2, text: "total is monotone under every perturbation", status: out_of_scope, blocker: "needs an order-theory library that this demo does not include"}

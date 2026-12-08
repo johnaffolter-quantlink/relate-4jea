@@ -1,0 +1,148 @@
+
+$ sovctx domains
+domain    | label          | n   
+----------+----------------+-----
+assurance | Decl           | 14  
+assurance | Claim          | 7   
+assurance | LeanFile       | 4   
+assurance | Project        | 3   
+assurance | Axiom          | 1   
+assurance | Dataset        | 1   
+finance   | Event          | 35  
+finance   | Rule           | 6   
+finance   | Statute        | 4   
+finance   | Authority      | 4   
+finance   | Computation    | 3   
+finance   | Source         | 1   
+geo       | Jurisdiction   | 428 
+health    | Study          | 47  
+health    | Recommendation | 24  
+health    | OrderSet       | 14  
+health    | IcdCode        | 6   
+health    | Guideline      | 6   
+law       | Statute        | 1075
+law       | Opinion        | 654 
+law       | Event          | 571 
+law       | Authority      | 114 
+
+$ sovctx --limit 6 at-risk --domain law
+
+## summary
+domain | label   | stale_edges
+-------+---------+------------
+law    | Opinion | 291        
+
+## directly_stale
+domain | label   | id                   | text                                                         | why                                                         
+-------+---------+----------------------+--------------------------------------------------------------+-------------------------------------------------------------
+law    | Opinion | opinion:cap:11083009 | People v. Stewart, 26 P.3d 17 (2000)                         | C.R.S. § 16-4-202 amended in 2013, after the 2000 decision  
+law    | Opinion | opinion:cap:11092411 | Daniels v. Daniels, 45 S.W.3d 278 (2001)                     | Tex. Fam. Code § 153.007 amended in 2007, after the 2001 de…
+law    | Opinion | opinion:cap:11116651 | Macias v. Rylander, 40 S.W.3d 679 (2001)                     | Tex. Tax Code § 151.157 amended 2004-01-01, after the 2001-…
+law    | Opinion | opinion:cap:11116651 | Macias v. Rylander, 40 S.W.3d 679 (2001)                     | Tex. Tax Code § 151.307 amended in 2003, after the 2001 dec…
+law    | Opinion | opinion:cap:11128710 | Colorado Department of Revenue v. Cray Computer Corp., 18 P… | C.R.S. § 39-30-106 amended 2004-07-01, after the 2001-03-05…
+law    | Opinion | opinion:cap:11128710 | Colorado Department of Revenue v. Cray Computer Corp., 18 P… | C.R.S. § 39-26-114 amended 2001-07-01, after the 2001-03-05…
+... truncated at 6 rows (use --limit)
+
+## resting_on_stale
+(no rows)
+
+## needs_review
+(no rows)
+
+$ sovctx dependents statute:Tex. Tax Code § 151.051
+domain  | label       | id                         | text                                                         | hops
+--------+-------------+----------------------------+--------------------------------------------------------------+-----
+finance | Rule        | rule:salestax-rate:US-TX   | Texas state sales and use tax: 6.25% (as of 2026-09-01)      | 1   
+law     | Opinion     | opinion:cap:11116651       | Macias v. Rylander, 40 S.W.3d 679 (2001)                     | 1   
+law     | Opinion     | opinion:cap:11443810       | Tennessee Gas Pipeline Co. v. Rylander, 80 S.W.3d 200 (2002) | 1   
+law     | Opinion     | opinion:cap:12123176       | Southwest Royalties, Inc. v. Combs, 501 S.W.3d 95 (2014)     | 1   
+law     | Opinion     | opinion:cap:6812243        | Allstate Insurance Co. v. Hegar, 484 S.W.3d 611 (2016)       | 1   
+law     | Opinion     | opinion:cap:6918866        | Ayeni v. State, 440 S.W.3d 707 (2013)                        | 1   
+law     | Opinion     | opinion:cap:6957656        | H.K. Global Trading, Ltd. v. Combs, 429 S.W.3d 132 (2014)    | 1   
+law     | Opinion     | opinion:cap:7092685        | DTWC Corp. v. Combs, 400 S.W.3d 149 (2013)                   | 1   
+law     | Opinion     | opinion:cap:8338020        | Chevron Pipeline Co. v. Strayhorn, 212 S.W.3d 779 (2006)     | 1   
+law     | Opinion     | opinion:cap:8923019        | Site Work Group, Inc. v. Chemical Lime Ltd., 171 S.W.3d 512… | 1   
+law     | Opinion     | opinion:cap:9488519        | Williams v. Lara, 52 S.W.3d 171 (2001)                       | 1   
+finance | Computation | calc:salestax-return:US-TX | US-TX sales tax return computation                           | 2   
+
+$ sovctx --limit 6 at-risk --domain health
+
+## summary
+domain | label          | stale_edges
+-------+----------------+------------
+health | Recommendation | 6          
+health | OrderSet       | 5          
+
+## directly_stale
+domain | label          | id                   | text                                                         | why                         
+-------+----------------+----------------------+--------------------------------------------------------------+-----------------------------
+health | OrderSet       | orderset:SYNTH-OS-01 | Synthetic order set 1                                        | SYNTH-GL-03-R4 is withdrawn 
+health | OrderSet       | orderset:SYNTH-OS-05 | Synthetic order set 5                                        | SYNTH-GL-04-R1 is superseded
+health | OrderSet       | orderset:SYNTH-OS-10 | Synthetic order set 10                                       | SYNTH-GL-03-R3 is withdrawn 
+health | OrderSet       | orderset:SYNTH-OS-12 | Synthetic order set 12                                       | SYNTH-GL-05-R2 is withdrawn 
+health | OrderSet       | orderset:SYNTH-OS-12 | Synthetic order set 12                                       | SYNTH-GL-04-R3 is superseded
+health | Recommendation | rec:SYNTH-GL-01-R3   | Synthetic recommendation: screen for patients in the type 2… | SYNTH-ST-007 is retracted   
+... truncated at 6 rows (use --limit)
+
+## resting_on_stale
+domain | label    | id                   | text                   | hops | root_cause               
+-------+----------+----------------------+------------------------+------+--------------------------
+health | OrderSet | orderset:SYNTH-OS-01 | Synthetic order set 1  | 2    | SYNTH-ST-007 is retracted
+health | OrderSet | orderset:SYNTH-OS-02 | Synthetic order set 2  | 2    | SYNTH-ST-007 is retracted
+health | OrderSet | orderset:SYNTH-OS-04 | Synthetic order set 4  | 2    | SYNTH-ST-042 is retracted
+health | OrderSet | orderset:SYNTH-OS-06 | Synthetic order set 6  | 2    | SYNTH-ST-042 is retracted
+health | OrderSet | orderset:SYNTH-OS-07 | Synthetic order set 7  | 2    | SYNTH-ST-007 is retracted
+health | OrderSet | orderset:SYNTH-OS-12 | Synthetic order set 12 | 2    | SYNTH-ST-007 is retracted
+... truncated at 6 rows (use --limit)
+
+## needs_review
+(no rows)
+
+$ sovctx impact decl:ProofDemo.total_split
+target: decl:ProofDemo.total_split
+edge_provenance: USES edges are name-matched from Lean source (heuristic), PROVEN_BY from claims.yaml
+
+## dependent_decls
+id                        | project   | depth
+--------------------------+-----------+------
+decl:ProofDemo.total_comm | proofdemo | 1    
+
+## claims_at_risk
+id                    | status | text                                   
+----------------------+--------+----------------------------------------
+claim:proofdemo:eq3_8 | proved | total = dense + cross                  
+claim:proofdemo:thm1  | proved | the total is symmetric in its arguments
+
+$ sovctx explain claim:proofdemo:eq3_8
+from_decl                 | axiom   | hops | path                                         
+--------------------------+---------+------+----------------------------------------------
+decl:ProofDemo.cross_comm | propext | 1    | ["decl:ProofDemo.cross_comm","axiom:propext"]
+
+$ sovctx blast
+decl                                     | dependents | claims_reached
+-----------------------------------------+------------+---------------
+decl:CostLemmas.fresh                    | 3          | 2             
+decl:CostLemmas.cached                   | 3          | 1             
+decl:ProofDemo.dense                     | 2          | 2             
+decl:ProofDemo.cross                     | 2          | 2             
+decl:ProofDemo.dense_swap                | 2          | 2             
+decl:ProofDemo.dense_comm                | 1          | 2             
+decl:ProofDemo.cross_comm                | 1          | 2             
+decl:ProofDemo.total_split               | 1          | 2             
+decl:CostLemmas.cached_le_fresh_of_small | 1          | 1             
+
+$ sovctx remember claim:proofdemo:thm2 blocked on order theory; do not retry without an order library --author demo-agent
+created: note:20261208T231602002777
+on: claim:proofdemo:thm2
+
+$ sovctx recall claim:proofdemo:thm2
+id                         | author     | at                               | text                                                        
+---------------------------+------------+----------------------------------+-------------------------------------------------------------
+note:20261208T231602002777 | demo-agent | 2026-12-08T23:16:02.002806+00:00 | blocked on order theory; do not retry without an order libr…
+
+$ sovctx cypher MATCH (n) DETACH DELETE n
+{"error": "statement contains a write clause", "hint": "re-run with --write, or use a read-only MATCH/RETURN statement"}
+
+$ python3 -m sovctx.agents_demo
+agents=4 notes_each=5 expected=20 stored=20 errors=0 seconds=3.0
+[{'agent': 'agent-0', 'notes': 5}, {'agent': 'agent-1', 'notes': 5}, {'agent': 'agent-2', 'notes': 5}, {'agent': 'agent-3', 'notes': 5}]

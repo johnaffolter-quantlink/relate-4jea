@@ -1,0 +1,18 @@
+{
+ "kind": "state_sales_tax_filing_rules",
+ "note": "Statutory due dates for state sales tax returns. Weekend and holiday extensions are agency rules and are not applied; check the agency calendar.",
+ "rules": [
+  {"state": "US-TX", "due_day": 20, "due_rule": "on_or_before",
+   "quarterly_if_state_tax_below": {"month": 50000, "quarter": 150000},
+   "other_frequencies_assigned_by_agency": false,
+   "cite": "Tex. Tax Code § 151.401(a), (b)", "corpus_id": "stat:US-TX/tax/151.401",
+   "local_taxes_on_same_return": true,
+   "notes": ["Local sales and use taxes (Tax Code ch. 321-323) are reported on the state return to the Comptroller.", "Prepayment discounts (§ 151.424) and timely-filing discounts are not computed."]},
+  {"state": "US-CO", "due_day": 20, "due_rule": "before",
+   "quarterly_if_state_tax_below": null,
+   "other_frequencies_assigned_by_agency": true,
+   "cite": "C.R.S. § 39-26-105(1)(b)", "corpus_id": "stat:US-CO/crs/39-26-105",
+   "local_taxes_on_same_return": false,
+   "notes": ["Quarterly or annual filing is assigned by the Department of Revenue; pass the assigned frequency.", "No vendor fee may be retained from 2026-01-01 (C.R.S. § 39-26-105(1)(d)(I)(V)).", "Home-rule cities that self-collect are filed separately with each city."]}
+ ]
+}

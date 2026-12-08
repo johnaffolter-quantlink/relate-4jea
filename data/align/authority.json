@@ -1,0 +1,2710 @@
+{
+ "aligned": 118,
+ "cited": 1026,
+ "generated_from": "public statute corpus; events parsed from legislature history notes",
+ "statutes": {
+  "cfr:26/1.6662-4": {
+   "chars": 35099,
+   "citation": "26 CFR 1.6662-4",
+   "corpus_id": "cfr:26/1.6662-4",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:ecfr/26-CFR-1.6662-4@2026-11-18",
+   "status": "in_force"
+  },
+  "cfr:26/1.6664-4": {
+   "chars": 17650,
+   "citation": "26 CFR 1.6664-4",
+   "corpus_id": "cfr:26/1.6664-4",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:ecfr/26-CFR-1.6664-4@2026-11-18",
+   "status": "in_force"
+  },
+  "cfr:26/301.6330-1": {
+   "chars": 66734,
+   "citation": "26 CFR 301.6330-1",
+   "corpus_id": "cfr:26/301.6330-1",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:ecfr/26-CFR-301@2026-11-18",
+   "status": "in_force"
+  },
+  "cfr:26/301.6621-2T": {
+   "chars": 21439,
+   "citation": "26 CFR 301.6621-2T",
+   "corpus_id": "cfr:26/301.6621-2T",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:ecfr/26-CFR-301@2026-11-18",
+   "status": "in_force"
+  },
+  "cfr:26/301.6651-1": {
+   "chars": 17510,
+   "citation": "26 CFR 301.6651-1",
+   "corpus_id": "cfr:26/301.6651-1",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:ecfr/26-CFR-301@2026-11-18",
+   "status": "in_force"
+  },
+  "cfr:26/301.7430-1": {
+   "chars": 17246,
+   "citation": "26 CFR 301.7430-1",
+   "corpus_id": "cfr:26/301.7430-1",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:ecfr/26-CFR-301@2026-11-18",
+   "status": "in_force"
+  },
+  "cfr:26/301.7502-1": {
+   "chars": 20238,
+   "citation": "26 CFR 301.7502-1",
+   "corpus_id": "cfr:26/301.7502-1",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:ecfr/26-CFR-301@2026-11-18",
+   "status": "in_force"
+  },
+  "cfr:26/301.7609-5": {
+   "chars": 10169,
+   "citation": "26 CFR 301.7609-5",
+   "corpus_id": "cfr:26/301.7609-5",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:ecfr/26-CFR-301@2026-11-18",
+   "status": "in_force"
+  },
+  "cfr:26/301.7701-3": {
+   "chars": 32742,
+   "citation": "26 CFR 301.7701-3",
+   "corpus_id": "cfr:26/301.7701-3",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:ecfr/26-CFR-301@2026-11-18",
+   "status": "in_force"
+  },
+  "stat:US-CA/rtc/17041.5": {
+   "chars": 592,
+   "citation": "Cal. Rev. & Tax. Code \u00a7 17041.5",
+   "corpus_id": "stat:US-CA/rtc/17041.5",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:calegcounsel/rtc@pubinfo_2025",
+   "status": "in_force"
+  },
+  "stat:US-CA/rtc/17043": {
+   "chars": 756,
+   "citation": "Cal. Rev. & Tax. Code \u00a7 17043",
+   "corpus_id": "stat:US-CA/rtc/17043",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:calegcounsel/rtc@pubinfo_2025",
+   "status": "in_force"
+  },
+  "stat:US-CA/rtc/19141": {
+   "chars": 978,
+   "citation": "Cal. Rev. & Tax. Code \u00a7 19141",
+   "corpus_id": "stat:US-CA/rtc/19141",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:calegcounsel/rtc@pubinfo_2025",
+   "status": "in_force"
+  },
+  "stat:US-CO/crs/39-1-107": {
+   "chars": 1351,
+   "citation": "C.R.S. \u00a7 39-1-107",
+   "corpus_id": "stat:US-CO/crs/39-1-107",
+   "events": [
+    {
+     "at": "2002-08-07",
+     "evidence": "L. 2002: (4) added, p. 1008, \u00a7 3, effective August 7. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2016-06-06",
+     "evidence": "L. 2016: (1) amended, (SB 16-189), ch. 210, p. 792, \u00a7 105, effective June 6.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:olls/crs-title-39@crs2026",
+   "status": "in_force"
+  },
+  "stat:US-CO/crs/39-11-128": {
+   "chars": 772,
+   "citation": "C.R.S. \u00a7 39-11-128",
+   "corpus_id": "stat:US-CO/crs/39-11-128",
+   "events": [
+    {
+     "at": "2024-07-01",
+     "evidence": "L. 2024: IP(1) amended, (HB 24-1056), ch. 165, p. 783, \u00a7 2, effective July 1. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2026-06-01",
+     "evidence": "L. 2026: Entire section amended, (SB 26-144), ch. 135, p. 611, \u00a7 28, effective June 1.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:olls/crs-title-39@crs2026",
+   "status": "in_force"
+  },
+  "stat:US-CO/crs/39-21-105": {
+   "chars": 6764,
+   "citation": "C.R.S. \u00a7 39-21-105",
+   "corpus_id": "stat:US-CO/crs/39-21-105",
+   "events": [
+    {
+     "at": "2001-04-20",
+     "evidence": "L. 2001: (1) amended, p. 434, \u00a7 2, effective April 20. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2003-03-20",
+     "evidence": "L. 2003: (1) amended, p. 662, \u00a7 4, effective March 20. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2010-07-01",
+     "evidence": "L. 2010: (1) amended, (SB 10-212), ch. 412, p. 2034, \u00a7 6, effective July 1. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2016-08-10",
+     "evidence": "L. 2016: Entire section amended, (SB 16-036), ch. 292, p. 1179, \u00a7 1, effective August 10.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:olls/crs-title-39@crs2026",
+   "status": "in_force"
+  },
+  "stat:US-CO/crs/39-21-110": {
+   "chars": 3976,
+   "citation": "C.R.S. \u00a7 39-21-110",
+   "corpus_id": "stat:US-CO/crs/39-21-110",
+   "events": [
+    {
+     "at": "2009-03-25",
+     "evidence": "L. 2009: (1.5) added, (HB 09-1219), ch. 71, p. 241, \u00a7 1, effective March 25. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2022-04-21",
+     "evidence": "L. 2022: IP(1) and (1)(b) amended and (1)(c) added, (HB 22-1118), ch. 110, p. 501, \u00a7 1, effective April 21. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2024-12-17",
+     "evidence": "L. 2024: IP(1), (2), and (3) amended, (HB 24-1349), ch. 423, p. 2904, \u00a7 13, effective December 17 (see editor's note).",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:olls/crs-title-39@crs2026",
+   "status": "in_force"
+  },
+  "stat:US-CO/crs/39-21-118": {
+   "chars": 4183,
+   "citation": "C.R.S. \u00a7 39-21-118",
+   "corpus_id": "stat:US-CO/crs/39-21-118",
+   "events": [
+    {
+     "at": "2002-10-01",
+     "evidence": "L. 2002: (1), (2), (4), and (5) amended, p. 1556, \u00a7 348, effective October 1. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-05-27",
+     "evidence": "L. 2011: (2) amended and (2.5) added, (HB 11-1265), ch. 228, p. 977, \u00a7 2, effective May 27. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2020-12-07",
+     "evidence": "L. 2020, 1st Ex. Sess.: (2) amended, (HB 20B-1004), ch. 3, p. 25, \u00a7 7, effective December 7. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2023-10-01",
+     "evidence": "L. 2023: (1) amended, (HB 23-1293), ch. 298, p. 1797, \u00a7 66, effective October 1.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:olls/crs-title-39@crs2026",
+   "status": "in_force"
+  },
+  "stat:US-CO/crs/39-26-105": {
+   "chars": 22154,
+   "citation": "C.R.S. \u00a7 39-26-105",
+   "corpus_id": "stat:US-CO/crs/39-26-105",
+   "events": [
+    {
+     "at": "2000-05-31",
+     "evidence": "L. 2000: (1)(a) amended and (1)(e) added, p.1431, \u00a7 2, effective May 31. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2001-06-05",
+     "evidence": "L. 2001: (1)(a) amended, p. 1280, \u00a7 56, effective June 5. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2003-06-05",
+     "evidence": "L. 2003: (1)(a) and (1)(e) amended, p. 2635, \u00a7 1, effective June 5. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2009-02-26",
+     "evidence": "L. 2009: (1)(f) added, (SB 09-212), ch. 3, p. 6, \u00a7 1, effective February 26; (1)(f)(I) amended, (SB 09-275), ch. 273, p. 1234, \u00a7 1, effective May 18. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2009-05-18",
+     "evidence": "L. 2009: (1)(f) added, (SB 09-212), ch. 3, p. 6, \u00a7 1, effective February 26; (1)(f)(I) amended, (SB 09-275), ch. 273, p. 1234, \u00a7 1, effective May 18. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2010-07-01",
+     "evidence": "L. 2010: (1)(a) amended and (1)(e) repealed, (SB 10-212), ch. 412, pp. 2035, 2032, \u00a7\u00a7 10, 1, effective July 1. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-05-05",
+     "evidence": "L. 2011: (1)(g) added, (SB 11-223), ch. 154, p. 534, \u00a7 1, effective May 5. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2013-05-28",
+     "evidence": "L. 2013: (1)(g)(I) amended, (HB 13-1295), ch. 314, p. 1651, \u00a7 6, effective May 28; entire section R&RE, (HB 13-1295), ch. 314, p. 1649, \u00a7 5, effective July 1, 2",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2014-07-01",
+     "evidence": "L. 2013: (1)(g)(I) amended, (HB 13-1295), ch. 314, p. 1651, \u00a7 6, effective May 28; entire section R&RE, (HB 13-1295), ch. 314, p. 1649, \u00a7 5, effective July 1, 2",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2019-10-01",
+     "evidence": "L. 2019: (1)(a)(I)(A), (1)(b), (1)(c)(I), (1)(c)(II), and (3) amended, (1)(a)(II) repealed, and (1.5) added, (HB 19-1240), ch. 264, p. 2498, \u00a7 4, effective Octo",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2020-12-07",
+     "evidence": "L. 2020, 1st Ex. Sess.: (1)(a)(I)(A) amended and (1.3) added, (HB 20B-1004), ch. 3, p. 22, \u00a7 2, effective December 7. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2021-06-14",
+     "evidence": "L. 2021: (1.3)(a)(I.3), (1.3)(a)(I.5), (1.3)(a)(I.7), (1.3)(c.5), and (1.3)(f.5) added and (1.3)(a)(III), (1.3)(a)(V), (1.3)(b)(I), and IP(1.3)(b)(II) amended, ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2021-07-01",
+     "evidence": "L. 2021: (1.3)(a)(I.3), (1.3)(a)(I.5), (1.3)(a)(I.7), (1.3)(c.5), and (1.3)(f.5) added and (1.3)(a)(III), (1.3)(a)(V), (1.3)(b)(I), and IP(1.3)(b)(II) amended, ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2022-06-03",
+     "evidence": "L. 2022: (1.3)(a)(III), (1.3)(a)(V), (1.3)(b)(I), IP(1.3)(b)(II), (1.3)(c), and (1.3)(c.5) amended and (1.3)(f.7) added, (HB 22-1406), ch. 353, p. 2513, \u00a7 1, ef",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2022-08-10",
+     "evidence": "L. 2022: (1.3)(a)(III), (1.3)(a)(V), (1.3)(b)(I), IP(1.3)(b)(II), (1.3)(c), and (1.3)(c.5) amended and (1.3)(f.7) added, (HB 22-1406), ch. 353, p. 2513, \u00a7 1, ef",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2024-05-14",
+     "evidence": "L. 2024: (1)(a)(I)(A) amended, (SB 24-228), ch. 170, p. 904, \u00a7 14, effective May 14; (1)(d)(III)(B) added by revision, (SB 24-025), ch. 144, pp. 580, 585, \u00a7\u00a7 42",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2025-08-28",
+     "evidence": "L. 2025, 1st Ex. Sess.: (1)(c), (1)(d)(I), and (5)(c) amended and (1)(d)(V) added, (HB 25B-1005), ch. 9, p. 38, \u00a7 2, effective August 28. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2026-06-04",
+     "evidence": "L. 2026: (1.3)(a)(III)(C), (1.3)(a)(V)(B), (1.3)(a)(V)(C), (1.3)(b)(I), (1.3)(c), (1.3)(c.5), and IP(1.3)(f.7) amended and (1.3)(a)(V)(D), (1.3)(a)(V)(E), and (",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:olls/crs-title-39@crs2026",
+   "status": "in_force"
+  },
+  "stat:US-CO/crs/39-26-106": {
+   "chars": 2565,
+   "citation": "C.R.S. \u00a7 39-26-106",
+   "corpus_id": "stat:US-CO/crs/39-26-106",
+   "events": [
+    {
+     "at": "2000-05-31",
+     "evidence": "L. 2000: (1)(a) amended and (3) added, p. 1431, \u00a7 3, effective May 31. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2001-06-05",
+     "evidence": "L. 2001: (2)(a) amended, p. 1280, \u00a7 57, effective June 5. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2002-04-19",
+     "evidence": "L. 2002: (3)(a) and (3)(b)(V) amended, p. 328, \u00a7 1, effective April 19. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2003-06-05",
+     "evidence": "L. 2003: (2)(a) amended, p. 2636, \u00a7 2, effective June 5. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2009-02-26",
+     "evidence": "L. 2009: (2)(a) amended, (SB 09-212), ch. 3, p. 6, \u00a7 2, effective February 26. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2010-07-01",
+     "evidence": "L. 2010: (1)(a)(I) amended and (3) repealed, (SB 10-212), ch. 412, pp. 2036, 2032, \u00a7\u00a7 11, 1, effective July 1. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2024-05-14",
+     "evidence": "L. 2024: (1)(a)(I) repealed and (1)(a)(II) amended, (SB 24-228), ch. 170, p. 900, \u00a7 10, effective May 14.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:olls/crs-title-39@crs2026",
+   "status": "in_force"
+  },
+  "stat:US-CO/crs/39-26-114": {
+   "chars": 10,
+   "citation": "C.R.S. \u00a7 39-26-114",
+   "corpus_id": "stat:US-CO/crs/39-26-114",
+   "events": [
+    {
+     "at": "2000-07-01",
+     "evidence": "L. 2000: (20)(a)(II)(B) and (20)(b)(II) amended, p. 549, \u00a7 3, effective July 1; (1)(a)(XXVI) amended, p. 736, \u00a7 3, effective August 2; (1)(a)(XV) amended, p. 19",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2000-08-02",
+     "evidence": "L. 2000: (20)(a)(II)(B) and (20)(b)(II) amended, p. 549, \u00a7 3, effective July 1; (1)(a)(XXVI) amended, p. 736, \u00a7 3, effective August 2; (1)(a)(XV) amended, p. 19",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2000-10-01",
+     "evidence": "L. 2000: (20)(a)(II)(B) and (20)(b)(II) amended, p. 549, \u00a7 3, effective July 1; (1)(a)(XXVI) amended, p. 736, \u00a7 3, effective August 2; (1)(a)(XV) amended, p. 19",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2001-07-01",
+     "evidence": "L. 2001: IP(20)(b)(II) amended, p. 162, \u00a7 1, effective July 1; IP(20)(b)(II) amended, p. 381, \u00a7 1, effective July 1; (24) added, p. 1545, \u00a7 1, effective July 1.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2003-03-05",
+     "evidence": "L. 2003: (10) amended, p. 551, \u00a7 7, effective March 5; (1)(a)(XV) amended, p. 1818, \u00a7 6, effective August 6. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2003-08-06",
+     "evidence": "L. 2003: (10) amended, p. 551, \u00a7 7, effective March 5; (1)(a)(XV) amended, p. 1818, \u00a7 6, effective August 6. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2004-07-01",
+     "evidence": "L. 2004: Entire section repealed, p. 1016, \u00a7 1, effective July 1.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:olls/crs-title-39@crs2026",
+   "status": "repealed"
+  },
+  "stat:US-CO/crs/39-26-117": {
+   "chars": 7145,
+   "citation": "C.R.S. \u00a7 39-26-117",
+   "corpus_id": "stat:US-CO/crs/39-26-117",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olls/crs-title-39@crs2026",
+   "status": "in_force"
+  },
+  "stat:US-CO/crs/39-26-120": {
+   "chars": 1255,
+   "citation": "C.R.S. \u00a7 39-26-120",
+   "corpus_id": "stat:US-CO/crs/39-26-120",
+   "events": [
+    {
+     "at": "2021",
+     "evidence": "L. 2021: (3) amended, (SB 21-271), ch. 462, p. 3296, \u00a7 696, effective March 1, 2022. ",
+     "kind": "amended",
+     "precision": "year"
+    },
+    {
+     "at": "2022-03-01",
+     "evidence": "L. 2021: (3) amended, (SB 21-271), ch. 462, p. 3296, \u00a7 696, effective March 1, 2022. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2023-10-01",
+     "evidence": "L. 2023: (2) amended, (HB 23-1293), ch. 298, p. 1797, \u00a7 67, effective October 1.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:olls/crs-title-39@crs2026",
+   "status": "in_force"
+  },
+  "stat:US-CO/crs/39-29-109": {
+   "chars": 9364,
+   "citation": "C.R.S. \u00a7 39-29-109",
+   "corpus_id": "stat:US-CO/crs/39-29-109",
+   "events": [
+    {
+     "at": "2000-05-16",
+     "evidence": "L. 2000: (1)(d) added, p. 554, \u00a7 1, effective May 16; (1)(c)(I)(D) amended, p. 1750, \u00a7 17, effective June 1. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2000-06-01",
+     "evidence": "L. 2000: (1)(d) added, p. 554, \u00a7 1, effective May 16; (1)(c)(I)(D) amended, p. 1750, \u00a7 17, effective June 1. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2001-01-17",
+     "evidence": "L. 2001: (1)(e) added, p. 1, \u00a7 1, effective January 17; (1)(c)(I)(D) amended, p. 690, \u00a7 26, effective May 30. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2001-05-30",
+     "evidence": "L. 2001: (1)(e) added, p. 1, \u00a7 1, effective January 17; (1)(c)(I)(D) amended, p. 690, \u00a7 26, effective May 30. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2002-03-27",
+     "evidence": "L. 2002: (1)(f) added, p. 158, \u00a7 19, effective March 27; (1)(c)(III) added, p. 307, \u00a7 1, effective April 18. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2002-04-18",
+     "evidence": "L. 2002: (1)(f) added, p. 158, \u00a7 19, effective March 27; (1)(c)(III) added, p. 307, \u00a7 1, effective April 18. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2003-03-05",
+     "evidence": "L. 2003: (1)(g) added, p. 458, \u00a7 19, effective March 5; (1)(h) added, p. 1544, \u00a7 7, effective May 1. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2003-05-01",
+     "evidence": "L. 2003: (1)(g) added, p. 458, \u00a7 19, effective March 5; (1)(h) added, p. 1544, \u00a7 7, effective May 1. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2004-04-07",
+     "evidence": "L. 2004: (1)(i) added, p. 362, \u00a7 5, effective April 7. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2005-04-28",
+     "evidence": "L. 2005: (6) added, p. 413, \u00a7 2, effective April 28; (1)(j) added, p. 485, \u00a7 1, effective May 5; (1)(c)(III) amended, p. 1483, \u00a7 2, effective June 7; (1)(c)(I)(",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2005-05-05",
+     "evidence": "L. 2005: (6) added, p. 413, \u00a7 2, effective April 28; (1)(j) added, p. 485, \u00a7 1, effective May 5; (1)(c)(III) amended, p. 1483, \u00a7 2, effective June 7; (1)(c)(I)(",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2005-06-07",
+     "evidence": "L. 2005: (6) added, p. 413, \u00a7 2, effective April 28; (1)(j) added, p. 485, \u00a7 1, effective May 5; (1)(c)(III) amended, p. 1483, \u00a7 2, effective June 7; (1)(c)(I)(",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2005-07-01",
+     "evidence": "L. 2005: (6) added, p. 413, \u00a7 2, effective April 28; (1)(j) added, p. 485, \u00a7 1, effective May 5; (1)(c)(III) amended, p. 1483, \u00a7 2, effective June 7; (1)(c)(I)(",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2006-02-03",
+     "evidence": "L. 2006: (1.5) added, p. 1, \u00a7 1, effective February 3; (1)(k) added, p. 1048, \u00a7 3, effective May 25; (7) added, p. 1140, \u00a7 2, effective May 25; (1)(c)(I)(D) and",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2006-05-25",
+     "evidence": "L. 2006: (1.5) added, p. 1, \u00a7 1, effective February 3; (1)(k) added, p. 1048, \u00a7 3, effective May 25; (7) added, p. 1140, \u00a7 2, effective May 25; (1)(c)(I)(D) and",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2006-05-26",
+     "evidence": "L. 2006: (1.5) added, p. 1, \u00a7 1, effective February 3; (1)(k) added, p. 1048, \u00a7 3, effective May 25; (7) added, p. 1140, \u00a7 2, effective May 25; (1)(c)(I)(D) and",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2006-06-05",
+     "evidence": "L. 2006: (1.5) added, p. 1, \u00a7 1, effective February 3; (1)(k) added, p. 1048, \u00a7 3, effective May 25; (7) added, p. 1140, \u00a7 2, effective May 25; (1)(c)(I)(D) and",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2006-06-06",
+     "evidence": "L. 2006: (1.5) added, p. 1, \u00a7 1, effective February 3; (1)(k) added, p. 1048, \u00a7 3, effective May 25; (7) added, p. 1140, \u00a7 2, effective May 25; (1)(c)(I)(D) and",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2006-07-01",
+     "evidence": "L. 2006: (1.5) added, p. 1, \u00a7 1, effective February 3; (1)(k) added, p. 1048, \u00a7 3, effective May 25; (7) added, p. 1140, \u00a7 2, effective May 25; (1)(c)(I)(D) and",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2006-08-07",
+     "evidence": "L. 2006: (1.5) added, p. 1, \u00a7 1, effective February 3; (1)(k) added, p. 1048, \u00a7 3, effective May 25; (7) added, p. 1140, \u00a7 2, effective May 25; (1)(c)(I)(D) and",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2007-04-16",
+     "evidence": "L. 2007: (8)(a) amended, p. 490, \u00a7 1, effective April 16; (1.5)(h)(VI) amended and (1.5)(h)(VII) added, p. 1364, \u00a7 4, effective May 29; IP(1)(a) amended, p. 140",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2007-05-29",
+     "evidence": "L. 2007: (8)(a) amended, p. 490, \u00a7 1, effective April 16; (1.5)(h)(VI) amended and (1.5)(h)(VII) added, p. 1364, \u00a7 4, effective May 29; IP(1)(a) amended, p. 140",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2007-05-30",
+     "evidence": "L. 2007: (8)(a) amended, p. 490, \u00a7 1, effective April 16; (1.5)(h)(VI) amended and (1.5)(h)(VII) added, p. 1364, \u00a7 4, effective May 29; IP(1)(a) amended, p. 140",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2007-05-31",
+     "evidence": "L. 2007: (8)(a) amended, p. 490, \u00a7 1, effective April 16; (1.5)(h)(VI) amended and (1.5)(h)(VII) added, p. 1364, \u00a7 4, effective May 29; IP(1)(a) amended, p. 140",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2007-06-01",
+     "evidence": "L. 2007: (8)(a) amended, p. 490, \u00a7 1, effective April 16; (1.5)(h)(VI) amended and (1.5)(h)(VII) added, p. 1364, \u00a7 4, effective May 29; IP(1)(a) amended, p. 140",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2008-03-18",
+     "evidence": "L. 2008: (1.5)(b)(II), (1.5)(c)(II), (1.5)(d)(I)(B), (1.5)(e)(I)(B), IP(1.5)(h)(I), IP(1.5)(h)(III), (1.5)(h)(IV), IP(1.5)(h)(V), (1.5)(h)(VI), (1.5)(h)(VII), (",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2008-05-27",
+     "evidence": "L. 2008: (1.5)(b)(II), (1.5)(c)(II), (1.5)(d)(I)(B), (1.5)(e)(I)(B), IP(1.5)(h)(I), IP(1.5)(h)(III), (1.5)(h)(IV), IP(1.5)(h)(V), (1.5)(h)(VI), (1.5)(h)(VII), (",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2008-06-02",
+     "evidence": "L. 2008: (1.5)(b)(II), (1.5)(c)(II), (1.5)(d)(I)(B), (1.5)(e)(I)(B), IP(1.5)(h)(I), IP(1.5)(h)(III), (1.5)(h)(IV), IP(1.5)(h)(V), (1.5)(h)(VI), (1.5)(h)(VII), (",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2009-04-20",
+     "evidence": "L. 2009: (2)(a) amended, (SB 09-208), ch. 149, p. 628, \u00a7 34, effective April 20; (2)(a) amended, (SB 09-165), ch. 183, p. 804, \u00a7 2, effective April 22; (2)(a)(I",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2009-04-22",
+     "evidence": "L. 2009: (2)(a) amended, (SB 09-208), ch. 149, p. 628, \u00a7 34, effective April 20; (2)(a) amended, (SB 09-165), ch. 183, p. 804, \u00a7 2, effective April 22; (2)(a)(I",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2009-06-01",
+     "evidence": "L. 2009: (2)(a) amended, (SB 09-208), ch. 149, p. 628, \u00a7 34, effective April 20; (2)(a) amended, (SB 09-165), ch. 183, p. 804, \u00a7 2, effective April 22; (2)(a)(I",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2009-07-01",
+     "evidence": "L. 2009: (2)(a) amended, (SB 09-208), ch. 149, p. 628, \u00a7 34, effective April 20; (2)(a) amended, (SB 09-165), ch. 183, p. 804, \u00a7 2, effective April 22; (2)(a)(I",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2010-04-15",
+     "evidence": "L. 2010: (2)(a)(VI) added, (HB 10-1327), ch. 135, p. 451, \u00a7 8, effective April 15; (2)(a)(VII) added, (HB 10-1388), ch. 362, p. 1716, \u00a7 2, effective June 7; (2)",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2010-06-07",
+     "evidence": "L. 2010: (2)(a)(VI) added, (HB 10-1327), ch. 135, p. 451, \u00a7 8, effective April 15; (2)(a)(VII) added, (HB 10-1388), ch. 362, p. 1716, \u00a7 2, effective June 7; (2)",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-03-18",
+     "evidence": "L. 2011: (2)(a)(VII) amended, (SB 11-164), ch. 33, p. 94, \u00a7 9, effective March 18; (2)(a)(IX) added, (SB 11-226), ch. 190, p. 734, \u00a7 6, effective May 19; (2)(a)",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-05-19",
+     "evidence": "L. 2011: (2)(a)(VII) amended, (SB 11-164), ch. 33, p. 94, \u00a7 9, effective March 18; (2)(a)(IX) added, (SB 11-226), ch. 190, p. 734, \u00a7 6, effective May 19; (2)(a)",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-08-10",
+     "evidence": "L. 2011: (2)(a)(VII) amended, (SB 11-164), ch. 33, p. 94, \u00a7 9, effective March 18; (2)(a)(IX) added, (SB 11-226), ch. 190, p. 734, \u00a7 6, effective May 19; (2)(a)",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2012-05-19",
+     "evidence": "L. 2012, 1st Ex. Sess.: IP(2), (2)(a)(VIII)(A), and (2)(c), amended and (2)(a)(X) and (2)(a)(XI) added, (SB 12S-002), ch. 1, p. 2420, \u00a7 19, effective May 19. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2013-05-13",
+     "evidence": "L. 2013: (1), (2)(a)(II), (2)(a)(III), (2)(a)(VIII)(D), (2)(a)(XI), (2)(b), and IP(2)(c)(I) amended, (2)(a)(I.5) and (2)(a)(XII) added, and (2)(a)(VII) and (2)(",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2014-06-06",
+     "evidence": "L. 2014: (2)(a)(VIII)(B) and (2)(a)(XII)(B) amended and (2)(a)(XIII) added, (HB 14-1333), ch. 356, p. 1660, \u00a7 16, effective June 6. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2015-05-14",
+     "evidence": "L. 2015: (2)(a)(XIV) added, (SB 15-253), ch.192, p. 638, \u00a7 14, effective May 14. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2016-05-16",
+     "evidence": "L. 2016: IP(2) and (2)(a)(XII) amended and (2)(a)(XV) and (2)(a)(XVI) added, (SB 16-174), ch. 163, p. 520, \u00a7 16, effective May 16; IP(2) amended and (2)(c)(III)",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2016-06-09",
+     "evidence": "L. 2016: IP(2) and (2)(a)(XII) amended and (2)(a)(XV) and (2)(a)(XVI) added, (SB 16-174), ch. 163, p. 520, \u00a7 16, effective May 16; IP(2) amended and (2)(c)(III)",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2016-06-10",
+     "evidence": "L. 2016: IP(2) and (2)(a)(XII) amended and (2)(a)(XV) and (2)(a)(XVI) added, (SB 16-174), ch. 163, p. 520, \u00a7 16, effective May 16; IP(2) amended and (2)(c)(III)",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2017-04-28",
+     "evidence": "L. 2017: (2)(a)(XVIII) added, (SB 17-260), ch. 157, p. 536, \u00a7 1, effective April 28; (2)(a)(X)(A), (2)(a)(X)(B), (2)(a)(X)(C), (2)(a)(XV), and (2)(a)(XVI) amend",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2017-05-23",
+     "evidence": "L. 2017: (2)(a)(XVIII) added, (SB 17-260), ch. 157, p. 536, \u00a7 1, effective April 28; (2)(a)(X)(A), (2)(a)(X)(B), (2)(a)(X)(C), (2)(a)(XV), and (2)(a)(XVI) amend",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2018-05-04",
+     "evidence": "L. 2018: (2)(b) amended and (2)(c)(IV) added, (HB 18-1338), ch. 201, p. 1311, \u00a7 14, effective May 4; (2)(a)(XXI) added, (SB 18-218), ch. 336, p. 2016, \u00a7 15, eff",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2018-05-30",
+     "evidence": "L. 2018: (2)(b) amended and (2)(c)(IV) added, (HB 18-1338), ch. 201, p. 1311, \u00a7 14, effective May 4; (2)(a)(XXI) added, (SB 18-218), ch. 336, p. 2016, \u00a7 15, eff",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2019-04-17",
+     "evidence": "L. 2019: (2)(a)(XVI) amended, (SB 19-212), ch. 121, p. 526, \u00a7 4, effective April 17; IP(2) and (2)(a)(XVI) amended, (SB 19-221), ch. 417, p. 3669, \u00a7 15, effecti",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2019-06-03",
+     "evidence": "L. 2019: (2)(a)(XVI) amended, (SB 19-212), ch. 121, p. 526, \u00a7 4, effective April 17; IP(2) and (2)(a)(XVI) amended, (SB 19-221), ch. 417, p. 3669, \u00a7 15, effecti",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2020-06-29",
+     "evidence": "L. 2020: (2)(a)(XXII) added, (HB 20-1381), ch. 171, p. 786, \u00a7 8, effective June 29; IP(2) and IP(2)(c)(I) amended and (2)(c)(III) repealed, (SB 20-136), ch. 70,",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2020-09-14",
+     "evidence": "L. 2020: (2)(a)(XXII) added, (HB 20-1381), ch. 171, p. 786, \u00a7 8, effective June 29; IP(2) and IP(2)(c)(I) amended and (2)(c)(III) repealed, (SB 20-136), ch. 70,",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2021-04-30",
+     "evidence": "L. 2021: (2)(b)(III) and (2)(c)(V) added, (SB 21-220), ch. 81, p. 310, \u00a7 5, effective April 30; (2)(a)(I.5), (2)(a)(II), and IP(2)(c)(I) amended and (2)(a)(II.5",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2021-06-18",
+     "evidence": "L. 2021: (2)(b)(III) and (2)(c)(V) added, (SB 21-220), ch. 81, p. 310, \u00a7 5, effective April 30; (2)(a)(I.5), (2)(a)(II), and IP(2)(c)(I) amended and (2)(a)(II.5",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2021-06-24",
+     "evidence": "L. 2021: (2)(b)(III) and (2)(c)(V) added, (SB 21-220), ch. 81, p. 310, \u00a7 5, effective April 30; (2)(a)(I.5), (2)(a)(II), and IP(2)(c)(I) amended and (2)(a)(II.5",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2023-08-07",
+     "evidence": "L. 2023: (2)(b)(III) amended, (HB 23-1301), ch. 303, p. 1844, \u00a7 88, effective August 7. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2024-05-22",
+     "evidence": "L. 2024: (2)(a)(XXIII) added, (HB 24-1413), ch. 228, p. 1405, \u00a7 2, effective May 22. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2025-05-15",
+     "evidence": "L. 2025: (2)(a)(II.5)(B), (2)(a)(II.5)(C), and (2)(b)(III) amended and (2)(a)(II.5)(D) repealed, (SB 25-283), ch. 199, p. 885, \u00a7 21, effective May 15; IP(2)(c)(",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2025-06-03",
+     "evidence": "L. 2025: (2)(a)(II.5)(B), (2)(a)(II.5)(C), and (2)(b)(III) amended and (2)(a)(II.5)(D) repealed, (SB 25-283), ch. 199, p. 885, \u00a7 21, effective May 15; IP(2)(c)(",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2026-05-29",
+     "evidence": "L. 2026: (2)(a)(II.5)(B) and (2)(a)(II.5)(C) amended and (2)(a)(II.5)(E) added, (HB 26-1387), ch. 247, p. 1397, \u00a7 2, effective May 29.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:olls/crs-title-39@crs2026",
+   "status": "in_force"
+  },
+  "stat:US-CO/crs/39-30-106": {
+   "chars": 1005,
+   "citation": "C.R.S. \u00a7 39-30-106",
+   "corpus_id": "stat:US-CO/crs/39-30-106",
+   "events": [
+    {
+     "at": "2004-07-01",
+     "evidence": "L. 2004: (1)(b) amended, p. 1047, \u00a7 21, effective July 1. ",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2007-05-23",
+     "evidence": "L. 2007: (1)(b) amended, p. 1177, \u00a7 6, effective May 23.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:olls/crs-title-39@crs2026",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/11.31": {
+   "chars": 10777,
+   "citation": "Tex. Tax Code \u00a7 11.31",
+   "corpus_id": "stat:US-TX/tax/11.31",
+   "events": [
+    {
+     "at": "1994-01-01",
+     "evidence": "Acts 1993, 73rd Leg., ch. 285, Sec. 1, eff. Jan. 1, 1994. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2001-09-01",
+     "evidence": "Acts 2001, 77th Leg., ch. 881, Sec. 1, eff. Sept. 1, 2001.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2007-09-01",
+     "evidence": "Acts 2007, 80th Leg., R.S., Ch. 1277 (H.B. 3732), Sec. 4, eff. September 1, 2007.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2009-09-01",
+     "evidence": "Acts 2009, 81st Leg., R.S., Ch. 943 (H.B. 3206), Sec. 1, eff. September 1, 2009.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-06-17",
+     "evidence": "Acts 2011, 82nd Leg., R.S., Ch. 1006 (H.B. 2280), Sec. 1, eff. June 17, 2011.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2013-09-01",
+     "evidence": "Acts 2013, 83rd Leg., R.S., Ch. 964 (H.B. 1897), Sec. 1, eff. September 1, 2013.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/111.001": {
+   "chars": 105,
+   "citation": "Tex. Tax Code \u00a7 111.001",
+   "corpus_id": "stat:US-TX/tax/111.001",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1495, ch. 389, Sec. 1, eff. Jan. 1, 1982.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/111.006": {
+   "chars": 5091,
+   "citation": "Tex. Tax Code \u00a7 111.006",
+   "corpus_id": "stat:US-TX/tax/111.006",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1502, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1995-09-01",
+     "evidence": "Acts 1995, 74th Leg., ch. 175, Sec. 1, eff. Sept. 1, 1995",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1997-09-01",
+     "evidence": "Acts 1997, 75th Leg., ch. 165, Sec. 29.10, eff. Sept. 1, 1997",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1999-09-01",
+     "evidence": "Acts 1999, 76th Leg., ch. 1218, Sec. 2, eff. Sept. 1, 1999.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2009-09-01",
+     "evidence": "Acts 2009, 81st Leg., R.S., Ch. 1227 (S.B. 1495), Sec. 2, eff. September 1, 2009.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-09-01",
+     "evidence": "Acts 2011, 82nd Leg., R.S., Ch. 68 (S.B. 934), Sec. 11, eff. September 1, 2011.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2019-09-01",
+     "evidence": "Acts 2019, 86th Leg., R.S., Ch. 1332 (H.B. 4542), Sec. 2, eff. September 1, 2019.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/111.008": {
+   "chars": 1019,
+   "citation": "Tex. Tax Code \u00a7 111.008",
+   "corpus_id": "stat:US-TX/tax/111.008",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1502, ch. 389, Sec. 1, eff. Jan. 1, 1982.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2021-09-01",
+     "evidence": "Acts 2021, 87th Leg., R.S., Ch. 21 (H.B. 1658), Sec. 1, eff. September 1, 2021.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/111.013": {
+   "chars": 818,
+   "citation": "Tex. Tax Code \u00a7 111.013",
+   "corpus_id": "stat:US-TX/tax/111.013",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1504, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1991-09-01",
+     "evidence": "Acts 1991, 72nd Leg., ch. 705, Sec. 4, eff. Sept. 1, 1991.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/111.016": {
+   "chars": 3444,
+   "citation": "Tex. Tax Code \u00a7 111.016",
+   "corpus_id": "stat:US-TX/tax/111.016",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1504, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1987-07-21",
+     "evidence": "Acts 1987, 70th Leg., 2nd C.S., ch. 1, Sec. 1, eff. July 21, 1987",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1995-09-01",
+     "evidence": "Acts 1995, 74th Leg., ch. 87, Sec. 1, eff. Sept. 1, 1995.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2007-06-15",
+     "evidence": "Acts 2007, 80th Leg., R.S., Ch. 931 (H.B. 3314), Sec. 2, eff. June 15, 2007.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2019-10-01",
+     "evidence": "Acts 2019, 86th Leg., R.S., Ch. 1119 (H.B. 2358), Sec. 1, eff. October 1, 2019.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/111.104": {
+   "chars": 1612,
+   "citation": "Tex. Tax Code \u00a7 111.104",
+   "corpus_id": "stat:US-TX/tax/111.104",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1507, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1989-08-28",
+     "evidence": "Acts 1989, 71st Leg., ch. 154, Sec. 2, eff. Aug. 28, 1989",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1999-10-01",
+     "evidence": "Acts 1999, 76th Leg., ch. 1467, Sec. 2.13, eff. Oct. 1, 1999",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2003-06-20",
+     "evidence": "Acts 2003, 78th Leg., ch. 1310, Sec. 86, eff. June 20, 2003.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.0047": {
+   "chars": 1511,
+   "citation": "Tex. Tax Code \u00a7 151.0047",
+   "corpus_id": "stat:US-TX/tax/151.0047",
+   "events": [
+    {
+     "at": "1987",
+     "evidence": "Acts 1987, 70th Leg., 2nd C.S., ch. 5, art. 1, pt. 4, Sec. 7. Amended by",
+     "kind": "amended",
+     "precision": "year"
+    },
+    {
+     "at": "1991-09-01",
+     "evidence": "Acts 1991, 72nd Leg., ch. 705, Sec. 11, eff. Sept. 1, 1991",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1995-10-01",
+     "evidence": "Acts 1995, 74th Leg., ch. 1000, Sec. 7, eff. Oct. 1, 1995",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1997-09-01",
+     "evidence": "Acts 1997, 75th Leg., ch. 1040, Sec. 12, eff. Sept. 1, 1997.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.005": {
+   "chars": 6615,
+   "citation": "Tex. Tax Code \u00a7 151.005",
+   "corpus_id": "stat:US-TX/tax/151.005",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1545, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1984-10-02",
+     "evidence": "Acts 1984, 68th Leg., 2nd C.S., ch. 31, art. 7, Sec. 6, eff. Oct. 2, 1984",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1987",
+     "evidence": "Acts 1987, 70th Leg., 2nd C.S., ch. 5, art. 1, pt. 4, Sec. 15",
+     "kind": "amended",
+     "precision": "year"
+    },
+    {
+     "at": "1995-09-01",
+     "evidence": "Acts 1995, 74th Leg., ch. 351, Sec. 1, eff. Sept. 1, 1995.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2003-10-01",
+     "evidence": "Acts 2003, 78th Leg., ch. 209, Sec. 17, eff. Oct. 1, 2003.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2007-09-01",
+     "evidence": "Acts 2007, 80th Leg., R.S., Ch. 1266 (H.B. 3319), Sec. 2, eff. September 1, 2007.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-10-01",
+     "evidence": "Acts 2011, 82nd Leg., 1st C.S., Ch. 4 (S.B. 1), Sec. 12.01, eff. October 1, 2011.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2015-06-10",
+     "evidence": "Acts 2015, 84th Leg., R.S., Ch. 426 (S.B. 755), Sec. 1, eff. June 10, 2015.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2019-06-10",
+     "evidence": "Acts 2019, 86th Leg., R.S., Ch. 638 (S.B. 1525), Sec. 3, eff. June 10, 2019.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.011": {
+   "chars": 1936,
+   "citation": "Tex. Tax Code \u00a7 151.011",
+   "corpus_id": "stat:US-TX/tax/151.011",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1547, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1987",
+     "evidence": "Acts 1987, 70th Leg., 2nd C.S., ch. 5, art. 1, pt. 4, Sec. 14",
+     "kind": "amended",
+     "precision": "year"
+    },
+    {
+     "at": "1989-10-01",
+     "evidence": "Acts 1989, 71st Leg., ch. 323, Sec. 1, eff. Oct. 1, 1989",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2003-10-01",
+     "evidence": "Acts 2003, 78th Leg., ch. 1310, Sec. 97, eff. Oct. 1, 2003.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.025": {
+   "chars": 2155,
+   "citation": "Tex. Tax Code \u00a7 151.025",
+   "corpus_id": "stat:US-TX/tax/151.025",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1548, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1985-10-01",
+     "evidence": "Acts 1985, 69th Leg., ch. 206, Sec. 5, eff. Oct. 1, 1985",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2001-09-01",
+     "evidence": "Acts 2001, 77th Leg., ch. 442, Sec. 10, eff. Sept. 1, 2001",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2003-07-01",
+     "evidence": "Acts 2003, 78th Leg., ch. 1310, Sec. 99, 121(26), eff. July 1, 2003",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2003-10-01",
+     "evidence": "Acts 2003, 78th Leg., ch. 209, Sec. 86(a), (b), eff. Oct. 1, 2003.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-09-01",
+     "evidence": "Acts 2011, 82nd Leg., R.S., Ch. 68 (S.B. 934), Sec. 14, eff. September 1, 2011.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-10-01",
+     "evidence": "Acts 2011, 82nd Leg., 1st C.S., Ch. 4 (S.B. 1), Sec. 4.05, eff. October 1, 2011.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.051": {
+   "chars": 151,
+   "citation": "Tex. Tax Code \u00a7 151.051",
+   "corpus_id": "stat:US-TX/tax/151.051",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1550, ch. 389, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1984-10-02",
+     "evidence": "Acts 1984, 68th Leg., 2nd C.S., ch. 31, art. 13, Sec. 1, eff. Oct. 2, 1984",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1987",
+     "evidence": "Acts 1987, 70th Leg., 2nd C.S., ch. 5, art. 1, pt. 1, Sec. 1",
+     "kind": "amended",
+     "precision": "year"
+    },
+    {
+     "at": "1987-01-01",
+     "evidence": "Acts 1986, 69th Leg., 3rd C.S., ch. 10, art. 1, Sec. 1, eff. Jan. 1, 1987",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1990-07-01",
+     "evidence": "Acts 1990, 71st Leg., 6th C.S., ch. 5, Sec. 1.01, eff. July 1, 1990.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.052": {
+   "chars": 2610,
+   "citation": "Tex. Tax Code \u00a7 151.052",
+   "corpus_id": "stat:US-TX/tax/151.052",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1550, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2001-09-01",
+     "evidence": "Acts 2001, 77th Leg., ch. 397, Sec. 1, eff. Sept. 1, 2001.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.054": {
+   "chars": 2222,
+   "citation": "Tex. Tax Code \u00a7 151.054",
+   "corpus_id": "stat:US-TX/tax/151.054",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1550, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1984-10-02",
+     "evidence": "Acts 1984, 68th Leg., 2nd C.S., ch. 31, art. 15, Sec. 2, eff. Oct. 2, 1984",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1985-10-01",
+     "evidence": "Acts 1985, 69th Leg., ch. 206, Sec. 6, eff. Oct. 1, 1985",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1987",
+     "evidence": "Acts 1987, 70th Leg., 2nd C.S., ch. 5, art. 1, pt. 4, Sec. 16.",
+     "kind": "amended",
+     "precision": "year"
+    },
+    {
+     "at": "2021-06-07",
+     "evidence": "Acts 2021, 87th Leg., R.S., Ch. 364 (S.B. 296), Sec. 1, eff. June 7, 2021.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2021-09-01",
+     "evidence": "Acts 2019, 86th Leg., R.S., Ch. 1359 (H.B. 1545), Sec. 397, eff. September 1, 2021.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.101": {
+   "chars": 304,
+   "citation": "Tex. Tax Code \u00a7 151.101",
+   "corpus_id": "stat:US-TX/tax/151.101",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1552, ch. 389, Sec. 1, eff. Jan. 1, 1982.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.105": {
+   "chars": 392,
+   "citation": "Tex. Tax Code \u00a7 151.105",
+   "corpus_id": "stat:US-TX/tax/151.105",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1552, ch. 389, Sec. 1, eff. Jan. 1, 1982.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.154": {
+   "chars": 2016,
+   "citation": "Tex. Tax Code \u00a7 151.154",
+   "corpus_id": "stat:US-TX/tax/151.154",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1554, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1995-10-01",
+     "evidence": "Acts 1995, 74th Leg., ch. 1000, Sec. 8, eff. Oct. 1, 1995",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1997-09-01",
+     "evidence": "Acts 1997, 75th Leg., ch. 1040, Sec. 19, eff. Sept. 1, 1997.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.157": {
+   "chars": 6240,
+   "citation": "Tex. Tax Code \u00a7 151.157",
+   "corpus_id": "stat:US-TX/tax/151.157",
+   "events": [
+    {
+     "at": "1993-06-19",
+     "evidence": "Acts 1993, 73rd Leg., ch. 955, Sec. 1, eff. June 19, 1993. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1995-09-01",
+     "evidence": "Acts 1995, 74th Leg., ch. 76, Sec. 5.95(49), eff. Sept. 1, 1995",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1995-10-01",
+     "evidence": "Acts 1995, 74th Leg., ch. 1000, Sec. 10, eff. Oct. 1, 1995",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2004-01-01",
+     "evidence": "Acts 2003, 78th Leg., ch. 1001, Sec. 1, eff. Jan. 1, 2004.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-09-01",
+     "evidence": "Acts 2011, 82nd Leg., R.S., Ch. 904 (S.B. 776), Sec. 1, eff. September 1, 2011.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.1575": {
+   "chars": 5800,
+   "citation": "Tex. Tax Code \u00a7 151.1575",
+   "corpus_id": "stat:US-TX/tax/151.1575",
+   "events": [
+    {
+     "at": "2004-01-01",
+     "evidence": "Acts 2003, 78th Leg., ch. 1001, Sec. 2, eff. Jan. 1, 2004.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-09-01",
+     "evidence": "Acts 2011, 82nd Leg., R.S., Ch. 904 (S.B. 776), Sec. 2, eff. September 1, 2011.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.307": {
+   "chars": 2975,
+   "citation": "Tex. Tax Code \u00a7 151.307",
+   "corpus_id": "stat:US-TX/tax/151.307",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1560, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1985-08-26",
+     "evidence": "Acts 1985, 69th Leg., ch. 235, Sec. 1, eff. Aug. 26, 1985",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1989-06-14",
+     "evidence": "Acts 1989, 71st Leg., ch. 903, Sec. 1, eff. June 14, 1989",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1993-06-19",
+     "evidence": "Acts 1993, 73rd Leg., ch. 955, Sec. 2, eff. June 19, 1993",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1999-09-01",
+     "evidence": "Acts 1999, 76th Leg., ch. 941, Sec. 1, eff. Sept. 1, 1999",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2004-01-01",
+     "evidence": "Acts 2003, 78th Leg., ch. 1001, Sec. 4, eff. Jan. 1, 2004.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.317": {
+   "chars": 3751,
+   "citation": "Tex. Tax Code \u00a7 151.317",
+   "corpus_id": "stat:US-TX/tax/151.317",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1563, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1987",
+     "evidence": "Acts 1987, 70th Leg., 2nd C.S., ch. 5, art. 1, pt. 4, Sec. 25",
+     "kind": "amended",
+     "precision": "year"
+    },
+    {
+     "at": "1987-10-01",
+     "evidence": "Acts 1987, 70th Leg., ch. 411, Sec. 1, eff. Oct. 1, 1987",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1995-10-01",
+     "evidence": "Acts 1995, 74th Leg., ch. 1000, Sec. 16, eff. Oct. 1, 1995",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1997-09-01",
+     "evidence": "Acts 1997, 75th Leg., ch. 1040, Sec. 21, eff. Sept. 1, 1997",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1999-10-01",
+     "evidence": "Acts 1999, 76th Leg., ch. 1467, Sec. 2.18, eff. Oct. 1, 1999",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2001-10-01",
+     "evidence": "Acts 1999, 76th Leg., ch. 631, Sec. 15, eff. Oct. 1, 2001",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2003-10-01",
+     "evidence": "Acts 2003, 78th Leg., ch. 1310, Sec. 104, 105, eff. Oct. 1, 2003.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-09-01",
+     "evidence": "Acts 2011, 82nd Leg., R.S., Ch. 225 (H.B. 268), Sec. 6, eff. September 1, 2011.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2013-09-01",
+     "evidence": "Acts 2013, 83rd Leg., R.S., Ch. 1274 (H.B. 1223), Sec. 2, eff. September 1, 2013.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2015-06-10",
+     "evidence": "Acts 2015, 84th Leg., R.S., Ch. 412 (H.B. 2712), Sec. 2, eff. June 10, 2015.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.318": {
+   "chars": 13480,
+   "citation": "Tex. Tax Code \u00a7 151.318",
+   "corpus_id": "stat:US-TX/tax/151.318",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1564, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1984-10-02",
+     "evidence": "Acts 1984, 68th Leg., 2nd C.S., ch. 31, art. 7, Sec. 13, 19, eff. Oct. 2, 1984",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1987",
+     "evidence": "Acts 1987, 70th Leg., 2nd C.S., ch. 5, art. 1, pt. 4, Sec. 26",
+     "kind": "amended",
+     "precision": "year"
+    },
+    {
+     "at": "1989-08-28",
+     "evidence": "Acts 1989, 71st Leg., ch. 154, Sec. 1, eff. Aug. 28, 1989",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1991",
+     "evidence": "Acts 1991, 72nd Leg., 1st C.S., ch. 5, Sec. 14.081(a)",
+     "kind": "amended",
+     "precision": "year"
+    },
+    {
+     "at": "1991-09-01",
+     "evidence": "Acts 1991, 72nd Leg., ch. 705, Sec. 15, eff. Sept. 1, 1991",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1993-10-01",
+     "evidence": "Acts 1993, 73rd Leg., ch. 404, Sec. 1, eff. Oct. 1, 1993",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1995-10-01",
+     "evidence": "Acts 1995, 74th Leg., ch. 1000, Sec. 17, eff. Oct. 1, 1995",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1997-07-01",
+     "evidence": "Acts 1997, 75th Leg., ch. 1010, Sec. 4.40, eff. July 1, 1997",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1997-10-01",
+     "evidence": "Acts 1997, 75th Leg., ch. 1040, Sec. 22, eff. Oct. 1, 1997",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1999-06-19",
+     "evidence": "Acts 1999, 76th Leg., ch. 1467, Sec. 4.01, eff. June 19, 1999",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1999-09-01",
+     "evidence": "Acts 1999, 76th Leg., ch. 62, Sec. 19.01(91), eff. Sept. 1, 1999",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1999-10-01",
+     "evidence": "Acts 1999, 76th Leg., ch. 1467, Sec. 2.19, eff. Oct. 1, 1999",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2001-09-01",
+     "evidence": "Acts 2001, 77th Leg., ch. 1420, Sec. 21.001(100), eff. Sept. 1, 2001",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2001-10-01",
+     "evidence": "Acts 2001, 77th Leg., ch. 1263, Sec. 22, eff. Oct. 1, 2001",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2003-06-20",
+     "evidence": "Acts 2003, 78th Leg., ch. 1310, Sec. 106, eff. June 20, 2003.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2007-07-01",
+     "evidence": "Acts 2007, 80th Leg., R.S., Ch. 1266 (H.B. 3319), Sec. 6(a), eff. July 1, 2007.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.328": {
+   "chars": 4328,
+   "citation": "Tex. Tax Code \u00a7 151.328",
+   "corpus_id": "stat:US-TX/tax/151.328",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1567, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1984-10-02",
+     "evidence": "Acts 1984, 68th Leg., 2nd C.S., ch. 31, art. 14, Sec. 1, eff. Oct. 2, 1984",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1989-09-01",
+     "evidence": "Acts 1989, 71st Leg., ch. 231, Sec. 6, eff. Sept. 1, 1989",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1993-10-01",
+     "evidence": "Acts 1993, 73rd Leg., ch. 587, Sec. 15, eff. Oct. 1, 1993",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1995-07-01",
+     "evidence": "Acts 1995, 74th Leg., ch. 147, Sec. 1, eff. July 1, 1995.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2007-09-01",
+     "evidence": "Acts 2007, 80th Leg., R.S., Ch. 1266 (H.B. 3319), Sec. 9, eff. September 1, 2007.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2009-09-01",
+     "evidence": "Acts 2009, 81st Leg., R.S., Ch. 1373 (S.B. 958), Sec. 2, eff. September 1, 2009.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2019-09-01",
+     "evidence": "Acts 2019, 86th Leg., R.S., Ch. 983 (S.B. 1214), Sec. 1, eff. September 1, 2019.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.330": {
+   "chars": 2746,
+   "citation": "Tex. Tax Code \u00a7 151.330",
+   "corpus_id": "stat:US-TX/tax/151.330",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1568, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1985-08-26",
+     "evidence": "Acts 1985, 69th Leg., ch. 235, Sec. 2, 3, eff. Aug. 26, 1985",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1985-10-01",
+     "evidence": "Acts 1985, 69th Leg., ch. 74, Sec. 1, eff. Oct. 1, 1985",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1987",
+     "evidence": "Acts 1987, 70th Leg., 2nd C.S., ch. 5, art. 1, pt. 4, Sec. 28",
+     "kind": "amended",
+     "precision": "year"
+    },
+    {
+     "at": "1993-10-01",
+     "evidence": "Acts 1993, 73rd Leg., ch. 587, Sec. 16, eff. Oct. 1, 1993",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1997-10-01",
+     "evidence": "Acts 1997, 75th Leg., ch. 1040, Sec. 24, eff. Oct. 1, 1997.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/151.401": {
+   "chars": 795,
+   "citation": "Tex. Tax Code \u00a7 151.401",
+   "corpus_id": "stat:US-TX/tax/151.401",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1569, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1983-10-01",
+     "evidence": "Acts 1983, 68th Leg., p. 1362, ch. 281, Sec. 1, eff. Oct. 1, 1983",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1994-09-01",
+     "evidence": "Acts 1993, 73rd Leg., ch. 486, Sec. 2.01, eff. Sept. 1, 1994.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-09-28",
+     "evidence": "Acts 2011, 82nd Leg., 1st C.S., Ch. 4 (S.B. 1), Sec. 13.01, eff. September 28, 2011.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2013-06-14",
+     "evidence": "Acts 2013, 83rd Leg., R.S., Ch. 431 (S.B. 559), Sec. 3(1), eff. June 14, 2013.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/171.1012": {
+   "chars": 15006,
+   "citation": "Tex. Tax Code \u00a7 171.1012",
+   "corpus_id": "stat:US-TX/tax/171.1012",
+   "events": [
+    {
+     "at": "2008-01-01",
+     "evidence": "Acts 2006, 79th Leg., 3rd C.S., Ch. 1 (H.B. 3), Sec. 5, eff. January 1, 2008.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2013-09-01",
+     "evidence": "Acts 2013, 83rd Leg., R.S., Ch. 1232 (H.B. 500), Sec. 10(a), eff. September 1, 2013.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2014-01-01",
+     "evidence": "Acts 2013, 83rd Leg., R.S., Ch. 1232 (H.B. 500), Sec. 9, eff. January 1, 2014.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2017-09-01",
+     "evidence": "Acts 2017, 85th Leg., R.S., Ch. 377 (H.B. 4002), Sec. 1, eff. September 1, 2017.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2025-06-20",
+     "evidence": "Acts 2025, 89th Leg., R.S., Ch. 765 (S.B. 263), Sec. 1, eff. June 20, 2025.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/171.251": {
+   "chars": 649,
+   "citation": "Tex. Tax Code \u00a7 171.251",
+   "corpus_id": "stat:US-TX/tax/171.251",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1703, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1984-09-01",
+     "evidence": "Acts 1984, 68th Leg., 2nd C.S., ch. 10, art. 3, Sec. 5, eff. Sept. 1, 1984",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1989-09-01",
+     "evidence": "Acts 1989, 71st Leg., ch. 584, Sec. 110, eff. Sept. 1, 1989",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1992-01-01",
+     "evidence": "Acts 1991, 72nd Leg., 1st C.S., ch. 5, Sec. 8.19, eff. Jan. 1, 1992",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1994-01-01",
+     "evidence": "Acts 1993, 73rd Leg., ch. 546, Sec. 10, eff. Jan. 1, 1994.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2023-09-01",
+     "evidence": "Acts 2023, 88th Leg., R.S., Ch. 1040 (S.B. 61), Sec. 3, eff. September 1, 2023.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/171.2515": {
+   "chars": 453,
+   "citation": "Tex. Tax Code \u00a7 171.2515",
+   "corpus_id": "stat:US-TX/tax/171.2515",
+   "events": [
+    {
+     "at": "2008-01-01",
+     "evidence": "Acts 2006, 79th Leg., 3rd C.S., Ch. 1 (H.B. 3), Sec. 9, eff. January 1, 2008.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/171.252": {
+   "chars": 307,
+   "citation": "Tex. Tax Code \u00a7 171.252",
+   "corpus_id": "stat:US-TX/tax/171.252",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1704, ch. 389, Sec. 1, eff. Jan. 1, 1982.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/171.253": {
+   "chars": 251,
+   "citation": "Tex. Tax Code \u00a7 171.253",
+   "corpus_id": "stat:US-TX/tax/171.253",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1704, ch. 389, Sec. 1, eff. Jan. 1, 1982.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/171.254": {
+   "chars": 177,
+   "citation": "Tex. Tax Code \u00a7 171.254",
+   "corpus_id": "stat:US-TX/tax/171.254",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1704, ch. 389, Sec. 1, eff. Jan. 1, 1982.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/171.255": {
+   "chars": 1372,
+   "citation": "Tex. Tax Code \u00a7 171.255",
+   "corpus_id": "stat:US-TX/tax/171.255",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1704, ch. 389, Sec. 1, eff. Jan. 1, 1982.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/171.309": {
+   "chars": 317,
+   "citation": "Tex. Tax Code \u00a7 171.309",
+   "corpus_id": "stat:US-TX/tax/171.309",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1707, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1984-09-01",
+     "evidence": "Acts 1984, 68th Leg., 2nd C.S., ch. 10, art. 3, Sec. 6, eff. Sept. 1, 1984.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2008-01-01",
+     "evidence": "Acts 2007, 80th Leg., R.S., Ch. 1282 (H.B. 3928), Sec. 32, eff. January 1, 2008.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "stat:US-TX/tax/171.362": {
+   "chars": 1408,
+   "citation": "Tex. Tax Code \u00a7 171.362",
+   "corpus_id": "stat:US-TX/tax/171.362",
+   "events": [
+    {
+     "at": "1982-01-01",
+     "evidence": "Acts 1981, 67th Leg., p. 1710, ch. 389, Sec. 1, eff. Jan. 1, 1982. Amended by",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1984-09-01",
+     "evidence": "Acts 1984, 68th Leg., 2nd C.S., ch. 10, art. 3, Sec. 7, eff. Sept. 1, 1984",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1985-08-26",
+     "evidence": "Acts 1985, 69th Leg., ch. 37, Sec. 8, eff. Aug. 26, 1985",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "1992-01-01",
+     "evidence": "Acts 1991, 72nd Leg., 1st C.S., ch. 5, Sec. 8.22, eff. Jan. 1, 1992.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2008-01-01",
+     "evidence": "Acts 2006, 79th Leg., 3rd C.S., Ch. 1 (H.B. 3), Sec. 13, eff. January 1, 2008.",
+     "kind": "amended",
+     "precision": "day"
+    },
+    {
+     "at": "2011-10-01",
+     "evidence": "Acts 2011, 82nd Leg., 1st C.S., Ch. 4 (S.B. 1), Sec. 14.08, eff. October 1, 2011.",
+     "kind": "amended",
+     "precision": "day"
+    }
+   ],
+   "retrieved": "2026-11-20",
+   "source": "src:tlc/tax-code@2026-09-01",
+   "status": "in_force"
+  },
+  "usc:26/1": {
+   "chars": 34984,
+   "citation": "26 USC 1",
+   "corpus_id": "usc:26/1",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/1001": {
+   "chars": 2296,
+   "citation": "26 USC 1001",
+   "corpus_id": "usc:26/1001",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/1012": {
+   "chars": 3751,
+   "citation": "26 USC 1012",
+   "corpus_id": "usc:26/1012",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/1401": {
+   "chars": 1941,
+   "citation": "26 USC 1401",
+   "corpus_id": "usc:26/1401",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/1402": {
+   "chars": 29231,
+   "citation": "26 USC 1402",
+   "corpus_id": "usc:26/1402",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/162": {
+   "chars": 42883,
+   "citation": "26 USC 162",
+   "corpus_id": "usc:26/162",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/163": {
+   "chars": 52474,
+   "citation": "26 USC 163",
+   "corpus_id": "usc:26/163",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/165": {
+   "chars": 18719,
+   "citation": "26 USC 165",
+   "corpus_id": "usc:26/165",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/170": {
+   "chars": 94298,
+   "citation": "26 USC 170",
+   "corpus_id": "usc:26/170",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/183": {
+   "chars": 3642,
+   "citation": "26 USC 183",
+   "corpus_id": "usc:26/183",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/212": {
+   "chars": 417,
+   "citation": "26 USC 212",
+   "corpus_id": "usc:26/212",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/262": {
+   "chars": 483,
+   "citation": "26 USC 262",
+   "corpus_id": "usc:26/262",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/274": {
+   "chars": 28073,
+   "citation": "26 USC 274",
+   "corpus_id": "usc:26/274",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/280A": {
+   "chars": 13106,
+   "citation": "26 USC 280A",
+   "corpus_id": "usc:26/280A",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/3102": {
+   "chars": 7110,
+   "citation": "26 USC 3102",
+   "corpus_id": "usc:26/3102",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/3121": {
+   "chars": 78927,
+   "citation": "26 USC 3121",
+   "corpus_id": "usc:26/3121",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/3301": {
+   "chars": 358,
+   "citation": "26 USC 3301",
+   "corpus_id": "usc:26/3301",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/3402": {
+   "chars": 37172,
+   "citation": "26 USC 3402",
+   "corpus_id": "usc:26/3402",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/469": {
+   "chars": 24649,
+   "citation": "26 USC 469",
+   "corpus_id": "usc:26/469",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6013": {
+   "chars": 14985,
+   "citation": "26 USC 6013",
+   "corpus_id": "usc:26/6013",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6015": {
+   "chars": 16123,
+   "citation": "26 USC 6015",
+   "corpus_id": "usc:26/6015",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6020": {
+   "chars": 1003,
+   "citation": "26 USC 6020",
+   "corpus_id": "usc:26/6020",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6072": {
+   "chars": 3086,
+   "citation": "26 USC 6072",
+   "corpus_id": "usc:26/6072",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/61": {
+   "chars": 918,
+   "citation": "26 USC 61",
+   "corpus_id": "usc:26/61",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6159": {
+   "chars": 5106,
+   "citation": "26 USC 6159",
+   "corpus_id": "usc:26/6159",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/62": {
+   "chars": 14794,
+   "citation": "26 USC 62",
+   "corpus_id": "usc:26/62",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6211": {
+   "chars": 2483,
+   "citation": "26 USC 6211",
+   "corpus_id": "usc:26/6211",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6212": {
+   "chars": 4380,
+   "citation": "26 USC 6212",
+   "corpus_id": "usc:26/6212",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6213": {
+   "chars": 13825,
+   "citation": "26 USC 6213",
+   "corpus_id": "usc:26/6213",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6214": {
+   "chars": 2499,
+   "citation": "26 USC 6214",
+   "corpus_id": "usc:26/6214",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/63": {
+   "chars": 8127,
+   "citation": "26 USC 63",
+   "corpus_id": "usc:26/63",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6303": {
+   "chars": 1054,
+   "citation": "26 USC 6303",
+   "corpus_id": "usc:26/6303",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6320": {
+   "chars": 2423,
+   "citation": "26 USC 6320",
+   "corpus_id": "usc:26/6320",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6323": {
+   "chars": 23709,
+   "citation": "26 USC 6323",
+   "corpus_id": "usc:26/6323",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6330": {
+   "chars": 9145,
+   "citation": "26 USC 6330",
+   "corpus_id": "usc:26/6330",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6331": {
+   "chars": 11347,
+   "citation": "26 USC 6331",
+   "corpus_id": "usc:26/6331",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6343": {
+   "chars": 7669,
+   "citation": "26 USC 6343",
+   "corpus_id": "usc:26/6343",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6402": {
+   "chars": 18780,
+   "citation": "26 USC 6402",
+   "corpus_id": "usc:26/6402",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6404": {
+   "chars": 7379,
+   "citation": "26 USC 6404",
+   "corpus_id": "usc:26/6404",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6501": {
+   "chars": 22456,
+   "citation": "26 USC 6501",
+   "corpus_id": "usc:26/6501",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6532": {
+   "chars": 2632,
+   "citation": "26 USC 6532",
+   "corpus_id": "usc:26/6532",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6601": {
+   "chars": 10198,
+   "citation": "26 USC 6601",
+   "corpus_id": "usc:26/6601",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6611": {
+   "chars": 7618,
+   "citation": "26 USC 6611",
+   "corpus_id": "usc:26/6611",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6651": {
+   "chars": 7448,
+   "citation": "26 USC 6651",
+   "corpus_id": "usc:26/6651",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6654": {
+   "chars": 13447,
+   "citation": "26 USC 6654",
+   "corpus_id": "usc:26/6654",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6662": {
+   "chars": 15480,
+   "citation": "26 USC 6662",
+   "corpus_id": "usc:26/6662",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6663": {
+   "chars": 834,
+   "citation": "26 USC 6663",
+   "corpus_id": "usc:26/6663",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6664": {
+   "chars": 6018,
+   "citation": "26 USC 6664",
+   "corpus_id": "usc:26/6664",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6672": {
+   "chars": 5735,
+   "citation": "26 USC 6672",
+   "corpus_id": "usc:26/6672",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/6673": {
+   "chars": 2577,
+   "citation": "26 USC 6673",
+   "corpus_id": "usc:26/6673",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/7201": {
+   "chars": 430,
+   "citation": "26 USC 7201",
+   "corpus_id": "usc:26/7201",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/7206": {
+   "chars": 2505,
+   "citation": "26 USC 7206",
+   "corpus_id": "usc:26/7206",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/7422": {
+   "chars": 9307,
+   "citation": "26 USC 7422",
+   "corpus_id": "usc:26/7422",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/7430": {
+   "chars": 13925,
+   "citation": "26 USC 7430",
+   "corpus_id": "usc:26/7430",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/7463": {
+   "chars": 3682,
+   "citation": "26 USC 7463",
+   "corpus_id": "usc:26/7463",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/7491": {
+   "chars": 1868,
+   "citation": "26 USC 7491",
+   "corpus_id": "usc:26/7491",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/7502": {
+   "chars": 5903,
+   "citation": "26 USC 7502",
+   "corpus_id": "usc:26/7502",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/7503": {
+   "chars": 1065,
+   "citation": "26 USC 7503",
+   "corpus_id": "usc:26/7503",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/7602": {
+   "chars": 6439,
+   "citation": "26 USC 7602",
+   "corpus_id": "usc:26/7602",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  },
+  "usc:26/7803": {
+   "chars": 27802,
+   "citation": "26 USC 7803",
+   "corpus_id": "usc:26/7803",
+   "events": [],
+   "retrieved": "2026-11-20",
+   "source": "src:olrc/usc26@119-142",
+   "status": "in_force"
+  }
+ }
+}

@@ -1,0 +1,69 @@
+# sovctx alignment: every label and relationship mapped to published vocabularies and to Lex Core (the shared legal ontology).
+# SKOS match properties are used instead of owl:equivalentClass on purpose: the graph is a working model, not an axiomatised claim of identity.
+# exactMatch = same meaning; closeMatch = usable interchangeably in most queries; broadMatch/narrowMatch = hierarchy only.
+@prefix sc:     <https://example.org/sovctx#> .
+@prefix lex:    <https://w3id.org/lexcore#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix time:   <http://www.w3.org/2006/time#> .
+@prefix geo:    <http://www.opengis.net/ont/geosparql#> .
+@prefix eli:    <http://data.europa.eu/eli/ontology#> .
+@prefix schema: <https://schema.org/> .
+@prefix dcterms:<http://purl.org/dc/terms/> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+<https://example.org/sovctx/alignment> a owl:Ontology ;
+    rdfs:label "sovctx alignment" ;
+    owl:versionInfo "0.3.0" ;
+    rdfs:comment "Mappings are reviewed by hand; confidence is in the skos:note of each mapping." .
+
+# ---- classes: law
+sc:Opinion   a rdfs:Class ; rdfs:label "Opinion" ;   skos:exactMatch lex:Opinion ;   skos:closeMatch schema:LegalDocument ;
+             skos:note "A court decision. Source: Caselaw Access Project, CC0." .
+sc:Statute   a rdfs:Class ; rdfs:label "Statute" ;   skos:exactMatch lex:Statute ;   skos:closeMatch eli:LegalResource ;
+             skos:note "One provision; the canonical key is in sc:canon and matches the public statute corpus id." .
+sc:Authority a rdfs:Class ; rdfs:label "Authority" ; skos:closeMatch lex:LegalAuthority ; skos:closeMatch eli:LegalExpression ;
+             skos:note "A provision as published in the public statute corpus, with source and read date." .
+sc:Event     a rdfs:Class ; rdfs:label "Event" ;     skos:closeMatch lex:TimelineEvent ; skos:closeMatch schema:Event ;
+             skos:note "An amendment taking effect. precision maps to time:unitType; at_start and at_end bound the period." .
+sc:Jurisdiction a rdfs:Class ; rdfs:label "Jurisdiction" ; skos:exactMatch lex:Jurisdiction ; skos:closeMatch schema:AdministrativeArea ; skos:closeMatch geo:Feature ;
+             skos:note "State or county with a Census GEOID (skos:notation) and an anchor point (geo:hasGeometry)." .
+# ---- classes: finance
+sc:Rule        a rdfs:Class ; rdfs:label "Rule" ;        skos:closeMatch lex:Provision ; skos:broadMatch lex:LegalAuthority .
+sc:Computation a rdfs:Class ; rdfs:label "Computation" ; skos:broadMatch prov:Activity .
+sc:Source      a rdfs:Class ; rdfs:label "Source" ;      skos:exactMatch lex:Source ; skos:closeMatch prov:Entity .
+# ---- classes: health (synthetic)
+sc:Guideline      a rdfs:Class ; rdfs:label "Guideline" ;      skos:closeMatch schema:MedicalGuideline .
+sc:Recommendation a rdfs:Class ; rdfs:label "Recommendation" ; skos:broadMatch schema:MedicalGuideline .
+sc:Study          a rdfs:Class ; rdfs:label "Study" ;          skos:closeMatch schema:ScholarlyArticle .
+sc:OrderSet       a rdfs:Class ; rdfs:label "OrderSet" ;       skos:broadMatch schema:MedicalProcedure .
+sc:IcdCode        a rdfs:Class ; rdfs:label "IcdCode" ;        skos:closeMatch schema:MedicalCode ;
+             skos:note "ICD-10-CM category codes; the only non-synthetic health content." .
+# ---- classes: assurance
+sc:Claim a rdfs:Class ; skos:closeMatch prov:Entity .
+sc:Decl  a rdfs:Class ; skos:closeMatch prov:Entity .
+sc:Task  a rdfs:Class ; skos:closeMatch prov:Activity .
+
+# ---- relationships
+sc:RESTS_ON a rdf:Property ; rdfs:subPropertyOf prov:wasDerivedFrom ;
+    skos:note "Dependent to support. Edge properties: prov (where the link came from), stale, stale_reason, review, review_reason." .
+sc:AMENDS         a rdf:Property ; skos:closeMatch eli:changes ; skos:note "Event to Statute." .
+sc:NEXT           a rdf:Property ; skos:closeMatch time:before ; skos:note "Event to the next event on the same provision." .
+sc:OUTDATES       a rdf:Property ; skos:broadMatch prov:wasInvalidatedBy ; skos:note "Event to a decision that rests on the provision and pre-dates the event; lag_days." .
+sc:ALIGNED_TO     a rdf:Property ; skos:closeMatch owl:sameAs ; skos:note "Statute to Authority by canonical key; method and confidence on the edge." .
+sc:SAME_AS        a rdf:Property ; skos:closeMatch owl:sameAs ; skos:note "Variant spellings of one provision." .
+sc:IN_JURISDICTION a rdf:Property ; skos:exactMatch lex:inJurisdiction .
+sc:PART_OF        a rdf:Property ; skos:closeMatch dcterms:isPartOf ; skos:closeMatch geo:sfWithin .
+
+# ---- properties
+sc:at        a rdf:Property ; skos:closeMatch time:inXSDDate ; skos:note "ISO-8601 at any precision (YYYY, YYYY-MM, YYYY-MM-DD)." .
+sc:precision a rdf:Property ; skos:closeMatch time:unitType ; skos:note "day, month or year; maps to time:unitDay, time:unitMonth, time:unitYear." .
+sc:recorded  a rdf:Property ; skos:closeMatch prov:generatedAtTime ; skos:note "Transaction time: when the source was read. at_start/at_end are valid time. The pair is bitemporal." .
+sc:decided   a rdf:Property ; skos:closeMatch lex:eventDate .
+sc:geoid     a rdf:Property ; skos:closeMatch skos:notation ; skos:note "Census GEOID: state 2, county 5 digits." .
+sc:loc       a rdf:Property ; skos:closeMatch geo:hasGeometry ; skos:note "WGS84 point (SRID 4326), the area-weighted centroid of the boundary." .
+sc:canon     a rdf:Property ; skos:closeMatch dcterms:identifier .
+sc:corpus_id a rdf:Property ; skos:closeMatch dcterms:identifier .

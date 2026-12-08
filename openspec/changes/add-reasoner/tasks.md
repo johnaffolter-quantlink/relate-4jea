@@ -1,0 +1,5 @@
+- [x] reason.py (derive, agenda, why, review, audit, ontology), CLI and 6 MCP tools
+- [x] tools/improve.py with ledger and held-out acceptance
+- [x] Why app in the page; Spacetime lenses (law, finance, health)
+- [x] tests/test_reason.py (8)
+- [ ] Collect real verdicts, then run improve.py --apply

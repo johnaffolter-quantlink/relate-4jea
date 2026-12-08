@@ -1,0 +1,5 @@
+topic: "Demo: when a cached state pays for itself against recomputing per query"
+claims:
+  - {id: H-C1, text: "recomputing per query costs a fixed amount for each extra query", status: proved, lean: [CostLemmas.fresh_step]}
+  - {id: H-C2, text: "break-even: caching is cheaper once the saved per-query cost repays the setup cost", status: proved, lean: [CostLemmas.breakeven, CostLemmas.cached_le_fresh_of_small]}
+  - {id: H-E4, text: "edits to the context invalidate the cached state; the re-encode cost under frequent edits", status: open, blocker: "needs an edit-rate model"}

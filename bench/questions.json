@@ -1,0 +1,17 @@
+{"version": 3, "snapshot_date": "2026-11-20",
+ "rules": "Answer with the value only, in the stated type. Definitions: a decision is 'flagged' when a statute it rests on has an amendment that takes effect after the decision date (year-level amendments count when their year is later than the decision year). 'Rests on' = the statute appears in the decision's statute list or in its own amended_after field. Citations are written as in the data, subsection removed, e.g. 'C.R.S. § 39-26-105'.",
+ "questions": [
+  {"id": "Q1", "type": "set", "text": "Which statutes under the bundled tax rules (state sales-tax rates and filing rules) have an amendment effective in the 24 months up to and including the snapshot date? Answer: set of statute citations."},
+  {"id": "Q2", "type": "int", "text": "How many decisions with jurisdiction US-TX are flagged?"},
+  {"id": "Q3", "type": "pair", "text": "As of 2010-01-01, for C.R.S. § 14-10-115: how many decisions resting on it had been decided by then, and how many of those already had an amendment (taking effect after the decision and on or before 2010-01-01)? Answer: [decided_by, outdated]."},
+  {"id": "Q4", "type": "int", "text": "How many county anchors in the geo file lie within 104 km of the anchor of Denver County, Colorado (GEOID 08031), excluding Denver itself? Use great-circle distance between anchors."},
+  {"id": "Q5", "type": "set", "text": "Which synthetic order sets rest, through a recommendation, on a retracted study? Answer: set of order set ids as written in the data."},
+  {"id": "Q6", "type": "text", "text": "Among statutes cited by at least 5 decisions, which has amendments in the largest number of distinct calendar years from 2000 on (day-level or year-level, union)? Answer: the citation."},
+  {"id": "Q7", "type": "pair", "text": "Resolve 'Internal Revenue Code § 3402' to the public statute-corpus id, and give the number of decisions that rest on it. Answer: [corpus_id, decisions]."},
+  {"id": "Q8", "type": "list", "text": "Among decisions with jurisdiction US-CO, which three statutes are the amended-after statute for the most flagged decisions? Answer: list of three citations, most first."},
+  {"id": "Q9", "type": "set", "text": "Which statutes have at least one decision and at least one bundled tax rule resting on them? Answer: set of statute citations."},
+  {"id": "Q10", "type": "pair", "text": "What is the GEOID of Dallas County, Texas, and how many Texas counties does the geo file contain? Answer: [geoid, count]."},
+  {"id": "Q11", "type": "int", "text": "How many synthetic order sets rest on a withdrawn or superseded (non-active) recommendation, or on a recommendation that rests on a retracted study?"},
+  {"id": "Q12", "type": "pair", "text": "How many day-precision amendments (statute corpus history) take effect in the 24 months up to and including the snapshot date, and which statute has the most of them? Answer: [count, citation]."},
+  {"id": "Q13", "type": "int", "text": "Of the decisions that rest on the statutes in Q9, how many are flagged?"}
+ ]}

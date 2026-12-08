@@ -1,0 +1,278 @@
+{
+ "kind": "us_federal_income_tax_withholding",
+ "method": "percentage_method_automated_payroll",
+ "year": 2026,
+ "source": {
+  "publication": "IRS Publication 15-T",
+  "year": 2026,
+  "url": "https://www.irs.gov/pub/irs-pdf/p15t.pdf",
+  "sha256": "31b3e2428628e8d2e40f6266c2c8f1b9b0b6ccd24607895f9b3be3d9d306d3fb",
+  "retrieved_at": "2026-11-20T01:42:11Z",
+  "license": "LicenseRef-PublicDomain",
+  "annual_table_page": 12,
+  "corpus_id": "irs:pub/15-T@2026#p12"
+ },
+ "constants": {
+  "line_1g_married_jointly": 1290000,
+  "line_1g_other": 860000,
+  "allowance_value": 430000
+ },
+ "schedules": {
+  "standard": {
+   "married_jointly": [
+    {
+     "at_least": 0,
+     "tentative": 0,
+     "rate_ppm": 0
+    },
+    {
+     "at_least": 1930000,
+     "tentative": 0,
+     "rate_ppm": 100000
+    },
+    {
+     "at_least": 4410000,
+     "tentative": 248000,
+     "rate_ppm": 120000
+    },
+    {
+     "at_least": 12010000,
+     "tentative": 1160000,
+     "rate_ppm": 220000
+    },
+    {
+     "at_least": 23070000,
+     "tentative": 3593200,
+     "rate_ppm": 240000
+    },
+    {
+     "at_least": 42285000,
+     "tentative": 8204800,
+     "rate_ppm": 320000
+    },
+    {
+     "at_least": 53175000,
+     "tentative": 11689600,
+     "rate_ppm": 350000
+    },
+    {
+     "at_least": 78800000,
+     "tentative": 20658350,
+     "rate_ppm": 370000
+    }
+   ],
+   "single": [
+    {
+     "at_least": 0,
+     "tentative": 0,
+     "rate_ppm": 0
+    },
+    {
+     "at_least": 750000,
+     "tentative": 0,
+     "rate_ppm": 100000
+    },
+    {
+     "at_least": 1990000,
+     "tentative": 124000,
+     "rate_ppm": 120000
+    },
+    {
+     "at_least": 5790000,
+     "tentative": 580000,
+     "rate_ppm": 220000
+    },
+    {
+     "at_least": 11320000,
+     "tentative": 1796600,
+     "rate_ppm": 240000
+    },
+    {
+     "at_least": 20927500,
+     "tentative": 4102400,
+     "rate_ppm": 320000
+    },
+    {
+     "at_least": 26372500,
+     "tentative": 5844800,
+     "rate_ppm": 350000
+    },
+    {
+     "at_least": 64810000,
+     "tentative": 19297925,
+     "rate_ppm": 370000
+    }
+   ],
+   "head_of_household": [
+    {
+     "at_least": 0,
+     "tentative": 0,
+     "rate_ppm": 0
+    },
+    {
+     "at_least": 1555000,
+     "tentative": 0,
+     "rate_ppm": 100000
+    },
+    {
+     "at_least": 3325000,
+     "tentative": 177000,
+     "rate_ppm": 120000
+    },
+    {
+     "at_least": 8300000,
+     "tentative": 774000,
+     "rate_ppm": 220000
+    },
+    {
+     "at_least": 12125000,
+     "tentative": 1615500,
+     "rate_ppm": 240000
+    },
+    {
+     "at_least": 21730000,
+     "tentative": 3920700,
+     "rate_ppm": 320000
+    },
+    {
+     "at_least": 27175000,
+     "tentative": 5663100,
+     "rate_ppm": 350000
+    },
+    {
+     "at_least": 65615000,
+     "tentative": 19117100,
+     "rate_ppm": 370000
+    }
+   ]
+  },
+  "checkbox": {
+   "married_jointly": [
+    {
+     "at_least": 0,
+     "tentative": 0,
+     "rate_ppm": 0
+    },
+    {
+     "at_least": 1610000,
+     "tentative": 0,
+     "rate_ppm": 100000
+    },
+    {
+     "at_least": 2850000,
+     "tentative": 124000,
+     "rate_ppm": 120000
+    },
+    {
+     "at_least": 6650000,
+     "tentative": 580000,
+     "rate_ppm": 220000
+    },
+    {
+     "at_least": 12180000,
+     "tentative": 1796600,
+     "rate_ppm": 240000
+    },
+    {
+     "at_least": 21787500,
+     "tentative": 4102400,
+     "rate_ppm": 320000
+    },
+    {
+     "at_least": 27232500,
+     "tentative": 5844800,
+     "rate_ppm": 350000
+    },
+    {
+     "at_least": 40045000,
+     "tentative": 10329175,
+     "rate_ppm": 370000
+    }
+   ],
+   "single": [
+    {
+     "at_least": 0,
+     "tentative": 0,
+     "rate_ppm": 0
+    },
+    {
+     "at_least": 805000,
+     "tentative": 0,
+     "rate_ppm": 100000
+    },
+    {
+     "at_least": 1425000,
+     "tentative": 62000,
+     "rate_ppm": 120000
+    },
+    {
+     "at_least": 3325000,
+     "tentative": 290000,
+     "rate_ppm": 220000
+    },
+    {
+     "at_least": 6090000,
+     "tentative": 898300,
+     "rate_ppm": 240000
+    },
+    {
+     "at_least": 10893800,
+     "tentative": 2051200,
+     "rate_ppm": 320000
+    },
+    {
+     "at_least": 13616300,
+     "tentative": 2922400,
+     "rate_ppm": 350000
+    },
+    {
+     "at_least": 32835000,
+     "tentative": 9648963,
+     "rate_ppm": 370000
+    }
+   ],
+   "head_of_household": [
+    {
+     "at_least": 0,
+     "tentative": 0,
+     "rate_ppm": 0
+    },
+    {
+     "at_least": 1207500,
+     "tentative": 0,
+     "rate_ppm": 100000
+    },
+    {
+     "at_least": 2092500,
+     "tentative": 88500,
+     "rate_ppm": 120000
+    },
+    {
+     "at_least": 4580000,
+     "tentative": 387000,
+     "rate_ppm": 220000
+    },
+    {
+     "at_least": 6492500,
+     "tentative": 807750,
+     "rate_ppm": 240000
+    },
+    {
+     "at_least": 11295000,
+     "tentative": 1960350,
+     "rate_ppm": 320000
+    },
+    {
+     "at_least": 14017500,
+     "tentative": 2831550,
+     "rate_ppm": 350000
+    },
+    {
+     "at_least": 33237500,
+     "tentative": 9558550,
+     "rate_ppm": 370000
+    }
+   ]
+  }
+ }
+}

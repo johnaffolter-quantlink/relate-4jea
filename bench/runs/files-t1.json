@@ -1,0 +1,50 @@
+{
+ "answers": {
+  "Q1": [
+   "C.R.S. § 39-26-105"
+  ],
+  "Q2": 129,
+  "Q3": [
+   7,
+   6
+  ],
+  "Q4": 12,
+  "Q5": [
+   "SYNTH-OS-01",
+   "SYNTH-OS-02",
+   "SYNTH-OS-04",
+   "SYNTH-OS-06",
+   "SYNTH-OS-07",
+   "SYNTH-OS-12",
+   "SYNTH-OS-13",
+   "SYNTH-OS-14"
+  ],
+  "Q6": "C.R.S. § 14-10-115",
+  "Q7": [
+   "usc:26/3402",
+   2
+  ],
+  "Q8": [
+   "C.R.S. § 5-12-102",
+   "C.R.S. § 14-10-115",
+   "C.R.S. § 38-33.3-302"
+  ],
+  "Q9": [
+   "C.R.S. § 39-26-105",
+   "Tex. Tax Code § 151.051"
+  ],
+  "Q10": [
+   "48113",
+   254
+  ],
+  "Q11": 10,
+  "Q12": [
+   8,
+   "C.R.S. § 39-29-109"
+  ],
+  "Q13": 11
+ },
+ "calls": 8,
+ "minutes": 6,
+ "notes": "Flagged = authority events (day>decided date, year>decided year) union amended_after years. Q8 third place is a tie-ish (4 vs 3 next). Q1 uses day-precision events only (no year-level in window). Q9 bundled rules = 4 state sales-tax cites; federal withholding file has no statute cite so excluded. Q4 used haversine R=6371.0088 on county lat/lon anchors."
+}

@@ -1,0 +1,8 @@
+- [x] 1 tools/make_authority.py: canonical keys, corpus alignment, amendment events with evidence text
+- [x] 2 tools/make_geo.py: state and county GEOIDs, centroids, projected positions
+- [ ] 3 domains.py: Event, Authority, Jurisdiction, GeoUnit nodes; AMENDS, NEXT, OUTDATES, ALIGNED_TO, IN_JURISDICTION, PART_OF edges
+- [ ] 4 load: typed date and point properties (post-load SET)
+- [ ] 5 queries: qpp, timeline, as-of, nearby, resolve, align-report; CLI and MCP tools
+- [ ] 6 ontology/alignment.ttl and sovctx.jsonld terms; validated by tests
+- [ ] 7 WASM app explorer: Timeline, Map, Alignment, Paths, Query lab, entity detail
+- [ ] 8 tests, README, USE-CASES, DEVPOST, demo

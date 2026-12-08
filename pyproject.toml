@@ -1,0 +1,34 @@
+[project]
+name = "sovctx"
+version = "0.1.0"
+description = "Provenance and staleness graph for spec-driven projects, on embedded Relate"
+requires-python = ">=3.10"
+dependencies = ["relate-db>=1.6", "pyyaml>=6"]
+[project.scripts]
+sovctx = "sovctx.cli:main"
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+semantic = ["fastembed"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["store", "data", "explorer"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501", "E701", "E702", "E741", "B905", "B007"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402"]
+"tools/*" = ["E402"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+markers = ["slow: needs a full rebuild or model run (deselect with -m 'not slow')"]

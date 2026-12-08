@@ -1,0 +1,405 @@
+"""Minimal MCP server (stdio, newline-delimited JSON-RPC 2.0, protocol 2024-11-05) exposing sovctx queries to coding agents.
+
+Run: python3 -m sovctx.mcp_server [--db store/sovctx.rl]. Each tool call opens and closes the store, so
+several agents can share one file. Register in a client with the snippet in mcp.json.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+from . import coord
+from . import decide as dc_
+from . import queries as q
+from . import reason as rs_
+from . import render as rd_
+from . import sim as sim_
+from .db import open_store
+
+DEFAULT_DB = Path(__file__).resolve().parents[2] / "store" / "sovctx.rl"
+S = {"type": "string"}
+TOOLS = {
+    "sovctx_summary": ("Counts of nodes and relationships by label/type.", {}, []),
+    "sovctx_impact": ("What depends on a Lean decl (decl:...): dependents and claims at risk.", {"id": S}, ["id"]),
+    "sovctx_proof": ("Proof trace for a claim (claim:...): decls, support, axioms.", {"id": S}, ["id"]),
+    "sovctx_stale": ("Dangling claims, unproved claims, open tasks, unreached theorems, odd axioms.", {}, []),
+    "sovctx_explain": (
+        "Shortest path from a claim's proving decls to each axiom (native shortestPath).",
+        {"id": S},
+        ["id"],
+    ),
+    "sovctx_blast": ("Rank decls by transitive dependents and claims reached.", {}, []),
+    "sovctx_domains": ("Node counts by domain (law, finance, health, assurance) and label.", {}, []),
+    "sovctx_at_risk": (
+        "Nodes whose support went stale (RESTS_ON stale=true) and everything resting on them. domain: law|finance|health|assurance.",
+        {"domain": S},
+        [],
+    ),
+    "sovctx_dependents": (
+        "Everything, in any domain, that rests on a node id (statute:..., study:..., decl:...).",
+        {"id": S},
+        ["id"],
+    ),
+    "sovctx_rests_on": ("What a node rests on, transitively.", {"id": S}, ["id"]),
+    "sovctx_rights": ("Datasets and whether they may leave the machine.", {}, []),
+    "sovctx_neighbors": ("1-hop neighbours of any node id.", {"id": S}, ["id"]),
+    "sovctx_search": (
+        "Vector search over node text. kind: claim|requirement|task|change|decl.",
+        {"text": S, "kind": S},
+        ["text"],
+    ),
+    "sovctx_hybrid": (
+        "Vector search for claims, then proof/support counts via graph traversal.",
+        {"text": S},
+        ["text"],
+    ),
+    "sovctx_remember": ("Write an agent note onto a node.", {"id": S, "text": S, "author": S}, ["id", "text"]),
+    "sovctx_recall": ("Read notes attached to a node.", {"id": S}, ["id"]),
+    "sovctx_qpp": (
+        "Everything that rests on a node within N hops, by one quantified path pattern (domain, kind, min/max hops).",
+        {"id": S, "hops": {"type": "integer"}},
+        ["id"],
+    ),
+    "sovctx_stale_chains": (
+        "Nodes that reach a stale link through fresh RESTS_ON steps (quantified path pattern with inline predicate). domain optional.",
+        {"domain": S},
+        [],
+    ),
+    "sovctx_timeline": (
+        "Amendment events on a provision in time order with decisions outdated; accepts a statute id or a citation in any spelling.",
+        {"id": S},
+        ["id"],
+    ),
+    "sovctx_as_of": (
+        "State of reliance on a statute as of an ISO date: decisions in scope, outdated by then, amendments still pending.",
+        {"id": S, "date": S},
+        ["id", "date"],
+    ),
+    "sovctx_nearby": (
+        "Counties or states whose anchor point is within km of lat/lon (Relate point.distance).",
+        {"lat": {"type": "number"}, "lon": {"type": "number"}, "km": {"type": "number"}, "level": S},
+        ["lat", "lon"],
+    ),
+    "sovctx_geoid": (
+        "Parse a Census GEOID (state 2, county 5, tract 11 digits...) and walk its ancestors and children.",
+        {"value": S},
+        ["value"],
+    ),
+    "sovctx_resolve": (
+        "Resolve a citation in any spelling to the statute node, its authority id, aliases and event count.",
+        {"text": S},
+        ["text"],
+    ),
+    "sovctx_align_report": ("How many statutes are aligned to a public authority id, by jurisdiction.", {}, []),
+    "sovctx_events": (
+        "Amendments effective between two ISO dates, with decisions outdated.",
+        {"start": S, "end": S},
+        ["start", "end"],
+    ),
+    "sovctx_jurisdictions": ("Per state: decisions, flagged decisions, statutes.", {}, []),
+    "sovctx_why": (
+        "Proof that a node lost footing: rule, premises, strength, evidence basis, prior verdicts, notes and the ontology classes it maps to.",
+        {"id": S},
+        ["id"],
+    ),
+    "sovctx_agenda": (
+        "Review queue ranked by strength; items with a final verdict are skipped. Use before acting on flagged nodes. domain optional.",
+        {"domain": S, "limit": {"type": "integer"}},
+        [],
+    ),
+    "sovctx_review": (
+        "Record a verdict (confirmed|dismissed|needs-info) with a reason on a flagged node. Shared memory: later agendas skip settled items.",
+        {"id": S, "verdict": S, "reason": S, "author": S},
+        ["id", "verdict", "reason"],
+    ),
+    "sovctx_derive": (
+        "Counts of derived conclusions by rule, domain and evidence basis (how much is strongly evidenced).",
+        {"domain": S},
+        [],
+    ),
+    "sovctx_audit": (
+        "Consistency checks between facts (event before decision, missed outdating, untyped dates); each finding names a repair.",
+        {},
+        [],
+    ),
+    "sovctx_schema": (
+        "Start here. Labels and relationship types in this graph with counts; then use sovctx_ontology for class mappings.",
+        {},
+        [],
+    ),
+    "sovctx_forecast": (
+        "Before editing a provision: chance it is amended again within N months (base rate from dated events), how many dependents would flip to stale, and lease collisions if agent is given.",
+        {"id": S, "months": {"type": "integer"}, "agent": S},
+        ["id"],
+    ),
+    "sovctx_ontology": (
+        "Cross-ontology crosswalk: mappings of a sovctx class to Lex Core, ELI, PROV-O, OWL-Time, GeoSPARQL, schema.org, and which classes share a target.",
+        {"term": S},
+        [],
+    ),
+    "sovctx_triage": (
+        "Flags grouped by root cause (the provision or study that changed), ranked by strength x reach, with a concrete next action; shows cross-domain fixes. domain optional.",
+        {"domain": S, "limit": {"type": "integer"}},
+        [],
+    ),
+    "sovctx_brief": (
+        "Markdown reliance brief: top root causes with actions plus the strongest open flags. Hand this to a reviewer.",
+        {"domain": S},
+        [],
+    ),
+    "sovctx_claim": (
+        "Take a work lease on a node (kind review|edit|build) before working on it. Collisions are found through RESTS_ON/USES within 3 hops; blocking ones refuse the lease and name the holder.",
+        {"id": S, "agent": S, "kind": S, "intent": S, "ttl_min": {"type": "integer"}},
+        ["id", "agent"],
+    ),
+    "sovctx_release": ("Release a lease with an outcome note.", {"lease": S, "outcome": S}, ["lease"]),
+    "sovctx_leases": ("Active leases: who is working on what, until when.", {}, []),
+    "sovctx_plan": (
+        "Split open root causes among named agents with no shared flagged node; returns ordered steps per agent. agents is a comma-separated list.",
+        {"agents": S, "domain": S},
+        [],
+    ),
+    "sovctx_conflicts": (
+        "Nodes where different agents recorded opposite verdicts (stay on the agenda as disputed).",
+        {},
+        [],
+    ),
+    "sovctx_render": (
+        "Emit a json-render spec (root, elements with props/children/refs/rels/slots, state) for kind brief|why|plan, using the element catalog; includes validation problems.",
+        {"kind": S, "id": S, "domain": S, "agents": S},
+        ["kind"],
+    ),
+    "sovctx_decide": (
+        "Ask the cheap-model cascade (rules, then a local OpenAI-compatible model, optionally Haiku) to PROPOSE a verdict for a flagged node. Never settles; a person or agent still reviews. stages comma-separated.",
+        {"id": S, "stages": S, "allow_remote": {"type": "boolean"}, "dry_run": {"type": "boolean"}},
+        ["id"],
+    ),
+    "sovctx_sim": (
+        "Self-Improvement Memory: past parameter edits per recurring problem with rationale, predicted vs observed gain and evaluation context. Read before proposing a change to the reasoner.",
+        {"problem": S},
+        [],
+    ),
+    "sovctx_cypher": (
+        "Read-only Cypher (writes rejected). Labels: Project Change Requirement Scenario Task Claim Decl LeanFile Axiom Dataset Note.",
+        {"statement": S},
+        ["statement"],
+    ),
+}
+
+
+CORE = (
+    "sovctx_schema",
+    "sovctx_agenda",
+    "sovctx_why",
+    "sovctx_at_risk",
+    "sovctx_dependents",
+    "sovctx_timeline",
+    "sovctx_as_of",
+    "sovctx_resolve",
+    "sovctx_forecast",
+    "sovctx_review",
+    "sovctx_claim",
+    "sovctx_plan",
+)
+
+WRITES = {"sovctx_review", "sovctx_claim", "sovctx_release", "sovctx_remember", "sovctx_decide", "sovctx_sim"}
+
+
+def call(conn, name, a):
+    f = {
+        "sovctx_summary": lambda: q.summary(conn),
+        "sovctx_domains": lambda: q.domains(conn),
+        "sovctx_at_risk": lambda: q.at_risk(conn, a.get("domain")),
+        "sovctx_dependents": lambda: q.dependents(conn, a["id"]),
+        "sovctx_rests_on": lambda: q.rests_on(conn, a["id"]),
+        "sovctx_blast": lambda: q.blast(conn),
+        "sovctx_explain": lambda: q.explain(conn, a["id"]),
+        "sovctx_stale": lambda: q.stale(conn),
+        "sovctx_rights": lambda: q.rights(conn),
+        "sovctx_impact": lambda: q.impact(conn, a["id"]),
+        "sovctx_proof": lambda: q.proof(conn, a["id"]),
+        "sovctx_neighbors": lambda: q.neighbors(conn, a["id"]),
+        "sovctx_recall": lambda: q.recall(conn, a["id"]),
+        "sovctx_search": lambda: q.search(conn, a["text"], a.get("kind", "claim")),
+        "sovctx_hybrid": lambda: q.hybrid(conn, a["text"]),
+        "sovctx_why": lambda: rs_.explain(conn, a["id"]),
+        "sovctx_agenda": lambda: rs_.agenda(conn, a.get("domain"), int(a.get("limit", 20))),
+        "sovctx_review": lambda: rs_.review(conn, a["id"], a["verdict"], a["reason"], a.get("author", "mcp-agent")),
+        "sovctx_derive": lambda: rs_.summarize(conn, a.get("domain")),
+        "sovctx_audit": lambda: rs_.audit(conn),
+        "sovctx_triage": lambda: rs_.triage(conn, a.get("domain"), int(a.get("limit", 20))),
+        "sovctx_brief": lambda: rs_.brief(conn, a.get("domain")),
+        "sovctx_claim": lambda: coord.claim(
+            conn,
+            a["agent"],
+            a["id"],
+            a.get("kind", "review"),
+            a.get("intent", ""),
+            int(a.get("ttl_min", coord.DEFAULT_TTL_MIN)),
+        ),
+        "sovctx_release": lambda: coord.release(conn, a["lease"], a.get("outcome", "done")),
+        "sovctx_leases": lambda: coord.leases(conn),
+        "sovctx_plan": lambda: coord.plan(
+            conn, str(a.get("agents", "agent-1,agent-2,agent-3")).split(","), a.get("domain")
+        ),
+        "sovctx_conflicts": lambda: coord.conflicts(conn),
+        "sovctx_render": lambda: rd_.render(
+            conn, a["kind"], a.get("id"), a.get("domain"), str(a.get("agents", "agent-1,agent-2")).split(",")
+        ),
+        "sovctx_decide": lambda: dc_.decide(
+            conn,
+            a["id"],
+            tuple(str(a.get("stages", "rules,openai")).split(",")),
+            bool(a.get("allow_remote", False)),
+            not a.get("dry_run", False),
+        ),
+        "sovctx_sim": lambda: sim_.memory(conn, a.get("problem")),
+        "sovctx_forecast": lambda: __import__("sovctx.forecast", fromlist=["x"]).forecast(
+            conn, a["id"], int(a.get("months", 12)), agent=a.get("agent")
+        ),
+        "sovctx_schema": lambda: q.summary(conn),
+        "sovctx_ontology": lambda: rs_.ontology(a.get("term")),
+        "sovctx_remember": lambda: q.remember(conn, a["id"], a["text"], a.get("author", "mcp-agent")),
+        "sovctx_qpp": (
+            "Everything that rests on a node within N hops, by one quantified path pattern (domain, kind, min/max hops).",
+            {"id": S, "hops": {"type": "integer"}},
+            ["id"],
+        ),
+        "sovctx_stale_chains": (
+            "Nodes that reach a stale link through fresh RESTS_ON steps (quantified path pattern with inline predicate). domain optional.",
+            {"domain": S},
+            [],
+        ),
+        "sovctx_timeline": (
+            "Amendment events on a provision in time order with decisions outdated; accepts a statute id or a citation in any spelling.",
+            {"id": S},
+            ["id"],
+        ),
+        "sovctx_as_of": (
+            "State of reliance on a statute as of an ISO date: decisions in scope, outdated by then, amendments still pending.",
+            {"id": S, "date": S},
+            ["id", "date"],
+        ),
+        "sovctx_nearby": (
+            "Counties or states whose anchor point is within km of lat/lon (Relate point.distance).",
+            {"lat": {"type": "number"}, "lon": {"type": "number"}, "km": {"type": "number"}, "level": S},
+            ["lat", "lon"],
+        ),
+        "sovctx_geoid": (
+            "Parse a Census GEOID (state 2, county 5, tract 11 digits...) and walk its ancestors and children.",
+            {"value": S},
+            ["value"],
+        ),
+        "sovctx_resolve": (
+            "Resolve a citation in any spelling to the statute node, its authority id, aliases and event count.",
+            {"text": S},
+            ["text"],
+        ),
+        "sovctx_align_report": ("How many statutes are aligned to a public authority id, by jurisdiction.", {}, []),
+        "sovctx_events": (
+            "Amendments effective between two ISO dates, with decisions outdated.",
+            {"start": S, "end": S},
+            ["start", "end"],
+        ),
+        "sovctx_jurisdictions": ("Per state: decisions, flagged decisions, statutes.", {}, []),
+        "sovctx_cypher": lambda: q.cypher(conn, a["statement"]),
+    }.get(name)
+    if f is None:
+        raise q.QueryError(f"unknown tool {name}", f"one of {sorted(TOOLS)}")
+    return f()
+
+
+def handle(msg, db):
+    m, id_ = msg.get("method"), msg.get("id")
+    if m == "initialize":
+        return {
+            "protocolVersion": "2024-11-05",
+            "capabilities": {"tools": {}},
+            "serverInfo": {"name": "sovctx", "version": "0.2.0"},
+        }
+    if m == "tools/list":
+        return {
+            "tools": [
+                {
+                    "name": n,
+                    "description": d,
+                    "inputSchema": {"type": "object", "properties": p, "required": r},
+                    "annotations": {
+                        "readOnlyHint": n not in WRITES,
+                        "destructiveHint": False,
+                        "idempotentHint": True,
+                        "openWorldHint": n == "sovctx_decide",
+                    },
+                }
+                for n, (d, p, r) in TOOLS.items()
+                if os.environ.get("SOVCTX_TOOLS") == "all" or n in CORE
+            ]
+        }
+    if m == "tools/call":
+        p = msg["params"]
+        try:
+            with open_store(db) as conn:
+                out = call(conn, p["name"], p.get("arguments") or {})
+            return {"content": [{"type": "text", "text": json.dumps(out, default=str)}]}
+        except q.QueryError as e:
+            return {
+                "isError": True,
+                "content": [{"type": "text", "text": json.dumps({"error": str(e), "hint": e.hint})}],
+            }
+        except KeyError as e:
+            return {
+                "isError": True,
+                "content": [
+                    {
+                        "type": "text",
+                        "text": json.dumps(
+                            {"error": f"missing argument {e}", "hint": "see inputSchema.required from tools/list"}
+                        ),
+                    }
+                ],
+            }
+        except Exception as e:  # engine errors become tool errors the agent can read
+            return {
+                "isError": True,
+                "content": [
+                    {"type": "text", "text": json.dumps({"error": str(e), "hint": "check arguments and Cypher syntax"})}
+                ],
+            }
+    if m == "ping":
+        return {}
+    if id_ is None:
+        return None
+    raise ValueError(f"method not found: {m}")
+
+
+def serve(db, inp=sys.stdin, out=sys.stdout):
+    for line in inp:
+        line = line.strip()
+        if not line:
+            continue
+        msg = json.loads(line)
+        try:
+            res = handle(msg, db)
+            if res is not None and msg.get("id") is not None:
+                out.write(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": res}) + "\n")
+                out.flush()
+        except Exception as e:
+            if msg.get("id") is not None:
+                out.write(
+                    json.dumps({"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32601, "message": str(e)}}) + "\n"
+                )
+                out.flush()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--db", default=str(DEFAULT_DB))
+    serve(Path(ap.parse_args().db))
+
+
+if __name__ == "__main__":
+    main()

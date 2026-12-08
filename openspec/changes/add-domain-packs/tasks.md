@@ -1,0 +1,8 @@
+- [ ] 1 law sample from CC0 opinions (tools/make_law_sample.py)
+- [ ] 2 finance pack from public tax rule files
+- [ ] 3 synthetic health pack generator
+- [ ] 4 domains.py + RESTS_ON + domain property
+- [ ] 5 embeddings (bge-small) + backend meta
+- [ ] 6 queries: rests-on, impact across domains
+- [ ] 7 WASM explorer standalone
+- [ ] 8 benchmark with/without graph

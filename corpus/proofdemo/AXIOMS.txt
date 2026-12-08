@@ -1,0 +1,5 @@
+ProofDemo.dense_swap: [propext]
+ProofDemo.dense_comm: [propext]
+ProofDemo.cross_comm: [propext]
+ProofDemo.total_split: []
+ProofDemo.total_comm: [propext]

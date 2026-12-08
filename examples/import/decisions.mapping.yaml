@@ -1,0 +1,11 @@
+# Synthetic example: three invented decisions that cite statutes.
+#   python3 -m sovctx.cli import examples/import/decisions.mapping.yaml            (dry run)
+#   python3 -m sovctx.cli import examples/import/decisions.mapping.yaml --apply    (use a fork or copy)
+source: decisions.csv
+label: Opinion
+id: "opinion:synthetic:{case_id}"
+props: {text: title, decided: decided}
+date_props: [decided_d]
+rests_on: {column: cites, sep: ";", rel: RESTS_ON}
+stale_from: decided_d
+domain: law

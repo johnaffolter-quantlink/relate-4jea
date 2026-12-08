@@ -1,0 +1,10 @@
+dataset_id: example-data-v0.1
+source: "synthetic example record for the rights demo; no real dataset is included"
+owner: "unassigned"
+legal_basis: unknown          # the demo shows the graph refusing a dataset whose legal basis is not verified
+permitted_uses: [internal_tooling_evaluation]
+third_party_personal_data: present
+data_class: business_code
+excluded_fields: []
+evidence: []
+notes: "Synthetic. Exists so `sovctx rights` has one blocked dataset to show."

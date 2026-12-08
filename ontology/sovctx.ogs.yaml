@@ -1,0 +1,260 @@
+schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
+id: sovctx
+version: "1"
+description: >-
+  Context graph of what rests on what. Dependents point to their support with RESTS_ON (stale and review flags on the edge).
+  Law, finance, health and proofs share the structure. RESTS_ON, IN_JURISDICTION and a few other relationship types join several label pairs,
+  so they are not declared here: IN_JURISDICTION, PART_OF, RESTS_ON.
+nodes:
+  Project:
+    label: Project
+    description: Project nodes
+    properties:
+      id: {type: STRING, key: true}
+      domain: {type: STRING}
+      external: {type: BOOLEAN}
+      name: {type: STRING}
+  Claim:
+    label: Claim
+    description: Claim nodes
+    properties:
+      id: {type: STRING, key: true}
+      blocker: {type: STRING}
+      cid: {type: STRING}
+      dangling: {type: BOOLEAN}
+      domain: {type: STRING}
+      project: {type: STRING}
+      status: {type: STRING}
+      text: {type: STRING}
+      topic: {type: STRING}
+  Decl:
+    label: Decl
+    description: Decl nodes
+    properties:
+      id: {type: STRING, key: true}
+      domain: {type: STRING}
+      kind: {type: STRING}
+      name: {type: STRING}
+      project: {type: STRING}
+  LeanFile:
+    label: LeanFile
+    description: LeanFile nodes
+    properties:
+      id: {type: STRING, key: true}
+      domain: {type: STRING}
+      path: {type: STRING}
+      project: {type: STRING}
+  Axiom:
+    label: Axiom
+    description: Axiom nodes
+    properties:
+      id: {type: STRING, key: true}
+      domain: {type: STRING}
+      name: {type: STRING}
+      standard: {type: BOOLEAN}
+  Dataset:
+    label: Dataset
+    description: Dataset nodes
+    properties:
+      id: {type: STRING, key: true}
+      data_class: {type: STRING}
+      domain: {type: STRING}
+      legal_basis: {type: STRING}
+      name: {type: STRING}
+      notes: {type: STRING}
+      permitted_uses: {type: STRING}
+      third_party_personal_data: {type: STRING}
+  Opinion:
+    label: Opinion
+    description: Opinion nodes
+    properties:
+      id: {type: STRING, key: true}
+      category: {type: STRING}
+      court: {type: STRING}
+      decided: {type: STRING}
+      domain: {type: STRING}
+      holding: {type: STRING}
+      jurisdiction: {type: STRING}
+      license: {type: STRING}
+      text: {type: STRING}
+      url: {type: STRING}
+      year: {type: INTEGER}
+  Statute:
+    label: Statute
+    description: Statute nodes
+    properties:
+      id: {type: STRING, key: true}
+      aligned: {type: BOOLEAN}
+      amended_latest: {type: INTEGER}
+      canon: {type: STRING}
+      domain: {type: STRING}
+      jur: {type: STRING}
+      text: {type: STRING}
+  Rule:
+    label: Rule
+    description: Rule nodes
+    properties:
+      id: {type: STRING, key: true}
+      as_of: {type: STRING}
+      domain: {type: STRING}
+      kind: {type: STRING}
+      rate_pct: {type: FLOAT}
+      state: {type: STRING}
+      text: {type: STRING}
+  Computation:
+    label: Computation
+    description: Computation nodes
+    properties:
+      id: {type: STRING, key: true}
+      domain: {type: STRING}
+      state: {type: STRING}
+      text: {type: STRING}
+  Source:
+    label: Source
+    description: Source nodes
+    properties:
+      id: {type: STRING, key: true}
+      domain: {type: STRING}
+      text: {type: STRING}
+      url: {type: STRING}
+  Guideline:
+    label: Guideline
+    description: Guideline nodes
+    properties:
+      id: {type: STRING, key: true}
+      domain: {type: STRING}
+      synthetic: {type: BOOLEAN}
+      text: {type: STRING}
+      version: {type: INTEGER}
+  Recommendation:
+    label: Recommendation
+    description: Recommendation nodes
+    properties:
+      id: {type: STRING, key: true}
+      domain: {type: STRING}
+      status: {type: STRING}
+      strength: {type: STRING}
+      synthetic: {type: BOOLEAN}
+      text: {type: STRING}
+  Study:
+    label: Study
+    description: Study nodes
+    properties:
+      id: {type: STRING, key: true}
+      domain: {type: STRING}
+      retracted: {type: BOOLEAN}
+      synthetic: {type: BOOLEAN}
+      text: {type: STRING}
+      year: {type: INTEGER}
+  OrderSet:
+    label: OrderSet
+    description: OrderSet nodes
+    properties:
+      id: {type: STRING, key: true}
+      domain: {type: STRING}
+      synthetic: {type: BOOLEAN}
+      text: {type: STRING}
+  IcdCode:
+    label: IcdCode
+    description: IcdCode nodes
+    properties:
+      id: {type: STRING, key: true}
+      domain: {type: STRING}
+      synthetic: {type: BOOLEAN}
+      text: {type: STRING}
+  Event:
+    label: Event
+    description: Event nodes
+    properties:
+      id: {type: STRING, key: true}
+      at: {type: STRING}
+      at_end: {type: STRING}
+      at_start: {type: STRING}
+      domain: {type: STRING}
+      evidence: {type: STRING}
+      kind: {type: STRING}
+      precision: {type: STRING}
+      recorded: {type: STRING}
+      source: {type: STRING}
+      statute: {type: STRING}
+      text: {type: STRING}
+  Authority:
+    label: Authority
+    description: Authority nodes
+    properties:
+      id: {type: STRING, key: true}
+      chars: {type: INTEGER}
+      corpus_id: {type: STRING}
+      domain: {type: STRING}
+      retrieved: {type: STRING}
+      source: {type: STRING}
+      status: {type: STRING}
+      text: {type: STRING}
+  Jurisdiction:
+    label: Jurisdiction
+    description: Jurisdiction nodes
+    properties:
+      id: {type: STRING, key: true}
+      domain: {type: STRING}
+      geoid: {type: STRING}
+      lat: {type: FLOAT}
+      level: {type: STRING}
+      lon: {type: FLOAT}
+      name: {type: STRING}
+      px: {type: FLOAT}
+      py: {type: FLOAT}
+      text: {type: STRING}
+      usps: {type: STRING}
+relationships:
+  HAS_CLAIM:
+    type: HAS_CLAIM
+    from: {node: Project}
+    to: {node: Claim}
+  HAS_DATASET:
+    type: HAS_DATASET
+    from: {node: Project}
+    to: {node: Dataset}
+  IMPORTS:
+    type: IMPORTS
+    from: {node: LeanFile}
+    to: {node: LeanFile}
+  DEFINED_IN:
+    type: DEFINED_IN
+    from: {node: Decl}
+    to: {node: LeanFile}
+  USES:
+    type: USES
+    from: {node: Decl}
+    to: {node: Decl}
+  USES_AXIOM:
+    type: USES_AXIOM
+    from: {node: Decl}
+    to: {node: Axiom}
+  PROVEN_BY:
+    type: PROVEN_BY
+    from: {node: Claim}
+    to: {node: Decl}
+  ALIGNED_TO:
+    type: ALIGNED_TO
+    from: {node: Statute}
+    to: {node: Authority}
+  ABOUT:
+    type: ABOUT
+    from: {node: Guideline}
+    to: {node: IcdCode}
+  SUPERSEDES:
+    type: SUPERSEDES
+    from: {node: Recommendation}
+    to: {node: Recommendation}
+  AMENDS:
+    type: AMENDS
+    from: {node: Event}
+    to: {node: Statute}
+  NEXT:
+    type: NEXT
+    from: {node: Event}
+    to: {node: Event}
+  OUTDATES:
+    type: OUTDATES
+    from: {node: Event}
+    to: {node: Opinion}
