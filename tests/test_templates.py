@@ -6,7 +6,7 @@ from pathlib import Path
 
 from sovctx import cookbookapi as api
 
-DOC = json.loads((Path(__file__).resolve().parents[1] / "section-templates.json").read_text())
+DOC = json.loads((Path(__file__).resolve().parents[1] / "ontology" / "section-templates.json").read_text())
 KNOWN = set(api.VERBS) | {
     "nearby",
     "bbox",

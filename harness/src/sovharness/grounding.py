@@ -568,7 +568,7 @@ def badge(g: dict) -> str:
     return (
         f"Trust badge: {g['grade'].upper()} {g['score']:.2f}. {c['grounded']} checked against the graph, {c['contradicted']} contradicted, "
         f"{c['unsupported']} not shown by any result, {c['untyped']} unclear"
-        + (f". As of {g['as_of']['date']}" if g.get("as_of") else "")
+        + (f". Last change on the subject {g['as_of']['date']}; corpus snapshot 2026-11-20" if g.get("as_of") else "")
     )
 
 

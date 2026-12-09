@@ -4,6 +4,13 @@
 
 Hackathon entry for Relate by Neo4j ("Context, connected"). Not an official Neo4j product.
 
+## Quick start (3 steps)
+1. `pip install -e .` (Python 3.10+; installs `relate-db` and the `sovctx` command).
+2. Open `explorer/standalone.html` in a browser (offline, no server, no key), or run `make app`.
+3. `sovctx why opinion:cap:9488519` shows one flag with its rule, path and evidence. `sovctx setup` shows what works with no keys.
+
+![Canvas: cards on a dotted surface, one inspector, a disclaimer on every domain](demo/screens/canvas.png)
+
 - **What:** every assertion is linked to what it rests on (`RESTS_ON`). When the support moves, everything above it is flagged, with the path as proof.
 - **Why a graph:** a vector search finds cases that mention a statute. It cannot tell you a case rests on something amended three links away, or show you why.
 - **Context graph, two clocks:** the state clock says what is true now (`RESTS_ON`, `stale`). The event clock says what happened and who decided: amendment `Event`s, and reviewer `Disposition`s as decision traces (author, reason, evidence).
@@ -42,7 +49,7 @@ pip install -e .                       # relate-db, pyyaml; adds the `sovctx` co
 sovctx why opinion:cap:9488519         # one flag, its rule, path, strength and evidence
 make app                               # page + chat on http://127.0.0.1:8765, no model needed
 ```
-Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly in the tab). Screenshots are in `demo/`.
+Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly in the tab). Screenshots are in `demo/screens/`.
 
 ## What it does
 - **Ask, Review, Explore, Query lab, Chat.** Ask is plain-language questions. Review is what to check first, with the proof. Explore is the spacetime timeline with an as-of slider, a county map, paths and an entity graph. Query lab runs editable Cypher. Chat answers questions in words and shows the Cypher behind every answer.
@@ -61,7 +68,7 @@ One relationship does the work, `(dependent)-[:RESTS_ON]->(support)`, so law, fi
 
 ## How it uses Relate
 - **Single file:** `store/sovctx.rl` (about 30 MB with embeddings). Inspectable, copyable, no server, so data stays on the machine. Cost: one opener at a time; `src/sovctx/db.py` queues and retries.
-- **Graph:** 3,022 nodes, 6,344 edges, 19 labels, 5 domains, `prov` on every edge. 606 dated amendment `Event`s chained by `NEXT`; 51 states and 376 counties with Census GEOIDs; 118 statutes aligned to a public authority id.
+- **Graph:** 3,023 nodes, 6,344 edges, 20 labels, 5 domains, `prov` on every edge. 606 dated amendment `Event`s chained by `NEXT`; 51 states and 376 counties with Census GEOIDs; 118 statutes aligned to a public authority id.
 - **Features used:** Ontology Graph Spec (`ontology/sovctx.ogs.yaml`, needs `RELATE_PREVIEW=ontology`); quantified path patterns with inline `WHERE`; typed `date`/`duration`; `point.distance`; vector and full-text indexes: `sovctx_find` (full-text, then count stale supports, no model needed) and `sovctx_decisions` (vector plus full-text fused by reciprocal rank, joined to later amendments); `shortestPath`; transactions; parameterized Cypher; Relate WASM in the browser; optionally the Relate CLI.
 - **Relate's own MCP server** is optional and needs the CLI (`curl -sSfL https://relatedb.ai/install.sh | bash`). `mcp.json` ships both servers: `sovctx` and `relate serve --mcp stdio --read-only --safe` (tool `read_cypher`, parameter `statement`; checked with CLI 1.6.0).
 - **Bolt, optional:** `make browse` serves the store read-only over Bolt on 127.0.0.1:7687 (no auth, loopback only) for any Bolt driver, for example the Python `neo4j` driver. Hosted Neo4j Browser was refused in our test, so it is not a judge step.
