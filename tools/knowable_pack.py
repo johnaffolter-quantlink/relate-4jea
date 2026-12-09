@@ -1,7 +1,7 @@
 """Build the finance-holders-13f pack from a knowable store (SEC Forms 3/4/5 and 13F, as of the day each was public).
 
-knowable (https://github.com/<owner>/knowable) keeps every fact with the day the SEC made it public (`known_at`). This tool
-reads its single .rl file with relate-db and writes the sovctx pack shape (nodes.jsonl, edges.jsonl, pack.json):
+The source store ("knowable", a Relate graph of the public SEC data sets, built separately) keeps every fact with the day
+the SEC made it public (`known_at`). This tool reads its single .rl file with relate-db and writes the sovctx pack shape (nodes.jsonl, edges.jsonl, pack.json):
 
 - 13F restatements as lost footing. A 13F-HR/A marked RESTATEMENT replaces the manager's original report for that
   quarter. Each position in the original is a Fact that RESTS_ON the original Filing; the restatement is a dated Event
@@ -15,8 +15,8 @@ reads its single .rl file with relate-db and writes the sovctx pack shape (nodes
 Ids are the shared SEC ids (`sec:cik/<cik without zeros>`, `sec:accn/<accession>`), so a manager that also files
 Schedule 13D/13G in finance-affiliates is the same Company node in a union build.
 
-    python3 tools/knowable_pack.py --store /path/to/knowable/data/knowable.rl \
-        --universe /path/to/knowable/data/universe.csv --out packs/finance-holders-13f --quarter 2026-06-30
+    python3 tools/knowable_pack.py --store /path/to/knowable.rl \
+        --universe /path/to/universe.csv --out packs/finance-holders-13f --quarter 2026-06-30
 
 Reads only. Copies the store first, because a Relate file has one opener at a time.
 """
