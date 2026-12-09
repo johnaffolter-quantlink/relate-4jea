@@ -33,5 +33,5 @@
   "Legislators appear only as lead authors in their official role; no personal data beyond name and house.",
   "Final floor vote = last recorded floor vote per house (passage or concurrence)."
  ],
- "query": "MATCH (f:Form)-[:RESTS_ON]->(s:Statute)<-[:AMENDS]-(e:Event)-[:ENACTED_BY]->(b:Bill)-[:AUTHORED_BY]->(l:Legislator) WHERE e.start_d > f.revised RETURN b.measure, b.title, b.chapter, collect(DISTINCT f.form_number) AS forms, collect(DISTINCT l.name) AS authors ORDER BY size(forms) DESC LIMIT 15"
+ "query": "MATCH (f:Form)-[:RESTS_ON]->(s:Statute)<-[:AMENDS]-(e:Event)-[:ENACTED_BY]->(b:Bill)-[:AUTHORED_BY]->(l:Legislator) WHERE toString(e.start_d) > f.revised RETURN b.measure, b.title, b.chapter, collect(DISTINCT f.form_number) AS forms, collect(DISTINCT l.name) AS authors ORDER BY size(forms) DESC LIMIT 15"
 }

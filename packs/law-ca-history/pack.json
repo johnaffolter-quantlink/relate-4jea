@@ -44,7 +44,7 @@
   "Pre-existing id mismatch kept: CCP 1161 change of 2025-02-01 is event ...:2025-02-01 in law-forms-intent and ...:2025-01-01 in law-housing-answers-footing.",
   "No statute text is shipped; texts were used only for the diff."
  ],
- "query": "MATCH (f:Form)-[r:RESTS_ON {stale:true}]->(s:Statute)<-[:AMENDS]-(e:Event) WHERE r.change_class='changed' AND e.start_d > f.revised RETURN f.form_number, f.title, s.citation, collect(e.start_d) AS changes ORDER BY size(changes) DESC LIMIT 20",
+ "query": "MATCH (f:Form)-[r:RESTS_ON {stale:true}]->(s:Statute)<-[:AMENDS]-(e:Event) WHERE r.diff_class='changed' AND toString(e.start_d) > f.revised RETURN f.form_number, f.title, s.citation, collect(e.start_d) AS changes ORDER BY size(changes) DESC LIMIT 20",
  "optional_edges": {
   "edges.optional-housing.jsonl": {
    "load_only_with": "law-housing-answers-footing",

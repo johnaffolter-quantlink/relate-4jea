@@ -41,5 +41,5 @@
   "Task titles are the guide's page titles; topic = first URL segment."
  ],
  "tool": "law/tools/ca_selfhelp.py -> law/tools/ca_wide_pack.py",
- "query": "MATCH (t:Task)-[:USES_FORM]->(f:Form)-[r:RESTS_ON {stale:true}]->(s:Statute)<-[:AMENDS]-(e:Event) WHERE e.start_d > f.revised RETURN t.title, f.form_number, f.revised, s.citation, e.start_d ORDER BY e.start_d DESC LIMIT 15"
+ "query": "MATCH (t:Task)-[:USES_FORM]->(f:Form)-[r:RESTS_ON {stale:true}]->(s:Statute)<-[:AMENDS]-(e:Event) WHERE toString(e.start_d) > f.revised RETURN t.title, f.form_number, f.revised, s.citation, e.start_d ORDER BY e.start_d DESC LIMIT 15"
 }

@@ -26,6 +26,6 @@
   "After load re-run the typed statement that builds j.loc from lat/lon."
  ],
  "tool": "tools/geo_census.py",
- "query": "MATCH (j:Jurisdiction {level:'county'}) WHERE point.distance(j.loc, point({latitude: 40.7128, longitude: -74.0060})) < 50000 RETURN j.text ORDER BY j.text",
+ "query": "MATCH (j:Jurisdiction {level:'county'}) WHERE point.distance(j.loc, point({latitude: 29.7604, longitude: -95.3698})) < 50000 RETURN j.text ORDER BY j.text",
  "status": "READY"
 }

@@ -12,7 +12,7 @@ One idea: `(dependent)-[:RESTS_ON]->(support)` plus dated changes. Everything be
 
 Load order: `meta-model` first, `law-forms-intent` before `law-forms-ca-wide`, `geo-census-counties` before `geo-hazards`, `concepts-regimes` and `cross-domain-links` last. Merge nodes by id and edges by (src, type, dst). Year-precision dates mean "sometime that year".
 
-Known limits: `concepts-regimes` skips 14,727 edges whose events live in packs not shipped. `finance-affiliates` skips 374 edges that point at the left-out Exhibit 21 pack. Four packs (`law-forms-ca-wide`, `law-ca-history`, `law-ca-bills`, `geo-census-counties`) print 0 rows for their demo query in the union build. Not yet diagnosed: do not quote their numbers until it is.
+Known limits: `concepts-regimes` skips 14,727 edges whose events live in packs not shipped. `finance-affiliates` skips 374 edges that point at the left-out Exhibit 21 pack. 20 of 21 packs have a demo query and all return rows in the union build (four were fixed: dates compared as date vs text, a renamed edge property `diff_class`, and a New York query on a TX/CO/CA-only map).
 
 ## Connecting entities
 | Part | Where | What it does |
