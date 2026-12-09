@@ -33,6 +33,20 @@ ORDER = [
     "law-forms-intent",
     "law-forms-gapfill",
     "health-clinvar-nutrigen",
+    # added in the consolidation pass; order matters only where noted in harvest/HANDOFF.md
+    "law-forms-ca-wide",  # after law-forms-intent
+    "law-ca-history",
+    "law-ca-bills",
+    "law-federal-regs",
+    "law-federal-crossstate",
+    "finance-sec-nonreliance-2025",
+    "finance-usaspending-defaults",
+    "finance-affiliates",
+    "health-trials-footing",
+    "geo-census-counties",  # before geo-hazards
+    "geo-hazards",
+    "concepts-regimes",
+    "cross-domain-links",  # last: links nodes from the packs above
 ]
 STALE = {"health-retractions": ("health", "b.retracted = true AND r.cited_before_retraction = true")}
 EXTRA_QUERY = {
@@ -50,8 +64,8 @@ def main():
         t = time.time()
         dom, sw = STALE.get(p, (None, None))
         r = importer.load_pack(conn, ROOT / "packs" / p, True, dom, sw)
-        q = json.loads((ROOT / "packs" / p / "pack.json").read_text()).get("query") or EXTRA_QUERY[p]
-        rows = len(conn.execute(q).fetchall())
+        q = json.loads((ROOT / "packs" / p / "pack.json").read_text()).get("query") or EXTRA_QUERY.get(p)
+        rows = len(conn.execute(q).fetchall()) if q else "-"
         print(
             f"{p}: nodes={r['nodes']} edges={r['edges']} skipped={r['edges_skipped_missing_endpoint']} demo_query_rows={rows} ({time.time() - t:.1f}s)"
         )

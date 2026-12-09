@@ -1,0 +1,41 @@
+{
+ "id": "law-federal-regs",
+ "version": "0.1.0",
+ "built": "2026-12-09",
+ "domain": "law",
+ "criterion": "Relate and connected context (30); usefulness (20); functionality (25)",
+ "claim": "Federal regulations behind everyday legal issues: CFR sections our situation bindings cite, with dated eCFR amendments and Federal Register documents, linked to the issues they govern.",
+ "sources": [
+  {
+   "name": "eCFR versioner API",
+   "url": "https://www.ecfr.gov/api/versioner/v1",
+   "license": "US-gov public domain"
+  },
+  {
+   "name": "Federal Register API",
+   "url": "https://www.federalregister.gov/api/v1",
+   "license": "US-gov public domain"
+  },
+  {
+   "name": "legal-data bindings (project)",
+   "url": "legal-data/links",
+   "license": "project-original"
+  }
+ ],
+ "allowed_licenses": [
+  "US-gov public domain",
+  "project-original"
+ ],
+ "external_ids_prefixes": [
+  "iss:"
+ ],
+ "caveats": [
+  "eCFR history begins 2016-12-30 for most titles: those events are kind=baseline, never flag",
+  "FR document match is part-level on publication date: confidence 0.7, review=true",
+  "an amendment to a section may not touch the part a situation relies on (same over-flag cap as other packs)",
+  "0 of 50 cited sections not found in eCFR versioner: []",
+  "Issue nodes are stubs: join on id with the situations layer"
+ ],
+ "tool": "tools/law_federal_regs.py",
+ "query": "MATCH (i:Issue)-[:GOVERNED_BY]->(r:Regulation)<-[:AMENDS]-(e:Event {kind:'amendment'}) RETURN i.id, r.citation, max(e.start_d) AS last_amended ORDER BY last_amended DESC, i.id LIMIT 10"
+}

@@ -1,0 +1,37 @@
+{
+ "id": "geo-hazards",
+ "version": "0.1.0",
+ "built": "2026-12-09",
+ "domain": "geo",
+ "criterion": "Relate and connected context (30); usefulness (20); creativity (10)",
+ "claim": "5467 US hazard events since 2023-01-01 ({'wildfire': 5296, 'severe-storm': 35, 'flood': 26, 'earthquake': 110}) from NASA EONET and USGS, each linked to the nearest county anchor within 75 km (5147 links). Lets stale-law questions add 'and what happened on the ground near here'.",
+ "sources": [
+  {
+   "name": "NASA EONET v3",
+   "url": "https://eonet.gsfc.nasa.gov/api/v3/events",
+   "license": "NASA EONET (US-gov public domain); per-source terms apply; facts only"
+  },
+  {
+   "name": "USGS Earthquake Catalog (FDSN)",
+   "url": "https://earthquake.usgs.gov/fdsnws/event/1/query",
+   "license": "US-gov public domain"
+  }
+ ],
+ "allowed_licenses": [
+  "NASA EONET (US-gov public domain); per-source terms apply; facts only",
+  "US-gov public domain"
+ ],
+ "external_ids_prefixes": [
+  "geo:"
+ ],
+ "caveats": [
+  "Events are agency/satellite reports, not pixel measurements; wildfire records mostly come from IRWIN incident reports, so they lag and undercount small fires.",
+  "Link is nearest county anchor (centroid), not containment: an event near a border can link to the neighboring county. distance_km is on every edge.",
+  "as_of is the fetch date (or the cache date offline); start_d is the event date.",
+  "Not covered: NASA FIRMS hotspots (needs a free MAP_KEY), Black Marble night lights (Earthdata login), Sentinel/Landsat pixel indicators (earth-search STAC is keyless; Copernicus data is free with attribution). Each is the next layer.",
+  "Company link is indirect: subsidiary domicile is a legal state, not a facility. Exposure queries go company -> DOMICILED_IN state -> counties -> NEAR_JURISDICTION and are labelled state-level."
+ ],
+ "tool": "tools/geo_hazards.py",
+ "query": "MATCH (h:HazardEvent)-[n:NEAR_JURISDICTION]->(j:Jurisdiction) WHERE h.category = 'wildfire' RETURN j.text, count(h) AS fires ORDER BY fires DESC LIMIT 10",
+ "status": "READY"
+}

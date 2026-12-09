@@ -1,0 +1,66 @@
+{
+ "id": "finance-affiliates",
+ "version": "0.1.0",
+ "built": "2026-12-09",
+ "domain": "finance",
+ "status": "candidate",
+ "title": "Who owns whom: GLEIF parents and children, Schedule 13D/13G holders, Exhibit 21 alignment",
+ "claim": "Links public companies to the legal entities they own and to the >5% holders that reported a stake. Reliance and risk signal only.",
+ "sources": [
+  {
+   "name": "GLEIF LEI and Level 2 relationship records",
+   "url": "https://www.gleif.org/en/lei-data/gleif-api",
+   "license": "CC0-1.0 (GLEIF LEI data)"
+  },
+  {
+   "name": "SEC EDGAR full-text search, Schedules 13D/13G",
+   "url": "https://efts.sec.gov/LATEST/search-index",
+   "license": "US public record (EDGAR); facts only"
+  },
+  {
+   "name": "SEC submissions (profiles)",
+   "url": "https://data.sec.gov/submissions/",
+   "license": "US public record (EDGAR); facts only"
+  },
+  {
+   "name": "USAspending recipient profiles",
+   "url": "https://api.usaspending.gov/api/v2/recipient/",
+   "license": "US-gov public domain"
+  }
+ ],
+ "allowed_licenses": [
+  "CC0-1.0 (GLEIF LEI data)",
+  "US public record (EDGAR); facts only",
+  "US-gov public domain"
+ ],
+ "external_ids_prefixes": [
+  "sec:cik/",
+  "ent:"
+ ],
+ "caveats": [
+  "13D/13G filers with no legal-entity marker in their name are dropped (private individuals); counts in stats.",
+  "A 13G names a holder above 5% at filing time; later sales below 5% may end filing, so last_filed is not a current position.",
+  "LEI match needs an exact normalized legal name; one-state-match = 0.9, name-only = 0.7 and review=true; ambiguous = no link.",
+  "SAME_AS edges are proposals (review=true), never node merges.",
+  "GLEIF children cover only entities that hold an LEI and reported a parent; Exhibit 21 stays the fuller list."
+ ],
+ "stats": {
+  "companies": 281,
+  "lei_matched": 115,
+  "lei_review": 12,
+  "lei_ambiguous": 1,
+  "children": 856,
+  "parents": 4,
+  "same_as_ex21": 374,
+  "holders": 1515,
+  "stake_edges": 2888,
+  "dropped_individuals": 1554,
+  "federal_matched": 66,
+  "federal_children": 375
+ },
+ "counts": {
+  "nodes": 3210,
+  "edges": 4639,
+  "edges_to_other_packs": 374
+ }
+}

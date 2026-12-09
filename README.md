@@ -57,6 +57,7 @@ Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly i
 - **Guided graph actions:** paths within 4 hops, blast radius, what it rests on, state as of a date, amendment timeline, forecast, vector search plus graph.
 - **Agents over MCP** (`mcp.json` after `pip install -e .`, or `mcp.example.json` with absolute paths when your client does not start in the repo; 12 core tools; `SOVCTX_TOOLS=all` lists 50). Writes (`review`, `claim`, `remember`) go to a private fork in `store/work/`, never the committed store.
 - **Agent working memory** (`harness/`, additive, not in the default MCP profile): `sovctx_ask` (intent, plan, verified answer), code mode, saved queries, findings and publish under leases. Run `make demo-agents`; details and three measured tables in [`harness/README.md`](harness/README.md).
+- **More data:** `make packs` loads 21 data packs (law, finance, health, geo) into one scratch store in about 30 s: 41,686 nodes, 75,863 edges. Map of every part: [`docs/MAP.md`](docs/MAP.md).
 - **Add your own data:** a CSV and a ten-line mapping import, align citations and flag stale support, dry run first: [`docs/EXTEND.md`](docs/EXTEND.md).
 
 ## Use case

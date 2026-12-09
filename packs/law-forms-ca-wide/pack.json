@@ -1,0 +1,45 @@
+{
+ "id": "law-forms-ca-wide",
+ "version": "0.1.0",
+ "built": "2026-12-09",
+ "domain": "law",
+ "extends": "law-forms-intent",
+ "criterion": "Relate and connected context (30): 5x more California forms on the same RESTS_ON/AMENDS/OUTDATES pattern; usefulness (20): the courts' own self-help task pages (Task -USES_FORM-> Form) give the intent path a person follows",
+ "claim": "442 more Judicial Council forms (law-forms-intent has 82) reached from 472 California Courts self-help guide task pages (1528 USES_FORM edges), RESTS_ON 457 statutes printed on them (1296 edges), with 447 dated changes from CA pubinfo. 198 RESTS_ON edges on 113 forms are stale; 9 pending.",
+ "sources": [
+  {
+   "name": "California Courts Self-Help Guide (sitemap pages)",
+   "url": "https://selfhelp.courts.ca.gov/",
+   "license": "US state-government public record"
+  },
+  {
+   "name": "Judicial Council of California forms",
+   "url": "https://www.courts.ca.gov/documents/",
+   "license": "US state-government public record"
+  },
+  {
+   "name": "California leginfo pubinfo_2025 LAW_SECTION_TBL (history)",
+   "url": "https://downloads.leginfo.legislature.ca.gov/pubinfo_2025.zip",
+   "license": "public-domain edicts"
+  }
+ ],
+ "allowed_licenses": [
+  "US state-government edict/public record (metadata + cite strings only)"
+ ],
+ "external_ids_prefixes": [
+  "jur:",
+  "form:US-CA:",
+  "statute:",
+  "event:"
+ ],
+ "merge": "MERGE on id with law-forms-intent: forms already there (68) are not duplicated; Task USES_FORM edges may point at them.",
+ "caveats": [
+  "Cite and revision parsers are law-forms-intent's (tools/law_forms.py), unchanged.",
+  "CA history gives the latest change per section only (1 Event per statute).",
+  "113 linked PDFs had no text captured and 33 had no form number or were not English: skipped. Dual-numbered forms (e.g. FL-105/GC-120) keep the number they are published under.",
+  "stale = section amended after the form revision date: a re-check queue, same cap as the base pack.",
+  "Task titles are the guide's page titles; topic = first URL segment."
+ ],
+ "tool": "law/tools/ca_selfhelp.py -> law/tools/ca_wide_pack.py",
+ "query": "MATCH (t:Task)-[:USES_FORM]->(f:Form)-[r:RESTS_ON {stale:true}]->(s:Statute)<-[:AMENDS]-(e:Event) WHERE e.start_d > f.revised RETURN t.title, f.form_number, f.revised, s.citation, e.start_d ORDER BY e.start_d DESC LIMIT 15"
+}

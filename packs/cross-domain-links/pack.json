@@ -1,0 +1,30 @@
+{
+ "id": "cross-domain-links",
+ "version": "0.1.0",
+ "built": "2026-12-09",
+ "domain": "all",
+ "criterion": "Relate and connected context (30); functionality (25)",
+ "claim": "Cross-domain links with confidence and provenance: statute->jurisdiction, company->jurisdiction exposure, recipient->entity candidates, key collisions as SAME_AS. Links only, nothing merged.",
+ "sources": [
+  {
+   "name": "sovsync",
+   "url": "harvest/sync",
+   "license": "project-original (derived link)"
+  }
+ ],
+ "allowed_licenses": [
+  "project-original (derived link)"
+ ],
+ "external_ids_prefixes": [
+  "jur:",
+  "sec:",
+  "statute:"
+ ],
+ "caveats": [
+  "exposure links are not dependencies: weak (0.2) and labelled kind=exposure",
+  "recipient->entity links are name candidates (review=true)",
+  "see sync/out/align-stats.json for coverage"
+ ],
+ "tool": "python3 -I -m sovsync align",
+ "query": "MATCH (c:Company)-[x:EXPOSED_TO]->(j:Jurisdiction) RETURN c.name, j.id, x.confidence ORDER BY x.confidence DESC LIMIT 10"
+}

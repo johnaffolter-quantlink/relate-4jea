@@ -1,0 +1,17 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sc: <https://example.org/sovctx#> .
+sc:LinkShape a sh:NodeShape ; sh:targetClass sc:Link ;
+  sh:property [ sh:path sc:kind ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "same_as" "aligned_with" "child_of" "parent_of" "surrogate_for" ) ] ;
+  sh:property [ sh:path sc:layer ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "aligned" "derived" "raw" ) ] ;
+  sh:property [ sh:path sc:from ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path sc:to ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path sc:method ; sh:maxCount 1 ; sh:minLength 1 ] ;
+  sh:property [ sh:path sc:confidence ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:maxInclusive 1 ] ;
+  sh:property [ sh:path sc:review ; sh:maxCount 1 ; sh:in ( "proposed" "confirmed" "rejected" ) ] ;
+  sh:property [ sh:path sc:source_id ; sh:minCount 1 ; sh:minLength 1 ] ;
+  sh:property [ sh:path sc:license ; sh:minCount 1 ; sh:minLength 1 ] ;
+  sh:property [ sh:path sc:available_at ; sh:minCount 1 ; sh:datatype xsd:date ] ;
+  sh:sparql [ sh:message "a same_as or aligned_with link must carry a review status (never merge silently)" ; sh:select """
+    SELECT $this WHERE { $this <https://example.org/sovctx#kind> ?k . FILTER(?k IN ("same_as","aligned_with","surrogate_for"))
+      FILTER NOT EXISTS { $this <https://example.org/sovctx#review> ?r } }""" ] .

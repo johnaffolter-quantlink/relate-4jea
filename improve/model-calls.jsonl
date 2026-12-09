@@ -130,3 +130,7 @@
 {"at": "2026-12-09T06:23:51Z", "stage": "openai", "model": "stub-1b", "chars_in": 446, "chars_out": 89, "ok": true}
 {"at": "2026-12-09T06:23:52Z", "stage": "openai", "model": "stub-1b", "chars_in": 537, "chars_out": 63, "ok": true}
 {"at": "2026-12-09T06:23:52Z", "stage": "openai", "model": "?", "chars_in": 537, "chars_out": 0, "ok": false}
+{"at": "2026-12-09T06:36:28Z", "stage": "rules", "model": "deterministic", "chars_in": 446, "chars_out": 110, "ok": true}
+{"at": "2026-12-09T06:36:28Z", "stage": "openai", "model": "stub-1b", "chars_in": 446, "chars_out": 89, "ok": true}
+{"at": "2026-12-09T06:36:29Z", "stage": "openai", "model": "stub-1b", "chars_in": 537, "chars_out": 63, "ok": true}
+{"at": "2026-12-09T06:36:29Z", "stage": "openai", "model": "?", "chars_in": 537, "chars_out": 0, "ok": false}

@@ -20,11 +20,11 @@ bench:    ## collision benchmark, about 3 min
 	python3 bench/coord_bench.py --seeds 20
 demo:
 	bash demo/run_demo.sh
-packs:   ## all data packs on a fresh scratch build, about 1 min
+packs:   ## all 21 data packs on a fresh scratch build, about 30 s
 	python3 tools/load_all_packs.py --out /tmp/sovctx-union.rl
 app:     ## page + chat API on http://127.0.0.1:8765 (committed store; chat works with no model)
 	python3 -m sovctx.serve --port 8765
-app-union: packs   ## same, over the committed store plus all eight packs
+app-union: packs   ## same, over the committed store plus every pack
 	python3 -m sovctx.serve --port 8765 --db /tmp/sovctx-union.rl
 cylint:   ## EXPLAIN every Cypher statement in the repo (relate-db); fails on errors, deprecations, perf notes
 	python3 tools/cypher_lint.py --strict

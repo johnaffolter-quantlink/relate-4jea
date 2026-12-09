@@ -1,0 +1,37 @@
+{
+ "id": "law-ca-bills",
+ "version": "0.1.0",
+ "built": "2026-12-09",
+ "domain": "law",
+ "extends": [
+  "law-forms-intent",
+  "law-forms-ca-wide",
+  "law-housing-answers-footing",
+  "law-ca-history"
+ ],
+ "criterion": "Relate/connected context (30): every CA code change now leads to the bill that made it, its votes, dates and authors (Form -> Statute <- Event -> Bill -> Legislator); usefulness (20): bill pages get official titles and timelines",
+ "claim": "474 California bills (2011-12 to 2025-26 sessions) behind 905 amendment Events in the law packs, joined on the statute chapter printed in each section's history note and checked against the measure named there (links where the note names another measure are dropped). Each Bill carries its official subject, chapter, status, urgency (63 urgency bills), introduced/approved/chaptered dates and final floor votes; 2844 legislative milestone Events (STEP_OF) and 184 lead authors (AUTHORED_BY, official capacity).",
+ "sources": [
+  {
+   "name": "California Legislature pubinfo session archives: BILL_TBL, BILL_VERSION_TBL, BILL_HISTORY_TBL, BILL_SUMMARY_VOTE_TBL, BILL_VERSION_AUTHORS_TBL (pubinfo_2011..2025.zip)",
+   "url": "https://downloads.leginfo.legislature.ca.gov/",
+   "license": "public-domain legislative records"
+  }
+ ],
+ "allowed_licenses": [
+  "US state-government edict/public record (metadata + cite strings only)"
+ ],
+ "external_ids_prefixes": [
+  "bill:",
+  "event:",
+  "person:"
+ ],
+ "merge": "Load after law-ca-history. ENACTED_BY edges start at amendment Event ids already in the law packs (MERGE on id).",
+ "caveats": [
+  "Changes enacted before 2011 have no Bill node (older pubinfo archives not read yet: 249 chapters from 1931-2010).",
+  "146 links rest on the chapter alone because the history note names no measure.",
+  "Legislators appear only as lead authors in their official role; no personal data beyond name and house.",
+  "Final floor vote = last recorded floor vote per house (passage or concurrence)."
+ ],
+ "query": "MATCH (f:Form)-[:RESTS_ON]->(s:Statute)<-[:AMENDS]-(e:Event)-[:ENACTED_BY]->(b:Bill)-[:AUTHORED_BY]->(l:Legislator) WHERE e.start_d > f.revised RETURN b.measure, b.title, b.chapter, collect(DISTINCT f.form_number) AS forms, collect(DISTINCT l.name) AS authors ORDER BY size(forms) DESC LIMIT 15"
+}

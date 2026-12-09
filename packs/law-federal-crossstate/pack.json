@@ -1,0 +1,65 @@
+{
+ "id": "law-federal-crossstate",
+ "version": "0.1.0",
+ "built": "2026-12-09",
+ "domain": "law",
+ "extends": [
+  "law-forms-intent",
+  "law-forms-gapfill",
+  "law-forms-ca-wide"
+ ],
+ "criterion": "Relate/connected context (30): CA, CO and TX forms now meet on shared federal law (until now the states met only through Jurisdiction); usefulness (20): flags forms that cite repealed or renumbered federal sections",
+ "claim": "45 federal sections (U.S. Code and CFR) printed on 62 court forms (CA 46, CO 50, TX 5 links; 29 CO/TX forms added as minimal Form nodes). 10 sections are cited by forms of more than one state (e.g. 18 U.S.C. \u00a7 922, \u00a7 2265, 25 U.S.C. \u00a7 1901). U.S. Code history from GovInfo USCODE-2024 notes (year precision); CFR history and the Federal Register rules behind it through the OpenAPI-driven importer (law/tools/spec_ingest.py). Risk flags: CA EJ-155 (Rev. Sept 1, 2021) lists 33 U.S.C. \u00a7 775, repealed Dec 23, 2022 (Pub. L. 117-263); CA EJ-155 and six CO JDF forms (507, 510, 1013, 1033, 1043, 1222) and a TX foreclosure form cite pre-2015 SCRA Appendix numbers (50 U.S.C. App. 501/520/523; now \u00a7\u00a7 3901 ff.).",
+ "sources": [
+  {
+   "name": "GovInfo U.S. Code (USCODE-2024) via link service",
+   "url": "https://www.govinfo.gov/link/uscode/",
+   "license": "US federal government work (public domain)"
+  },
+  {
+   "name": "eCFR versioner API",
+   "url": "https://www.ecfr.gov/api/versioner/v1/",
+   "license": "US federal government work (public domain)"
+  },
+  {
+   "name": "Federal Register documents API",
+   "url": "https://www.federalregister.gov/api/v1/",
+   "license": "US federal government work (public domain)"
+  },
+  {
+   "name": "Court form PDFs (CA Judicial Council, CO Judicial Branch, TX courts)",
+   "url": "https://www.courts.ca.gov/forms.htm",
+   "license": "US state-government public record"
+  }
+ ],
+ "allowed_licenses": [
+  "US state-government edict/public record (metadata + cite strings only)",
+  "US federal government work (public domain; metadata + cite strings only)"
+ ],
+ "external_ids_prefixes": [
+  "statute:",
+  "event:",
+  "form:",
+  "frdoc:"
+ ],
+ "merge": "MERGE on id. Form ids reuse the law packs' ids where the PDF is the same file; other CO/TX forms get minimal Form nodes.",
+ "spec": {
+  "openapi": "law/specs/ecfr-fr.subset.openapi.yaml",
+  "mapping": "law/specs/mappings/ecfr-fr.yaml",
+  "runner": "law/tools/spec_ingest.py",
+  "report": {
+   "cfr_section_versions.calls": 7,
+   "cfr_section_versions.nodes": 25,
+   "fr_rules_for_part.calls": 7,
+   "fr_rules_for_part.nodes": 141,
+   "edge_dropped_no_event": 135
+  }
+ },
+ "caveats": [
+  "U.S. Code amendment events are year precision (from 'Amendments <year>' notes); day-precise dates would need Public Law effective dates.",
+  "The 50 U.S.C. App. 520 cite has no current section naming it as its former number in the GovInfo notes read (review=true).",
+  "Cite parsing is regex on form text; 45 U.S.C. \u00a7 23 is likely a misread.",
+  "No statute or form text is shipped."
+ ],
+ "query": "MATCH (s:Statute {jurisdiction:'US'})<-[:RESTS_ON]-(f:Form) WITH s, collect(DISTINCT f.jurisdiction) AS states, collect(f.form_number) AS forms WHERE size(states) > 1 RETURN s.citation, s.heading, states, forms ORDER BY size(forms) DESC"
+}

@@ -1,0 +1,55 @@
+{
+ "id": "law-ca-history",
+ "version": "0.1.0",
+ "built": "2026-12-09",
+ "domain": "law",
+ "extends": [
+  "law-forms-intent",
+  "law-forms-ca-wide",
+  "law-housing-answers-footing"
+ ],
+ "criterion": "functionality (25) and usefulness (20): turns the CA stale flag from date-only into a text-checked signal and closes the 'CA history = latest change only' limit; Relate/connected context (30): full version chain per statute",
+ "claim": "Every version of the 772 cited California code sections found in 8 official biennial pubinfo snapshots (late 2012 to Dec 2026): 1,366 version Events (864 new to the packs), 28 not yet in effect (27 on 2027-01-01). Recomputed 1,998 Form/Answer -RESTS_ON-> Statute edges. Forms: 239 stale links on 133 forms, each graded by a word-level diff of the section version in force on the form's revision date against today's: 143 text changed, 2 repealed, 53 minor, 4 cross-reference only, 37 not comparable (form older than the 2012 snapshot); 0 links had identical text. 138 form links on 94 forms change on 2027-01-01 or later (117 of them substantive). Housing answers: 183 stale links on 107 answers (125 text changed). 18 forms cite a section no longer in the code.",
+ "sources": [
+  {
+   "name": "California leginfo pubinfo biennial archives (LAW_SECTION_TBL + version .lob text): pubinfo_2011/2013/2015/2017/2019/2021/2023/2027.zip",
+   "url": "https://downloads.leginfo.legislature.ca.gov/",
+   "license": "public-domain edicts"
+  },
+  {
+   "name": "SB 343 (Stats. 2023, ch. 213) chaptered text, repeal of Fam. Code ch. 5 (3620-3634) as of 2024-01-01 (third-party mirror; leginfo bill pages return 403 to this client)",
+   "url": "https://www.legiscan.com/CA/text/SB343/2023",
+   "license": "public-domain edict"
+  }
+ ],
+ "allowed_licenses": [
+  "US state-government edict/public record (metadata + cite strings only)"
+ ],
+ "external_ids_prefixes": [
+  "statute:",
+  "event:",
+  "form:",
+  "hqa:"
+ ],
+ "merge": "Load after law-forms-intent, law-forms-ca-wide and law-housing-answers-footing. MERGE on id: Statute nodes and RESTS_ON edges here are property patches (stale, pending, change_class, strength, in_current_code); Event ids reuse the source packs' ids where the same change already exists.",
+ "properties": {
+  "change_class": "same_text | cross_ref_only | minor | changed | not_comparable (law/tools/ca_stale_grade.py)",
+  "strength": "changed 1.0, minor 0.6, cross_ref_only 0.2, same_text 0.0, not_comparable 0.5 (same scale as law-housing-answers-footing)",
+  "pending_change_class": "grade of today's text vs the not-yet-effective version"
+ },
+ "caveats": [
+  "Snapshots are biennial: a version that was in force only between two snapshots is not seen (its change still shows as the next version).",
+  "A section-level change may not touch the part a form uses; change_class says how much of the section's wording changed, not whether the form is wrong.",
+  "Some forms cite repealed sections on purpose (relief for old convictions or old rent debt: CR-425/426, CR-430, UD-105); cites_section_not_in_current_code marks them for review, not error.",
+  "Pre-existing id mismatch kept: CCP 1161 change of 2025-02-01 is event ...:2025-02-01 in law-forms-intent and ...:2025-01-01 in law-housing-answers-footing.",
+  "No statute text is shipped; texts were used only for the diff."
+ ],
+ "query": "MATCH (f:Form)-[r:RESTS_ON {stale:true}]->(s:Statute)<-[:AMENDS]-(e:Event) WHERE r.change_class='changed' AND e.start_d > f.revised RETURN f.form_number, f.title, s.citation, collect(e.start_d) AS changes ORDER BY size(changes) DESC LIMIT 20",
+ "optional_edges": {
+  "edges.optional-housing.jsonl": {
+   "load_only_with": "law-housing-answers-footing",
+   "why": "endpoints are hqa: answers from a CC BY-SA pack that is held; default load stays dangling-free",
+   "count": 759
+  }
+ }
+}

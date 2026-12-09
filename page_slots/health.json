@@ -1,0 +1,3912 @@
+{
+ "schema": "page-slots/0.1",
+ "generated": "2026-12-09",
+ "status_vocabulary": {
+  "repealed": "Flag: papers rely on a firm answer that was later taken back",
+  "stale": "Flag: papers rely on an answer that later changed",
+  "pending": "Flag: an answer changed this year and may still settle",
+  "minor": "Answers changed, but no paper relied on the old one",
+  "current": "No change since January 2018",
+  "unknown": "Not covered by the ClinVar history"
+ },
+ "fill_routes": [
+  "deterministic",
+  "dynamic",
+  "ai"
+ ],
+ "disclaimer": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only.",
+ "pages": [
+  {
+   "id": "health:overview",
+   "kind": "overview",
+   "domain": "health",
+   "hero": {
+    "kicker": "Health \u00b7 public genomics records",
+    "title": "Which variant answers changed after papers relied on them?",
+    "status": "repealed",
+    "status_label": "Flag: papers rely on a firm answer that was later taken back",
+    "metrics": [
+     {
+      "label": "ClinVar variants in nutrient genes",
+      "value": 2015,
+      "unit": "",
+      "source": "Variant (ClinVar variant_summary)",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Classification changes",
+      "value": 2802,
+      "unit": "",
+      "source": "Event (ClinVar snapshot diff)",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Papers built on an answer that later changed",
+      "value": 364,
+      "unit": "",
+      "source": "RESTS_ON.stale (ClinVar var_citations)",
+      "as_of": "2026-11-30"
+     }
+    ]
+   },
+   "cta": {
+    "label": "See the flagged papers",
+    "target": "#spacetime/health"
+   },
+   "sections": [
+    {
+     "key": "risk_flags",
+     "label": "Flags on variants (most serious first)",
+     "fill": "deterministic",
+     "items": {
+      "Flipped between harmful and harmless": 20,
+      "Earlier firm answer taken back": 474,
+      "Labs disagree": 242,
+      "Experts say testing is not useful": 2,
+      "Changed this year": 289,
+      "Changed more than once": 684,
+      "Changed since 2018": 1997,
+      "No reasons given": 21,
+      "Not about disease": 3,
+      "Gene's link to the disease is weak": 158,
+      "One lab only": 1024
+     },
+     "empty": "No flags.",
+     "query": "MATCH (v:Variant) UNWIND v.risk_flags AS f RETURN f, count(*) ORDER BY count(*) DESC"
+    },
+    {
+     "key": "examples",
+     "label": "Changed answers that the most papers relied on",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "clinvar:VCV000000435",
+       "variant": "rs1801265",
+       "gene": "DPYD",
+       "now": "drug response",
+       "last_change": "harmful to harmless",
+       "changed_between": "2018-01-04 and 2019-01-03",
+       "papers_relying": 22,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Flipped between harmful and harmless",
+        "Not about disease"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000009663",
+       "variant": "rs199474822",
+       "gene": "MT-CO1;MT-TS1",
+       "now": "Likely benign",
+       "last_change": "disputed to harmless",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 12,
+       "flags": [
+        "Flipped between harmful and harmless",
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000000130",
+       "variant": "rs121964971",
+       "gene": "CBS",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 10,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000016809",
+       "variant": "rs1800566",
+       "gene": "NQO1",
+       "now": "Uncertain significance",
+       "last_change": "disputed to unsure",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 10,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000618502",
+       "variant": "rs534647044",
+       "gene": "ACADVL",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 10,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000204073",
+       "variant": "rs180177168",
+       "gene": "AGXT",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 8,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed this year"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000003528",
+       "variant": "rs121434296",
+       "gene": "MTHFR",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2019-01-03 and 2020-01-02",
+       "papers_relying": 7,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000259244",
+       "variant": "rs1126568",
+       "gene": "SDHA",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 7,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      }
+     ],
+     "empty": "No changed calls."
+    },
+    {
+     "key": "nutrients",
+     "label": "Nutrients",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "CHEBI:17015",
+       "name": "riboflavin (B2)",
+       "genes": 62,
+       "variants": 756,
+       "target": "#health:nutrient/CHEBI:17015"
+      },
+      {
+       "id": "CHEBI:27306",
+       "name": "vitamin B6",
+       "genes": 30,
+       "variants": 382,
+       "target": "#health:nutrient/CHEBI:27306"
+      },
+      {
+       "id": "CHEBI:29073",
+       "name": "L-ascorbic acid (C)",
+       "genes": 16,
+       "variants": 192,
+       "target": "#health:nutrient/CHEBI:29073"
+      },
+      {
+       "id": "CHEBI:27470",
+       "name": "folate (B9)",
+       "genes": 15,
+       "variants": 195,
+       "target": "#health:nutrient/CHEBI:27470"
+      },
+      {
+       "id": "CHEBI:30411",
+       "name": "cobalamin (B12)",
+       "genes": 13,
+       "variants": 184,
+       "target": "#health:nutrient/CHEBI:30411"
+      },
+      {
+       "id": "CHEBI:18385",
+       "name": "thiamine (B1)",
+       "genes": 13,
+       "variants": 103,
+       "target": "#health:nutrient/CHEBI:18385"
+      },
+      {
+       "id": "CHEBI:28694",
+       "name": "copper",
+       "genes": 13,
+       "variants": 117,
+       "target": "#health:nutrient/CHEBI:28694"
+      },
+      {
+       "id": "CHEBI:27300",
+       "name": "vitamin D",
+       "genes": 10,
+       "variants": 58,
+       "target": "#health:nutrient/CHEBI:27300"
+      },
+      {
+       "id": "CHEBI:15940",
+       "name": "niacin (B3)",
+       "genes": 7,
+       "variants": 22,
+       "target": "#health:nutrient/CHEBI:15940"
+      },
+      {
+       "id": "CHEBI:15956",
+       "name": "biotin (B7)",
+       "genes": 6,
+       "variants": 117,
+       "target": "#health:nutrient/CHEBI:15956"
+      },
+      {
+       "id": "CHEBI:12777",
+       "name": "vitamin A",
+       "genes": 3,
+       "variants": 9,
+       "target": "#health:nutrient/CHEBI:12777"
+      },
+      {
+       "id": "CHEBI:28384",
+       "name": "vitamin K",
+       "genes": 3,
+       "variants": 25,
+       "target": "#health:nutrient/CHEBI:28384"
+      },
+      {
+       "id": "CHEBI:28685",
+       "name": "molybdenum",
+       "genes": 2,
+       "variants": 33,
+       "target": "#health:nutrient/CHEBI:28685"
+      }
+     ],
+     "empty": "No nutrients."
+    },
+    {
+     "key": "validation",
+     "label": "Check this: how we tested it",
+     "fill": "deterministic",
+     "items": [
+      "health-clinvar-nutrigen/VALIDATION.md",
+      "health-clinvar-nutrigen/GROUNDING.md"
+     ],
+     "empty": "No report."
+    },
+    {
+     "key": "disclaimer",
+     "label": "About this page",
+     "fill": "deterministic",
+     "items": {
+      "kind": "medical",
+      "text": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+     },
+     "empty": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+    }
+   ],
+   "footer": "Sources: ClinVar snapshots 2018-01-04 to 2026-11-30 (public domain), ClinGen gene validity (CC0), UniProt and ChEBI (CC BY 4.0), GWAS Catalog (EMBL-EBI terms), OpenAlex (CC0). No personal or individual-level genomic data. Not medical advice."
+  },
+  {
+   "id": "topic:health:CHEBI:12777",
+   "kind": "task_topic",
+   "domain": "health",
+   "hero": {
+    "kicker": "Health \u00b7 nutrient",
+    "title": "Which answers changed for genes that use vitamin A?",
+    "status": "repealed",
+    "status_label": "Flag: papers rely on a firm answer that was later taken back",
+    "metrics": [
+     {
+      "label": "Variants in genes that use it",
+      "value": 9,
+      "unit": "in 3 genes",
+      "source": "Variant-IN_GENE->Gene-USES_COFACTOR|ACTS_ON|GO_VITAMIN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Firm answers taken back",
+      "value": 3,
+      "unit": "of 9",
+      "source": "Variant.risk_flags CONFIDENT_CALL_WITHDRAWN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Paper citations on changed answers",
+      "value": 5,
+      "unit": "",
+      "source": "RESTS_ON.stale",
+      "as_of": "2026-11-30"
+     }
+    ]
+   },
+   "cta": {
+    "label": "See vitamin A in the graph",
+    "target": "#health:nutrient/CHEBI:12777"
+   },
+   "sections": [
+    {
+     "key": "genes",
+     "label": "Genes that use it (chemistry, not a dietary need)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "gene": "STRA6",
+       "variants": 8,
+       "withdrawn": 2,
+       "id": "gene:STRA6"
+      },
+      {
+       "gene": "BCO1",
+       "variants": 1,
+       "withdrawn": 1,
+       "id": "gene:BCO1"
+      },
+      {
+       "gene": "CYP26B1",
+       "variants": 0,
+       "withdrawn": 0,
+       "id": "gene:CYP26B1"
+      }
+     ],
+     "empty": "No genes in the pack."
+    },
+    {
+     "key": "risk_flags",
+     "label": "Flags on variants (most serious first)",
+     "fill": "deterministic",
+     "items": {
+      "Earlier firm answer taken back": 3,
+      "Changed this year": 1,
+      "Changed more than once": 4,
+      "Changed since 2018": 9,
+      "One lab only": 1
+     },
+     "empty": "No flagged variants."
+    },
+    {
+     "key": "examples",
+     "label": "Changed answers",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "clinvar:VCV000004772",
+       "variant": "rs119478057",
+       "gene": "BCO1",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2022-01-06 and 2023-01-05",
+       "papers_relying": 3,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000001135",
+       "variant": "rs118203959",
+       "gene": "STRA6",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 1,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000001138",
+       "variant": "rs118203962",
+       "gene": "STRA6",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 1,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000317097",
+       "variant": "rs118056606",
+       "gene": "STRA6",
+       "now": "Benign/Likely benign",
+       "last_change": "unsure to harmless",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000317098",
+       "variant": "rs142048815",
+       "gene": "STRA6",
+       "now": "Benign",
+       "last_change": "disputed to harmless",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000317102",
+       "variant": "rs377631858",
+       "gene": "STRA6",
+       "now": "Benign/Likely benign",
+       "last_change": "disputed to harmless",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 0,
+       "flags": [
+        "Changed this year",
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000317113",
+       "variant": "rs202172221",
+       "gene": "STRA6",
+       "now": "Likely benign",
+       "last_change": "disputed to harmless",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000317118",
+       "variant": "rs111489755",
+       "gene": "STRA6",
+       "now": "Benign",
+       "last_change": "disputed to harmless",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      }
+     ],
+     "empty": "No changed calls."
+    },
+    {
+     "key": "associations",
+     "label": "Variants linked to its blood level (a link, not a cause)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "snp": "rs12926540",
+       "studies": 1,
+       "min_p": 6.999999999999999e-11,
+       "evidence": "single-study",
+       "id": "snp:rs12926540"
+      }
+     ],
+     "empty": "No GWAS Catalog association in the pack."
+    },
+    {
+     "key": "disclaimer",
+     "label": "About this page",
+     "fill": "deterministic",
+     "items": {
+      "kind": "medical",
+      "text": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+     },
+     "empty": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+    }
+   ],
+   "footer": "Sources: ClinVar snapshots 2018-01-04 to 2026-11-30 (public domain), ClinGen gene validity (CC0), UniProt and ChEBI (CC BY 4.0), GWAS Catalog (EMBL-EBI terms), OpenAlex (CC0). No personal or individual-level genomic data. Not medical advice."
+  },
+  {
+   "id": "topic:health:CHEBI:15940",
+   "kind": "task_topic",
+   "domain": "health",
+   "hero": {
+    "kicker": "Health \u00b7 nutrient",
+    "title": "Which answers changed for genes that use niacin (B3)?",
+    "status": "repealed",
+    "status_label": "Flag: papers rely on a firm answer that was later taken back",
+    "metrics": [
+     {
+      "label": "Variants in genes that use it",
+      "value": 22,
+      "unit": "in 7 genes",
+      "source": "Variant-IN_GENE->Gene-USES_COFACTOR|ACTS_ON|GO_VITAMIN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Firm answers taken back",
+      "value": 4,
+      "unit": "of 22",
+      "source": "Variant.risk_flags CONFIDENT_CALL_WITHDRAWN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Paper citations on changed answers",
+      "value": 6,
+      "unit": "",
+      "source": "RESTS_ON.stale",
+      "as_of": "2026-11-30"
+     }
+    ]
+   },
+   "cta": {
+    "label": "See niacin (B3) in the graph",
+    "target": "#health:nutrient/CHEBI:15940"
+   },
+   "sections": [
+    {
+     "key": "genes",
+     "label": "Genes that use it (chemistry, not a dietary need)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "gene": "GALE",
+       "variants": 6,
+       "withdrawn": 1,
+       "id": "gene:GALE"
+      },
+      {
+       "gene": "UROC1",
+       "variants": 6,
+       "withdrawn": 1,
+       "id": "gene:UROC1"
+      },
+      {
+       "gene": "CTBP1",
+       "variants": 4,
+       "withdrawn": 0,
+       "id": "gene:CTBP1"
+      },
+      {
+       "gene": "AHCY",
+       "variants": 3,
+       "withdrawn": 0,
+       "id": "gene:AHCY"
+      },
+      {
+       "gene": "DHPS",
+       "variants": 2,
+       "withdrawn": 1,
+       "id": "gene:DHPS"
+      },
+      {
+       "gene": "TGDS",
+       "variants": 1,
+       "withdrawn": 1,
+       "id": "gene:TGDS"
+      },
+      {
+       "gene": "CAT",
+       "variants": 0,
+       "withdrawn": 0,
+       "id": "gene:CAT"
+      }
+     ],
+     "empty": "No genes in the pack."
+    },
+    {
+     "key": "risk_flags",
+     "label": "Flags on variants (most serious first)",
+     "fill": "deterministic",
+     "items": {
+      "Earlier firm answer taken back": 4,
+      "Labs disagree": 2,
+      "Changed this year": 4,
+      "Changed more than once": 9,
+      "Changed since 2018": 17,
+      "No reasons given": 1,
+      "Gene's link to the disease is weak": 6,
+      "One lab only": 9
+     },
+     "empty": "No flagged variants."
+    },
+    {
+     "key": "examples",
+     "label": "Changed answers",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "clinvar:VCV000003678",
+       "variant": "rs28940883",
+       "gene": "GALE",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2024-01-04 and 2025-01-02",
+       "papers_relying": 4,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000000408",
+       "variant": "rs137852796",
+       "gene": "UROC1",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 1,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed this year",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000162459",
+       "variant": "rs727502809",
+       "gene": "TGDS",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2022-01-06 and 2023-01-05",
+       "papers_relying": 1,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000092890",
+       "variant": "rs141022680",
+       "gene": "GALE",
+       "now": "Benign",
+       "last_change": "unsure to harmless",
+       "changed_between": "2018-01-04 and 2019-01-03",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000296828",
+       "variant": "rs142332521",
+       "gene": "GALE",
+       "now": "Benign/Likely benign",
+       "last_change": "disputed to harmless",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000296829",
+       "variant": "rs765063773",
+       "gene": "GALE",
+       "now": "Likely benign",
+       "last_change": "disputed to harmless",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 0,
+       "flags": [
+        "Changed this year",
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000296840",
+       "variant": "rs566996145",
+       "gene": "GALE",
+       "now": "Likely benign",
+       "last_change": "unsure to harmless",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000338273",
+       "variant": "rs150175934",
+       "gene": "AHCY",
+       "now": "Benign/Likely benign",
+       "last_change": "disputed to harmless",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      }
+     ],
+     "empty": "No changed calls."
+    },
+    {
+     "key": "associations",
+     "label": "Variants linked to its blood level (a link, not a cause)",
+     "fill": "deterministic",
+     "items": [],
+     "empty": "No GWAS Catalog association in the pack."
+    },
+    {
+     "key": "disclaimer",
+     "label": "About this page",
+     "fill": "deterministic",
+     "items": {
+      "kind": "medical",
+      "text": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+     },
+     "empty": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+    }
+   ],
+   "footer": "Sources: ClinVar snapshots 2018-01-04 to 2026-11-30 (public domain), ClinGen gene validity (CC0), UniProt and ChEBI (CC BY 4.0), GWAS Catalog (EMBL-EBI terms), OpenAlex (CC0). No personal or individual-level genomic data. Not medical advice."
+  },
+  {
+   "id": "topic:health:CHEBI:15956",
+   "kind": "task_topic",
+   "domain": "health",
+   "hero": {
+    "kicker": "Health \u00b7 nutrient",
+    "title": "Which answers changed for genes that use biotin (B7)?",
+    "status": "repealed",
+    "status_label": "Flag: papers rely on a firm answer that was later taken back",
+    "metrics": [
+     {
+      "label": "Variants in genes that use it",
+      "value": 117,
+      "unit": "in 6 genes",
+      "source": "Variant-IN_GENE->Gene-USES_COFACTOR|ACTS_ON|GO_VITAMIN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Firm answers taken back",
+      "value": 26,
+      "unit": "of 117",
+      "source": "Variant.risk_flags CONFIDENT_CALL_WITHDRAWN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Paper citations on changed answers",
+      "value": 15,
+      "unit": "",
+      "source": "RESTS_ON.stale",
+      "as_of": "2026-11-30"
+     }
+    ]
+   },
+   "cta": {
+    "label": "See biotin (B7) in the graph",
+    "target": "#health:nutrient/CHEBI:15956"
+   },
+   "sections": [
+    {
+     "key": "genes",
+     "label": "Genes that use it (chemistry, not a dietary need)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "gene": "BTD",
+       "variants": 33,
+       "withdrawn": 7,
+       "id": "gene:BTD"
+      },
+      {
+       "gene": "MCCC1",
+       "variants": 28,
+       "withdrawn": 6,
+       "id": "gene:MCCC1"
+      },
+      {
+       "gene": "PCCA",
+       "variants": 22,
+       "withdrawn": 2,
+       "id": "gene:PCCA"
+      },
+      {
+       "gene": "PC",
+       "variants": 16,
+       "withdrawn": 7,
+       "id": "gene:PC"
+      },
+      {
+       "gene": "HLCS",
+       "variants": 15,
+       "withdrawn": 3,
+       "id": "gene:HLCS"
+      },
+      {
+       "gene": "ACACA",
+       "variants": 3,
+       "withdrawn": 1,
+       "id": "gene:ACACA"
+      }
+     ],
+     "empty": "No genes in the pack."
+    },
+    {
+     "key": "risk_flags",
+     "label": "Flags on variants (most serious first)",
+     "fill": "deterministic",
+     "items": {
+      "Earlier firm answer taken back": 26,
+      "Labs disagree": 21,
+      "Changed this year": 18,
+      "Changed more than once": 57,
+      "Changed since 2018": 117,
+      "No reasons given": 2,
+      "One lab only": 57
+     },
+     "empty": "No flagged variants."
+    },
+    {
+     "key": "examples",
+     "label": "Changed answers",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "clinvar:VCV000001899",
+       "variant": "rs119103232",
+       "gene": "BTD",
+       "now": "Pathogenic/Likely pathogenic",
+       "last_change": "disputed to harmful",
+       "changed_between": "2024-01-04 and 2025-01-02",
+       "papers_relying": 4,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000156002",
+       "variant": "rs587783004",
+       "gene": "BTD",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed this year",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000429421",
+       "variant": "rs375996272",
+       "gene": "MCCC1",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000002096",
+       "variant": "rs28940591",
+       "gene": "PC",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 1,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed this year",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000002100",
+       "variant": "rs119103241",
+       "gene": "PC",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 1,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "No reasons given"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000025043",
+       "variant": "rs397514387",
+       "gene": "BTD",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "harmful to disputed",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 1,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed this year"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000156006",
+       "variant": "rs587783008",
+       "gene": "BTD",
+       "now": "Pathogenic/Likely pathogenic",
+       "last_change": "disputed to harmful",
+       "changed_between": "2024-01-04 and 2025-01-02",
+       "papers_relying": 1,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000638026",
+       "variant": "rs1595032920",
+       "gene": "PCCA",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 1,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      }
+     ],
+     "empty": "No changed calls."
+    },
+    {
+     "key": "associations",
+     "label": "Variants linked to its blood level (a link, not a cause)",
+     "fill": "deterministic",
+     "items": [],
+     "empty": "No GWAS Catalog association in the pack."
+    },
+    {
+     "key": "disclaimer",
+     "label": "About this page",
+     "fill": "deterministic",
+     "items": {
+      "kind": "medical",
+      "text": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+     },
+     "empty": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+    }
+   ],
+   "footer": "Sources: ClinVar snapshots 2018-01-04 to 2026-11-30 (public domain), ClinGen gene validity (CC0), UniProt and ChEBI (CC BY 4.0), GWAS Catalog (EMBL-EBI terms), OpenAlex (CC0). No personal or individual-level genomic data. Not medical advice."
+  },
+  {
+   "id": "topic:health:CHEBI:17015",
+   "kind": "task_topic",
+   "domain": "health",
+   "hero": {
+    "kicker": "Health \u00b7 nutrient",
+    "title": "Which answers changed for genes that use riboflavin (B2)?",
+    "status": "repealed",
+    "status_label": "Flag: papers rely on a firm answer that was later taken back",
+    "metrics": [
+     {
+      "label": "Variants in genes that use it",
+      "value": 756,
+      "unit": "in 62 genes",
+      "source": "Variant-IN_GENE->Gene-USES_COFACTOR|ACTS_ON|GO_VITAMIN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Firm answers taken back",
+      "value": 193,
+      "unit": "of 756",
+      "source": "Variant.risk_flags CONFIDENT_CALL_WITHDRAWN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Paper citations on changed answers",
+      "value": 173,
+      "unit": "",
+      "source": "RESTS_ON.stale",
+      "as_of": "2026-11-30"
+     }
+    ]
+   },
+   "cta": {
+    "label": "See riboflavin (B2) in the graph",
+    "target": "#health:nutrient/CHEBI:17015"
+   },
+   "sections": [
+    {
+     "key": "genes",
+     "label": "Genes that use it (chemistry, not a dietary need)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "gene": "ACADVL",
+       "variants": 96,
+       "withdrawn": 41,
+       "id": "gene:ACADVL"
+      },
+      {
+       "gene": "SDHA",
+       "variants": 79,
+       "withdrawn": 6,
+       "id": "gene:SDHA"
+      },
+      {
+       "gene": "MTHFR",
+       "variants": 42,
+       "withdrawn": 20,
+       "id": "gene:MTHFR"
+      },
+      {
+       "gene": "ETFDH",
+       "variants": 35,
+       "withdrawn": 9,
+       "id": "gene:ETFDH"
+      },
+      {
+       "gene": "GCDH",
+       "variants": 25,
+       "withdrawn": 11,
+       "id": "gene:GCDH"
+      },
+      {
+       "gene": "ACADM",
+       "variants": 24,
+       "withdrawn": 9,
+       "id": "gene:ACADM"
+      },
+      {
+       "gene": "AGPS",
+       "variants": 24,
+       "withdrawn": 2,
+       "id": "gene:AGPS"
+      },
+      {
+       "gene": "ACADS",
+       "variants": 23,
+       "withdrawn": 8,
+       "id": "gene:ACADS"
+      },
+      {
+       "gene": "ACADSB",
+       "variants": 22,
+       "withdrawn": 2,
+       "id": "gene:ACADSB"
+      },
+      {
+       "gene": "CYBB",
+       "variants": 21,
+       "withdrawn": 7,
+       "id": "gene:CYBB"
+      }
+     ],
+     "empty": "No genes in the pack."
+    },
+    {
+     "key": "risk_flags",
+     "label": "Flags on variants (most serious first)",
+     "fill": "deterministic",
+     "items": {
+      "Flipped between harmful and harmless": 9,
+      "Earlier firm answer taken back": 193,
+      "Labs disagree": 97,
+      "Experts say testing is not useful": 2,
+      "Changed this year": 111,
+      "Changed more than once": 263,
+      "Changed since 2018": 752,
+      "No reasons given": 5,
+      "Not about disease": 2,
+      "Gene's link to the disease is weak": 92,
+      "One lab only": 363
+     },
+     "empty": "No flagged variants."
+    },
+    {
+     "key": "examples",
+     "label": "Changed answers",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "clinvar:VCV000000435",
+       "variant": "rs1801265",
+       "gene": "DPYD",
+       "now": "drug response",
+       "last_change": "harmful to harmless",
+       "changed_between": "2018-01-04 and 2019-01-03",
+       "papers_relying": 22,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Flipped between harmful and harmless",
+        "Not about disease"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000016809",
+       "variant": "rs1800566",
+       "gene": "NQO1",
+       "now": "Uncertain significance",
+       "last_change": "disputed to unsure",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 10,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000618502",
+       "variant": "rs534647044",
+       "gene": "ACADVL",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 10,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000003528",
+       "variant": "rs121434296",
+       "gene": "MTHFR",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2019-01-03 and 2020-01-02",
+       "papers_relying": 7,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000259244",
+       "variant": "rs1126568",
+       "gene": "SDHA",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 7,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000187866",
+       "variant": "rs138189536",
+       "gene": "MTHFR",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "harmless to disputed",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 6,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Flipped between harmful and harmless"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000550315",
+       "variant": "rs1085307648",
+       "gene": "ACADVL",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2022-01-06 and 2023-01-05",
+       "papers_relying": 6,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000016803",
+       "variant": "rs267606766",
+       "gene": "DHODH",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2019-01-03 and 2020-01-02",
+       "papers_relying": 4,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      }
+     ],
+     "empty": "No changed calls."
+    },
+    {
+     "key": "associations",
+     "label": "Variants linked to its blood level (a link, not a cause)",
+     "fill": "deterministic",
+     "items": [],
+     "empty": "No GWAS Catalog association in the pack."
+    },
+    {
+     "key": "disclaimer",
+     "label": "About this page",
+     "fill": "deterministic",
+     "items": {
+      "kind": "medical",
+      "text": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+     },
+     "empty": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+    }
+   ],
+   "footer": "Sources: ClinVar snapshots 2018-01-04 to 2026-11-30 (public domain), ClinGen gene validity (CC0), UniProt and ChEBI (CC BY 4.0), GWAS Catalog (EMBL-EBI terms), OpenAlex (CC0). No personal or individual-level genomic data. Not medical advice."
+  },
+  {
+   "id": "topic:health:CHEBI:18385",
+   "kind": "task_topic",
+   "domain": "health",
+   "hero": {
+    "kicker": "Health \u00b7 nutrient",
+    "title": "Which answers changed for genes that use thiamine (B1)?",
+    "status": "repealed",
+    "status_label": "Flag: papers rely on a firm answer that was later taken back",
+    "metrics": [
+     {
+      "label": "Variants in genes that use it",
+      "value": 103,
+      "unit": "in 13 genes",
+      "source": "Variant-IN_GENE->Gene-USES_COFACTOR|ACTS_ON|GO_VITAMIN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Firm answers taken back",
+      "value": 26,
+      "unit": "of 103",
+      "source": "Variant.risk_flags CONFIDENT_CALL_WITHDRAWN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Paper citations on changed answers",
+      "value": 26,
+      "unit": "",
+      "source": "RESTS_ON.stale",
+      "as_of": "2026-11-30"
+     }
+    ]
+   },
+   "cta": {
+    "label": "See thiamine (B1) in the graph",
+    "target": "#health:nutrient/CHEBI:18385"
+   },
+   "sections": [
+    {
+     "key": "genes",
+     "label": "Genes that use it (chemistry, not a dietary need)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "gene": "BCKDHA",
+       "variants": 19,
+       "withdrawn": 5,
+       "id": "gene:BCKDHA"
+      },
+      {
+       "gene": "SLC19A3",
+       "variants": 17,
+       "withdrawn": 4,
+       "id": "gene:SLC19A3"
+      },
+      {
+       "gene": "PDHA1",
+       "variants": 14,
+       "withdrawn": 5,
+       "id": "gene:PDHA1"
+      },
+      {
+       "gene": "DHTKD1",
+       "variants": 12,
+       "withdrawn": 2,
+       "id": "gene:DHTKD1"
+      },
+      {
+       "gene": "BCKDHB",
+       "variants": 11,
+       "withdrawn": 2,
+       "id": "gene:BCKDHB"
+      },
+      {
+       "gene": "SLC19A2",
+       "variants": 9,
+       "withdrawn": 2,
+       "id": "gene:SLC19A2"
+      },
+      {
+       "gene": "PDHB",
+       "variants": 7,
+       "withdrawn": 2,
+       "id": "gene:PDHB"
+      },
+      {
+       "gene": "TPK1",
+       "variants": 5,
+       "withdrawn": 1,
+       "id": "gene:TPK1"
+      },
+      {
+       "gene": "SLC25A19",
+       "variants": 3,
+       "withdrawn": 1,
+       "id": "gene:SLC25A19"
+      },
+      {
+       "gene": "OGDHL",
+       "variants": 2,
+       "withdrawn": 2,
+       "id": "gene:OGDHL"
+      }
+     ],
+     "empty": "No genes in the pack."
+    },
+    {
+     "key": "risk_flags",
+     "label": "Flags on variants (most serious first)",
+     "fill": "deterministic",
+     "items": {
+      "Flipped between harmful and harmless": 2,
+      "Earlier firm answer taken back": 26,
+      "Labs disagree": 15,
+      "Changed this year": 19,
+      "Changed more than once": 32,
+      "Changed since 2018": 103,
+      "No reasons given": 3,
+      "Gene's link to the disease is weak": 5,
+      "One lab only": 59
+     },
+     "empty": "No flagged variants."
+    },
+    {
+     "key": "examples",
+     "label": "Changed answers",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "clinvar:VCV000438726",
+       "variant": "rs759807393",
+       "gene": "SLC19A3",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 5,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000372581",
+       "variant": "rs368364131",
+       "gene": "SLC19A3",
+       "now": "Benign/Likely benign",
+       "last_change": "disputed to harmless",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 3,
+       "flags": [
+        "Flipped between harmful and harmless",
+        "Changed this year",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000917540",
+       "variant": "rs1695547539",
+       "gene": "SLC19A3",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 3,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed this year",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000005964",
+       "variant": "rs121908540",
+       "gene": "SLC19A2",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2024-01-04 and 2025-01-02",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000010871",
+       "variant": "rs606231184",
+       "gene": "PDHA1",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed this year",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000030570",
+       "variant": "rs387906936",
+       "gene": "TPK1",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV001334177",
+       "variant": "rs2132944661",
+       "gene": "OGDHL",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "No reasons given",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV001334180",
+       "variant": "rs772819905",
+       "gene": "OGDHL",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "No reasons given",
+        "Changed since 2018"
+       ]
+      }
+     ],
+     "empty": "No changed calls."
+    },
+    {
+     "key": "associations",
+     "label": "Variants linked to its blood level (a link, not a cause)",
+     "fill": "deterministic",
+     "items": [],
+     "empty": "No GWAS Catalog association in the pack."
+    },
+    {
+     "key": "disclaimer",
+     "label": "About this page",
+     "fill": "deterministic",
+     "items": {
+      "kind": "medical",
+      "text": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+     },
+     "empty": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+    }
+   ],
+   "footer": "Sources: ClinVar snapshots 2018-01-04 to 2026-11-30 (public domain), ClinGen gene validity (CC0), UniProt and ChEBI (CC BY 4.0), GWAS Catalog (EMBL-EBI terms), OpenAlex (CC0). No personal or individual-level genomic data. Not medical advice."
+  },
+  {
+   "id": "topic:health:CHEBI:27300",
+   "kind": "task_topic",
+   "domain": "health",
+   "hero": {
+    "kicker": "Health \u00b7 nutrient",
+    "title": "Which answers changed for genes that use vitamin D?",
+    "status": "repealed",
+    "status_label": "Flag: papers rely on a firm answer that was later taken back",
+    "metrics": [
+     {
+      "label": "Variants in genes that use it",
+      "value": 58,
+      "unit": "in 10 genes",
+      "source": "Variant-IN_GENE->Gene-USES_COFACTOR|ACTS_ON|GO_VITAMIN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Firm answers taken back",
+      "value": 15,
+      "unit": "of 58",
+      "source": "Variant.risk_flags CONFIDENT_CALL_WITHDRAWN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Paper citations on changed answers",
+      "value": 22,
+      "unit": "",
+      "source": "RESTS_ON.stale",
+      "as_of": "2026-11-30"
+     }
+    ]
+   },
+   "cta": {
+    "label": "See vitamin D in the graph",
+    "target": "#health:nutrient/CHEBI:27300"
+   },
+   "sections": [
+    {
+     "key": "genes",
+     "label": "Genes that use it (chemistry, not a dietary need)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "gene": "CYP27A1",
+       "variants": 18,
+       "withdrawn": 4,
+       "id": "gene:CYP27A1"
+      },
+      {
+       "gene": "GFI1",
+       "variants": 9,
+       "withdrawn": 2,
+       "id": "gene:GFI1"
+      },
+      {
+       "gene": "CYP27B1",
+       "variants": 8,
+       "withdrawn": 3,
+       "id": "gene:CYP27B1"
+      },
+      {
+       "gene": "SNAI2",
+       "variants": 6,
+       "withdrawn": 2,
+       "id": "gene:SNAI2"
+      },
+      {
+       "gene": "CYP24A1",
+       "variants": 5,
+       "withdrawn": 1,
+       "id": "gene:CYP24A1"
+      },
+      {
+       "gene": "CYP2R1",
+       "variants": 4,
+       "withdrawn": 1,
+       "id": "gene:CYP2R1"
+      },
+      {
+       "gene": "NFKB1",
+       "variants": 4,
+       "withdrawn": 0,
+       "id": "gene:NFKB1"
+      },
+      {
+       "gene": "FGF23",
+       "variants": 3,
+       "withdrawn": 2,
+       "id": "gene:FGF23"
+      },
+      {
+       "gene": "IFNG",
+       "variants": 1,
+       "withdrawn": 0,
+       "id": "gene:IFNG"
+      },
+      {
+       "gene": "SNAI1",
+       "variants": 0,
+       "withdrawn": 0,
+       "id": "gene:SNAI1"
+      }
+     ],
+     "empty": "No genes in the pack."
+    },
+    {
+     "key": "risk_flags",
+     "label": "Flags on variants (most serious first)",
+     "fill": "deterministic",
+     "items": {
+      "Flipped between harmful and harmless": 1,
+      "Earlier firm answer taken back": 15,
+      "Labs disagree": 5,
+      "Changed this year": 7,
+      "Changed more than once": 15,
+      "Changed since 2018": 58,
+      "No reasons given": 2,
+      "Gene's link to the disease is weak": 6,
+      "One lab only": 28
+     },
+     "empty": "No flagged variants."
+    },
+    {
+     "key": "examples",
+     "label": "Changed answers",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "clinvar:VCV000004261",
+       "variant": "rs121908096",
+       "gene": "CYP27A1",
+       "now": "Pathogenic/Likely pathogenic",
+       "last_change": "disputed to harmful",
+       "changed_between": "2024-01-04 and 2025-01-02",
+       "papers_relying": 6,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000001674",
+       "variant": "rs118204012",
+       "gene": "CYP27B1",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 4,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000007504",
+       "variant": "VCV000007504",
+       "gene": "SNAI2",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 3,
+       "flags": [
+        "Earlier firm answer taken back",
+        "No reasons given",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000001661",
+       "variant": "rs28934607",
+       "gene": "CYP27B1",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2022-01-06 and 2023-01-05",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000007503",
+       "variant": "VCV000007503",
+       "gene": "SNAI2",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "No reasons given",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000008740",
+       "variant": "rs28936382",
+       "gene": "GFI1",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "harmless to disputed",
+       "changed_between": "2024-01-04 and 2025-01-02",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Flipped between harmful and harmless"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000183278",
+       "variant": "rs730882199",
+       "gene": "CYP27A1",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000977186",
+       "variant": "rs1848879955",
+       "gene": "CYP2R1",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 1,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed this year",
+        "Changed since 2018"
+       ]
+      }
+     ],
+     "empty": "No changed calls."
+    },
+    {
+     "key": "associations",
+     "label": "Variants linked to its blood level (a link, not a cause)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "snp": "rs7041",
+       "studies": 6,
+       "min_p": 1e-246,
+       "evidence": "replicated",
+       "id": "snp:rs7041"
+      },
+      {
+       "snp": "rs705117",
+       "studies": 3,
+       "min_p": 5e-91,
+       "evidence": "replicated",
+       "id": "snp:rs705117"
+      },
+      {
+       "snp": "rs117913124",
+       "studies": 2,
+       "min_p": 2e-139,
+       "evidence": "replicated",
+       "id": "snp:rs117913124"
+      },
+      {
+       "snp": "rs1352846",
+       "studies": 2,
+       "min_p": 2e-212,
+       "evidence": "replicated",
+       "id": "snp:rs1352846"
+      },
+      {
+       "snp": "rs2282679",
+       "studies": 2,
+       "min_p": 1e-200,
+       "evidence": "replicated",
+       "id": "snp:rs2282679"
+      },
+      {
+       "snp": "rs4588",
+       "studies": 2,
+       "min_p": 1e-17,
+       "evidence": "replicated",
+       "id": "snp:rs4588"
+      },
+      {
+       "snp": "rs10117493",
+       "studies": 1,
+       "min_p": 5e-08,
+       "evidence": "single-study",
+       "id": "snp:rs10117493"
+      },
+      {
+       "snp": "rs10141786",
+       "studies": 1,
+       "min_p": 7.000000000000001e-10,
+       "evidence": "single-study",
+       "id": "snp:rs10141786"
+      }
+     ],
+     "empty": "No GWAS Catalog association in the pack."
+    },
+    {
+     "key": "disclaimer",
+     "label": "About this page",
+     "fill": "deterministic",
+     "items": {
+      "kind": "medical",
+      "text": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+     },
+     "empty": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+    }
+   ],
+   "footer": "Sources: ClinVar snapshots 2018-01-04 to 2026-11-30 (public domain), ClinGen gene validity (CC0), UniProt and ChEBI (CC BY 4.0), GWAS Catalog (EMBL-EBI terms), OpenAlex (CC0). No personal or individual-level genomic data. Not medical advice."
+  },
+  {
+   "id": "topic:health:CHEBI:27306",
+   "kind": "task_topic",
+   "domain": "health",
+   "hero": {
+    "kicker": "Health \u00b7 nutrient",
+    "title": "Which answers changed for genes that use vitamin B6?",
+    "status": "repealed",
+    "status_label": "Flag: papers rely on a firm answer that was later taken back",
+    "metrics": [
+     {
+      "label": "Variants in genes that use it",
+      "value": 382,
+      "unit": "in 30 genes",
+      "source": "Variant-IN_GENE->Gene-USES_COFACTOR|ACTS_ON|GO_VITAMIN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Firm answers taken back",
+      "value": 102,
+      "unit": "of 382",
+      "source": "Variant.risk_flags CONFIDENT_CALL_WITHDRAWN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Paper citations on changed answers",
+      "value": 89,
+      "unit": "",
+      "source": "RESTS_ON.stale",
+      "as_of": "2026-11-30"
+     }
+    ]
+   },
+   "cta": {
+    "label": "See vitamin B6 in the graph",
+    "target": "#health:nutrient/CHEBI:27306"
+   },
+   "sections": [
+    {
+     "key": "genes",
+     "label": "Genes that use it (chemistry, not a dietary need)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "gene": "ALPL",
+       "variants": 54,
+       "withdrawn": 16,
+       "id": "gene:ALPL"
+      },
+      {
+       "gene": "GLDC",
+       "variants": 46,
+       "withdrawn": 13,
+       "id": "gene:GLDC"
+      },
+      {
+       "gene": "CBS",
+       "variants": 36,
+       "withdrawn": 9,
+       "id": "gene:CBS"
+      },
+      {
+       "gene": "AGXT",
+       "variants": 33,
+       "withdrawn": 13,
+       "id": "gene:AGXT"
+      },
+      {
+       "gene": "SPTLC2",
+       "variants": 23,
+       "withdrawn": 12,
+       "id": "gene:SPTLC2"
+      },
+      {
+       "gene": "ABAT",
+       "variants": 21,
+       "withdrawn": 2,
+       "id": "gene:ABAT"
+      },
+      {
+       "gene": "PYGM",
+       "variants": 21,
+       "withdrawn": 9,
+       "id": "gene:PYGM"
+      },
+      {
+       "gene": "SLC19A3",
+       "variants": 17,
+       "withdrawn": 4,
+       "id": "gene:SLC19A3"
+      },
+      {
+       "gene": "OAT",
+       "variants": 15,
+       "withdrawn": 6,
+       "id": "gene:OAT"
+      },
+      {
+       "gene": "SEPSECS",
+       "variants": 13,
+       "withdrawn": 1,
+       "id": "gene:SEPSECS"
+      }
+     ],
+     "empty": "No genes in the pack."
+    },
+    {
+     "key": "risk_flags",
+     "label": "Flags on variants (most serious first)",
+     "fill": "deterministic",
+     "items": {
+      "Flipped between harmful and harmless": 3,
+      "Earlier firm answer taken back": 102,
+      "Labs disagree": 52,
+      "Changed this year": 63,
+      "Changed more than once": 131,
+      "Changed since 2018": 379,
+      "No reasons given": 4,
+      "Gene's link to the disease is weak": 5,
+      "One lab only": 190
+     },
+     "empty": "No flagged variants."
+    },
+    {
+     "key": "examples",
+     "label": "Changed answers",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "clinvar:VCV000000130",
+       "variant": "rs121964971",
+       "gene": "CBS",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 10,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000204073",
+       "variant": "rs180177168",
+       "gene": "AGXT",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 8,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed this year"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000013665",
+       "variant": "rs121918003",
+       "gene": "ALPL",
+       "now": "Pathogenic/Likely pathogenic",
+       "last_change": "disputed to harmful",
+       "changed_between": "2024-01-04 and 2025-01-02",
+       "papers_relying": 5,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000438726",
+       "variant": "rs759807393",
+       "gene": "SLC19A3",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 5,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000004805",
+       "variant": "rs267607088",
+       "gene": "SPTLC1",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2021-01-07 and 2022-01-06",
+       "papers_relying": 3,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000017814",
+       "variant": "rs137853212",
+       "gene": "DDC",
+       "now": "Pathogenic/Likely pathogenic",
+       "last_change": "disputed to harmful",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 3,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000372581",
+       "variant": "rs368364131",
+       "gene": "SLC19A3",
+       "now": "Benign/Likely benign",
+       "last_change": "disputed to harmless",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 3,
+       "flags": [
+        "Flipped between harmful and harmless",
+        "Changed this year",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000917540",
+       "variant": "rs1695547539",
+       "gene": "SLC19A3",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 3,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed this year",
+        "Changed since 2018"
+       ]
+      }
+     ],
+     "empty": "No changed calls."
+    },
+    {
+     "key": "associations",
+     "label": "Variants linked to its blood level (a link, not a cause)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "snp": "rs4654748",
+       "studies": 3,
+       "min_p": 8e-18,
+       "evidence": "replicated",
+       "id": "snp:rs4654748"
+      },
+      {
+       "snp": "rs10056527",
+       "studies": 1,
+       "min_p": 8e-07,
+       "evidence": "single-study",
+       "id": "snp:rs10056527"
+      },
+      {
+       "snp": "rs1106357",
+       "studies": 1,
+       "min_p": 8e-10,
+       "evidence": "single-study",
+       "id": "snp:rs1106357"
+      },
+      {
+       "snp": "rs12118362",
+       "studies": 1,
+       "min_p": 2e-07,
+       "evidence": "single-study",
+       "id": "snp:rs12118362"
+      },
+      {
+       "snp": "rs12132412",
+       "studies": 1,
+       "min_p": 4e-09,
+       "evidence": "single-study",
+       "id": "snp:rs12132412"
+      },
+      {
+       "snp": "rs1256335",
+       "studies": 1,
+       "min_p": 1e-15,
+       "evidence": "single-study",
+       "id": "snp:rs1256335"
+      },
+      {
+       "snp": "rs1697421",
+       "studies": 1,
+       "min_p": 7.000000000000001e-10,
+       "evidence": "single-study",
+       "id": "snp:rs1697421"
+      },
+      {
+       "snp": "rs1772719",
+       "studies": 1,
+       "min_p": 2e-16,
+       "evidence": "single-study",
+       "id": "snp:rs1772719"
+      }
+     ],
+     "empty": "No GWAS Catalog association in the pack."
+    },
+    {
+     "key": "disclaimer",
+     "label": "About this page",
+     "fill": "deterministic",
+     "items": {
+      "kind": "medical",
+      "text": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+     },
+     "empty": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+    }
+   ],
+   "footer": "Sources: ClinVar snapshots 2018-01-04 to 2026-11-30 (public domain), ClinGen gene validity (CC0), UniProt and ChEBI (CC BY 4.0), GWAS Catalog (EMBL-EBI terms), OpenAlex (CC0). No personal or individual-level genomic data. Not medical advice."
+  },
+  {
+   "id": "topic:health:CHEBI:27470",
+   "kind": "task_topic",
+   "domain": "health",
+   "hero": {
+    "kicker": "Health \u00b7 nutrient",
+    "title": "Which answers changed for genes that use folate (B9)?",
+    "status": "repealed",
+    "status_label": "Flag: papers rely on a firm answer that was later taken back",
+    "metrics": [
+     {
+      "label": "Variants in genes that use it",
+      "value": 195,
+      "unit": "in 15 genes",
+      "source": "Variant-IN_GENE->Gene-USES_COFACTOR|ACTS_ON|GO_VITAMIN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Firm answers taken back",
+      "value": 40,
+      "unit": "of 195",
+      "source": "Variant.risk_flags CONFIDENT_CALL_WITHDRAWN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Paper citations on changed answers",
+      "value": 43,
+      "unit": "",
+      "source": "RESTS_ON.stale",
+      "as_of": "2026-11-30"
+     }
+    ]
+   },
+   "cta": {
+    "label": "See folate (B9) in the graph",
+    "target": "#health:nutrient/CHEBI:27470"
+   },
+   "sections": [
+    {
+     "key": "genes",
+     "label": "Genes that use it (chemistry, not a dietary need)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "gene": "MTHFR",
+       "variants": 42,
+       "withdrawn": 20,
+       "id": "gene:MTHFR"
+      },
+      {
+       "gene": "MTR",
+       "variants": 40,
+       "withdrawn": 6,
+       "id": "gene:MTR"
+      },
+      {
+       "gene": "SLC46A1",
+       "variants": 26,
+       "withdrawn": 1,
+       "id": "gene:SLC46A1"
+      },
+      {
+       "gene": "FTCD",
+       "variants": 25,
+       "withdrawn": 7,
+       "id": "gene:FTCD"
+      },
+      {
+       "gene": "AMT",
+       "variants": 23,
+       "withdrawn": 3,
+       "id": "gene:AMT"
+      },
+      {
+       "gene": "MTHFD1",
+       "variants": 7,
+       "withdrawn": 0,
+       "id": "gene:MTHFD1"
+      },
+      {
+       "gene": "MTO1",
+       "variants": 7,
+       "withdrawn": 0,
+       "id": "gene:MTO1"
+      },
+      {
+       "gene": "FOLR1",
+       "variants": 5,
+       "withdrawn": 0,
+       "id": "gene:FOLR1"
+      },
+      {
+       "gene": "MTFMT",
+       "variants": 5,
+       "withdrawn": 0,
+       "id": "gene:MTFMT"
+      },
+      {
+       "gene": "SHMT2",
+       "variants": 4,
+       "withdrawn": 1,
+       "id": "gene:SHMT2"
+      }
+     ],
+     "empty": "No genes in the pack."
+    },
+    {
+     "key": "risk_flags",
+     "label": "Flags on variants (most serious first)",
+     "fill": "deterministic",
+     "items": {
+      "Flipped between harmful and harmless": 2,
+      "Earlier firm answer taken back": 40,
+      "Labs disagree": 19,
+      "Experts say testing is not useful": 2,
+      "Changed this year": 18,
+      "Changed more than once": 48,
+      "Changed since 2018": 190,
+      "No reasons given": 2,
+      "Not about disease": 1,
+      "Gene's link to the disease is weak": 8,
+      "One lab only": 129
+     },
+     "empty": "No flagged variants."
+    },
+    {
+     "key": "examples",
+     "label": "Changed answers",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "clinvar:VCV000003528",
+       "variant": "rs121434296",
+       "gene": "MTHFR",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2019-01-03 and 2020-01-02",
+       "papers_relying": 7,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000187866",
+       "variant": "rs138189536",
+       "gene": "MTHFR",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "harmless to disputed",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 6,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Flipped between harmful and harmless"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000187878",
+       "variant": "rs746353274",
+       "gene": "MTHFR",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 4,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000975602",
+       "variant": "rs749490263",
+       "gene": "MTHFR",
+       "now": "Pathogenic/Likely pathogenic",
+       "last_change": "disputed to harmful",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 4,
+       "flags": [
+        "Flipped between harmful and harmless",
+        "Changed this year",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000011975",
+       "variant": "rs121964982",
+       "gene": "AMT",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2019-01-03 and 2020-01-02",
+       "papers_relying": 3,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000021743",
+       "variant": "rs80338774",
+       "gene": "SLC46A1",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "harmful to disputed",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 3,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed this year"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000430735",
+       "variant": "rs769468125",
+       "gene": "AMT",
+       "now": "Pathogenic/Likely pathogenic",
+       "last_change": "disputed to harmful",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 3,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000975600",
+       "variant": "rs371085894",
+       "gene": "MTHFR",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 3,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      }
+     ],
+     "empty": "No changed calls."
+    },
+    {
+     "key": "associations",
+     "label": "Variants linked to its blood level (a link, not a cause)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "snp": "rs1801133",
+       "studies": 10,
+       "min_p": 1e-120,
+       "evidence": "replicated",
+       "id": "snp:rs1801133"
+      },
+      {
+       "snp": "rs2639453",
+       "studies": 2,
+       "min_p": 5e-08,
+       "evidence": "replicated",
+       "id": "snp:rs2639453"
+      },
+      {
+       "snp": "rs2851391",
+       "studies": 2,
+       "min_p": 2e-12,
+       "evidence": "replicated",
+       "id": "snp:rs2851391"
+      },
+      {
+       "snp": "rs7422339",
+       "studies": 2,
+       "min_p": 5e-27,
+       "evidence": "replicated",
+       "id": "snp:rs7422339"
+      },
+      {
+       "snp": "rs1047891",
+       "studies": 1,
+       "min_p": 9e-13,
+       "evidence": "single-study",
+       "id": "snp:rs1047891"
+      },
+      {
+       "snp": "rs10830265",
+       "studies": 1,
+       "min_p": 8e-06,
+       "evidence": "single-study",
+       "id": "snp:rs10830265"
+      },
+      {
+       "snp": "rs10916232",
+       "studies": 1,
+       "min_p": 7e-06,
+       "evidence": "single-study",
+       "id": "snp:rs10916232"
+      },
+      {
+       "snp": "rs10934753",
+       "studies": 1,
+       "min_p": 7e-13,
+       "evidence": "single-study",
+       "id": "snp:rs10934753"
+      }
+     ],
+     "empty": "No GWAS Catalog association in the pack."
+    },
+    {
+     "key": "disclaimer",
+     "label": "About this page",
+     "fill": "deterministic",
+     "items": {
+      "kind": "medical",
+      "text": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+     },
+     "empty": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+    }
+   ],
+   "footer": "Sources: ClinVar snapshots 2018-01-04 to 2026-11-30 (public domain), ClinGen gene validity (CC0), UniProt and ChEBI (CC BY 4.0), GWAS Catalog (EMBL-EBI terms), OpenAlex (CC0). No personal or individual-level genomic data. Not medical advice."
+  },
+  {
+   "id": "topic:health:CHEBI:28384",
+   "kind": "task_topic",
+   "domain": "health",
+   "hero": {
+    "kicker": "Health \u00b7 nutrient",
+    "title": "Which answers changed for genes that use vitamin K?",
+    "status": "repealed",
+    "status_label": "Flag: papers rely on a firm answer that was later taken back",
+    "metrics": [
+     {
+      "label": "Variants in genes that use it",
+      "value": 25,
+      "unit": "in 3 genes",
+      "source": "Variant-IN_GENE->Gene-USES_COFACTOR|ACTS_ON|GO_VITAMIN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Firm answers taken back",
+      "value": 7,
+      "unit": "of 25",
+      "source": "Variant.risk_flags CONFIDENT_CALL_WITHDRAWN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Paper citations on changed answers",
+      "value": 10,
+      "unit": "",
+      "source": "RESTS_ON.stale",
+      "as_of": "2026-11-30"
+     }
+    ]
+   },
+   "cta": {
+    "label": "See vitamin K in the graph",
+    "target": "#health:nutrient/CHEBI:28384"
+   },
+   "sections": [
+    {
+     "key": "genes",
+     "label": "Genes that use it (chemistry, not a dietary need)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "gene": "GGCX",
+       "variants": 17,
+       "withdrawn": 1,
+       "id": "gene:GGCX"
+      },
+      {
+       "gene": "UBIAD1",
+       "variants": 8,
+       "withdrawn": 6,
+       "id": "gene:UBIAD1"
+      },
+      {
+       "gene": "VKORC1",
+       "variants": 0,
+       "withdrawn": 0,
+       "id": "gene:VKORC1"
+      }
+     ],
+     "empty": "No genes in the pack."
+    },
+    {
+     "key": "risk_flags",
+     "label": "Flags on variants (most serious first)",
+     "fill": "deterministic",
+     "items": {
+      "Earlier firm answer taken back": 7,
+      "Changed this year": 3,
+      "Changed more than once": 4,
+      "Changed since 2018": 25,
+      "One lab only": 19
+     },
+     "empty": "No flagged variants."
+    },
+    {
+     "key": "examples",
+     "label": "Changed answers",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "clinvar:VCV000016206",
+       "variant": "rs121909683",
+       "gene": "GGCX",
+       "now": "Pathogenic/Likely pathogenic",
+       "last_change": "unsure to harmful",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 5,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000016196",
+       "variant": "rs121909684",
+       "gene": "GGCX",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2022-01-06 and 2023-01-05",
+       "papers_relying": 3,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000000863",
+       "variant": "rs118203952",
+       "gene": "UBIAD1",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed this year",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000291820",
+       "variant": "rs764215999",
+       "gene": "UBIAD1",
+       "now": "Likely benign",
+       "last_change": "unsure to harmless",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000291823",
+       "variant": "rs748615089",
+       "gene": "UBIAD1",
+       "now": "Benign",
+       "last_change": "unsure to harmless",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000291855",
+       "variant": "rs773070987",
+       "gene": "UBIAD1",
+       "now": "Uncertain significance",
+       "last_change": "harmless to unsure",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000291856",
+       "variant": "rs371649705",
+       "gene": "UBIAD1",
+       "now": "Uncertain significance",
+       "last_change": "harmless to unsure",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000291871",
+       "variant": "rs535726476",
+       "gene": "UBIAD1",
+       "now": "Uncertain significance",
+       "last_change": "harmless to unsure",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      }
+     ],
+     "empty": "No changed calls."
+    },
+    {
+     "key": "associations",
+     "label": "Variants linked to its blood level (a link, not a cause)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "snp": "rs2108622",
+       "studies": 1,
+       "min_p": 3e-07,
+       "evidence": "single-study",
+       "id": "snp:rs2108622"
+      },
+      {
+       "snp": "rs2387326",
+       "studies": 1,
+       "min_p": 1e-06,
+       "evidence": "single-study",
+       "id": "snp:rs2387326"
+      },
+      {
+       "snp": "rs4645543",
+       "studies": 1,
+       "min_p": 2e-07,
+       "evidence": "single-study",
+       "id": "snp:rs4645543"
+      },
+      {
+       "snp": "rs4852146",
+       "studies": 1,
+       "min_p": 1e-07,
+       "evidence": "single-study",
+       "id": "snp:rs4852146"
+      },
+      {
+       "snp": "rs6862909",
+       "studies": 1,
+       "min_p": 1e-07,
+       "evidence": "single-study",
+       "id": "snp:rs6862909"
+      },
+      {
+       "snp": "rs964184",
+       "studies": 1,
+       "min_p": 6.000000000000001e-08,
+       "evidence": "single-study",
+       "id": "snp:rs964184"
+      }
+     ],
+     "empty": "No GWAS Catalog association in the pack."
+    },
+    {
+     "key": "disclaimer",
+     "label": "About this page",
+     "fill": "deterministic",
+     "items": {
+      "kind": "medical",
+      "text": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+     },
+     "empty": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+    }
+   ],
+   "footer": "Sources: ClinVar snapshots 2018-01-04 to 2026-11-30 (public domain), ClinGen gene validity (CC0), UniProt and ChEBI (CC BY 4.0), GWAS Catalog (EMBL-EBI terms), OpenAlex (CC0). No personal or individual-level genomic data. Not medical advice."
+  },
+  {
+   "id": "topic:health:CHEBI:28685",
+   "kind": "task_topic",
+   "domain": "health",
+   "hero": {
+    "kicker": "Health \u00b7 nutrient",
+    "title": "Which answers changed for genes that use molybdenum?",
+    "status": "repealed",
+    "status_label": "Flag: papers rely on a firm answer that was later taken back",
+    "metrics": [
+     {
+      "label": "Variants in genes that use it",
+      "value": 33,
+      "unit": "in 2 genes",
+      "source": "Variant-IN_GENE->Gene-USES_COFACTOR|ACTS_ON|GO_VITAMIN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Firm answers taken back",
+      "value": 3,
+      "unit": "of 33",
+      "source": "Variant.risk_flags CONFIDENT_CALL_WITHDRAWN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Paper citations on changed answers",
+      "value": 8,
+      "unit": "",
+      "source": "RESTS_ON.stale",
+      "as_of": "2026-11-30"
+     }
+    ]
+   },
+   "cta": {
+    "label": "See molybdenum in the graph",
+    "target": "#health:nutrient/CHEBI:28685"
+   },
+   "sections": [
+    {
+     "key": "genes",
+     "label": "Genes that use it (chemistry, not a dietary need)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "gene": "SUOX",
+       "variants": 17,
+       "withdrawn": 2,
+       "id": "gene:SUOX"
+      },
+      {
+       "gene": "XDH",
+       "variants": 16,
+       "withdrawn": 1,
+       "id": "gene:XDH"
+      }
+     ],
+     "empty": "No genes in the pack."
+    },
+    {
+     "key": "risk_flags",
+     "label": "Flags on variants (most serious first)",
+     "fill": "deterministic",
+     "items": {
+      "Earlier firm answer taken back": 3,
+      "Labs disagree": 1,
+      "Changed this year": 3,
+      "Changed more than once": 13,
+      "Changed since 2018": 33,
+      "One lab only": 17
+     },
+     "empty": "No flagged variants."
+    },
+    {
+     "key": "examples",
+     "label": "Changed answers",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "clinvar:VCV000003821",
+       "variant": "rs121908008",
+       "gene": "SUOX",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2022-01-06 and 2023-01-05",
+       "papers_relying": 3,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000992188",
+       "variant": "rs757559168",
+       "gene": "SUOX",
+       "now": "Pathogenic/Likely pathogenic",
+       "last_change": "disputed to harmful",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 3,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000623470",
+       "variant": "rs1565799723",
+       "gene": "SUOX",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2022-01-06 and 2023-01-05",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000309820",
+       "variant": "rs143315090",
+       "gene": "SUOX",
+       "now": "Likely benign",
+       "last_change": "unsure to harmless",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000309826",
+       "variant": "rs534066397",
+       "gene": "SUOX",
+       "now": "Likely benign",
+       "last_change": "unsure to harmless",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000309827",
+       "variant": "rs139170103",
+       "gene": "SUOX",
+       "now": "Likely benign",
+       "last_change": "unsure to harmless",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000309837",
+       "variant": "rs141735896",
+       "gene": "SUOX",
+       "now": "Benign/Likely benign",
+       "last_change": "disputed to harmless",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000309840",
+       "variant": "rs184819190",
+       "gene": "SUOX",
+       "now": "Benign/Likely benign",
+       "last_change": "disputed to harmless",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      }
+     ],
+     "empty": "No changed calls."
+    },
+    {
+     "key": "associations",
+     "label": "Variants linked to its blood level (a link, not a cause)",
+     "fill": "deterministic",
+     "items": [],
+     "empty": "No GWAS Catalog association in the pack."
+    },
+    {
+     "key": "disclaimer",
+     "label": "About this page",
+     "fill": "deterministic",
+     "items": {
+      "kind": "medical",
+      "text": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+     },
+     "empty": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+    }
+   ],
+   "footer": "Sources: ClinVar snapshots 2018-01-04 to 2026-11-30 (public domain), ClinGen gene validity (CC0), UniProt and ChEBI (CC BY 4.0), GWAS Catalog (EMBL-EBI terms), OpenAlex (CC0). No personal or individual-level genomic data. Not medical advice."
+  },
+  {
+   "id": "topic:health:CHEBI:28694",
+   "kind": "task_topic",
+   "domain": "health",
+   "hero": {
+    "kicker": "Health \u00b7 nutrient",
+    "title": "Which answers changed for genes that use copper?",
+    "status": "repealed",
+    "status_label": "Flag: papers rely on a firm answer that was later taken back",
+    "metrics": [
+     {
+      "label": "Variants in genes that use it",
+      "value": 117,
+      "unit": "in 13 genes",
+      "source": "Variant-IN_GENE->Gene-USES_COFACTOR|ACTS_ON|GO_VITAMIN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Firm answers taken back",
+      "value": 32,
+      "unit": "of 117",
+      "source": "Variant.risk_flags CONFIDENT_CALL_WITHDRAWN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Paper citations on changed answers",
+      "value": 57,
+      "unit": "",
+      "source": "RESTS_ON.stale",
+      "as_of": "2026-11-30"
+     }
+    ]
+   },
+   "cta": {
+    "label": "See copper in the graph",
+    "target": "#health:nutrient/CHEBI:28694"
+   },
+   "sections": [
+    {
+     "key": "genes",
+     "label": "Genes that use it (chemistry, not a dietary need)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "gene": "CP",
+       "variants": 15,
+       "withdrawn": 3,
+       "id": "gene:CP"
+      },
+      {
+       "gene": "SOD1",
+       "variants": 14,
+       "withdrawn": 2,
+       "id": "gene:SOD1"
+      },
+      {
+       "gene": "MT-CO1",
+       "variants": 13,
+       "withdrawn": 11,
+       "id": "gene:MT-CO1"
+      },
+      {
+       "gene": "SUMF1",
+       "variants": 13,
+       "withdrawn": 2,
+       "id": "gene:SUMF1"
+      },
+      {
+       "gene": "TYR",
+       "variants": 13,
+       "withdrawn": 3,
+       "id": "gene:TYR"
+      },
+      {
+       "gene": "DBH",
+       "variants": 12,
+       "withdrawn": 3,
+       "id": "gene:DBH"
+      },
+      {
+       "gene": "TYRP1",
+       "variants": 10,
+       "withdrawn": 1,
+       "id": "gene:TYRP1"
+      },
+      {
+       "gene": "LOXL3",
+       "variants": 8,
+       "withdrawn": 1,
+       "id": "gene:LOXL3"
+      },
+      {
+       "gene": "LOX",
+       "variants": 7,
+       "withdrawn": 0,
+       "id": "gene:LOX"
+      },
+      {
+       "gene": "HEPHL1",
+       "variants": 6,
+       "withdrawn": 1,
+       "id": "gene:HEPHL1"
+      }
+     ],
+     "empty": "No genes in the pack."
+    },
+    {
+     "key": "risk_flags",
+     "label": "Flags on variants (most serious first)",
+     "fill": "deterministic",
+     "items": {
+      "Flipped between harmful and harmless": 5,
+      "Earlier firm answer taken back": 32,
+      "Labs disagree": 9,
+      "Changed this year": 21,
+      "Changed more than once": 37,
+      "Changed since 2018": 112,
+      "No reasons given": 1,
+      "Not about disease": 1,
+      "Gene's link to the disease is weak": 24,
+      "One lab only": 51
+     },
+     "empty": "No flagged variants."
+    },
+    {
+     "key": "examples",
+     "label": "Changed answers",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "clinvar:VCV000009663",
+       "variant": "rs199474822",
+       "gene": "MT-CO1;MT-TS1",
+       "now": "Likely benign",
+       "last_change": "disputed to harmless",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 12,
+       "flags": [
+        "Flipped between harmful and harmless",
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000001749",
+       "variant": "rs1611115",
+       "gene": "DBH",
+       "now": "association",
+       "last_change": "harmful to harmless",
+       "changed_between": "2018-01-04 and 2019-01-03",
+       "papers_relying": 5,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Flipped between harmful and harmless",
+        "Not about disease"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000217764",
+       "variant": "rs267606761",
+       "gene": "DBH",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 5,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000009568",
+       "variant": "rs199474818",
+       "gene": "MT-CO1;MT-TS1",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 4,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "Gene's link to the disease is weak"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000631469",
+       "variant": "rs199474818",
+       "gene": "MT-CO1;MT-TS1",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 4,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "Gene's link to the disease is weak"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000001751",
+       "variant": "rs77576840",
+       "gene": "DBH",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2022-01-06 and 2023-01-05",
+       "papers_relying": 3,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000003793",
+       "variant": "rs61753178",
+       "gene": "TYR",
+       "now": "Pathogenic",
+       "last_change": "unsure to harmful",
+       "changed_between": "2021-01-07 and 2022-01-06",
+       "papers_relying": 3,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000012777",
+       "variant": "rs1799895",
+       "gene": "SOD3",
+       "now": "Benign",
+       "last_change": "disputed to harmless",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 3,
+       "flags": [
+        "Flipped between harmful and harmless",
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      }
+     ],
+     "empty": "No changed calls."
+    },
+    {
+     "key": "associations",
+     "label": "Variants linked to its blood level (a link, not a cause)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "snp": "rs10014072",
+       "studies": 1,
+       "min_p": 1e-06,
+       "evidence": "single-study",
+       "id": "snp:rs10014072"
+      },
+      {
+       "snp": "rs116919355",
+       "studies": 1,
+       "min_p": 2e-06,
+       "evidence": "single-study",
+       "id": "snp:rs116919355"
+      },
+      {
+       "snp": "rs1175550",
+       "studies": 1,
+       "min_p": 5e-10,
+       "evidence": "single-study",
+       "id": "snp:rs1175550"
+      },
+      {
+       "snp": "rs12153606",
+       "studies": 1,
+       "min_p": 2e-06,
+       "evidence": "single-study",
+       "id": "snp:rs12153606"
+      },
+      {
+       "snp": "rs12582659",
+       "studies": 1,
+       "min_p": 3e-06,
+       "evidence": "single-study",
+       "id": "snp:rs12582659"
+      },
+      {
+       "snp": "rs12673824",
+       "studies": 1,
+       "min_p": 3e-06,
+       "evidence": "single-study",
+       "id": "snp:rs12673824"
+      },
+      {
+       "snp": "rs1458303",
+       "studies": 1,
+       "min_p": 3e-07,
+       "evidence": "single-study",
+       "id": "snp:rs1458303"
+      },
+      {
+       "snp": "rs17000827",
+       "studies": 1,
+       "min_p": 4e-06,
+       "evidence": "single-study",
+       "id": "snp:rs17000827"
+      }
+     ],
+     "empty": "No GWAS Catalog association in the pack."
+    },
+    {
+     "key": "disclaimer",
+     "label": "About this page",
+     "fill": "deterministic",
+     "items": {
+      "kind": "medical",
+      "text": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+     },
+     "empty": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+    }
+   ],
+   "footer": "Sources: ClinVar snapshots 2018-01-04 to 2026-11-30 (public domain), ClinGen gene validity (CC0), UniProt and ChEBI (CC BY 4.0), GWAS Catalog (EMBL-EBI terms), OpenAlex (CC0). No personal or individual-level genomic data. Not medical advice."
+  },
+  {
+   "id": "topic:health:CHEBI:29073",
+   "kind": "task_topic",
+   "domain": "health",
+   "hero": {
+    "kicker": "Health \u00b7 nutrient",
+    "title": "Which answers changed for genes that use L-ascorbic acid (C)?",
+    "status": "repealed",
+    "status_label": "Flag: papers rely on a firm answer that was later taken back",
+    "metrics": [
+     {
+      "label": "Variants in genes that use it",
+      "value": 192,
+      "unit": "in 16 genes",
+      "source": "Variant-IN_GENE->Gene-USES_COFACTOR|ACTS_ON|GO_VITAMIN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Firm answers taken back",
+      "value": 39,
+      "unit": "of 192",
+      "source": "Variant.risk_flags CONFIDENT_CALL_WITHDRAWN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Paper citations on changed answers",
+      "value": 20,
+      "unit": "",
+      "source": "RESTS_ON.stale",
+      "as_of": "2026-11-30"
+     }
+    ]
+   },
+   "cta": {
+    "label": "See L-ascorbic acid (C) in the graph",
+    "target": "#health:nutrient/CHEBI:29073"
+   },
+   "sections": [
+    {
+     "key": "genes",
+     "label": "Genes that use it (chemistry, not a dietary need)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "gene": "SLC2A1",
+       "variants": 39,
+       "withdrawn": 8,
+       "id": "gene:SLC2A1"
+      },
+      {
+       "gene": "SLC2A10",
+       "variants": 19,
+       "withdrawn": 5,
+       "id": "gene:SLC2A10"
+      },
+      {
+       "gene": "PLOD1",
+       "variants": 18,
+       "withdrawn": 4,
+       "id": "gene:PLOD1"
+      },
+      {
+       "gene": "KDM6A",
+       "variants": 16,
+       "withdrawn": 2,
+       "id": "gene:KDM6A"
+      },
+      {
+       "gene": "PHYH",
+       "variants": 14,
+       "withdrawn": 2,
+       "id": "gene:PHYH"
+      },
+      {
+       "gene": "PLOD3",
+       "variants": 14,
+       "withdrawn": 2,
+       "id": "gene:PLOD3"
+      },
+      {
+       "gene": "KDM6B",
+       "variants": 13,
+       "withdrawn": 2,
+       "id": "gene:KDM6B"
+      },
+      {
+       "gene": "DBH",
+       "variants": 12,
+       "withdrawn": 3,
+       "id": "gene:DBH"
+      },
+      {
+       "gene": "EGLN1",
+       "variants": 12,
+       "withdrawn": 5,
+       "id": "gene:EGLN1"
+      },
+      {
+       "gene": "P3H1",
+       "variants": 11,
+       "withdrawn": 1,
+       "id": "gene:P3H1"
+      }
+     ],
+     "empty": "No genes in the pack."
+    },
+    {
+     "key": "risk_flags",
+     "label": "Flags on variants (most serious first)",
+     "fill": "deterministic",
+     "items": {
+      "Flipped between harmful and harmless": 1,
+      "Earlier firm answer taken back": 39,
+      "Labs disagree": 20,
+      "Changed this year": 23,
+      "Changed more than once": 56,
+      "Changed since 2018": 192,
+      "No reasons given": 1,
+      "Not about disease": 1,
+      "Gene's link to the disease is weak": 15,
+      "One lab only": 116
+     },
+     "empty": "No flagged variants."
+    },
+    {
+     "key": "examples",
+     "label": "Changed answers",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "clinvar:VCV000001749",
+       "variant": "rs1611115",
+       "gene": "DBH",
+       "now": "association",
+       "last_change": "harmful to harmless",
+       "changed_between": "2018-01-04 and 2019-01-03",
+       "papers_relying": 5,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Flipped between harmful and harmless",
+        "Not about disease"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000217764",
+       "variant": "rs267606761",
+       "gene": "DBH",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 5,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000001751",
+       "variant": "rs77576840",
+       "gene": "DBH",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2022-01-06 and 2023-01-05",
+       "papers_relying": 3,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000004590",
+       "variant": "rs121908173",
+       "gene": "SLC2A10",
+       "now": "Pathogenic/Likely pathogenic",
+       "last_change": "disputed to harmful",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 2,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000006643",
+       "variant": "rs121434414",
+       "gene": "PLOD3",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000007585",
+       "variant": "rs2131640741",
+       "gene": "PHYH",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 1,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000372165",
+       "variant": "rs758872875",
+       "gene": "P4HA2",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2026-01-01 and 2026-11-30",
+       "papers_relying": 1,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed this year"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000635798",
+       "variant": "rs1576608329",
+       "gene": "P4HTM",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 1,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "One lab only"
+       ]
+      }
+     ],
+     "empty": "No changed calls."
+    },
+    {
+     "key": "associations",
+     "label": "Variants linked to its blood level (a link, not a cause)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "snp": "rs10051765",
+       "studies": 1,
+       "min_p": 4e-09,
+       "evidence": "single-study",
+       "id": "snp:rs10051765"
+      },
+      {
+       "snp": "rs10136000",
+       "studies": 1,
+       "min_p": 1e-08,
+       "evidence": "single-study",
+       "id": "snp:rs10136000"
+      },
+      {
+       "snp": "rs117885456",
+       "studies": 1,
+       "min_p": 2e-11,
+       "evidence": "single-study",
+       "id": "snp:rs117885456"
+      },
+      {
+       "snp": "rs13028225",
+       "studies": 1,
+       "min_p": 2e-30,
+       "evidence": "single-study",
+       "id": "snp:rs13028225"
+      },
+      {
+       "snp": "rs174547",
+       "studies": 1,
+       "min_p": 4e-08,
+       "evidence": "single-study",
+       "id": "snp:rs174547"
+      },
+      {
+       "snp": "rs2559850",
+       "studies": 1,
+       "min_p": 5.999999999999999e-20,
+       "evidence": "single-study",
+       "id": "snp:rs2559850"
+      },
+      {
+       "snp": "rs33972313",
+       "studies": 1,
+       "min_p": 5e-90,
+       "evidence": "single-study",
+       "id": "snp:rs33972313"
+      },
+      {
+       "snp": "rs56738967",
+       "studies": 1,
+       "min_p": 8e-10,
+       "evidence": "single-study",
+       "id": "snp:rs56738967"
+      }
+     ],
+     "empty": "No GWAS Catalog association in the pack."
+    },
+    {
+     "key": "disclaimer",
+     "label": "About this page",
+     "fill": "deterministic",
+     "items": {
+      "kind": "medical",
+      "text": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+     },
+     "empty": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+    }
+   ],
+   "footer": "Sources: ClinVar snapshots 2018-01-04 to 2026-11-30 (public domain), ClinGen gene validity (CC0), UniProt and ChEBI (CC BY 4.0), GWAS Catalog (EMBL-EBI terms), OpenAlex (CC0). No personal or individual-level genomic data. Not medical advice."
+  },
+  {
+   "id": "topic:health:CHEBI:30411",
+   "kind": "task_topic",
+   "domain": "health",
+   "hero": {
+    "kicker": "Health \u00b7 nutrient",
+    "title": "Which answers changed for genes that use cobalamin (B12)?",
+    "status": "repealed",
+    "status_label": "Flag: papers rely on a firm answer that was later taken back",
+    "metrics": [
+     {
+      "label": "Variants in genes that use it",
+      "value": 184,
+      "unit": "in 13 genes",
+      "source": "Variant-IN_GENE->Gene-USES_COFACTOR|ACTS_ON|GO_VITAMIN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Firm answers taken back",
+      "value": 24,
+      "unit": "of 184",
+      "source": "Variant.risk_flags CONFIDENT_CALL_WITHDRAWN",
+      "as_of": "2026-11-30"
+     },
+     {
+      "label": "Paper citations on changed answers",
+      "value": 7,
+      "unit": "",
+      "source": "RESTS_ON.stale",
+      "as_of": "2026-11-30"
+     }
+    ]
+   },
+   "cta": {
+    "label": "See cobalamin (B12) in the graph",
+    "target": "#health:nutrient/CHEBI:30411"
+   },
+   "sections": [
+    {
+     "key": "genes",
+     "label": "Genes that use it (chemistry, not a dietary need)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "gene": "CUBN",
+       "variants": 51,
+       "withdrawn": 5,
+       "id": "gene:CUBN"
+      },
+      {
+       "gene": "MTR",
+       "variants": 40,
+       "withdrawn": 6,
+       "id": "gene:MTR"
+      },
+      {
+       "gene": "MMAB",
+       "variants": 22,
+       "withdrawn": 3,
+       "id": "gene:MMAB"
+      },
+      {
+       "gene": "MMUT",
+       "variants": 17,
+       "withdrawn": 4,
+       "id": "gene:MMUT"
+      },
+      {
+       "gene": "TCN2",
+       "variants": 17,
+       "withdrawn": 1,
+       "id": "gene:TCN2"
+      },
+      {
+       "gene": "MMACHC",
+       "variants": 12,
+       "withdrawn": 3,
+       "id": "gene:MMACHC"
+      },
+      {
+       "gene": "MTRR",
+       "variants": 9,
+       "withdrawn": 0,
+       "id": "gene:MTRR"
+      },
+      {
+       "gene": "LMBRD1",
+       "variants": 6,
+       "withdrawn": 0,
+       "id": "gene:LMBRD1"
+      },
+      {
+       "gene": "ABCD4",
+       "variants": 3,
+       "withdrawn": 1,
+       "id": "gene:ABCD4"
+      },
+      {
+       "gene": "CBLIF",
+       "variants": 3,
+       "withdrawn": 1,
+       "id": "gene:CBLIF"
+      }
+     ],
+     "empty": "No genes in the pack."
+    },
+    {
+     "key": "risk_flags",
+     "label": "Flags on variants (most serious first)",
+     "fill": "deterministic",
+     "items": {
+      "Flipped between harmful and harmless": 1,
+      "Earlier firm answer taken back": 24,
+      "Labs disagree": 19,
+      "Changed this year": 21,
+      "Changed more than once": 76,
+      "Changed since 2018": 184,
+      "No reasons given": 1,
+      "Gene's link to the disease is weak": 1,
+      "One lab only": 82
+     },
+     "empty": "No flagged variants."
+    },
+    {
+     "key": "examples",
+     "label": "Changed answers",
+     "fill": "deterministic",
+     "items": [
+      {
+       "id": "clinvar:VCV000014279",
+       "variant": "rs797044443",
+       "gene": "MTR",
+       "now": "Uncertain significance",
+       "last_change": "harmful to unsure",
+       "changed_between": "2022-01-06 and 2023-01-05",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000378150",
+       "variant": "rs765822392",
+       "gene": "MMACHC",
+       "now": "Uncertain significance",
+       "last_change": "disputed to unsure",
+       "changed_between": "2021-01-07 and 2022-01-06",
+       "papers_relying": 2,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000014280",
+       "variant": "rs121913579",
+       "gene": "MTR",
+       "now": "Pathogenic",
+       "last_change": "unsure to harmful",
+       "changed_between": "2024-01-04 and 2025-01-02",
+       "papers_relying": 1,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once",
+        "One lab only"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000218328",
+       "variant": "rs752866643",
+       "gene": "MMAB",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2020-01-02 and 2021-01-07",
+       "papers_relying": 1,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000438649",
+       "variant": "rs751236442",
+       "gene": "MMACHC",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 1,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000001746",
+       "variant": "rs121434322",
+       "gene": "CBLIF",
+       "now": "Likely pathogenic",
+       "last_change": "disputed to harmful",
+       "changed_between": "2023-01-05 and 2024-01-04",
+       "papers_relying": 0,
+       "flags": [
+        "Changed since 2018",
+        "Changed more than once"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000014288",
+       "variant": "rs121913582",
+       "gene": "MTR",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2025-01-02 and 2026-01-01",
+       "papers_relying": 0,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      },
+      {
+       "id": "clinvar:VCV000037319",
+       "variant": "rs201777056",
+       "gene": "ABCD4",
+       "now": "Conflicting classifications of pathogenicity",
+       "last_change": "unsure to disputed",
+       "changed_between": "2022-01-06 and 2023-01-05",
+       "papers_relying": 0,
+       "flags": [
+        "Earlier firm answer taken back",
+        "Labs disagree",
+        "Changed since 2018"
+       ]
+      }
+     ],
+     "empty": "No changed calls."
+    },
+    {
+     "key": "associations",
+     "label": "Variants linked to its blood level (a link, not a cause)",
+     "fill": "deterministic",
+     "items": [
+      {
+       "snp": "rs1801222",
+       "studies": 4,
+       "min_p": 3e-75,
+       "evidence": "replicated",
+       "id": "snp:rs1801222"
+      },
+      {
+       "snp": "rs34324219",
+       "studies": 4,
+       "min_p": 1e-111,
+       "evidence": "replicated",
+       "id": "snp:rs34324219"
+      },
+      {
+       "snp": "rs602662",
+       "studies": 4,
+       "min_p": 2e-139,
+       "evidence": "replicated",
+       "id": "snp:rs602662"
+      },
+      {
+       "snp": "rs41281112",
+       "studies": 3,
+       "min_p": 9e-35,
+       "evidence": "replicated",
+       "id": "snp:rs41281112"
+      },
+      {
+       "snp": "rs1047781",
+       "studies": 2,
+       "min_p": 1e-43,
+       "evidence": "replicated",
+       "id": "snp:rs1047781"
+      },
+      {
+       "snp": "rs1131603",
+       "studies": 2,
+       "min_p": 5e-49,
+       "evidence": "replicated",
+       "id": "snp:rs1131603"
+      },
+      {
+       "snp": "rs492602",
+       "studies": 2,
+       "min_p": 5.0000000000000005e-17,
+       "evidence": "replicated",
+       "id": "snp:rs492602"
+      },
+      {
+       "snp": "rs526934",
+       "studies": 2,
+       "min_p": 2e-10,
+       "evidence": "replicated",
+       "id": "snp:rs526934"
+      }
+     ],
+     "empty": "No GWAS Catalog association in the pack."
+    },
+    {
+     "key": "disclaimer",
+     "label": "About this page",
+     "fill": "deterministic",
+     "items": {
+      "kind": "medical",
+      "text": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+     },
+     "empty": "Public research records only (ClinVar, ClinGen, UniProt, GWAS Catalog, OpenAlex). Not medical advice, diagnosis or treatment. Variant classifications change over time; a call shown here may already be out of date. Talk to a clinician or genetic counselor about any result. Educational use only."
+    }
+   ],
+   "footer": "Sources: ClinVar snapshots 2018-01-04 to 2026-11-30 (public domain), ClinGen gene validity (CC0), UniProt and ChEBI (CC BY 4.0), GWAS Catalog (EMBL-EBI terms), OpenAlex (CC0). No personal or individual-level genomic data. Not medical advice."
+  }
+ ]
+}

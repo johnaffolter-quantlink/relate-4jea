@@ -1,0 +1,31 @@
+{
+ "id": "geo-census-counties",
+ "version": "0.1.0",
+ "built": "2026-12-09",
+ "domain": "geo",
+ "criterion": "Relate and connected context (30); functionality (25)",
+ "claim": "All 3144 US counties (50 states + DC) as Jurisdiction nodes with Census internal points and areas: 2768 new counties, 376 existing TX/CO/CA counties extended. Lets nearby, bbox and stale_near answer anywhere in the US.",
+ "sources": [
+  {
+   "name": "Census Gazetteer 2024 counties",
+   "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_counties_national.zip",
+   "license": "US-gov public domain"
+  }
+ ],
+ "allowed_licenses": [
+  "US-gov public domain"
+ ],
+ "external_ids_prefixes": [
+  "jur:US-"
+ ],
+ "caveats": [
+  "Anchors are Census internal points, not legal seats.",
+  "78 territory counties skipped (no state node).",
+  "AK and HI counties have no px/py (page projection is lower-48); Map queries must filter px IS NOT NULL.",
+  "Law, finance and health content exists for TX, CO, CA only: other counties resolve and measure but carry no decisions.",
+  "After load re-run the typed statement that builds j.loc from lat/lon."
+ ],
+ "tool": "tools/geo_census.py",
+ "query": "MATCH (j:Jurisdiction {level:'county'}) WHERE point.distance(j.loc, point({latitude: 40.7128, longitude: -74.0060})) < 50000 RETURN j.text ORDER BY j.text",
+ "status": "READY"
+}

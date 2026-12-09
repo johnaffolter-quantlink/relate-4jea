@@ -1,0 +1,24 @@
+# Canonical slot schema = page-slots/0.1 (law thread, harvest/law/page_slots.json). This file adds the rules the QA rubric
+# (research/page-rubric.md rows 1-3, 6-8) needs on top of it; tools/gen_ui.py derives from it:
+#   ui/page-slots.schema.json  JSON Schema for the emitted file, ui-catalog.json and the CLI/MCP/chat specs
+#   shapes/ui-slots.ttl        SHACL for SlotFill nodes stored in the graph (the provenance label a page shows)
+#   schema/slotfill.cypher     graph-type fragment + audit query
+# Rubric fill names map one to one: graph = deterministic, rules = dynamic, model = ai.
+schema: page-slots/0.1
+fill_routes: [deterministic, dynamic, ai]
+statuses: [repealed, stale, pending, minor, current, unknown]     # status_vocabulary; one word per state on every layer
+hero_metrics: 3                                                    # hero carries exactly three sourced numbers
+cta_verbs: [Open, See, Start, Review, Run, Check, Compare, Export, Ask]   # label starts with a verb (rubric 3)
+target_pattern: "^(#\\S.*|https://\\S+)$"     # internal deep link (#tab/sub or #<page id>) or https; spaces in ids are reported, not rejected
+page_kinds: [overview, form, bill, task_topic]
+rules:
+  - "ai sections carry text only: no numeric item values (a model never fills a number)"
+  - "section keys are unique within a page"
+  - "page.domain is law, finance or health; its disclaimer section has items {kind, text} of that domain, deterministic fill"
+  - "page id is '<kind-prefix>:<slug>' and unique in the file"
+disclaimer_key: disclaimer     # every page carries a section with this key; its fill is deterministic, never ai
+domains:                        # page.domain -> disclaimer kind and the phrase its text must contain (case-insensitive)
+  law: {kind: legal, phrase: "not legal advice"}
+  finance: {kind: financial, phrase: "not financial or tax advice"}
+  health: {kind: medical, phrase: "not medical advice"}
+metric_fields: [label, value, unit, source, as_of]   # every hero metric names its source and date (rubric 6, 7)

@@ -1,0 +1,13 @@
+# How entities connect: five link kinds, one spec. Never merge silently: a link is an edge with method, confidence and review; no node is ever replaced by it.
+version: 1
+review: [proposed, confirmed, rejected]     # new links start as proposed; only a person or a named rule confirms
+kinds:
+  same_as:        {rel: SAME_AS,       meaning: "two records describe the same real-world thing",       direction: symmetric, cardinality: many-to-many, grain: entity, layer: aligned, needs: [confidence, method, review]}
+  aligned_with:   {rel: ALIGNED_TO,    meaning: "close match to a reference list or authority id",       direction: directed,  cardinality: many-to-one,  grain: entity, layer: aligned, needs: [method, review], score: [score, confidence]}
+  child_of:       {rel: PART_OF,       meaning: "belongs to exactly one parent (county in state, record in dataset)", direction: directed, cardinality: many-to-one, grain: record, layer: raw, needs: []}
+  parent_of:      {rel: OWNS_STAKE_IN, meaning: "owner to owned (company ownership); evidence level in confidence", direction: directed, cardinality: many-to-many, grain: entity, layer: derived, needs: [confidence, method]}
+  surrogate_for:  {rel: SURROGATE_FOR, meaning: "stand-in id for the same entity (LEI for CIK); carries no facts of its own", direction: directed, cardinality: one-to-one, grain: entity, layer: aligned, needs: [method, review]}
+also_child_rels: {HAS_SUBSIDIARY: []}      # parent to child spelling of parent_of for a fact the filing itself states (Exhibit 21 list): needs no confidence or method, source_id names the filing
+not_identity: [SUPERSEDES, REVISES, IMPLEMENTS, FORM_OF]   # versioning and derivation, outside this spec
+legacy_review: {true: proposed, false: confirmed, needed: proposed}   # packs wrote review as a flag; accepted and counted as a warning until migrated
+provenance: [source_id, license, available_at]            # required on every link (schema/provenance.cypher)

@@ -1,0 +1,34 @@
+{
+ "id": "health-trials-footing",
+ "version": "0.1.0",
+ "built": "2026-12-09",
+ "domain": "health",
+ "criterion": "Relate and connected context (30); usefulness (20)",
+ "claim": "Trials that tested a vitamin or mineral and were stopped (terminated, withdrawn, suspended), with stop reason and date; result publications RESTS_ON the trial.",
+ "sources": [
+  {
+   "name": "ClinicalTrials.gov API v2",
+   "url": "https://clinicaltrials.gov/api/v2",
+   "license": "US-gov public domain"
+  }
+ ],
+ "allowed_licenses": [
+  "US-gov public domain"
+ ],
+ "external_ids_prefixes": [
+  "CHEBI:",
+  "work:",
+  "pmid:",
+  "pub:"
+ ],
+ "caveats": [
+  "trial-nutrient link is an intervention-name match (review=true); combination trials included",
+  "only trials with intervention names matching our 10 nutrients; not a systematic review",
+  "reference type RESULT means the paper reports the trial, not that its conclusions depend on completion: strength 0.5",
+  "stop date is completionDate when posted, else statusVerifiedDate (upper bound, start_d_basis says which)",
+  "0 result publications matched to existing packs by exact pmid (SAME_AS, not merged)",
+  "no abstracts or citation text stored"
+ ],
+ "tool": "tools/health_trials.py",
+ "query": "MATCH (t:Trial)-[:TESTS]->(n:Nutrient), (e:Event)-[:AMENDS]->(t) RETURN n.name, e.kind, count(t) AS trials ORDER BY trials DESC, n.name"
+}

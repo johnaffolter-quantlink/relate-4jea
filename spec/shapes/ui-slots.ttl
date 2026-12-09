@@ -1,0 +1,22 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sc: <https://example.org/sovctx#> .
+# Generated from ui/slots.yaml. A stored SlotFill is what a page shows as its provenance label.
+sc:MetricShape a sh:NodeShape ; sh:targetClass sc:Metric ;
+  sh:property [ sh:path sc:source ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ] ;
+  sh:property [ sh:path sc:as_of ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ] .
+sc:PageDisclaimerShape a sh:NodeShape ; sh:targetClass sc:Page ;
+  sh:property [ sh:path sc:domain ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "law" "finance" "health" ) ] ;
+  sh:property [ sh:path sc:disclaimer_kind ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path sc:disclaimer_text ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ] ;
+  sh:sparql [ sh:message "disclaimer kind or text does not match the page domain" ; sh:select """
+    SELECT $this WHERE { $this <https://example.org/sovctx#domain> ?d ; <https://example.org/sovctx#disclaimer_kind> ?k ; <https://example.org/sovctx#disclaimer_text> ?t .
+      FILTER((?d = "law" && (?k != "legal" || !CONTAINS(LCASE(?t), "not legal advice"))) || (?d = "finance" && (?k != "financial" || !CONTAINS(LCASE(?t), "not financial or tax advice"))) || (?d = "health" && (?k != "medical" || !CONTAINS(LCASE(?t), "not medical advice")))) }""" ] .
+sc:SlotFillShape a sh:NodeShape ; sh:targetClass sc:SlotFill ;
+  sh:property [ sh:path sc:page ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ] ;
+  sh:property [ sh:path sc:slot ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ] ;
+  sh:property [ sh:path sc:fill ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "deterministic" "dynamic" "ai" ) ] ;
+  sh:property [ sh:path sc:query_or_rule ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ] ;
+  sh:property [ sh:path sc:as_of ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ] ;
+  sh:sparql [ sh:message "a model never fills a number" ; sh:select """
+    SELECT $this WHERE { $this <https://example.org/sovctx#fill> "ai" ; <https://example.org/sovctx#numeric> true }""" ] .

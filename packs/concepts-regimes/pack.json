@@ -1,0 +1,34 @@
+{
+ "id": "concepts-regimes",
+ "version": "0.1.0",
+ "built": "2026-12-09",
+ "domain": "all",
+ "criterion": "Relate and connected context (30); creativity (10)",
+ "claim": "A small concept tree for kinds of change (reliance withdrawn, rule text changed, product safety, natural hazard) so one query can span law, finance, health and geo events.",
+ "sources": [
+  {
+   "name": "sovctx rule table (authored)",
+   "url": "harvest/tools/concepts.py",
+   "license": "CC0-1.0"
+  }
+ ],
+ "allowed_licenses": [
+  "CC0-1.0"
+ ],
+ "external_ids_prefixes": [
+  "event:",
+  "hazard:",
+  "sec:",
+  "nws:",
+  "ev:",
+  "amend:"
+ ],
+ "caveats": [
+  "rule-based mapping from event kind; not a taxonomy standard",
+  "no sentiment, no influencer or person concepts: those need labeled open datasets and are not included",
+  "baseline events are not mapped on purpose",
+  "load after the packs whose events it tags (dangling IN_CONCEPT sources are ignored by MERGE-on-match loaders)"
+ ],
+ "tool": "tools/concepts.py",
+ "query": "MATCH (e)-[:IN_CONCEPT]->(c:Concept)-[:BROADER]->(p:Concept) RETURN p.name, c.name, count(e) AS events ORDER BY events DESC"
+}
