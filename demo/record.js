@@ -57,7 +57,7 @@ const file = 'file://' + path.resolve(__dirname, '..', 'explorer', 'standalone.h
       await page.click('[data-g="health"]'); await page.click('#gd-all');
     }, 8000);
     await scene('replay', 'A recorded agent run shows shared queries and leases reducing duplicate work.', async () => { if (await page.locator('#rp-play').innerText() === 'Play') await page.click('#rp-play'); }, 8000);
-    await scene('answer', 'Offline graph queries, CLI and MCP. Public code and repeatable checks. Information only; not advice.', null, 6000);
+    await scene('answer', 'Offline graph queries, CLI and MCP. Public code and repeatable checks. Information only; not advice.', async () => { await page.fill('#door-q', 'What changed in C.R.S. 5-12-102?'); await page.press('#door-q', 'Enter'); }, 6000);
     if (errors.length) throw new Error(errors.join('\n'));
   } finally {
     const video = page && page.video();

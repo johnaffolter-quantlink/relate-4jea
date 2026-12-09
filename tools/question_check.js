@@ -40,7 +40,7 @@ async function traceJson(p) {
       await p.locator('.trace-query button').first().click();
       assert.equal(await p.inputValue('#query-cy'), first.browser.queries[0].cy);
       await p.fill('#query-cy', 'RETURN 7 AS count'); await p.fill('#query-params', '{}'); await p.click('#query-run');
-      await p.waitForFunction(() => document.querySelector('#query-status').textContent.startsWith('1 rows'));
+      await p.waitForFunction(() => /^1 row ·/.test(document.querySelector('#query-status').textContent));
       await p.click('#query-trace'); const edited = await traceJson(p);
       assert.notEqual(edited.browser.id, first.browser.id); assert.equal(edited.browser.queries[0].rows[0].count, 7);
       await p.click('#trace-back'); assert.equal(await p.inputValue('#query-cy'), 'RETURN 7 AS count');

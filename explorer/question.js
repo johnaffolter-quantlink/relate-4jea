@@ -7,6 +7,7 @@ function flowRun(question, kind, route = null) {
     at: new Date().toISOString(), asOf: ASOF, queries: [] };
 }
 function flowTrace(run) { if (FLOW.run !== run) FLOW.full = null; FLOW.run = run; go('trace'); }
+function flowRows(n) { return n + (n === 1 ? ' row' : ' rows'); }
 function flowContext() {
   return FLOW.question ? '<p class="question-context"><span>Question</span> ' + esc(FLOW.question) + '</p>' : '';
 }
@@ -56,7 +57,7 @@ function renderQuery(root) {
     const r = state.result;
     out.replaceChildren();
     if (r.error) flowNotice(out, r.error, 'red'); else out.appendChild(flowTable(r.columns, r.rows.map(row => r.columns.map(k => typeof row[k] === 'object' ? JSON.stringify(row[k]) : row[k])), 'Query results'));
-    status.textContent = r.error ? 'Check this: the query did not run.' : r.rows.length + ' rows · ' + r.ms.toFixed(1) + ' ms · in this browser';
+    status.textContent = r.error ? 'Check this: the query did not run.' : flowRows(r.rows.length) + ' · ' + r.ms.toFixed(1) + ' ms · in this browser';
     trace.disabled = false;
   };
   root.querySelector('#query-run').onclick = async () => {
@@ -122,7 +123,7 @@ function renderTrace(root) {
   if (!run.queries.length) flowNotice(browser, 'No query ran for this question. Read the route and answer for what is missing.');
   for (const [i, q] of run.queries.entries()) {
     const section = uiEl('section', 'panel trace-query'); section.appendChild(uiEl('h3', null, q.title));
-    section.appendChild(uiEl('p', 'stat', q.error ? 'Did not run: ' + q.error : q.rows.length + ' rows · ' + q.ms.toFixed(1) + ' ms · ' + (q.transport === 'http' ? 'Relate HTTP · ' + q.endpoint : 'Relate WASM')));
+    section.appendChild(uiEl('p', 'stat', q.error ? 'Did not run: ' + q.error : flowRows(q.rows.length) + ' · ' + q.ms.toFixed(1) + ' ms · ' + (q.transport === 'http' ? 'Relate HTTP · ' + q.endpoint : 'Relate WASM')));
     const edit = uiEl('button', 'chip', 'Open query'); edit.onclick = () => flowOpenQuery(run, i); section.appendChild(edit);
     const code = document.createElement('details'); code.className = 'trace-step'; code.innerHTML = '<summary>Query and parameters</summary>'; code.appendChild(uiEl('pre', 'cy', q.cy)); code.appendChild(uiEl('pre', 'cy', JSON.stringify(q.params, null, 2))); section.appendChild(code);
     if (!q.error && q.rows.length) { const columns = Object.keys(q.rows[0]); section.appendChild(flowTable(columns, q.rows.map(r => columns.map(k => typeof r[k] === 'object' ? JSON.stringify(r[k]) : r[k])), q.title + ' evidence')); }
