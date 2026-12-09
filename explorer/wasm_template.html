@@ -163,6 +163,7 @@ header{padding:var(--s3) var(--s4) 0;padding-right:56px}nav{padding:0 var(--s4)}
 <script type="text/plain" id="relatejs">__RELATE_JS__</script>
 <script type="text/plain" id="wasmb64">__WASM_B64__</script>
 <script type="application/json" id="ui-spec">__UISPEC__</script>
+<script type="application/json" id="guides-data">__GUIDES__</script>
 <script type="application/json" id="glossary">__GLOSSARY__</script>
 <script type="application/json" id="graph">__GRAPH__</script>
 <script type="application/json" id="geo">__GEO__</script>
@@ -216,11 +217,27 @@ async function boot(){
  $('stat').textContent=`Loaded ${c} nodes into Relate WASM in ${Math.round(performance.now()-t0)} ms`;
 }
 /* ---- navigation ---- */
-const APPS={canvas:{name:'Canvas',render:renderCanvas},schema:{name:'Model',render:renderSchema},replay:{name:'Replay',render:renderReplay},overview:{name:'Overview',render:renderOverview},chat:{name:'Chat',render:renderChat},timeline:{name:'Timeline',render:renderTimeline},spacetime:{name:'Spacetime',render:renderSpace},why:{name:'Why',render:renderWhy},map:{name:'Map',render:renderMap},align:{name:'Alignment',render:renderAlign},paths:{name:'Paths',render:renderPaths},graph:{name:'Explorer',render:renderGraph}};
-const GROUPS=[['canvas','Canvas',['canvas']],['overview','Overview',['overview']],['ask','Ask',['law','finance','health','assurance']],['review','Review',['why']],['chat','Chat',['chat']],['explore','Explore',['spacetime','map','timeline','align','paths','graph','schema','replay']],['lab','Query lab',['lab']]].filter(g=>g[0]!=='chat'||location.protocol!=='file:');
+
+const GUIDES=(()=>{try{return JSON.parse(document.getElementById('guides-data').textContent)}catch(x){return[]}})();
+function renderGuides(root){const g=GUIDES[0];if(!g){root.innerHTML='<p class="stat">No guides in this build.</p>';return}
+ const P={...g.params};
+ const cell=(c,i,verify)=>{const id='gd-'+(verify?'v':i);return `<section class="panel" id="${id}"><h3>${esc(c.title)}</h3>${c.note?`<p class="stat">${esc(c.note)}</p>`:''}<pre class="cy">${esc(c.cypher)}</pre><div class="bar"><button class="run" data-c="${verify?'v':i}">Run</button><span class="stat" data-s></span></div><div data-o></div></section>`};
+ root.innerHTML=`<div class="apphead"><h2>${esc(g.title)}</h2><p>${esc(g.intro)}</p></div>
+ <div class="ctl">${Object.keys(P).map(k=>`<label>${esc(k)} <input type="text" data-p="${esc(k)}" value="${esc(P[k])}" style="min-width:320px"></label>`).join('')}<button class="chip" id="gd-all">Run all</button></div>
+ ${g.cells.map((c,i)=>cell(c,i,false)).join('')}${cell({...g.verify,note:''},0,true)}
+ <section class="panel"><h3>If it goes wrong</h3><table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody>${g.trouble.map(r=>'<tr>'+r.map(x=>`<td>${esc(x)}</td>`).join('')+'</tr>').join('')}</tbody></table></section>`;
+ root.querySelectorAll('[data-p]').forEach(i=>i.oninput=()=>{P[i.dataset.p]=i.value});
+ const run=b=>{const v=b.dataset.c==='v',c=v?g.verify:g.cells[+b.dataset.c],sec=b.closest('section');const prm={};(c.uses||[]).forEach(k=>prm[k]=P[k]);
+  const t0=performance.now();try{const rows=Q(c.cypher,(c.uses||[]).length?prm:null);const cols=rows.length?Object.keys(rows[0]):(c.expect?c.expect.columns:[]);
+   const ms=(performance.now()-t0).toFixed(1);const same=c.expect&&JSON.stringify(rows.map(r=>cols.map(k=>r[k])))===JSON.stringify(c.expect.rows);
+   sec.querySelector('[data-o]').innerHTML=table(cols,rows);sec.querySelector('[data-s]').textContent=rows.length+' rows, '+ms+' ms'+(same?', matches the recorded result':(c.expect&&JSON.stringify(P)===JSON.stringify(g.params)?', differs from the recorded result':''))}
+  catch(e){sec.querySelector('[data-o]').innerHTML='<div class="err">'+esc(e.message||e)+'</div>';sec.querySelector('[data-s]').textContent=''}};
+ root.querySelectorAll('button.run').forEach(b=>b.onclick=()=>run(b));$('gd-all').onclick=()=>root.querySelectorAll('button.run').forEach(run)}
+const APPS={canvas:{name:'Canvas',render:renderCanvas},schema:{name:'Model',render:renderSchema},replay:{name:'Replay',render:renderReplay},overview:{name:'Overview',render:renderOverview},chat:{name:'Chat',render:renderChat},timeline:{name:'Timeline',render:renderTimeline},spacetime:{name:'Spacetime',render:renderSpace},why:{name:'Why',render:renderWhy},map:{name:'Map',render:renderMap},align:{name:'Alignment',render:renderAlign},paths:{name:'Paths',render:renderPaths},graph:{name:'Explorer',render:renderGraph},guides:{name:'Guides',render:renderGuides}};
+const GROUPS=[['canvas','Canvas',['canvas']],['overview','Overview',['overview']],['ask','Ask',['law','finance','health','assurance']],['review','Review',['why']],['chat','Chat',['chat']],['explore','Explore',['spacetime','map','timeline','align','paths','graph','schema','replay']],['guides','Guides',['guides']],['lab','Query lab',['lab']]].filter(g=>g[0]!=='chat'||location.protocol!=='file:');
 const SUBNAME={canvas:'Canvas',schema:'Model',law:'Law',finance:'Finance',health:'Health (synthetic)',assurance:'Proofs and specs',spacetime:'Space and time',map:'Map',timeline:'Timeline',align:'Alignment',paths:'Paths',graph:'Graph',replay:'Agent replay'};
 const lastIn={};
-const ICON=(()=>{const f=p=>'<svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';return{canvas:f('<rect x="2" y="2" width="5" height="4" rx="1"/><rect x="9" y="9" width="5" height="4" rx="1"/><path d="M7 4h2.5a1.5 1.5 0 0 1 1.5 1.5V9"/>'),overview:f('<path d="M2 7.5 8 2l6 5.5V14H2z"/>'),ask:f('<path d="M2.5 3h11v7h-6L4 13v-3H2.5z"/>'),review:f('<path d="M3 8.5l3 3 7-7"/>'),explore:f('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>'),lab:f('<path d="M6 2h4M7 2v4l-4 7h10L9 6V2"/>')}})();
+const ICON=(()=>{const f=p=>'<svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';return{canvas:f('<rect x="2" y="2" width="5" height="4" rx="1"/><rect x="9" y="9" width="5" height="4" rx="1"/><path d="M7 4h2.5a1.5 1.5 0 0 1 1.5 1.5V9"/>'),overview:f('<path d="M2 7.5 8 2l6 5.5V14H2z"/>'),ask:f('<path d="M2.5 3h11v7h-6L4 13v-3H2.5z"/>'),review:f('<path d="M3 8.5l3 3 7-7"/>'),explore:f('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>'),lab:f('<path d="M6 2h4M7 2v4l-4 7h10L9 6V2"/>'),guides:f('<path d="M3 2.5h7a3 3 0 0 1 3 3v8H6a3 3 0 0 1-3-3z"/><path d="M6 6h4M6 9h3"/>')}})();
 function renderNav(){const n=$('nav');const g=GROUPS.find(x=>x[2].includes(cur))||GROUPS[0];lastIn[g[0]]=cur;
  n.innerHTML='<div class="tabs" role="tablist" aria-label="Views"></div>';const t=n.firstChild;
  for(const x of GROUPS){const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.setAttribute('aria-selected',x===g);b.setAttribute('aria-label',x[1]);b.innerHTML=(ICON[x[0]]||'')+'<span></span>';b.lastChild.textContent=x[1];b.onclick=()=>go(lastIn[x[0]]||x[2][0]);t.append(b)}
@@ -914,8 +931,8 @@ function renderReplay(root){
   root.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))}
  root.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;step=0;stop();draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('rp-play').click()});
  $('rp-s').oninput=e=>{step=+e.target.value;stop();draw()};
- function stop(){if(timer){clearInterval(timer);timer=null;$('rp-play').textContent='Play'}}
- $('rp-play').onclick=()=>{if(timer){stop();return}if(step>=REPLAY[mode].length)step=0;$('rp-play').textContent='Pause';timer=setInterval(()=>{if(step>=REPLAY[mode].length){stop();return}step++;draw()},matchMedia('(prefers-reduced-motion:reduce)').matches?1600:1100);step=Math.max(step,0);draw()};
+ function stop(){if(timer){clearInterval(timer);timer=null}const pb=$('rp-play');if(pb)pb.textContent='Play'}
+ $('rp-play').onclick=()=>{if(timer){stop();return}if(step>=REPLAY[mode].length)step=0;$('rp-play').textContent='Pause';timer=setInterval(()=>{if(!$('rp-play')||step>=REPLAY[mode].length){stop();return}step++;draw()},matchMedia('(prefers-reduced-motion:reduce)').matches?1600:1100);step=Math.max(step,0);draw()};
  draw();if(!window.__rpAuto&&!matchMedia('(prefers-reduced-motion:reduce)').matches){window.__rpAuto=1;$('rp-play').click()}}
 
 addEventListener('hashchange',()=>{const k=location.hash.slice(1).split(/[-\/]/)[0];if(APPS[k]&&k!==cur)go(k)});

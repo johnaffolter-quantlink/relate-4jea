@@ -1,0 +1,167 @@
+{
+  "id": "law",
+  "title": "Find court decisions resting on a changed statute",
+  "intro": "Start from the headline count, then follow one statute to the decisions that rest on it. Every cell runs on this page against the real store.",
+  "params": {
+    "statute": "statute:C.R.S. § 5-12-102"
+  },
+  "cells": [
+    {
+      "name": "headline",
+      "title": "How many decisions need a check?",
+      "uses": [],
+      "cypher": "MATCH (o:Opinion)-[r:RESTS_ON]->(:Statute)\nRETURN count(DISTINCT o) AS decisions, count(DISTINCT CASE WHEN r.stale THEN o END) AS flagged",
+      "note": "A decision is flagged when a statute it rests on was amended after the decision. A flag asks for a check; it does not say the decision is wrong.",
+      "expect": {
+        "columns": [
+          "decisions",
+          "flagged"
+        ],
+        "rows": [
+          [
+            654,
+            220
+          ]
+        ]
+      }
+    },
+    {
+      "name": "root-causes",
+      "title": "Which amendments explain the most flags?",
+      "uses": [],
+      "cypher": "MATCH (e:Event)-[:AMENDS]->(s:Statute)<-[:RESTS_ON {stale: true}]-(o:Opinion)\nRETURN s.id AS statute, toString(e.start_d) AS amended, count(DISTINCT o) AS decisions\nORDER BY decisions DESC, statute, amended\nLIMIT 5",
+      "note": "One change often explains many flags. Fix the root cause once.",
+      "expect": {
+        "columns": [
+          "statute",
+          "amended",
+          "decisions"
+        ],
+        "rows": [
+          [
+            "statute:C.R.S. § 5-12-102",
+            "2023-01-01",
+            17
+          ],
+          [
+            "statute:C.R.S. § 14-10-115",
+            "2002-01-01",
+            11
+          ],
+          [
+            "statute:C.R.S. § 14-10-115",
+            "2003-01-01",
+            11
+          ],
+          [
+            "statute:C.R.S. § 14-10-115",
+            "2004-01-01",
+            11
+          ],
+          [
+            "statute:C.R.S. § 14-10-115",
+            "2005-01-01",
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "name": "decisions",
+      "title": "Which decisions rest on this statute?",
+      "uses": [
+        "statute"
+      ],
+      "cypher": "MATCH (o:Opinion)-[r:RESTS_ON {stale: true}]->(s:Statute {id: $statute})\nRETURN o.id AS id, o.text AS decision\nORDER BY id\nLIMIT 5",
+      "note": "Edit the statute above and run again.",
+      "expect": {
+        "columns": [
+          "id",
+          "decision"
+        ],
+        "rows": [
+          [
+            "opinion:cap:12565508",
+            "Beren v. Goodyear (In re Estate of Beren), 412 P.3d 487 (2012)"
+          ],
+          [
+            "opinion:cap:12565532",
+            "Boulders at Escalante LLC v. Otten Johnson Robinson Neff & Ragonetti PC, 412 P.3d 751 (2015)"
+          ],
+          [
+            "opinion:cap:12567526",
+            "Marso v. Homeowners Realty, Inc., 418 P.3d 542 (2018)"
+          ],
+          [
+            "opinion:cap:12569677",
+            "Munoz v. Am. Family Mut. Ins. Co., 425 P.3d 1128 (2018)"
+          ],
+          [
+            "opinion:cap:6868031",
+            "Beren v. Beren, 349 P.3d 233 (2015)"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "reach",
+      "title": "How far does the reliance reach?",
+      "uses": [
+        "statute"
+      ],
+      "cypher": "MATCH (x) (()-[:RESTS_ON]->()){1,2} (z:Statute {id: $statute})\nRETURN count(DISTINCT x) AS dependents",
+      "note": "A quantified path pattern follows RESTS_ON one or two hops.",
+      "expect": {
+        "columns": [
+          "dependents"
+        ],
+        "rows": [
+          [
+            17
+          ]
+        ]
+      }
+    }
+  ],
+  "verify": {
+    "title": "Check the store has what these cells need",
+    "cypher": "MATCH (n) WHERE n:Statute OR n:Opinion OR n:Event\nRETURN labels(n)[0] AS label, count(*) AS nodes\nORDER BY label",
+    "expect": {
+      "columns": [
+        "label",
+        "nodes"
+      ],
+      "rows": [
+        [
+          "Event",
+          606
+        ],
+        [
+          "Opinion",
+          654
+        ],
+        [
+          "Statute",
+          1079
+        ]
+      ]
+    }
+  },
+  "trouble": [
+    [
+      "No rows from decisions",
+      "The statute id is misspelled or has no flagged decisions.",
+      "Copy an id from the root-causes table, including the statute: prefix."
+    ],
+    [
+      "error: parameter not provided",
+      "A cell needs a statute and the box is empty.",
+      "Fill in the statute box."
+    ],
+    [
+      "Counts differ from the Overview",
+      "The page was built from another store.",
+      "Check the As of date in the footer."
+    ]
+  ]
+}
