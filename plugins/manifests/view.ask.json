@@ -1,0 +1,85 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "view.ask",
+ "kind": "view",
+ "title": "Ask",
+ "icon": "law",
+ "summary": "Ask in plain words and get an answer with its proof.",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "law"
+ },
+ "needs": {
+  "packs": [
+   "law-core"
+  ],
+  "ui": [
+   "Text",
+   "Kpis",
+   "Table",
+   "Callout",
+   "Disclaimer"
+  ]
+ },
+ "domains": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "disclaimer": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "walkthrough": [
+  {
+   "say": "Pick a lens: law, finance or health.",
+   "why": "Each lens has its own data."
+  },
+  {
+   "say": "Choose a question or type your own.",
+   "why": "Answers come from queries, not guesses."
+  },
+  {
+   "say": "Open the proof.",
+   "why": "Every claim links to its source."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
+ "parts": [
+  {
+   "id": "ask-hero",
+   "type": "slot",
+   "label": "Hero",
+   "what": "Headline, key numbers and the main button for this lens."
+  },
+  {
+   "id": "out",
+   "type": "slot",
+   "label": "Answer",
+   "what": "The answer, its table and its proof."
+  },
+  {
+   "id": "ask-q",
+   "type": "component",
+   "label": "Show the query",
+   "what": "Opens the Cypher behind the answer."
+  },
+  {
+   "id": "cy",
+   "type": "input",
+   "label": "Query box",
+   "what": "Edit the Cypher. Ctrl+Enter runs it."
+  },
+  {
+   "id": "run",
+   "type": "button",
+   "label": "Run query",
+   "what": "Runs the query in this tab."
+  }
+ ]
+}

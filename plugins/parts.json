@@ -1,0 +1,1055 @@
+{
+ "schema": "sovctx-parts/0.1",
+ "global": [
+  {
+   "id": "nav",
+   "type": "layer",
+   "label": "View tabs",
+   "what": "Switch between Canvas, Overview, Ask, Review, Explore and Query lab. Some tabs have a second row of sub-views."
+  },
+  {
+   "id": "explain",
+   "type": "setting",
+   "label": "Explain",
+   "what": "Shows or hides the plain-language help on every page. Saved in this browser."
+  },
+  {
+   "id": "theme",
+   "type": "setting",
+   "label": "Dark / Light",
+   "what": "Switches the colour theme. Saved in this browser."
+  },
+  {
+   "id": "dbar",
+   "type": "layer",
+   "label": "Disclaimer bar",
+   "what": "Always visible. States this is information only, not legal, investment, tax or medical advice."
+  },
+  {
+   "id": "dbar-b",
+   "type": "button",
+   "label": "Read more",
+   "what": "Opens the full disclaimer."
+  },
+  {
+   "id": "foot",
+   "type": "layer",
+   "label": "Footer",
+   "what": "Shows the data as-of date and build."
+  },
+  {
+   "id": "disc",
+   "type": "component",
+   "label": "Disclaimer card",
+   "what": "Required on any page or card showing law, finance or health. Has Details and Verify before relying buttons."
+  },
+  {
+   "id": "boot",
+   "type": "layer",
+   "label": "Loading message",
+   "what": "Shown while the graph engine starts in this tab."
+  },
+  {
+   "id": "qs",
+   "type": "layer",
+   "label": "Question list",
+   "what": "Starter questions for the current lens."
+  },
+  {
+   "id": "main",
+   "type": "layer",
+   "label": "Page body",
+   "what": "Holds the current view."
+  },
+  {
+   "id": "app",
+   "type": "layer",
+   "label": "App area",
+   "what": "Where Canvas, Review and Explore views draw."
+  },
+  {
+   "id": "qa",
+   "type": "layer",
+   "label": "Question and answer area",
+   "what": "Holds the question list and the answer pane for Ask views."
+  },
+  {
+   "id": "relatejs",
+   "type": "layer",
+   "label": "Graph engine (script)",
+   "what": "Relate database compiled to WebAssembly. Runs in this tab."
+  },
+  {
+   "id": "wasmb64",
+   "type": "layer",
+   "label": "Graph engine (binary)",
+   "what": "The compiled engine, embedded."
+  },
+  {
+   "id": "ui-spec",
+   "type": "layer",
+   "label": "Component catalog",
+   "what": "The UI catalog (ui-catalog.json) embedded for the renderer."
+  },
+  {
+   "id": "glossary",
+   "type": "layer",
+   "label": "Glossary data",
+   "what": "Plain-word definitions used by Explain."
+  },
+  {
+   "id": "graph",
+   "type": "layer",
+   "label": "Graph data",
+   "what": "The context graph that every query runs on."
+  },
+  {
+   "id": "geo",
+   "type": "layer",
+   "label": "Geography data",
+   "what": "US states and counties for the map."
+  },
+  {
+   "id": "align",
+   "type": "layer",
+   "label": "Alignment data",
+   "what": "Citation and authority ids."
+  },
+  {
+   "id": "typed",
+   "type": "layer",
+   "label": "Typed values data",
+   "what": "Dates and durations used by the lab."
+  },
+  {
+   "id": "stat",
+   "type": "layer",
+   "label": "Run status",
+   "what": "Shows how many rows came back and how long it took."
+  },
+  {
+   "id": "gd-all",
+   "type": "button",
+   "label": "Run all",
+   "what": "Runs every cell in the guide in order."
+  },
+  {
+   "id": "guides-data",
+   "type": "component",
+   "label": "Guide data",
+   "what": "The guide cells and their recorded results, loaded with the page."
+  },
+  {
+   "id": "tpl-data",
+   "type": "component",
+   "label": "Template data",
+   "what": "The query templates and their typed boxes, loaded with the page."
+  },
+  {
+   "id": "tp-ask",
+   "type": "input",
+   "label": "Ask",
+   "what": "Type a question in your own words; the lab picks the closest template."
+  },
+  {
+   "id": "tp-go",
+   "type": "button",
+   "label": "Pick a template",
+   "what": "Chooses a template from your words and says why."
+  },
+  {
+   "id": "tp-why",
+   "type": "slot",
+   "label": "Why this template",
+   "what": "Names the words that matched."
+  },
+  {
+   "id": "tp-sel",
+   "type": "select",
+   "label": "Template",
+   "what": "Choose which question to run."
+  },
+  {
+   "id": "tp-proto",
+   "type": "select",
+   "label": "Run on",
+   "what": "Where the query runs: in this page, on a Relate server, or as an agent tool call."
+  },
+  {
+   "id": "tp-url",
+   "type": "input",
+   "label": "Server URL",
+   "what": "The address of a Relate server when you run over HTTP."
+  },
+  {
+   "id": "tp-form",
+   "type": "slot",
+   "label": "Template boxes",
+   "what": "One typed box per input, checked as you type."
+  },
+  {
+   "id": "tp-ids",
+   "type": "component",
+   "label": "Suggestions",
+   "what": "Matching ids from the graph while you type."
+  },
+  {
+   "id": "tp-ins",
+   "type": "select",
+   "label": "Insert",
+   "what": "Adds a label or relationship name to the query."
+  },
+  {
+   "id": "tp-cy",
+   "type": "input",
+   "label": "Cypher",
+   "what": "The query this template builds. You can edit it before running."
+  },
+  {
+   "id": "tp-alt",
+   "type": "slot",
+   "label": "Tool call or code",
+   "what": "The same query as an agent tool call or a Python snippet."
+  },
+  {
+   "id": "tp-copy",
+   "type": "button",
+   "label": "Copy",
+   "what": "Copies what is showing."
+  },
+  {
+   "id": "tp-run",
+   "type": "button",
+   "label": "Run",
+   "what": "Runs the query now and shows the table."
+  },
+  {
+   "id": "tp-stat",
+   "type": "slot",
+   "label": "Run status",
+   "what": "Row count and timings, or a plain message to check."
+  },
+  {
+   "id": "tp-out",
+   "type": "slot",
+   "label": "Results",
+   "what": "The result table."
+  },
+  {
+   "id": "tr-b",
+   "type": "button",
+   "label": "Back",
+   "what": "Goes to the previous tour step."
+  },
+  {
+   "id": "tr-n",
+   "type": "button",
+   "label": "Next",
+   "what": "Goes to the next tour step."
+  },
+  {
+   "id": "tr-x",
+   "type": "button",
+   "label": "Skip",
+   "what": "Closes the tour."
+  },
+  {
+   "id": "tp-urlw",
+   "type": "setting",
+   "label": "Server address",
+   "what": "Shown only when you run over HTTP; the address of a Relate server."
+  }
+ ],
+ "pages": {
+  "view.canvas": [
+   {
+    "id": "cv-head-b",
+    "type": "button",
+    "label": "Show the decisions",
+    "what": "Fills the canvas with the flagged decisions."
+   },
+   {
+    "id": "cv",
+    "type": "layer",
+    "label": "Canvas",
+    "what": "Drag cards, double-click to expand, scroll to zoom."
+   },
+   {
+    "id": "cv-w",
+    "type": "layer",
+    "label": "Card layer",
+    "what": "The cards you pinned."
+   },
+   {
+    "id": "cv-e",
+    "type": "layer",
+    "label": "Link layer",
+    "what": "Lines between cards. Red means stale."
+   },
+   {
+    "id": "cv-g",
+    "type": "layer",
+    "label": "Group layer",
+    "what": "Named boxes around cards you grouped."
+   },
+   {
+    "id": "cv-c",
+    "type": "layer",
+    "label": "Selection layer",
+    "what": "Outline around selected cards."
+   },
+   {
+    "id": "cv-gd",
+    "type": "layer",
+    "label": "Guide layer",
+    "what": "Snap lines while you drag."
+   },
+   {
+    "id": "cv-m",
+    "type": "layer",
+    "label": "Menu layer",
+    "what": "Popups for Add, Align, More."
+   },
+   {
+    "id": "cv-q",
+    "type": "input",
+    "label": "Ask or add",
+    "what": "Search a statute, decision, company or agent and add it."
+   },
+   {
+    "id": "cv-p",
+    "type": "layer",
+    "label": "Search results",
+    "what": "Matches for the search box."
+   },
+   {
+    "id": "cv-i",
+    "type": "slot",
+    "label": "Inspector",
+    "what": "Details of the selected card: what it is, what rests on it."
+   },
+   {
+    "id": "cv-d",
+    "type": "slot",
+    "label": "Inspector detail",
+    "what": "Rows and links inside the inspector."
+   },
+   {
+    "id": "cv-rip",
+    "type": "layer",
+    "label": "Ripple layer",
+    "what": "Shows how a change spreads across linked cards."
+   },
+   {
+    "id": "cv-b",
+    "type": "layer",
+    "label": "Toolbar",
+    "what": "Add, Undo, Redo, zoom, Fit, Examples, Align, Group, More."
+   },
+   {
+    "id": "cv-b-add",
+    "type": "button",
+    "label": "+ Add",
+    "what": "Adds a card."
+   },
+   {
+    "id": "cv-b-undo",
+    "type": "button",
+    "label": "Undo",
+    "what": "Undoes the last change."
+   },
+   {
+    "id": "cv-b-redo",
+    "type": "button",
+    "label": "Redo",
+    "what": "Redoes it."
+   },
+   {
+    "id": "cv-b-zo",
+    "type": "button",
+    "label": "Zoom out",
+    "what": "Zooms out."
+   },
+   {
+    "id": "cv-b-z",
+    "type": "button",
+    "label": "Zoom level",
+    "what": "Shows zoom; click to reset to 100%."
+   },
+   {
+    "id": "cv-b-zi",
+    "type": "button",
+    "label": "Zoom in",
+    "what": "Zooms in."
+   },
+   {
+    "id": "cv-b-fit",
+    "type": "button",
+    "label": "Fit",
+    "what": "Fits all cards on screen."
+   },
+   {
+    "id": "cv-b-ex",
+    "type": "button",
+    "label": "Examples",
+    "what": "Loads an example board."
+   },
+   {
+    "id": "cv-b-al",
+    "type": "button",
+    "label": "Align",
+    "what": "Aligns two or more selected cards."
+   },
+   {
+    "id": "cv-b-grp",
+    "type": "button",
+    "label": "Group",
+    "what": "Groups two or more selected cards."
+   },
+   {
+    "id": "cv-b-more",
+    "type": "button",
+    "label": "More",
+    "what": "Export, import and clear."
+   },
+   {
+    "id": "cv-sv",
+    "type": "setting",
+    "label": "Saved in this browser",
+    "what": "Boards stay on this device (localStorage)."
+   },
+   {
+    "id": "cv-f",
+    "type": "input",
+    "label": "Import file",
+    "what": "Loads a board from a JSON file."
+   }
+  ],
+  "view.overview": [
+   {
+    "id": "ov-halluc",
+    "type": "component",
+    "label": "Unsupported-claims note",
+    "what": "Explains how the page avoids made-up answers."
+   },
+   {
+    "id": "ask-hero",
+    "type": "slot",
+    "label": "Hero",
+    "what": "Headline, three numbers and one main button."
+   },
+   {
+    "id": "data-go",
+    "type": "button",
+    "label": "Open",
+    "what": "Opens the page named on the card."
+   }
+  ],
+  "view.ask": [
+   {
+    "id": "ask-hero",
+    "type": "slot",
+    "label": "Hero",
+    "what": "Headline, key numbers and the main button for this lens."
+   },
+   {
+    "id": "out",
+    "type": "slot",
+    "label": "Answer",
+    "what": "The answer, its table and its proof."
+   },
+   {
+    "id": "ask-q",
+    "type": "component",
+    "label": "Show the query",
+    "what": "Opens the Cypher behind the answer."
+   },
+   {
+    "id": "cy",
+    "type": "input",
+    "label": "Query box",
+    "what": "Edit the Cypher. Ctrl+Enter runs it."
+   },
+   {
+    "id": "run",
+    "type": "button",
+    "label": "Run query",
+    "what": "Runs the query in this tab."
+   }
+  ],
+  "view.lab": [
+   {
+    "id": "cy",
+    "type": "input",
+    "label": "Query box",
+    "what": "Edit any query on the graph."
+   },
+   {
+    "id": "run",
+    "type": "button",
+    "label": "Run query",
+    "what": "Runs it in this tab. Nothing is sent anywhere."
+   },
+   {
+    "id": "ask-q",
+    "type": "component",
+    "label": "Query panel",
+    "what": "Holds the query box."
+   }
+  ],
+  "view.review": [
+   {
+    "id": "wy-hero",
+    "type": "slot",
+    "label": "Hero",
+    "what": "Headline, root-cause count and the Review the top root cause button."
+   },
+   {
+    "id": "wy-d",
+    "type": "select",
+    "label": "Domain",
+    "what": "Filters flags to law, finance or health."
+   },
+   {
+    "id": "wy-s",
+    "type": "slider",
+    "label": "Minimum strength",
+    "what": "Hides flags weaker than this."
+   },
+   {
+    "id": "wy-so",
+    "type": "layer",
+    "label": "Strength value",
+    "what": "Shows the slider value."
+   },
+   {
+    "id": "wy-csv",
+    "type": "button",
+    "label": "Download CSV",
+    "what": "Saves the flags as a spreadsheet."
+   },
+   {
+    "id": "wy-jr",
+    "type": "button",
+    "label": "Copy json-render",
+    "what": "Copies the page as json-render."
+   },
+   {
+    "id": "wy-srv",
+    "type": "setting",
+    "label": "Server status",
+    "what": "Says if buttons can save verdicts (local server) or are read-only."
+   },
+   {
+    "id": "wy-sum",
+    "type": "layer",
+    "label": "Summary",
+    "what": "One line on what is shown."
+   },
+   {
+    "id": "wy-list",
+    "type": "layer",
+    "label": "List",
+    "what": "Root causes or all flags."
+   },
+   {
+    "id": "wy-card",
+    "type": "slot",
+    "label": "Detail card",
+    "what": "Why a flag is stale and the next step."
+   },
+   {
+    "id": "wy-back",
+    "type": "button",
+    "label": "Back to the root cause",
+    "what": "Returns to the cause."
+   },
+   {
+    "id": "wy-r",
+    "type": "input",
+    "label": "Reason",
+    "what": "Optional note saved with your verdict."
+   },
+   {
+    "id": "data-v",
+    "type": "button",
+    "label": "By root cause / All flags",
+    "what": "Switches the list between root causes and every flag."
+   },
+   {
+    "id": "data-vd",
+    "type": "button",
+    "label": "Confirm, Dismiss, Needs info",
+    "what": "Records your verdict on the open flag. Needs the local server."
+   },
+   {
+    "id": "wy-m",
+    "type": "layer",
+    "label": "Messages",
+    "what": "Confirms a saved verdict or explains an error."
+   }
+  ],
+  "view.explore": [
+   {
+    "id": "sp-intro",
+    "type": "slot",
+    "label": "Intro",
+    "what": "What the Spacetime view shows."
+   },
+   {
+    "id": "sp-lensnote",
+    "type": "layer",
+    "label": "Lens note",
+    "what": "Says which lens is on."
+   },
+   {
+    "id": "sp-c3",
+    "type": "layer",
+    "label": "Lens chips",
+    "what": "Law, Finance, Health."
+   },
+   {
+    "id": "sp-d",
+    "type": "slider",
+    "label": "As-of date",
+    "what": "Moves through time."
+   },
+   {
+    "id": "sp-o",
+    "type": "layer",
+    "label": "Date value",
+    "what": "Shows the chosen date."
+   },
+   {
+    "id": "sp-play",
+    "type": "button",
+    "label": "Play",
+    "what": "Plays amendments in date order."
+   },
+   {
+    "id": "sp-jumps",
+    "type": "layer",
+    "label": "Jump buttons",
+    "what": "Today and key dates."
+   },
+   {
+    "id": "sp-t",
+    "type": "slider",
+    "label": "Tilt",
+    "what": "Tilts the 3D view."
+   },
+   {
+    "id": "sp-to",
+    "type": "layer",
+    "label": "Tilt value",
+    "what": "Degrees."
+   },
+   {
+    "id": "sp-r",
+    "type": "slider",
+    "label": "Spin",
+    "what": "Rotates the view."
+   },
+   {
+    "id": "sp-ro",
+    "type": "layer",
+    "label": "Spin value",
+    "what": "Degrees."
+   },
+   {
+    "id": "sp-ev",
+    "type": "toggle",
+    "label": "Changes",
+    "what": "Shows or hides amendment dots."
+   },
+   {
+    "id": "sp-dc",
+    "type": "toggle",
+    "label": "Dependents",
+    "what": "Shows or hides what rests on them."
+   },
+   {
+    "id": "sp-reset",
+    "type": "button",
+    "label": "Reset view",
+    "what": "Back to the default angle."
+   },
+   {
+    "id": "sp-sum",
+    "type": "layer",
+    "label": "Summary",
+    "what": "Counts at this date."
+   },
+   {
+    "id": "sp-svg",
+    "type": "layer",
+    "label": "Space-time view",
+    "what": "Dots for changes and dependents."
+   },
+   {
+    "id": "sp-strip",
+    "type": "layer",
+    "label": "Timeline strip",
+    "what": "Year strip with event ticks."
+   },
+   {
+    "id": "sp-leg",
+    "type": "layer",
+    "label": "Legend",
+    "what": "What colours mean."
+   },
+   {
+    "id": "sp-card",
+    "type": "slot",
+    "label": "Detail card",
+    "what": "The selected change and what it affects."
+   },
+   {
+    "id": "sp-topaths",
+    "type": "button",
+    "label": "Open its neighbors",
+    "what": "Opens the item in the Paths view."
+   },
+   {
+    "id": "sp-t",
+    "type": "slider",
+    "label": "Tilt",
+    "what": "Tilts the 3D view."
+   },
+   {
+    "id": "tl-s",
+    "type": "select",
+    "label": "Provision",
+    "what": "Picks a statute."
+   },
+   {
+    "id": "tl-d",
+    "type": "slider",
+    "label": "As-of date",
+    "what": "Time slider."
+   },
+   {
+    "id": "tl-o",
+    "type": "layer",
+    "label": "Date value",
+    "what": "Shows the date."
+   },
+   {
+    "id": "tl-now",
+    "type": "button",
+    "label": "Today",
+    "what": "Jumps to today."
+   },
+   {
+    "id": "tl-sum",
+    "type": "layer",
+    "label": "Summary",
+    "what": "Counts."
+   },
+   {
+    "id": "tl-svg",
+    "type": "layer",
+    "label": "Timeline",
+    "what": "Amendments and decisions on one axis."
+   },
+   {
+    "id": "tl-tbl",
+    "type": "layer",
+    "label": "Table",
+    "what": "Same events as rows."
+   },
+   {
+    "id": "mp-m",
+    "type": "select",
+    "label": "Mode",
+    "what": "What to map."
+   },
+   {
+    "id": "mp-z",
+    "type": "button",
+    "label": "Whole US",
+    "what": "Zooms out."
+   },
+   {
+    "id": "mp-r",
+    "type": "slider",
+    "label": "Radius",
+    "what": "Search radius in km."
+   },
+   {
+    "id": "mp-ro",
+    "type": "layer",
+    "label": "Radius value",
+    "what": "Shows km."
+   },
+   {
+    "id": "mp-svg",
+    "type": "layer",
+    "label": "Map",
+    "what": "States and county points."
+   },
+   {
+    "id": "mp-leg",
+    "type": "layer",
+    "label": "Legend",
+    "what": "Colours."
+   },
+   {
+    "id": "mp-card",
+    "type": "slot",
+    "label": "Detail card",
+    "what": "Selected place."
+   },
+   {
+    "id": "al-q",
+    "type": "input",
+    "label": "Citation",
+    "what": "Type a citation to find its authority id."
+   },
+   {
+    "id": "al-chips",
+    "type": "layer",
+    "label": "Examples",
+    "what": "Click to fill the box."
+   },
+   {
+    "id": "al-out",
+    "type": "slot",
+    "label": "Result",
+    "what": "Matched authority."
+   },
+   {
+    "id": "al-onto",
+    "type": "layer",
+    "label": "Ontology",
+    "what": "How terms map to standard ids."
+   },
+   {
+    "id": "al-cov",
+    "type": "layer",
+    "label": "Coverage",
+    "what": "How many statutes are aligned."
+   },
+   {
+    "id": "al-ev",
+    "type": "layer",
+    "label": "Evidence",
+    "what": "Why the match holds."
+   },
+   {
+    "id": "pt-s",
+    "type": "select",
+    "label": "Start node",
+    "what": "Where to begin."
+   },
+   {
+    "id": "pt-dir",
+    "type": "select",
+    "label": "Direction",
+    "what": "Up or down the dependency chain."
+   },
+   {
+    "id": "pt-h",
+    "type": "slider",
+    "label": "Hops",
+    "what": "How far to follow."
+   },
+   {
+    "id": "pt-ho",
+    "type": "layer",
+    "label": "Hops value",
+    "what": "Number."
+   },
+   {
+    "id": "pt-svg",
+    "type": "layer",
+    "label": "Paths",
+    "what": "Layered dependency paths."
+   },
+   {
+    "id": "pt-st",
+    "type": "layer",
+    "label": "Status",
+    "what": "Counts."
+   },
+   {
+    "id": "gx-q",
+    "type": "input",
+    "label": "Search nodes",
+    "what": "Find any node."
+   },
+   {
+    "id": "gx-res",
+    "type": "layer",
+    "label": "Results",
+    "what": "Matches."
+   },
+   {
+    "id": "gx-detail",
+    "type": "slot",
+    "label": "Detail",
+    "what": "Selected node."
+   },
+   {
+    "id": "gx-svg",
+    "type": "layer",
+    "label": "Neighborhood",
+    "what": "Nodes around the selection."
+   },
+   {
+    "id": "gx-leg",
+    "type": "layer",
+    "label": "Legend",
+    "what": "Colours."
+   },
+   {
+    "id": "sc-sum",
+    "type": "layer",
+    "label": "Summary",
+    "what": "Model size."
+   },
+   {
+    "id": "sc-lab",
+    "type": "layer",
+    "label": "Node labels",
+    "what": "Kinds of nodes."
+   },
+   {
+    "id": "sc-det",
+    "type": "slot",
+    "label": "Detail",
+    "what": "Selected label."
+   },
+   {
+    "id": "sc-rel",
+    "type": "layer",
+    "label": "Relationships",
+    "what": "Kinds of links."
+   },
+   {
+    "id": "rp-play",
+    "type": "button",
+    "label": "Play",
+    "what": "Replays the agents' steps."
+   },
+   {
+    "id": "rp-s",
+    "type": "slider",
+    "label": "Step",
+    "what": "Scrub the replay."
+   },
+   {
+    "id": "rp-o",
+    "type": "layer",
+    "label": "Step value",
+    "what": "Number."
+   },
+   {
+    "id": "rp-svg",
+    "type": "layer",
+    "label": "Replay graph",
+    "what": "Agents and the statutes they touch."
+   },
+   {
+    "id": "rp-cap",
+    "type": "layer",
+    "label": "Caption",
+    "what": "What happened at this step."
+   },
+   {
+    "id": "fr-ok",
+    "type": "button",
+    "label": "Got it",
+    "what": "Dismisses the first-run note."
+   },
+   {
+    "id": "ar",
+    "type": "layer",
+    "label": "Arrow marker",
+    "what": "Arrowhead for path lines."
+   },
+   {
+    "id": "arr",
+    "type": "layer",
+    "label": "Arrow marker (replay)",
+    "what": "Arrowhead for replay lines."
+   }
+  ],
+  "lens.law": [
+   {
+    "id": "ask-hero",
+    "type": "slot",
+    "label": "Hero",
+    "what": "Law headline and numbers."
+   },
+   {
+    "id": "out",
+    "type": "slot",
+    "label": "Answer",
+    "what": "Law answer and proof."
+   }
+  ],
+  "lens.finance": [
+   {
+    "id": "ask-hero",
+    "type": "slot",
+    "label": "Hero",
+    "what": "Finance headline and numbers."
+   },
+   {
+    "id": "out",
+    "type": "slot",
+    "label": "Answer",
+    "what": "Finance answer and proof."
+   }
+  ],
+  "lens.health": [
+   {
+    "id": "ask-hero",
+    "type": "slot",
+    "label": "Hero",
+    "what": "Health headline (synthetic data)."
+   },
+   {
+    "id": "out",
+    "type": "slot",
+    "label": "Answer",
+    "what": "Health answer and proof."
+   }
+  ],
+  "lens.clinical": [
+   {
+    "id": "sp-c3",
+    "type": "layer",
+    "label": "Lens chips",
+    "what": "Pick Health in Space and time."
+   },
+   {
+    "id": "sp-card",
+    "type": "slot",
+    "label": "Detail card",
+    "what": "Guideline and its retracted study."
+   }
+  ],
+  "lens.agents": [
+   {
+    "id": "wy-srv",
+    "type": "setting",
+    "label": "Server status",
+    "what": "Shows if verdicts save."
+   },
+   {
+    "id": "wy-card",
+    "type": "slot",
+    "label": "Detail card",
+    "what": "Verdict buttons: Confirm, Dismiss, Needs info."
+   },
+   {
+    "id": "rp-svg",
+    "type": "layer",
+    "label": "Replay graph",
+    "what": "Agents and what they touched."
+   }
+  ]
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "lens.law",
+ "kind": "lens",
+ "title": "Law",
+ "icon": "law",
+ "summary": "Court decisions and the statutes they rest on.",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "law"
+ },
+ "needs": {
+  "packs": [
+   "law-core"
+  ],
+  "ui": [
+   "Text",
+   "Kpis",
+   "Table",
+   "Callout",
+   "Disclaimer"
+  ]
+ },
+ "domains": [
+  "law"
+ ],
+ "disclaimer": [
+  "law"
+ ],
+ "walkthrough": [
+  {
+   "say": "Choose Law.",
+   "why": "Decisions are linked to statutes."
+  },
+  {
+   "say": "Find flagged decisions.",
+   "why": "Flagged means the law changed after the decision."
+  },
+  {
+   "say": "Verify at the official source.",
+   "why": "Flags are a re-check queue, not a legal conclusion."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
+ "parts": [
+  {
+   "id": "ask-hero",
+   "type": "slot",
+   "label": "Hero",
+   "what": "Law headline and numbers."
+  },
+  {
+   "id": "out",
+   "type": "slot",
+   "label": "Answer",
+   "what": "Law answer and proof."
+  }
+ ]
+}

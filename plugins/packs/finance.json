@@ -1,0 +1,12 @@
+{
+ "schema": "sovctx-pack/0.1",
+ "id": "finance",
+ "title": "Finance pack",
+ "plugins": [
+  "guide",
+  "view.review",
+  "view.explore",
+  "lens.finance"
+ ],
+ "app": "../explorer/standalone.html"
+}

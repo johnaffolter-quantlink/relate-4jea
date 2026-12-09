@@ -1,0 +1,63 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "lens.finance",
+ "kind": "lens",
+ "title": "Finance",
+ "icon": "finance",
+ "summary": "Tax rules and filings that may be stale.",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "finance"
+ },
+ "needs": {
+  "packs": [
+   "finance"
+  ],
+  "ui": [
+   "Text",
+   "Kpis",
+   "Table",
+   "Callout",
+   "Disclaimer"
+  ]
+ },
+ "domains": [
+  "finance"
+ ],
+ "disclaimer": [
+  "finance"
+ ],
+ "walkthrough": [
+  {
+   "say": "Choose Finance.",
+   "why": "Rules link to amendments and restatements."
+  },
+  {
+   "say": "Open a flagged rule.",
+   "why": "See which change affects it."
+  },
+  {
+   "say": "Check the filing.",
+   "why": "Public filings may be incomplete."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
+ "parts": [
+  {
+   "id": "ask-hero",
+   "type": "slot",
+   "label": "Hero",
+   "what": "Finance headline and numbers."
+  },
+  {
+   "id": "out",
+   "type": "slot",
+   "label": "Answer",
+   "what": "Finance answer and proof."
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "lens.agents",
+ "kind": "lens",
+ "title": "Agents",
+ "icon": "why",
+ "summary": "How agents share review memory.",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "why"
+ },
+ "needs": {
+  "packs": [
+   "law-core"
+  ],
+  "ui": [
+   "Text",
+   "Kpis",
+   "Table",
+   "Callout",
+   "Disclaimer"
+  ]
+ },
+ "domains": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "disclaimer": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "walkthrough": [
+  {
+   "say": "Open Review.",
+   "why": "Verdicts are saved as Disposition nodes."
+  },
+  {
+   "say": "Use CLI or MCP.",
+   "why": "sovctx review and sovctx_review read the same memory."
+  },
+  {
+   "say": "Check the audit trail.",
+   "why": "Every verdict is recorded."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
+ "parts": [
+  {
+   "id": "wy-srv",
+   "type": "setting",
+   "label": "Server status",
+   "what": "Shows if verdicts save."
+  },
+  {
+   "id": "wy-card",
+   "type": "slot",
+   "label": "Detail card",
+   "what": "Verdict buttons: Confirm, Dismiss, Needs info."
+  },
+  {
+   "id": "rp-svg",
+   "type": "layer",
+   "label": "Replay graph",
+   "what": "Agents and what they touched."
+  }
+ ]
+}

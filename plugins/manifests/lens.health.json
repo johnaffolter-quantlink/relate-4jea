@@ -1,0 +1,63 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "lens.health",
+ "kind": "lens",
+ "title": "Health",
+ "icon": "health",
+ "summary": "Guidelines and variants that changed (synthetic data).",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "health"
+ },
+ "needs": {
+  "packs": [
+   "health"
+  ],
+  "ui": [
+   "Text",
+   "Kpis",
+   "Table",
+   "Callout",
+   "Disclaimer"
+  ]
+ },
+ "domains": [
+  "health"
+ ],
+ "disclaimer": [
+  "health"
+ ],
+ "walkthrough": [
+  {
+   "say": "Choose Health.",
+   "why": "Data here is synthetic or educational."
+  },
+  {
+   "say": "Open a changed item.",
+   "why": "See what moved."
+  },
+  {
+   "say": "Ask a clinician for any real decision.",
+   "why": "Never use this for care."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
+ "parts": [
+  {
+   "id": "ask-hero",
+   "type": "slot",
+   "label": "Hero",
+   "what": "Health headline (synthetic data)."
+  },
+  {
+   "id": "out",
+   "type": "slot",
+   "label": "Answer",
+   "what": "Health answer and proof."
+  }
+ ]
+}

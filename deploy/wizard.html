@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deploy the explorer</title>
+<style>
+:root{--bg:#fafaf7;--ink:#1b1b18;--mute:#6b6b63;--line:#dcdcd2;--acc:#1f4d3a}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--ink:#ecece4;--mute:#9a9a90;--line:#33332e;--acc:#7fc4a2}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:22px;margin:0 0 4px}p{margin:6px 0;color:var(--mute)}
+.tabs{display:flex;gap:6px;margin:24px 0 16px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);border-radius:5px;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+a.go{display:inline-block;padding:10px 16px;border-radius:5px;background:var(--acc);color:var(--bg);text-decoration:none;font-weight:600}
+label{display:block;font-size:13px;color:var(--mute);margin-top:16px}
+input{width:100%;padding:8px;border:1px solid var(--line);border-radius:5px;background:none;color:var(--ink);font:inherit}
+.cmd{display:flex;gap:8px;align-items:center;margin:8px 0}
+code{flex:1;padding:8px;border:1px solid var(--line);border-radius:5px;font:13px ui-monospace,monospace;overflow-x:auto;white-space:nowrap}
+.cmd button{padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:none;color:var(--ink);cursor:pointer;font:inherit;font-size:13px}
+h2{font-size:15px;margin:24px 0 4px}
+.note{font-size:14px;color:var(--mute);border-top:1px solid var(--line);margin-top:28px;padding-top:12px}
+</style></head><body><main>
+<h1>Put the explorer online</h1>
+<p>One static page. Read-only, no server, no keys. It runs in the visitor's browser.</p>
+<div class="tabs" role="tablist">
+<button role="tab" data-t="vercel" aria-selected="true">Vercel</button>
+<button role="tab" data-t="cloudflare" aria-selected="false">Cloudflare</button>
+<button role="tab" data-t="aws" aria-selected="false">AWS</button></div>
+<label for="repo">Your copy of the repo on GitHub</label>
+<input id="repo" value="https://github.com/johnaffolter-quantlink/relate-4jea" spellcheck="false">
+<div id="out"></div>
+<p class="note">Sign in to your own account on the host. The button never sees a password. The page cannot save Confirm or Dismiss here; that needs the local server (<code style="padding:0;border:0">make app</code>).</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const T={
+ vercel:{h:"Vercel",link:r=>"https://vercel.com/new/clone?repository-url="+encodeURIComponent(r)+"&project-name=sovctx-explorer",btn:"Deploy to Vercel",
+  cmds:["npx vercel login","npx vercel deploy --prod"],why:"The build command is already set in vercel.json."},
+ cloudflare:{h:"Cloudflare",link:r=>"https://deploy.workers.cloudflare.com/?url="+encodeURIComponent(r),btn:"Deploy to Cloudflare",
+  cmds:["npx wrangler login","npx wrangler deploy"],why:"Pick your personal account. wrangler.toml sets the build."},
+ aws:{h:"AWS",link:null,btn:"",
+  cmds:["aws sts get-caller-identity","deploy/aws/deploy.sh"],why:"Makes a private S3 bucket behind CloudFront with HTTPS. The script shows the account and asks before it changes anything."}
+};
+let cur="vercel";
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function draw(){
+ const t=T[cur],r=$("#repo").value.trim(),ok=/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(r);
+ let h="";
+ if(t.link) h+= ok? `<h2>One click</h2><p><a class="go" href="${esc(t.link(r))}" rel="noopener">${t.btn}</a></p>` : `<p>Enter a GitHub repo URL like https://github.com/you/repo.</p>`;
+ h+=`<h2>${t.link?"Or from a terminal":"Steps"}</h2><p>${esc(t.why)}</p>`;
+ h+=t.cmds.map((c,i)=>`<div class="cmd"><code>${esc(c)}</code><button data-i="${i}">Copy</button></div>`).join("");
+ $("#out").innerHTML=h;
+ document.querySelectorAll(".cmd button").forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(T[cur].cmds[+b.dataset.i]);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)});
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{cur=b.dataset.t;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));draw()});
+$("#repo").oninput=draw;draw();
+</script></body></html>

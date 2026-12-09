@@ -1,0 +1,12 @@
+{
+ "schema": "sovctx-pack/0.1",
+ "id": "health",
+ "title": "Health pack",
+ "plugins": [
+  "guide",
+  "view.explore",
+  "lens.health",
+  "lens.clinical"
+ ],
+ "app": "../explorer/standalone.html"
+}

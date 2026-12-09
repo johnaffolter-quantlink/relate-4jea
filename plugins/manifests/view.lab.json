@@ -1,0 +1,65 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "view.lab",
+ "kind": "view",
+ "title": "Query lab",
+ "icon": "lab",
+ "summary": "Run your own query on the graph.",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "lab"
+ },
+ "needs": {
+  "packs": [
+   "law-core"
+  ],
+  "ui": [
+   "Text",
+   "Kpis",
+   "Table",
+   "Callout",
+   "Disclaimer"
+  ]
+ },
+ "domains": [],
+ "disclaimer": [],
+ "walkthrough": [
+  {
+   "say": "Pick an example query.",
+   "why": "Examples show the schema."
+  },
+  {
+   "say": "Edit and run.",
+   "why": "Runs in this tab. Nothing is sent anywhere."
+  },
+  {
+   "say": "Read the result table.",
+   "why": "Columns match your RETURN."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
+ "parts": [
+  {
+   "id": "cy",
+   "type": "input",
+   "label": "Query box",
+   "what": "Edit any query on the graph."
+  },
+  {
+   "id": "run",
+   "type": "button",
+   "label": "Run query",
+   "what": "Runs it in this tab. Nothing is sent anywhere."
+  },
+  {
+   "id": "ask-q",
+   "type": "component",
+   "label": "Query panel",
+   "what": "Holds the query box."
+  }
+ ]
+}

@@ -1,0 +1,145 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "view.review",
+ "kind": "view",
+ "title": "Review",
+ "icon": "why",
+ "summary": "Which fix clears the most flags?",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "why"
+ },
+ "needs": {
+  "packs": [
+   "law-core"
+  ],
+  "ui": [
+   "Text",
+   "Kpis",
+   "Table",
+   "Callout",
+   "Disclaimer"
+  ]
+ },
+ "domains": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "disclaimer": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "walkthrough": [
+  {
+   "say": "Start with root causes.",
+   "why": "One change often explains many flags."
+  },
+  {
+   "say": "Open a flag to see its proof.",
+   "why": "Strong means an amendment in public history came after the decision."
+  },
+  {
+   "say": "Record a verdict.",
+   "why": "Verdicts are shared memory for people and agents."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
+ "parts": [
+  {
+   "id": "wy-hero",
+   "type": "slot",
+   "label": "Hero",
+   "what": "Headline, root-cause count and the Review the top root cause button."
+  },
+  {
+   "id": "wy-d",
+   "type": "select",
+   "label": "Domain",
+   "what": "Filters flags to law, finance or health."
+  },
+  {
+   "id": "wy-s",
+   "type": "slider",
+   "label": "Minimum strength",
+   "what": "Hides flags weaker than this."
+  },
+  {
+   "id": "wy-so",
+   "type": "layer",
+   "label": "Strength value",
+   "what": "Shows the slider value."
+  },
+  {
+   "id": "wy-csv",
+   "type": "button",
+   "label": "Download CSV",
+   "what": "Saves the flags as a spreadsheet."
+  },
+  {
+   "id": "wy-jr",
+   "type": "button",
+   "label": "Copy json-render",
+   "what": "Copies the page as json-render."
+  },
+  {
+   "id": "wy-srv",
+   "type": "setting",
+   "label": "Server status",
+   "what": "Says if buttons can save verdicts (local server) or are read-only."
+  },
+  {
+   "id": "wy-sum",
+   "type": "layer",
+   "label": "Summary",
+   "what": "One line on what is shown."
+  },
+  {
+   "id": "wy-list",
+   "type": "layer",
+   "label": "List",
+   "what": "Root causes or all flags."
+  },
+  {
+   "id": "wy-card",
+   "type": "slot",
+   "label": "Detail card",
+   "what": "Why a flag is stale and the next step."
+  },
+  {
+   "id": "wy-back",
+   "type": "button",
+   "label": "Back to the root cause",
+   "what": "Returns to the cause."
+  },
+  {
+   "id": "wy-r",
+   "type": "input",
+   "label": "Reason",
+   "what": "Optional note saved with your verdict."
+  },
+  {
+   "id": "data-v",
+   "type": "button",
+   "label": "By root cause / All flags",
+   "what": "Switches the list between root causes and every flag."
+  },
+  {
+   "id": "data-vd",
+   "type": "button",
+   "label": "Confirm, Dismiss, Needs info",
+   "what": "Records your verdict on the open flag. Needs the local server."
+  },
+  {
+   "id": "wy-m",
+   "type": "layer",
+   "label": "Messages",
+   "what": "Confirms a saved verdict or explains an error."
+  }
+ ]
+}

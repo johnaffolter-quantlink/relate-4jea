@@ -1,0 +1,50 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "guide",
+ "kind": "view",
+ "title": "Guide",
+ "icon": "help",
+ "summary": "Explains each page with a step-by-step walkthrough.",
+ "entry": {
+  "element": "sovctx-guide",
+  "hash": "guide"
+ },
+ "needs": {
+  "packs": [],
+  "ui": [
+   "Text",
+   "Callout",
+   "Disclaimer"
+  ]
+ },
+ "domains": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "disclaimer": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "walkthrough": [
+  {
+   "say": "Pick a page on the left.",
+   "why": "Each page is a plugin."
+  },
+  {
+   "say": "Follow the steps.",
+   "why": "Use Show me to open the page."
+  },
+  {
+   "say": "Take it with you.",
+   "why": "Copy the embed or load the extension."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
+ "parts": []
+}

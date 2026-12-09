@@ -1,0 +1,13 @@
+{
+ "schema": "sovctx-pack/0.1",
+ "id": "law",
+ "title": "Law pack",
+ "plugins": [
+  "guide",
+  "view.overview",
+  "view.review",
+  "view.ask",
+  "lens.law"
+ ],
+ "app": "../explorer/standalone.html"
+}

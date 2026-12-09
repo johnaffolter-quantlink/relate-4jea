@@ -1,0 +1,32 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "tool.deploy",
+ "kind": "tool",
+ "title": "Deploy",
+ "icon": "share",
+ "summary": "Put the read-only explorer online on Vercel, Cloudflare or AWS.",
+ "entry": {
+  "page": "deploy/index.html",
+  "cli": "sovctx deploy --target vercel|cloudflare|aws"
+ },
+ "needs": {
+  "packs": [],
+  "ui": [],
+  "files": ["vercel.json", "wrangler.toml", "deploy/build_site.py", "deploy/aws/template.yaml", "deploy/aws/deploy.sh"]
+ },
+ "domains": [],
+ "disclaimer": [],
+ "walkthrough": [
+  {"say": "Pick Vercel, Cloudflare or AWS.", "why": "Each host has its own button and its own commands."},
+  {"say": "Paste your copy of the repo.", "why": "The button then builds the link for your account, not ours."},
+  {"say": "Sign in on the host.", "why": "No keys are stored here; the site is static and read-only."}
+ ],
+ "runs": ["web", "cli"],
+ "parts": [
+  {"id": "dp-vercel", "type": "slot", "label": "Vercel target", "what": "Button and commands. Config: vercel.json."},
+  {"id": "dp-cloudflare", "type": "slot", "label": "Cloudflare target", "what": "Button and commands. Config: wrangler.toml."},
+  {"id": "dp-aws", "type": "slot", "label": "AWS target", "what": "S3 and CloudFront template plus a confirm-first script."},
+  {"id": "dp-repo", "type": "setting", "label": "Repo URL", "what": "Which GitHub repo the one-click buttons point at."},
+  {"id": "dp-build", "type": "layer", "label": "Static build", "what": "deploy/build_site.py makes dist/ and refuses key or store files."}
+ ]
+}

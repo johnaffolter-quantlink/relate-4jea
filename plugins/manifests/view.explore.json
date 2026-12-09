@@ -1,0 +1,439 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "view.explore",
+ "kind": "view",
+ "title": "Explore",
+ "icon": "spacetime",
+ "summary": "See changes over time and on a map.",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "spacetime"
+ },
+ "needs": {
+  "packs": [
+   "law-core"
+  ],
+  "ui": [
+   "Text",
+   "Kpis",
+   "Table",
+   "Callout",
+   "Disclaimer"
+  ]
+ },
+ "domains": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "disclaimer": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "walkthrough": [
+  {
+   "say": "Press Play.",
+   "why": "Amendments appear in date order."
+  },
+  {
+   "say": "Click a dot.",
+   "why": "A card shows what it affects."
+  },
+  {
+   "say": "Switch tabs for Map, Alignment and Paths.",
+   "why": "Same data, different view."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
+ "parts": [
+  {
+   "id": "sp-intro",
+   "type": "slot",
+   "label": "Intro",
+   "what": "What the Spacetime view shows."
+  },
+  {
+   "id": "sp-lensnote",
+   "type": "layer",
+   "label": "Lens note",
+   "what": "Says which lens is on."
+  },
+  {
+   "id": "sp-c3",
+   "type": "layer",
+   "label": "Lens chips",
+   "what": "Law, Finance, Health."
+  },
+  {
+   "id": "sp-d",
+   "type": "slider",
+   "label": "As-of date",
+   "what": "Moves through time."
+  },
+  {
+   "id": "sp-o",
+   "type": "layer",
+   "label": "Date value",
+   "what": "Shows the chosen date."
+  },
+  {
+   "id": "sp-play",
+   "type": "button",
+   "label": "Play",
+   "what": "Plays amendments in date order."
+  },
+  {
+   "id": "sp-jumps",
+   "type": "layer",
+   "label": "Jump buttons",
+   "what": "Today and key dates."
+  },
+  {
+   "id": "sp-t",
+   "type": "slider",
+   "label": "Tilt",
+   "what": "Tilts the 3D view."
+  },
+  {
+   "id": "sp-to",
+   "type": "layer",
+   "label": "Tilt value",
+   "what": "Degrees."
+  },
+  {
+   "id": "sp-r",
+   "type": "slider",
+   "label": "Spin",
+   "what": "Rotates the view."
+  },
+  {
+   "id": "sp-ro",
+   "type": "layer",
+   "label": "Spin value",
+   "what": "Degrees."
+  },
+  {
+   "id": "sp-ev",
+   "type": "toggle",
+   "label": "Changes",
+   "what": "Shows or hides amendment dots."
+  },
+  {
+   "id": "sp-dc",
+   "type": "toggle",
+   "label": "Dependents",
+   "what": "Shows or hides what rests on them."
+  },
+  {
+   "id": "sp-reset",
+   "type": "button",
+   "label": "Reset view",
+   "what": "Back to the default angle."
+  },
+  {
+   "id": "sp-sum",
+   "type": "layer",
+   "label": "Summary",
+   "what": "Counts at this date."
+  },
+  {
+   "id": "sp-svg",
+   "type": "layer",
+   "label": "Space-time view",
+   "what": "Dots for changes and dependents."
+  },
+  {
+   "id": "sp-strip",
+   "type": "layer",
+   "label": "Timeline strip",
+   "what": "Year strip with event ticks."
+  },
+  {
+   "id": "sp-leg",
+   "type": "layer",
+   "label": "Legend",
+   "what": "What colours mean."
+  },
+  {
+   "id": "sp-card",
+   "type": "slot",
+   "label": "Detail card",
+   "what": "The selected change and what it affects."
+  },
+  {
+   "id": "sp-topaths",
+   "type": "button",
+   "label": "Open its neighbors",
+   "what": "Opens the item in the Paths view."
+  },
+  {
+   "id": "sp-t",
+   "type": "slider",
+   "label": "Tilt",
+   "what": "Tilts the 3D view."
+  },
+  {
+   "id": "tl-s",
+   "type": "select",
+   "label": "Provision",
+   "what": "Picks a statute."
+  },
+  {
+   "id": "tl-d",
+   "type": "slider",
+   "label": "As-of date",
+   "what": "Time slider."
+  },
+  {
+   "id": "tl-o",
+   "type": "layer",
+   "label": "Date value",
+   "what": "Shows the date."
+  },
+  {
+   "id": "tl-now",
+   "type": "button",
+   "label": "Today",
+   "what": "Jumps to today."
+  },
+  {
+   "id": "tl-sum",
+   "type": "layer",
+   "label": "Summary",
+   "what": "Counts."
+  },
+  {
+   "id": "tl-svg",
+   "type": "layer",
+   "label": "Timeline",
+   "what": "Amendments and decisions on one axis."
+  },
+  {
+   "id": "tl-tbl",
+   "type": "layer",
+   "label": "Table",
+   "what": "Same events as rows."
+  },
+  {
+   "id": "mp-m",
+   "type": "select",
+   "label": "Mode",
+   "what": "What to map."
+  },
+  {
+   "id": "mp-z",
+   "type": "button",
+   "label": "Whole US",
+   "what": "Zooms out."
+  },
+  {
+   "id": "mp-r",
+   "type": "slider",
+   "label": "Radius",
+   "what": "Search radius in km."
+  },
+  {
+   "id": "mp-ro",
+   "type": "layer",
+   "label": "Radius value",
+   "what": "Shows km."
+  },
+  {
+   "id": "mp-svg",
+   "type": "layer",
+   "label": "Map",
+   "what": "States and county points."
+  },
+  {
+   "id": "mp-leg",
+   "type": "layer",
+   "label": "Legend",
+   "what": "Colours."
+  },
+  {
+   "id": "mp-card",
+   "type": "slot",
+   "label": "Detail card",
+   "what": "Selected place."
+  },
+  {
+   "id": "al-q",
+   "type": "input",
+   "label": "Citation",
+   "what": "Type a citation to find its authority id."
+  },
+  {
+   "id": "al-chips",
+   "type": "layer",
+   "label": "Examples",
+   "what": "Click to fill the box."
+  },
+  {
+   "id": "al-out",
+   "type": "slot",
+   "label": "Result",
+   "what": "Matched authority."
+  },
+  {
+   "id": "al-onto",
+   "type": "layer",
+   "label": "Ontology",
+   "what": "How terms map to standard ids."
+  },
+  {
+   "id": "al-cov",
+   "type": "layer",
+   "label": "Coverage",
+   "what": "How many statutes are aligned."
+  },
+  {
+   "id": "al-ev",
+   "type": "layer",
+   "label": "Evidence",
+   "what": "Why the match holds."
+  },
+  {
+   "id": "pt-s",
+   "type": "select",
+   "label": "Start node",
+   "what": "Where to begin."
+  },
+  {
+   "id": "pt-dir",
+   "type": "select",
+   "label": "Direction",
+   "what": "Up or down the dependency chain."
+  },
+  {
+   "id": "pt-h",
+   "type": "slider",
+   "label": "Hops",
+   "what": "How far to follow."
+  },
+  {
+   "id": "pt-ho",
+   "type": "layer",
+   "label": "Hops value",
+   "what": "Number."
+  },
+  {
+   "id": "pt-svg",
+   "type": "layer",
+   "label": "Paths",
+   "what": "Layered dependency paths."
+  },
+  {
+   "id": "pt-st",
+   "type": "layer",
+   "label": "Status",
+   "what": "Counts."
+  },
+  {
+   "id": "gx-q",
+   "type": "input",
+   "label": "Search nodes",
+   "what": "Find any node."
+  },
+  {
+   "id": "gx-res",
+   "type": "layer",
+   "label": "Results",
+   "what": "Matches."
+  },
+  {
+   "id": "gx-detail",
+   "type": "slot",
+   "label": "Detail",
+   "what": "Selected node."
+  },
+  {
+   "id": "gx-svg",
+   "type": "layer",
+   "label": "Neighborhood",
+   "what": "Nodes around the selection."
+  },
+  {
+   "id": "gx-leg",
+   "type": "layer",
+   "label": "Legend",
+   "what": "Colours."
+  },
+  {
+   "id": "sc-sum",
+   "type": "layer",
+   "label": "Summary",
+   "what": "Model size."
+  },
+  {
+   "id": "sc-lab",
+   "type": "layer",
+   "label": "Node labels",
+   "what": "Kinds of nodes."
+  },
+  {
+   "id": "sc-det",
+   "type": "slot",
+   "label": "Detail",
+   "what": "Selected label."
+  },
+  {
+   "id": "sc-rel",
+   "type": "layer",
+   "label": "Relationships",
+   "what": "Kinds of links."
+  },
+  {
+   "id": "rp-play",
+   "type": "button",
+   "label": "Play",
+   "what": "Replays the agents' steps."
+  },
+  {
+   "id": "rp-s",
+   "type": "slider",
+   "label": "Step",
+   "what": "Scrub the replay."
+  },
+  {
+   "id": "rp-o",
+   "type": "layer",
+   "label": "Step value",
+   "what": "Number."
+  },
+  {
+   "id": "rp-svg",
+   "type": "layer",
+   "label": "Replay graph",
+   "what": "Agents and the statutes they touch."
+  },
+  {
+   "id": "rp-cap",
+   "type": "layer",
+   "label": "Caption",
+   "what": "What happened at this step."
+  },
+  {
+   "id": "fr-ok",
+   "type": "button",
+   "label": "Got it",
+   "what": "Dismisses the first-run note."
+  },
+  {
+   "id": "ar",
+   "type": "layer",
+   "label": "Arrow marker",
+   "what": "Arrowhead for path lines."
+  },
+  {
+   "id": "arr",
+   "type": "layer",
+   "label": "Arrow marker (replay)",
+   "what": "Arrowhead for replay lines."
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "schema": "sovctx-pack/0.1",
+ "id": "all",
+ "title": "Everything",
+ "plugins": [
+  "guide",
+  "view.canvas",
+  "view.overview",
+  "view.review",
+  "view.ask",
+  "view.explore",
+  "view.lab",
+  "lens.law",
+  "lens.finance",
+  "lens.health",
+  "lens.clinical",
+  "lens.agents"
+ ],
+ "app": "../explorer/standalone.html"
+}

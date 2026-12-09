@@ -1,0 +1,7 @@
+{
+ "schema": "sovctx-pack/0.1",
+ "id": "deploy",
+ "title": "Deploy",
+ "plugins": ["tool.deploy"],
+ "app": "../explorer/standalone.html"
+}

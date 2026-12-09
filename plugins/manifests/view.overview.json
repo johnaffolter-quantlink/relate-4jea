@@ -1,0 +1,69 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "view.overview",
+ "kind": "view",
+ "title": "Overview",
+ "icon": "overview",
+ "summary": "What has lost its footing, in one screen.",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "overview"
+ },
+ "needs": {
+  "packs": [
+   "law-core"
+  ],
+  "ui": [
+   "Text",
+   "Kpis",
+   "Table",
+   "Callout",
+   "Disclaimer"
+  ]
+ },
+ "domains": [
+  "law"
+ ],
+ "disclaimer": [
+  "law"
+ ],
+ "walkthrough": [
+  {
+   "say": "Read the headline number.",
+   "why": "It counts decisions on laws amended later."
+  },
+  {
+   "say": "Open the states table.",
+   "why": "Find where the most flags sit."
+  },
+  {
+   "say": "Use Show the decisions.",
+   "why": "It opens the full list."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
+ "parts": [
+  {
+   "id": "ov-halluc",
+   "type": "component",
+   "label": "Unsupported-claims note",
+   "what": "Explains how the page avoids made-up answers."
+  },
+  {
+   "id": "ask-hero",
+   "type": "slot",
+   "label": "Hero",
+   "what": "Headline, three numbers and one main button."
+  },
+  {
+   "id": "data-go",
+   "type": "button",
+   "label": "Open",
+   "what": "Opens the page named on the card."
+  }
+ ]
+}

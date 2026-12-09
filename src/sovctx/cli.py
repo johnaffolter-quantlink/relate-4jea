@@ -350,8 +350,17 @@ def main(argv=None):
     c.add_argument("statement")
     c.add_argument("--param", action="append", default=[])
     c.add_argument("--write", action="store_true")
+    dp = sub.add_parser("deploy")
+    dp.add_argument("--target", choices=["vercel", "cloudflare", "aws"], required=True)
+    dp.add_argument("--build", action="store_true", help="also run the static build as a check")
     a = ap.parse_args(argv)
     try:
+        if a.cmd == "deploy":
+            from . import deploy as dpl
+
+            res = dpl.check(a.target, build=a.build)
+            print(json.dumps(res, indent=2) if a.mode == "table" else dpl.render(res))
+            return 0 if res["ready"] else 1
         if a.cmd == "setup":
             import runpy
 

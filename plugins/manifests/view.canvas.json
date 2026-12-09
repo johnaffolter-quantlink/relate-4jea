@@ -1,0 +1,209 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "view.canvas",
+ "kind": "view",
+ "title": "Canvas",
+ "icon": "canvas",
+ "summary": "Pin statutes, decisions and companies and see how they connect.",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "canvas"
+ },
+ "needs": {
+  "packs": [
+   "law-core"
+  ],
+  "ui": [
+   "Text",
+   "Kpis",
+   "Table",
+   "Callout",
+   "Disclaimer"
+  ]
+ },
+ "domains": [],
+ "disclaimer": [],
+ "walkthrough": [
+  {
+   "say": "Type in the search box to add a statute, decision or company.",
+   "why": "Each card is a real node from the graph."
+  },
+  {
+   "say": "Drag cards and link two.",
+   "why": "Links you make stay in this browser only."
+  },
+  {
+   "say": "Double-click a card to see what rests on it.",
+   "why": "Counts come from a live query."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
+ "parts": [
+  {
+   "id": "cv-head-b",
+   "type": "button",
+   "label": "Show the decisions",
+   "what": "Fills the canvas with the flagged decisions."
+  },
+  {
+   "id": "cv",
+   "type": "layer",
+   "label": "Canvas",
+   "what": "Drag cards, double-click to expand, scroll to zoom."
+  },
+  {
+   "id": "cv-w",
+   "type": "layer",
+   "label": "Card layer",
+   "what": "The cards you pinned."
+  },
+  {
+   "id": "cv-e",
+   "type": "layer",
+   "label": "Link layer",
+   "what": "Lines between cards. Red means stale."
+  },
+  {
+   "id": "cv-g",
+   "type": "layer",
+   "label": "Group layer",
+   "what": "Named boxes around cards you grouped."
+  },
+  {
+   "id": "cv-c",
+   "type": "layer",
+   "label": "Selection layer",
+   "what": "Outline around selected cards."
+  },
+  {
+   "id": "cv-gd",
+   "type": "layer",
+   "label": "Guide layer",
+   "what": "Snap lines while you drag."
+  },
+  {
+   "id": "cv-m",
+   "type": "layer",
+   "label": "Menu layer",
+   "what": "Popups for Add, Align, More."
+  },
+  {
+   "id": "cv-q",
+   "type": "input",
+   "label": "Ask or add",
+   "what": "Search a statute, decision, company or agent and add it."
+  },
+  {
+   "id": "cv-p",
+   "type": "layer",
+   "label": "Search results",
+   "what": "Matches for the search box."
+  },
+  {
+   "id": "cv-i",
+   "type": "slot",
+   "label": "Inspector",
+   "what": "Details of the selected card: what it is, what rests on it."
+  },
+  {
+   "id": "cv-d",
+   "type": "slot",
+   "label": "Inspector detail",
+   "what": "Rows and links inside the inspector."
+  },
+  {
+   "id": "cv-rip",
+   "type": "layer",
+   "label": "Ripple layer",
+   "what": "Shows how a change spreads across linked cards."
+  },
+  {
+   "id": "cv-b",
+   "type": "layer",
+   "label": "Toolbar",
+   "what": "Add, Undo, Redo, zoom, Fit, Examples, Align, Group, More."
+  },
+  {
+   "id": "cv-b-add",
+   "type": "button",
+   "label": "+ Add",
+   "what": "Adds a card."
+  },
+  {
+   "id": "cv-b-undo",
+   "type": "button",
+   "label": "Undo",
+   "what": "Undoes the last change."
+  },
+  {
+   "id": "cv-b-redo",
+   "type": "button",
+   "label": "Redo",
+   "what": "Redoes it."
+  },
+  {
+   "id": "cv-b-zo",
+   "type": "button",
+   "label": "Zoom out",
+   "what": "Zooms out."
+  },
+  {
+   "id": "cv-b-z",
+   "type": "button",
+   "label": "Zoom level",
+   "what": "Shows zoom; click to reset to 100%."
+  },
+  {
+   "id": "cv-b-zi",
+   "type": "button",
+   "label": "Zoom in",
+   "what": "Zooms in."
+  },
+  {
+   "id": "cv-b-fit",
+   "type": "button",
+   "label": "Fit",
+   "what": "Fits all cards on screen."
+  },
+  {
+   "id": "cv-b-ex",
+   "type": "button",
+   "label": "Examples",
+   "what": "Loads an example board."
+  },
+  {
+   "id": "cv-b-al",
+   "type": "button",
+   "label": "Align",
+   "what": "Aligns two or more selected cards."
+  },
+  {
+   "id": "cv-b-grp",
+   "type": "button",
+   "label": "Group",
+   "what": "Groups two or more selected cards."
+  },
+  {
+   "id": "cv-b-more",
+   "type": "button",
+   "label": "More",
+   "what": "Export, import and clear."
+  },
+  {
+   "id": "cv-sv",
+   "type": "setting",
+   "label": "Saved in this browser",
+   "what": "Boards stay on this device (localStorage)."
+  },
+  {
+   "id": "cv-f",
+   "type": "input",
+   "label": "Import file",
+   "what": "Loads a board from a JSON file."
+  }
+ ]
+}
