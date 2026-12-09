@@ -160,6 +160,7 @@ CLI, MCP and the Chat tab run the same functions with the same names and argumen
 - **Page:** `explorer/standalone.html` (offline, Relate WASM) or `make app` (page, chat and API on 127.0.0.1).
 - **CLI and Python:** `sovctx ...`, or `relate.connect("store/sovctx.rl")` directly.
 - **Agents:** MCP (`mcp.json`), including Relate's own read-only server; `make demo-agents` for the shared-memory demo.
+- **Vercel AI SDK (opt-in):** [`examples/ai-sdk`](examples/ai-sdk/README.md), four read-only tools (`npm run check` needs no model or key).
 - **Neo4j:** `sovctx export-neo4j` (round trip verified on Neo4j 5.26, `demo/neo4j-verify.txt`), and `make browse` for read-only Bolt.
 - **Other tools:** json-render specs (`sovctx render`), CSV/JSON import, ontology files in `ontology/` (SKOS, PROV-O, OWL-Time, GeoSPARQL, schema.org mappings).
 
