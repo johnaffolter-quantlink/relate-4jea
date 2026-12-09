@@ -44,10 +44,20 @@ def test_leases_waste_no_call_and_kills_lose_nothing(tmp_path):
     assert res["leases"]["killed"] >= 1
 
 
-@pytest.mark.skipif(not STORE.exists(), reason="needs the built store")
-def test_a_killed_writer_keeps_every_acknowledged_write():
+@pytest.mark.parametrize("layout", ["rl", "dir", "dir-json"])
+def test_a_killed_writer_keeps_every_acknowledged_write_under_full(layout):
     r = subprocess.run(
-        [sys.executable, str(ROOT / "bench" / "agents_live.py"), "--crash-desk"],
+        [
+            sys.executable,
+            str(ROOT / "bench" / "agents_live.py"),
+            "--crash-desk",
+            "--layout",
+            layout,
+            "--durability",
+            "full",
+            "--commits",
+            "300",
+        ],
         check=True,
         timeout=120,
         capture_output=True,
@@ -55,7 +65,7 @@ def test_a_killed_writer_keeps_every_acknowledged_write():
         env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
     )
     res = json.loads(r.stdout)
-    assert res["all_acknowledged_kept"] and res["contiguous"]
+    assert res["all_acknowledged_kept"] and res["contiguous"] and res["lost_acknowledged"] == 0
 
 
 def test_lanes_render(tmp_path):

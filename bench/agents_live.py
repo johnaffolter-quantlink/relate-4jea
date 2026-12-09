@@ -19,7 +19,7 @@ SOVCTX_LLM_KEY; a remote URL needs SOVCTX_ALLOW_REMOTE=1, as everywhere in sovct
 fixed N ms wait (for tests and CI).
 
 Run:  PYTHONPATH=src python3 bench/agents_live.py --mode both [--kill-every 3] [--offline-ms 300]
-      PYTHONPATH=src python3 bench/agents_live.py --crash-desk
+      PYTHONPATH=src python3 bench/agents_live.py --crash-desk [--layout rl|dir|dir-json|all] [--durability full|everysecond|snapshot|all]
 """
 
 from __future__ import annotations
@@ -56,7 +56,9 @@ def model_cfg():
     url = os.environ.get("SOVCTX_LLM_URL", LOCAL).rstrip("/")
     host = urllib.parse.urlparse(url).hostname
     if host not in ("localhost", "127.0.0.1", "::1") and os.environ.get("SOVCTX_ALLOW_REMOTE") != "1":
-        raise SystemExit(f"{url} is not local: set SOVCTX_ALLOW_REMOTE=1 to use it, or --offline-ms to run without a model")
+        raise SystemExit(
+            f"{url} is not local: set SOVCTX_ALLOW_REMOTE=1 to use it, or --offline-ms to run without a model"
+        )
     return url, os.environ.get("SOVCTX_LLM_MODEL", "gemma4"), os.environ.get("SOVCTX_LLM_KEY", "none")
 
 
@@ -64,15 +66,28 @@ def think(ctx: dict, offline_ms: int, cfg) -> tuple[str, int]:
     """One model call: a one-sentence reviewer note for a root cause. Returns (text, tokens)."""
     if offline_ms:
         time.sleep(offline_ms / 1000)
-        return f"Re-read {ctx['what']} as amended {ctx['last_change']} before relying on its {ctx['flags']} decisions.", 0
+        return (
+            f"Re-read {ctx['what']} as amended {ctx['last_change']} before relying on its {ctx['flags']} decisions.",
+            0,
+        )
     url, model, key = cfg
     prompt = (
         "You review legal reliance. In one sentence of at most 30 words, tell a reviewer what to check first. "
         "Use only these facts; do not invent case names.\n" + json.dumps(ctx)
     )
-    body = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 600, "temperature": 0, "reasoning": {"enabled": False}}).encode()
+    body = json.dumps(
+        {
+            "model": model,
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": 600,
+            "temperature": 0,
+            "reasoning": {"enabled": False},
+        }
+    ).encode()
     for attempt in range(6):
-        req = urllib.request.Request(url + "/chat/completions", body, {"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
+        req = urllib.request.Request(
+            url + "/chat/completions", body, {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
+        )
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
                 out = json.load(r)
@@ -126,7 +141,15 @@ def desk(store: Path, mode: str, seed: int, offline_ms: int, kill_every: int):
     rng = random.Random(seed)
     req_q = MP.Queue()
     procs, reps, remaining, stats = {}, {}, {}, []
-    log = {"model_calls": 0, "wasted_calls": 0, "tokens": 0, "wasted_tokens": 0, "refused_claims": 0, "killed": 0, "events": []}
+    log = {
+        "model_calls": 0,
+        "wasted_calls": 0,
+        "tokens": 0,
+        "wasted_tokens": 0,
+        "refused_claims": 0,
+        "killed": 0,
+        "events": [],
+    }
 
     def start(name, prefs, quota):
         reps[name] = MP.Queue()
@@ -147,13 +170,21 @@ def desk(store: Path, mode: str, seed: int, offline_ms: int, kill_every: int):
             r = coord.claim(conn, name, kw["target"], "edit", "agents_live", ttl_min=10)
             if not r["granted"]:
                 log["refused_claims"] += 1
-                log["events"].append({"t": round(time.time() - t_start, 2), "agent": name, "kind": "refused", "target": kw["target"]})
+                log["events"].append(
+                    {"t": round(time.time() - t_start, 2), "agent": name, "kind": "refused", "target": kw["target"]}
+                )
             else:
-                log["events"].append({"t": round(time.time() - t_start, 2), "agent": name, "kind": "lease", "target": kw["target"]})
+                log["events"].append(
+                    {"t": round(time.time() - t_start, 2), "agent": name, "kind": "lease", "target": kw["target"]}
+                )
             rep.put({"granted": r["granted"], "lease": r.get("lease")})
         elif op == "context":
             g = by_id[kw["target"]]
-            taken = bool(conn.execute("MATCH (n:AgentNote {target: $t}) RETURN count(n) AS n", {"t": kw["target"]}).fetchall()[0]["n"])
+            taken = bool(
+                conn.execute("MATCH (n:AgentNote {target: $t}) RETURN count(n) AS n", {"t": kw["target"]}).fetchall()[
+                    0
+                ]["n"]
+            )
             rep.put({k: g[k] for k in ("what", "kind", "flags", "events", "last_change", "action")} | {"taken": taken})
         elif op == "release":
             coord.release(conn, kw["lease"], kw["outcome"])
@@ -175,7 +206,14 @@ def desk(store: Path, mode: str, seed: int, offline_ms: int, kill_every: int):
                 log["wasted_tokens"] += kw["tokens"]
             if kw.get("lease"):
                 coord.release(conn, kw["lease"], "done" if ok else "duplicate")
-            log["events"].append({"t": round(time.time() - t_start, 2), "agent": name, "kind": "landed" if ok else "duplicate", "target": kw["target"]})
+            log["events"].append(
+                {
+                    "t": round(time.time() - t_start, 2),
+                    "agent": name,
+                    "kind": "landed" if ok else "duplicate",
+                    "target": kw["target"],
+                }
+            )
             rep.put({"landed": ok})
             if ok:
                 landings += 1
@@ -194,7 +232,11 @@ def desk(store: Path, mode: str, seed: int, offline_ms: int, kill_every: int):
                         gen += 1
                         log["killed"] += 1
                         log["events"].append({"t": round(time.time() - t_start, 2), "agent": v, "kind": "killed"})
-                        start(f"{v.split('r')[0]}r{gen}", rng.sample(order[:WINDOW], WINDOW) + order[WINDOW : WINDOW + 20], remaining.pop(v))
+                        start(
+                            f"{v.split('r')[0]}r{gen}",
+                            rng.sample(order[:WINDOW], WINDOW) + order[WINDOW : WINDOW + 20],
+                            remaining.pop(v),
+                        )
         elif op == "done":
             procs.pop(name).join(timeout=5)  # a joined child may wait on its queue feeder; never block the desk on it
     log["wall_s"] = round(time.time() - t_start, 1)
@@ -204,32 +246,64 @@ def desk(store: Path, mode: str, seed: int, offline_ms: int, kill_every: int):
     rows = c2.execute("MATCH (n:AgentNote) RETURN n.target AS t").fetchall()
     c2.close()
     targets = [r["t"] for r in rows]
-    log.update(notes_after_reopen=len(targets), duplicate_notes=len(targets) - len(set(targets)), expected_notes=len(AGENTS) * TASKS)
+    log.update(
+        notes_after_reopen=len(targets),
+        duplicate_notes=len(targets) - len(set(targets)),
+        expected_notes=len(AGENTS) * TASKS,
+    )
     return log
 
 
 def _crash_writer(store, n_commit, w):
     c = relate.connect(store)
-    for i in range(10_000):
+    t0 = time.perf_counter()
+    for i in range(100_000):
         c.execute("CREATE (:CrashProbe {i: $i})", {"i": i})
         if i + 1 == n_commit:
-            w.send(i + 1)  # acknowledged: n_commit statements returned, each durable on its own
+            w.send((i + 1, round((i + 1) / (time.perf_counter() - t0))))  # acknowledged: n_commit statements returned
     c.close()
 
 
-def crash_desk(store: Path, n_commit: int = 25):
-    """The writer is killed with SIGKILL mid-run; everything it committed before must survive the reopen."""
-    r, w = MP.Pipe(False)
-    p = MP.Process(target=_crash_writer, args=(str(store), n_commit, w))
-    p.start()
-    acked = r.recv()
-    time.sleep(0.05)  # let it keep writing, then pull the plug
-    os.kill(p.pid, signal.SIGKILL)
-    p.join()
+LAYOUTS = {"rl": ("s.rl", None), "dir": ("s", "parquet"), "dir-json": ("s", "json")}
+
+
+def crash_desk(tmp: Path, n_commit: int = 25, layout: str = "rl", durability: str = "full"):
+    """Kill the writer with SIGKILL right after n_commit acknowledged writes, then reopen the store.
+
+    The store is created fresh in the chosen layout (a single .rl file, or a directory store with the parquet or json
+    codec) and opened under the chosen durability mode (RELATE_DURABILITY_MODE: full, everysecond, snapshot). What a
+    mode may lose is the point: the result says how many acknowledged writes survived."""
+    name, codec = LAYOUTS[layout]
+    store = tmp / f"{layout}-{durability}-{name}"
+    env = {"RELATE_DURABILITY_MODE": durability}
+    if codec:
+        env["RELATE_SNAPSHOT_FORMAT"] = codec
+    old = {k: os.environ.get(k) for k in env}
+    os.environ.update(env)  # a spawned child reads the environment at start; the client reads these on open
+    try:
+        r, w = MP.Pipe(False)
+        p = MP.Process(target=_crash_writer, args=(str(store), n_commit, w))
+        p.start()
+        acked, per_s = r.recv()
+        os.kill(p.pid, signal.SIGKILL)  # pull the plug at once: no time for a background sync
+        p.join()
+    finally:
+        for k, v in old.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
     c = relate.connect(str(store), read_only=True)
     n = c.execute("MATCH (p:CrashProbe) RETURN count(p) AS n, min(p.i) AS lo, max(p.i) AS hi").fetchall()[0]
     c.close()
-    return {"acknowledged_before_kill": acked, "found_after_reopen": n["n"], "contiguous": n["hi"] - n["lo"] + 1 == n["n"], "all_acknowledged_kept": n["n"] >= acked}
+    found = n["n"]
+    return {
+        "layout": layout,
+        "durability": durability,
+        "acknowledged_before_kill": acked,
+        "writes_per_s": per_s,
+        "found_after_reopen": found,
+        "lost_acknowledged": max(acked - found, 0),
+        "contiguous": found == 0 or n["hi"] - n["lo"] + 1 == found,
+        "all_acknowledged_kept": found >= acked,
+    }
 
 
 def main():
@@ -239,18 +313,35 @@ def main():
     ap.add_argument("--offline-ms", type=int, default=0, help="no model: each 'thought' is a fixed wait")
     ap.add_argument("--kill-every", type=int, default=0)
     ap.add_argument("--crash-desk", action="store_true")
+    ap.add_argument(
+        "--layout", choices=[*LAYOUTS, "all"], default="rl", help="--crash-desk store layout (all = every one)"
+    )
+    ap.add_argument(
+        "--durability",
+        choices=["full", "everysecond", "snapshot", "all"],
+        default="full",
+        help="--crash-desk RELATE_DURABILITY_MODE (all = every mode)",
+    )
+    ap.add_argument("--commits", type=int, default=25, help="--crash-desk acknowledged writes before the kill")
     ap.add_argument("--store", default=str(ROOT / "store" / "sovctx.rl"))
     ap.add_argument("--out", help="write the JSON result (with every event) here")
     a = ap.parse_args()
     tmp = Path(tempfile.mkdtemp(prefix="agents-live-"))
     try:
         if a.crash_desk:
-            shutil.copy(a.store, tmp / "s.rl")
-            res = crash_desk(tmp / "s.rl")
+            lays = list(LAYOUTS) if a.layout == "all" else [a.layout]
+            durs = ["full", "everysecond", "snapshot"] if a.durability == "all" else [a.durability]
+            runs = [crash_desk(tmp, a.commits, lay, dur) for lay in lays for dur in durs]
+            res = runs[0] if len(runs) == 1 else {"runs": runs}
         else:
-            res = {"agents": len(AGENTS), "notes_per_agent": TASKS, "window": WINDOW, "seed": a.seed,
-                   "model": "offline" if a.offline_ms else model_cfg()[1]}
-            for m in (["blind", "leases"] if a.mode == "both" else [a.mode]):
+            res = {
+                "agents": len(AGENTS),
+                "notes_per_agent": TASKS,
+                "window": WINDOW,
+                "seed": a.seed,
+                "model": "offline" if a.offline_ms else model_cfg()[1],
+            }
+            for m in ["blind", "leases"] if a.mode == "both" else [a.mode]:
                 shutil.copy(a.store, tmp / f"{m}.rl")
                 res[m] = desk(tmp / f"{m}.rl", m, a.seed, a.offline_ms, a.kill_every)
         if a.out:
