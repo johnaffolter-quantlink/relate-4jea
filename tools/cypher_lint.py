@@ -42,7 +42,12 @@ APOC_GDS = re.compile(r"\b(apoc|gds)\.[A-Za-z_]+(\.[A-Za-z_]+)*", re.I)
 USE_RE = re.compile(r"^\s*(?:EXPLAIN\s+|PROFILE\s+)?USE\s+(`[^`]+`|[\w.]+)", re.I)
 DEPRECATED_STATIC = re.compile(r"\bdb\.index\.(vector|fulltext)\.\w+|\bdb\.create\.set\w+Property\b|\bid\s*\(", re.I)
 OK_NAMESPACES = {"neo4j", "system"}
-SELF_TESTS = {"tools/cypher_lint.py", "tests/test_cypher_lint.py", "tests/test_cypher_guard.py"}
+SELF_TESTS = {
+    "tools/cypher_lint.py",
+    "tests/test_cypher_lint.py",
+    "tests/test_cypher_guard.py",
+    "tests/test_query_templates.py",
+}
 SKIP_FILES = {"ontology/schema.cypher"}  # documentation of the model, not executable
 # clinical/ is a self-contained lens with its own schema and tests; it is not run against the sovctx store.
 SKIP_DIRS = {"clinical", ".git", "__pycache__", ".venv", "node_modules", "store", "corpus", "bench/out", "judges"}
@@ -153,6 +158,10 @@ def extract_python(path: Path, rel: str) -> list[Stmt]:
         for sub in ast.walk(node):
             covered.add(id(sub))
         text, dyn = flat
+        if (
+            isinstance(node, ast.Constant) and "{{" in text
+        ):  # template placeholder {{slot}}: a value spliced in at run time
+            text, dyn = re.sub(r"\{\{\w+\}\}", "\x00", text), True
         if not dyn and isinstance(node, ast.Constant):
             text = node.value
         for piece in split_statements(text):

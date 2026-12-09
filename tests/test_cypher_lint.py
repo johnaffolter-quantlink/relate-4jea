@@ -111,3 +111,14 @@ def test_report_formats(mem):
     assert "ERRORS (1)" in L.render_text(report, False)
     md = L.render_markdown(report, False)
     assert "| `t.py:3` | PARSE |" in md and md.startswith("# Cypher lint")
+
+
+def test_template_placeholders_are_planned_with_stand_ins(tmp_path):
+    (tmp_path / "t.py").write_text(
+        'Q = "MATCH (a:Event) ((x)-[:NEXT]->(y)){2,{{steps}}} (z:Event) RETURN z.at AS at"\n'
+    )
+    stmts = L.collect(tmp_path)
+    assert len(stmts) == 1 and stmts[0].kind == "dynamic"
+    c = relate.connect(":memory:")
+    c.execute("CREATE (:Event {id: 'e'})").fetchall()
+    assert not [f for f in L.lint(stmts, c, known={"Event", "NEXT"}) if f.severity in {"error", "dynamic"}]

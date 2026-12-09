@@ -20,6 +20,7 @@ from . import queries as q
 from . import reason as rs_
 from . import render as rd_
 from . import sim as sim_
+from . import templates as tpl_
 from .db import open_store
 from .fork import working_db
 
@@ -200,6 +201,7 @@ TOOLS = {
 
 
 TOOLS.update(cb_.MCP_TOOLS)  # cookbook verbs: same names and arguments as the CLI; listed with SOVCTX_TOOLS=all
+TOOLS.update(tpl_.MCP_TOOLS)  # query templates: list, run by id, agent-led ask
 TOOLS.update(geo_.MCP_TOOLS)  # geo verbs bbox and stale_near (nearby is above)
 
 CORE = (
@@ -292,6 +294,7 @@ def call(conn, name, a):
         "sovctx_jurisdictions": lambda: q.jurisdictions(conn),
         "sovctx_cypher": lambda: q.cypher(conn, a["statement"]),
     }.get(name)
+    f = tpl_.lookup(conn, name, a) or f
     f = cb_.lookup(conn, name, a) or f  # the registry wins: traced review/remember, resolve with fuzzy fallback
     if f is None:
         raise q.QueryError(f"unknown tool {name}", f"one of {sorted(TOOLS)}")

@@ -1,0 +1,562 @@
+{
+ "version": 1,
+ "templates": [
+  {
+   "id": "latest-events",
+   "title": "Latest amendments",
+   "description": "The most recent amendment events, newest first, optionally one domain.",
+   "category": "recency",
+   "cookbook": "agent-trajectory-timeline: latest N, integer/typed time, ties by key",
+   "touches": {
+    "labels": [
+     "Event",
+     "Statute"
+    ],
+    "relationships": [
+     "AMENDS"
+    ]
+   },
+   "cypher": "MATCH (e:Event)-[:AMENDS]->(s:Statute) WHERE $domain IS NULL OR e.domain = $domain RETURN e.at AS effective, e.precision AS precision, s.text AS statute, e.domain AS domain ORDER BY e.start_d DESC, s.id LIMIT $n",
+   "example": {
+    "n": 5
+   },
+   "slots": [
+    {
+     "name": "n",
+     "type": "int",
+     "widget": "number",
+     "help": "How many",
+     "required": false,
+     "default": 10,
+     "min": 1,
+     "max": 100
+    },
+    {
+     "name": "domain",
+     "type": "enum",
+     "widget": "select",
+     "help": "Domain (optional)",
+     "required": false,
+     "values": [
+      "law",
+      "finance",
+      "health",
+      "assurance"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "events-since",
+   "title": "Amendments since a date",
+   "description": "Amendments that took effect on or after a cutoff date.",
+   "category": "recency",
+   "cookbook": "bitemporal-decisions: typed dates, valid time cutoff",
+   "touches": {
+    "labels": [
+     "Event",
+     "Statute"
+    ],
+    "relationships": [
+     "AMENDS"
+    ]
+   },
+   "cypher": "MATCH (e:Event)-[:AMENDS]->(s:Statute) WHERE e.start_d >= date($since) AND ($domain IS NULL OR e.domain = $domain) RETURN e.at AS effective, s.text AS statute, e.domain AS domain ORDER BY e.start_d DESC LIMIT $n",
+   "example": {
+    "since": "2020-01-01",
+    "n": 5
+   },
+   "slots": [
+    {
+     "name": "since",
+     "type": "date",
+     "widget": "date",
+     "help": "Cutoff, YYYY-MM-DD",
+     "required": true
+    },
+    {
+     "name": "domain",
+     "type": "enum",
+     "widget": "select",
+     "help": "Domain (optional)",
+     "required": false,
+     "values": [
+      "law",
+      "finance",
+      "health",
+      "assurance"
+     ]
+    },
+    {
+     "name": "n",
+     "type": "int",
+     "widget": "number",
+     "help": "Max rows",
+     "required": false,
+     "default": 25,
+     "min": 1,
+     "max": 200
+    }
+   ]
+  },
+  {
+   "id": "latest-decisions",
+   "title": "Latest decisions",
+   "description": "The most recent court decisions in the graph, optionally one jurisdiction code.",
+   "category": "recency",
+   "cookbook": "agent-trajectory-timeline: latest N",
+   "touches": {
+    "labels": [
+     "Opinion"
+    ],
+    "relationships": []
+   },
+   "cypher": "MATCH (o:Opinion) WHERE $jurisdiction IS NULL OR o.jurisdiction = $jurisdiction RETURN o.text AS decision, o.decided AS decided, o.court AS court ORDER BY o.decided_d DESC, o.id LIMIT $n",
+   "example": {
+    "n": 5
+   },
+   "slots": [
+    {
+     "name": "n",
+     "type": "int",
+     "widget": "number",
+     "help": "How many",
+     "required": false,
+     "default": 10,
+     "min": 1,
+     "max": 100
+    },
+    {
+     "name": "jurisdiction",
+     "type": "string",
+     "widget": "text",
+     "help": "Jurisdiction (optional)",
+     "required": false
+    }
+   ]
+  },
+  {
+   "id": "amendment-chain",
+   "title": "Amendment chain of a provision",
+   "description": "Amendments of one provision in order, then the amendments reachable 2..N steps ahead (supersession chain).",
+   "category": "history",
+   "cookbook": "codebase-context-graph: SUPERSEDES{0,3} as a quantified path pattern",
+   "touches": {
+    "labels": [
+     "Event"
+    ],
+    "relationships": [
+     "NEXT"
+    ]
+   },
+   "cypher": "MATCH (a:Event {statute: $statute}) ((x)-[:NEXT]->(y)){2,{{steps}}} (z:Event) RETURN a.at AS from_event, z.at AS reached, size(x) AS steps ORDER BY from_event, steps LIMIT $n",
+   "example": {
+    "statute": "statute:C.R.S. § 39-26-105",
+    "steps": 3,
+    "n": 5
+   },
+   "slots": [
+    {
+     "name": "statute",
+     "type": "id",
+     "widget": "node-picker",
+     "help": "Statute id, e.g. statute:C.R.S. § 39-26-105",
+     "required": true,
+     "label": "Statute"
+    },
+    {
+     "name": "steps",
+     "type": "int",
+     "widget": "number",
+     "help": "Max steps ahead",
+     "required": false,
+     "default": 4,
+     "min": 2,
+     "max": 8
+    },
+    {
+     "name": "n",
+     "type": "int",
+     "widget": "number",
+     "help": "Max rows",
+     "required": false,
+     "default": 20,
+     "min": 1,
+     "max": 100
+    }
+   ]
+  },
+  {
+   "id": "rests-on",
+   "title": "What rests on a node",
+   "description": "Everything, in any domain, that rests on a node within N hops.",
+   "category": "support",
+   "cookbook": "dependency-blast-radius: quantified path pattern with bounds",
+   "touches": {
+    "labels": [
+     "Statute",
+     "Opinion",
+     "Rule"
+    ],
+    "relationships": [
+     "RESTS_ON"
+    ]
+   },
+   "cypher": "MATCH (d) (()-[r:RESTS_ON]->()){1,{{hops}}} (t {id: $id}) RETURN d.domain AS domain, labels(d)[0] AS kind, count(DISTINCT d) AS nodes, min(size(r)) AS min_hops ORDER BY min_hops, domain, kind LIMIT $n",
+   "example": {
+    "id": "statute:Tex. Tax Code § 151.051",
+    "hops": 4,
+    "n": 5
+   },
+   "slots": [
+    {
+     "name": "id",
+     "type": "id",
+     "widget": "node-picker",
+     "help": "Node id, e.g. statute:Tex. Tax Code § 151.051",
+     "required": true,
+     "label": "Statute"
+    },
+    {
+     "name": "hops",
+     "type": "int",
+     "widget": "number",
+     "help": "Max hops",
+     "required": false,
+     "default": 4,
+     "min": 1,
+     "max": 6
+    },
+    {
+     "name": "n",
+     "type": "int",
+     "widget": "number",
+     "help": "Max rows",
+     "required": false,
+     "default": 20,
+     "min": 1,
+     "max": 100
+    }
+   ]
+  },
+  {
+   "id": "stale-support",
+   "title": "Stale support with reasons",
+   "description": "Items whose support went stale, with the reason, one domain.",
+   "category": "support",
+   "cookbook": "dependency-blast-radius: what is at risk",
+   "touches": {
+    "labels": [
+     "Opinion",
+     "Rule",
+     "Recommendation",
+     "Statute"
+    ],
+    "relationships": [
+     "RESTS_ON"
+    ]
+   },
+   "cypher": "MATCH (a)-[r:RESTS_ON {stale: true}]->(b) WHERE a.domain = $domain RETURN labels(a)[0] AS kind, coalesce(a.text, a.id) AS item, b.id AS support, r.stale_reason AS why LIMIT $n",
+   "example": {
+    "domain": "law",
+    "n": 5
+   },
+   "slots": [
+    {
+     "name": "domain",
+     "type": "enum",
+     "widget": "select",
+     "help": "Domain",
+     "required": true,
+     "values": [
+      "law",
+      "finance",
+      "health",
+      "assurance"
+     ]
+    },
+    {
+     "name": "n",
+     "type": "int",
+     "widget": "number",
+     "help": "Max rows",
+     "required": false,
+     "default": 20,
+     "min": 1,
+     "max": 100
+    }
+   ]
+  },
+  {
+   "id": "idf-seed-hops",
+   "title": "Find by words, then follow the graph",
+   "description": "The rarest word of the phrase seeds the search (IDF: fewest matches wins); then what rests on the seeds within N hops.",
+   "category": "discovery",
+   "cookbook": "codebase-context-graph: text search finds the start, short bounded links answer",
+   "touches": {
+    "labels": [
+     "Statute",
+     "Opinion"
+    ],
+    "relationships": [
+     "RESTS_ON"
+    ]
+   },
+   "cypher": "MATCH (s:Statute) WHERE toLower(s.text) CONTAINS $seed WITH s ORDER BY s.id LIMIT $seeds MATCH (d) (()-[r:RESTS_ON]->()){1,{{hops}}} (s) RETURN s.text AS seed_node, labels(d)[0] AS kind, count(DISTINCT d) AS nodes ORDER BY nodes DESC LIMIT $n",
+   "example": {
+    "phrase": "Tax Code 151",
+    "seeds": 5,
+    "hops": 3,
+    "n": 5
+   },
+   "slots": [
+    {
+     "name": "phrase",
+     "type": "string",
+     "widget": "text",
+     "help": "Words to look for, e.g. Tax Code 151",
+     "required": true
+    },
+    {
+     "name": "seed",
+     "type": "derived",
+     "widget": "hidden",
+     "help": "Rarest word of the phrase",
+     "required": false,
+     "derivedFrom": "idf_seed:phrase"
+    },
+    {
+     "name": "seeds",
+     "type": "int",
+     "widget": "number",
+     "help": "Seed nodes",
+     "required": false,
+     "default": 5,
+     "min": 1,
+     "max": 20
+    },
+    {
+     "name": "hops",
+     "type": "int",
+     "widget": "number",
+     "help": "Max hops",
+     "required": false,
+     "default": 3,
+     "min": 1,
+     "max": 5
+    },
+    {
+     "name": "n",
+     "type": "int",
+     "widget": "number",
+     "help": "Max rows",
+     "required": false,
+     "default": 10,
+     "min": 1,
+     "max": 50
+    }
+   ]
+  },
+  {
+   "id": "shortest-path",
+   "title": "Shortest connection between two nodes",
+   "description": "One shortest path between two nodes over the support, amendment and jurisdiction links, either direction.",
+   "category": "paths",
+   "cookbook": "dependency-blast-radius: SHORTEST path selector",
+   "touches": {
+    "labels": [
+     "Statute",
+     "Opinion",
+     "Event",
+     "Jurisdiction"
+    ],
+    "relationships": [
+     "RESTS_ON",
+     "AMENDS",
+     "OUTDATES",
+     "IN_JURISDICTION",
+     "PART_OF"
+    ]
+   },
+   "cypher": "MATCH (a:{{from_label}} {id: $from_id}) MATCH (b:{{to_label}} {id: $to_id}) MATCH p = ANY SHORTEST (a)-[:RESTS_ON|AMENDS|OUTDATES|IN_JURISDICTION|PART_OF]-{1,{{max_hops}}}(b) RETURN length(p) AS hops, [n IN nodes(p) | n.id] AS path",
+   "example": {
+    "from_label": "Opinion",
+    "from_id": "opinion:cap:9488519",
+    "to_label": "Statute",
+    "to_id": "statute:Tex. Tax Code § 151.052",
+    "max_hops": 4
+   },
+   "slots": [
+    {
+     "name": "from_label",
+     "type": "enum",
+     "widget": "select",
+     "help": "From label",
+     "required": true,
+     "values": [
+      "Statute",
+      "Opinion",
+      "Event",
+      "Rule",
+      "Study",
+      "Recommendation",
+      "Jurisdiction"
+     ]
+    },
+    {
+     "name": "from_id",
+     "type": "id",
+     "widget": "node-picker",
+     "help": "From node id",
+     "required": true,
+     "label": "from_label"
+    },
+    {
+     "name": "to_label",
+     "type": "enum",
+     "widget": "select",
+     "help": "To label",
+     "required": true,
+     "values": [
+      "Statute",
+      "Opinion",
+      "Event",
+      "Rule",
+      "Study",
+      "Recommendation",
+      "Jurisdiction"
+     ]
+    },
+    {
+     "name": "to_id",
+     "type": "id",
+     "widget": "node-picker",
+     "help": "To node id",
+     "required": true,
+     "label": "to_label"
+    },
+    {
+     "name": "max_hops",
+     "type": "int",
+     "widget": "number",
+     "help": "Max hops",
+     "required": false,
+     "default": 6,
+     "min": 1,
+     "max": 8
+    }
+   ]
+  },
+  {
+   "id": "as-of",
+   "title": "Decisions in scope on a date",
+   "description": "Which decisions on a statute existed on a date, and how many amendments had already taken effect after each.",
+   "category": "history",
+   "cookbook": "bitemporal-decisions: what was believed on a date",
+   "touches": {
+    "labels": [
+     "Statute",
+     "Opinion",
+     "Event"
+    ],
+    "relationships": [
+     "RESTS_ON",
+     "AMENDS"
+    ]
+   },
+   "cypher": "MATCH (s:Statute {id: $statute}) MATCH (o:Opinion)-[:RESTS_ON]->(s) WHERE o.decided_d <= date($on) OPTIONAL MATCH (e:Event)-[:AMENDS]->(s) WHERE e.end_d <= date($on) AND e.start_d > o.decided_d RETURN o.text AS decision, o.decided AS decided, count(e) AS amendments_since ORDER BY amendments_since DESC, decided LIMIT $n",
+   "example": {
+    "statute": "statute:Tex. Tax Code § 151.051",
+    "on": "2015-01-01",
+    "n": 5
+   },
+   "slots": [
+    {
+     "name": "statute",
+     "type": "id",
+     "widget": "node-picker",
+     "help": "Statute id",
+     "required": true,
+     "label": "Statute"
+    },
+    {
+     "name": "on",
+     "type": "date",
+     "widget": "date",
+     "help": "As-of date, YYYY-MM-DD",
+     "required": true
+    },
+    {
+     "name": "n",
+     "type": "int",
+     "widget": "number",
+     "help": "Max rows",
+     "required": false,
+     "default": 20,
+     "min": 1,
+     "max": 100
+    }
+   ]
+  },
+  {
+   "id": "nearby-counties",
+   "title": "Counties near a point",
+   "description": "Counties within a radius of a latitude and longitude, nearest first.",
+   "category": "geo",
+   "cookbook": "nearby-places: point.distance",
+   "touches": {
+    "labels": [
+     "Jurisdiction"
+    ],
+    "relationships": []
+   },
+   "cypher": "MATCH (j:Jurisdiction {level: 'county'}) WITH j, point.distance(j.loc, point({latitude: $lat, longitude: $lon})) / 1000 AS km WHERE km <= $km RETURN j.text AS county, j.geoid AS geoid, round(km) AS km ORDER BY km LIMIT $n",
+   "example": {
+    "lat": 30.27,
+    "lon": -97.74,
+    "km": 60,
+    "n": 5
+   },
+   "slots": [
+    {
+     "name": "lat",
+     "type": "float",
+     "widget": "number",
+     "help": "Latitude",
+     "required": true,
+     "min": -90,
+     "max": 90
+    },
+    {
+     "name": "lon",
+     "type": "float",
+     "widget": "number",
+     "help": "Longitude",
+     "required": true,
+     "min": -180,
+     "max": 180
+    },
+    {
+     "name": "km",
+     "type": "float",
+     "widget": "number",
+     "help": "Radius in km",
+     "required": false,
+     "default": 100,
+     "min": 1,
+     "max": 1000
+    },
+    {
+     "name": "n",
+     "type": "int",
+     "widget": "number",
+     "help": "Max rows",
+     "required": false,
+     "default": 20,
+     "min": 1,
+     "max": 100
+    }
+   ]
+  }
+ ]
+}

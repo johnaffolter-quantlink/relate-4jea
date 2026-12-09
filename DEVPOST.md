@@ -6,7 +6,7 @@
 **What connects to what:** Decision -> Statute; Rule -> Statute; Computation -> Rule; OrderSet -> Recommendation -> Study; Claim -> Lean declaration -> Lean declaration. Law and finance meet on shared Statute nodes. Agent notes attach to any node.
 **Optional data packs:** 21 packs of real public data (law, finance, health, geo) load into a separate build (counts in docs/MAP.md); `make app-union` serves the page and chat over it.
 
-**How we built it:** Python + embedded Relate: Cypher with quantified path patterns, typed dates and durations, point distance, variable-length paths, `shortestPath`, native vector indexes (bge-small) with traversal in one statement, transactional writes, and the `@relate/relate-wasm` build for the browser page. Spec-first with OpenSpec; 103 tests; Ontology Graph Spec applied to the store; self-improvement rounds stored as Problem/Edit/Prediction/Observation nodes after the SIM paper (arXiv:2611.18856); axe-clean UI; the Cypher export verified on Neo4j 5.26 (11 of 11 results match); a with/without-graph benchmark with independent truth (`bench/`, 13/13 versus 11/13 over two trials; the graph used more steps).
+**How we built it:** Python + embedded Relate: Cypher with quantified path patterns, typed dates and durations, point distance, variable-length paths, `ANY SHORTEST`, native vector indexes (bge-small) with traversal in one statement, transactional writes, and the `@relate/relate-wasm` build for the browser page. Spec-first with OpenSpec; the test suite runs in about 2 minutes (counts in docs/MAP.md); Ontology Graph Spec applied to the store; self-improvement rounds stored as Problem/Edit/Prediction/Observation nodes after the SIM paper (arXiv:2611.18856); axe-clean UI; the Cypher export verified on Neo4j 5.26 (11 of 11 results match); a with/without-graph benchmark with independent truth (`bench/`, 13/13 versus 11/13 over two trials; the graph used more steps).
 **Relate mode:** single file `store/sovctx.rl`, committed. Local-first suits legal, tax and health settings.
 **Not advice:** legal information, not legal advice; not investment, tax or accounting advice; not medical advice, diagnosis or treatment. Verify with official sources and a licensed professional.
 
@@ -15,6 +15,6 @@
 **Data sources:** Caselaw Access Project (CC0), US Census, OpenAlex and Crossref (CC0), SEC EDGAR, eCFR, state court forms, ClinVar, ClinGen, UniProt, QuickGO, Rhea and GWAS Catalog (EMBL-EBI terms), FinQA (MIT), hammerlabs labels (CC BY 4.0), ChEBI (CC BY 4.0). Attribution in `packs/README.md`.
 **AI-assisted development:** built with Claude Code (Sonnet 5.5) and subagents; optional model stages need your own key (`ANTHROPIC_API_KEY` or a local OpenAI-compatible endpoint); the core flows need no key.
 **Built with:** relate, relate-wasm, python, cypher, mcp, neo4j, fastembed, openspec
-**Repo:** <public GitHub URL, tagged `relate` and `relate-neo4j-hackathon`>
+**Repo:** https://github.com/johnaffolter-quantlink/relate-4jea (topics `relate`, `relate-neo4j-hackathon`)
 **Video:** <1-2 min screen share following demo/DEMO.md>
 **Status (fill before submit):** repo public? [ ] topics set? [ ] video recorded? [ ]
