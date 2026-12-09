@@ -15,8 +15,9 @@ const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '.
       await p.goto(file + '#overview');
       await p.waitForSelector('#door-q', { timeout: 120000 });
       await p.evaluate((t) => document.documentElement.dataset.theme = t, theme);
-      for (const view of ['overview', 'answer', 'align', 'guides', 'why', 'templates', 'error']) {
-        if (view === 'error') {
+      for (const view of ['overview', 'answer', 'trace', 'lab', 'align', 'guides', 'why', 'templates', 'error']) {
+        if (view === 'trace') { await p.evaluate(() => location.hash='answer'); await p.waitForSelector('#door-q'); await p.fill('#door-q','What changed in C.R.S. 5-12-102?'); await p.press('#door-q','Enter'); await p.click('#door-trace'); }
+          if (view === 'error') {
           await p.fill('#tp-cy', 'THIS IS NOT CYPHER');
           await p.click('#tp-run');
           await p.waitForSelector('#tp-out .err');
@@ -29,6 +30,11 @@ const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '.
         results.push({ theme, width, view, violations: r.violations });
         console.log(`a11y_check: ${theme} ${width} ${view}, ${r.violations.length} violations`);
       }
+      if (width <= 800) {
+        await p.click('#nav-toggle'); const menu = await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze(); results.push({theme,width,view:'navigation menu',violations:menu.violations}); await p.keyboard.press('Escape');
+      }
+      const recorded = await ctx.newPage(); await recorded.goto(file+'#trace'); await recorded.waitForSelector('#trace-example',{timeout:120000}); await recorded.evaluate(t=>document.documentElement.dataset.theme=t,theme); await recorded.click('#trace-example');
+      const sample = await new AxeBuilder({page:recorded}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze(); results.push({theme,width,view:'recorded trace',violations:sample.violations}); await recorded.close();
       await ctx.close();
     }
   } finally { await b.close(); }

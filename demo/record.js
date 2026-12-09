@@ -35,30 +35,29 @@ const file = 'file://' + path.resolve(__dirname, '..', 'explorer', 'standalone.h
   };
     await page.goto(file + '#overview');
     await page.waitForSelector('#door-q', { timeout: 120000 });
-    await scene('overview', 'Is what you relied on still true? One Relate graph connects each decision to its support.');
-    await scene('answer', 'Ask in plain words. The graph chooses an answer view from query templates.', async () => {
-      await page.fill('#door-q', 'What changed in C.R.S. 5-12-102?');
-      await page.press('#door-q', 'Enter');
+    await scene('overview', 'Is what you relied on still true? One graph connects each decision to its support.', null, 8000);
+    await scene('answer', 'One question workspace: Question, Templates, Query and Trace.', async () => {
+      await page.fill('#door-q', 'What changed in C.R.S. 5-12-102?'); await page.press('#door-q', 'Enter');
     });
-    await caption('Every answer shows its query and gives you a source to open. No model or server is needed.');
-    await page.locator('#door-out .cv-btn').first().click();
-    await page.waitForTimeout(10000);
-    await scene('answer', 'If a source is absent, the page asks back. It does not substitute a different law.', async () => {
-      await page.fill('#door-q', 'What changed in Cal. Penal Code 339?');
-      await page.press('#door-q', 'Enter');
-      await page.locator('#door-why').evaluate((e) => e.open = true);
+    await caption('Open a source, then return to the same question and execution.');
+    await page.locator('#door-out .cv-btn').first().click(); await page.waitForTimeout(8000);
+    await scene('trace', 'Trace the actual route, statement, parameters and rows. Full native checks are a separate optional execution.');
+    await scene('trace', 'Open that query, change it and record a distinct run.', async () => {
+      await page.locator('.trace-query button').first().click(); await page.fill('#query-cy', 'RETURN 7 AS count');
+      await page.locator('#query-parameters').evaluate(e => e.open = true); await page.fill('#query-params', '{}'); await page.click('#query-run');
     });
-    await scene('why', 'Review groups flags by root cause. A flag means check the source; it is not a finding of bad law.');
-    await scene('guides', 'Finance uses the same relationship: tax rules rest on statutes shared with court decisions.', async () => {
-      await page.click('[data-g="finance"]');
-      await page.click('#gd-all');
-    });
-    await scene('guides', 'Health shows the same pattern with synthetic data. These examples are not medical advice.', async () => {
-      await page.click('[data-g="health"]');
-      await page.click('#gd-all');
-    });
-    await scene('replay', 'A recorded agent run: shared queries and leases help the next agent avoid duplicate work.', async () => { if (await page.locator('#rp-play').innerText() === 'Play') await page.click('#rp-play'); });
-    await scene('overview', 'Offline Relate WASM, CLI and MCP. Public code, a committed store and repeatable checks. Information only; not advice.');
+    await scene('trace', 'The edited query has its own evidence and trace. The original answer stays available.', null, 6000);
+    await scene('answer', 'An absent source asks back; it does not substitute another law.', async () => {
+      await page.fill('#door-q', 'What changed in Cal. Penal Code 339?'); await page.press('#door-q', 'Enter');
+    }, 8000);
+    await scene('guides', 'Finance connects tax rules to statutes shared with court decisions.', async () => {
+      await page.click('[data-g="finance"]'); await page.click('#gd-all');
+    }, 8000);
+    await scene('guides', 'Health uses the same dependency pattern with synthetic data. These examples are not medical advice.', async () => {
+      await page.click('[data-g="health"]'); await page.click('#gd-all');
+    }, 8000);
+    await scene('replay', 'A recorded agent run shows shared queries and leases reducing duplicate work.', async () => { if (await page.locator('#rp-play').innerText() === 'Play') await page.click('#rp-play'); }, 8000);
+    await scene('answer', 'Offline graph queries, CLI and MCP. Public code and repeatable checks. Information only; not advice.', null, 6000);
     if (errors.length) throw new Error(errors.join('\n'));
   } finally {
     const video = page && page.video();

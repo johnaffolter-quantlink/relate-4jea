@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "explorer" / "standalone.html"
 
 GET = {
+    "trace": lambda c, a: _answer_trace(c, a),
     "agenda": lambda c, a: R.agenda(c, a.get("domain"), _limit(a, 50)),
     "triage": lambda c, a: R.triage(c, a.get("domain"), _limit(a, 30)),
     "why": lambda c, a: R.explain(c, a["id"]),
@@ -41,6 +42,19 @@ GET = {
         c, a.get("kind", "brief"), a.get("id"), a.get("domain"), a.get("agents", "agent-1,agent-2").split(",")
     ),
 }
+
+
+def _answer_trace(conn, args):
+    """The existing answer trace, read-only and without its optional save path."""
+    text = args.get("question", "")
+    if set(args) - {"question"} or not isinstance(text, str) or not 1 <= len(text.strip()) <= 2000:
+        raise q.QueryError("pass one question of 1 to 2000 characters", "only the question field is accepted")
+    harness = str(ROOT / "harness" / "src")
+    if harness not in sys.path:
+        sys.path.insert(0, harness)
+    from sovharness import answer_trace
+
+    return {"source": "local-backend", "trace": answer_trace.build(conn, text.strip())}
 
 
 def _limit(a, default):
@@ -106,7 +120,7 @@ def make_handler(db, port, read_only=False):
 
         def _run(self, fn, arg, write=False):
             try:
-                with open_store(working_db(db, "web", write)) as conn:
+                with open_store(working_db(db, "web", write), read_only=not write) as conn:
                     return self._send(200, fn(conn, arg))
             except q.QueryError as e:
                 self._send(400, {"error": str(e), "hint": e.hint})

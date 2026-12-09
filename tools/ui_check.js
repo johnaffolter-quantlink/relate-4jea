@@ -4,7 +4,7 @@
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const path = require('path');
 const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '..', 'explorer', 'standalone.html'));
-const TABS = ['Canvas', 'Overview', 'Ask', 'Review', 'Explore', 'Query lab'];
+const TABS = ['Overview', 'Ask', 'Review', 'Explore', 'Guides', 'Canvas'];
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
   let fails = 0;
@@ -14,12 +14,13 @@ const TABS = ['Canvas', 'Overview', 'Ask', 'Review', 'Explore', 'Query lab'];
     p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript(() => localStorage.setItem('sovctx-notice-v1', '1'));
     await p.goto(file);
-    await p.waitForSelector('.cv', { timeout: 120000 });
+    await p.waitForSelector('html[data-ready=true]', { timeout: 120000 });
     await p.waitForTimeout(2500);
     const n = await p.$$eval('#nav .tab', (x) => x.length);
     const check = (ok, msg) => { if (!ok) { fails++; console.log('FAIL', w, msg); } };
     check(n <= 7, `nav has ${n} items (Hick: 7 max)`);
     for (const t of TABS) {
+      if (w <= 800) await p.click('#nav-toggle');
       await p.click(`#nav .tab[aria-label="${t}"]`);
       await p.waitForTimeout(1500);
       const r = await p.evaluate(() => {

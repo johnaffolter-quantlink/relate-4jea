@@ -1,0 +1,6 @@
+- [x] Consolidate the shell and preserve question/query state.
+- [x] Connect browser run traces, the native backend and recorded examples to shared renderers.
+- [x] Exercise read-only, invalid, failed, changed-query and source round-trip cases.
+- [x] Inspect all sizes/themes and independently review code and actual controls.
+- [x] Run local gates and scan the public content; prepare the branch for final CI.
+- Publication and final CI readback are recorded in the pull request.

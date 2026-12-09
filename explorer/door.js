@@ -70,11 +70,11 @@ function doorRunTemplate(t, vals) {
     } else prm[sl.name] = (sl.type === 'int' || sl.type === 'float') && v != null ? +v : v;
   }
   const t0 = performance.now();
-  const rows = Q(cy, prm);
-  return { cy, prm, rows, ms: performance.now() - t0 };
+  try { const rows = Q(cy, prm); return { cy, prm, rows, ms: performance.now() - t0 }; }
+  catch (error) { error.executedQuery = { cy, params: prm, ms: performance.now() - t0 }; throw error; }
 }
 
-function doorPart(part, slots, view) {
+function doorPart(part, slots, trace) {
   const wrap = document.createElement('section');
   wrap.className = 'door-part';
   if (part.ui === 'Callout') { wrap.appendChild(uiRender({ type: 'Callout', props: { text: part.text } })); return wrap; }
@@ -96,6 +96,7 @@ function doorPart(part, slots, view) {
   wrap.appendChild(h);
   try {
     const r = doorRunTemplate(t, vals);
+    trace.queries.push({ template: t.id, title: part.title || t.title, cy: r.cy, params: r.prm, rows: r.rows, ms: r.ms });
     if (!r.rows.length) wrap.appendChild(uiRender({ type: 'Callout', props: { text: 'No rows. Check this: the graph has nothing on that yet.' } }));
     else {
       const cols = Object.keys(r.rows[0]);
@@ -130,6 +131,7 @@ function doorPart(part, slots, view) {
     d.innerHTML = '<summary>Query used (template ' + esc(t.id) + ', ' + r.ms.toFixed(1) + ' ms)</summary><pre class="cy">' + esc(r.cy) + '\n// ' + esc(JSON.stringify(r.prm)) + '</pre>';
     wrap.appendChild(d);
   } catch (e) {
+    trace.queries.push({ template: t.id, title: part.title || t.title, cy: e.executedQuery?.cy || t.cypher, params: e.executedQuery?.params || vals, rows: [], ms: e.executedQuery?.ms || 0, error: e.message });
     wrap.appendChild(uiRender({ type: 'Callout', props: { text: 'Could not run: ' + e.message, tone: 'red' } }));
   }
   return wrap;
@@ -148,9 +150,12 @@ function bindDoor(root) {
 }
 
 function renderAnswer(root, q) {
+  if (q == null && FLOW.answerNode) { root.appendChild(FLOW.answerNode); return; }
   q = q == null ? doorLastQuestion : String(q).trim();
   doorLastQuestion = q;
-  root.innerHTML = '<div class="apphead"><h2>Ask the graph</h2><p>Follow the answer to its sources. Each view is built from the graph and reusable query templates.</p></div>' + doorHtml(q) + '<div id="door-out"></div>';
+  const page = document.createElement('div'); page.className = 'question-page'; root.appendChild(page); root = page;
+  FLOW.answerNode = page; FLOW.question = q;
+  root.innerHTML = '<div class="apphead"><h2>Ask the graph</h2><p>Start with a question. Follow the evidence, adjust the query or inspect its trace.</p></div>' + doorHtml(q) + '<div id="door-out"></div>';
   bindDoor(root);
   const out = root.querySelector('#door-out');
   if (!q) { out.innerHTML = '<p class="stat">Type a question. The graph picks the view that answers it and shows why.</p>'; return; }
@@ -158,6 +163,7 @@ function renderAnswer(root, q) {
   const slots = doorExtract(q);
   slots.subject = slots.opinion || slots.statute || null;
   const r = ROUTER.route(q, slots);
+  const trace = flowRun(q, 'question', r); FLOW.answerRun = trace; FLOW.run = trace; FLOW.full = null;
   out.dataset.intent = r.intent;
   const tRoute = performance.now() - t0;
   const w = r.wiring;
@@ -172,7 +178,11 @@ function renderAnswer(root, q) {
     out.appendChild(p);
   }
   const t1 = performance.now();
-  for (const part of r.compose) out.appendChild(doorPart(part, slots));
+  for (const part of r.compose) out.appendChild(doorPart(part, slots, trace));
+  const actions = document.createElement('div'); actions.className = 'answer-actions';
+  const traceButton = document.createElement('button'); traceButton.type = 'button'; traceButton.id = 'door-trace'; traceButton.className = 'chip'; traceButton.textContent = 'Trace answer'; traceButton.onclick = () => flowTrace(trace); actions.appendChild(traceButton);
+  if (trace.queries.length) { const edit = document.createElement('button'); edit.type = 'button'; edit.id = 'door-edit'; edit.className = 'chip'; edit.textContent = 'Edit query'; edit.onclick = () => flowOpenQuery(trace); actions.appendChild(edit); }
+  head.appendChild(actions);
   if (r.intent !== 'out_of_scope' && r.intent !== 'unclear') out.insertAdjacentHTML('beforeend', discHtml(['law', slots.domain]));
   const why = document.createElement('details');
   why.className = 'door-why';

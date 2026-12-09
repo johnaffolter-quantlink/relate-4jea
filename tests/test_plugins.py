@@ -66,7 +66,8 @@ def test_every_template_id_has_a_described_part():
         pytest.skip("no template")
     parts = json.loads((P / "parts.json").read_text())
     have = {x["id"] for x in parts["global"]} | {x["id"] for v in parts["pages"].values() for x in v}
-    ids = set(re.findall(r'\bid="([a-z][\w-]*)"', t.read_text()))
+    sources = [t, ROOT / "explorer" / "door.js", ROOT / "explorer" / "question.js"]
+    ids = {value for source in sources for value in re.findall(r'\bid="([a-z][\w-]*)"', source.read_text())}
     ids = {i for i in ids if not i.startswith("ch-")}  # Chat is server-only
     assert sorted(ids - have) == []
 

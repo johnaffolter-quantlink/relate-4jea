@@ -8,25 +8,75 @@
  "entry": {
   "element": "sovctx-plugin",
   "hash": "trace",
-  "spec": "sovctx_trace with view=true (json-render spec: Gates table, Kind of question scores, Trust badge rubric, Steps table)"
+  "spec": "Browser execution trace; optional separate sovctx-answer-trace/0.1 from the read-only local backend."
  },
  "needs": {
-  "packs": ["law-core"],
-  "ui": ["Text", "Table", "Kpis", "Chart", "Badge", "Callout", "Disclaimer"]
+  "packs": [
+   "law-core"
+  ],
+  "ui": [
+   "Text",
+   "Table",
+   "Kpis",
+   "Badge",
+   "Callout",
+   "NodeRef",
+   "Disclaimer"
+  ]
  },
- "domains": ["law", "finance", "health"],
- "disclaimer": ["law", "finance", "health"],
- "walkthrough": [
-  {"say": "Ask a question.", "why": "Each answer gets one trace."},
-  {"say": "Read the gates.", "why": "An answer needs all seven to pass; the first one that does not pass says what to do."},
-  {"say": "Open Kind of question.", "why": "Scores show how close the call was. They are a guide, not proof."},
-  {"say": "Open Trust badge rubric.", "why": "Each criterion shows its points and the pass mark."}
+ "domains": [
+  "law",
+  "finance",
+  "health"
  ],
- "runs": ["web", "extension", "pwa"],
+ "disclaimer": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "walkthrough": [
+  {
+   "say": "Open Trace after asking or running a query.",
+   "why": "It shows the actual statement, parameters, rows and errors."
+  },
+  {
+   "say": "Read full local checks when available.",
+   "why": "The existing native backend runs separately; unrun checks are never shown as passed."
+  },
+  {
+   "say": "Read question scores as a guide.",
+   "why": "Calibration notes name the tuned data and its limits."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
  "parts": [
-  {"id": "tr-gates", "type": "component", "label": "Gates", "what": "Seven checks with pass or not and why."},
-  {"id": "tr-route", "type": "component", "label": "Kind of question", "what": "A score for each candidate and the rule that chose."},
-  {"id": "tr-rubric", "type": "component", "label": "Trust badge rubric", "what": "Support, ontology, reproduced, fresh: points and pass mark."},
-  {"id": "tr-steps", "type": "component", "label": "Steps", "what": "Question, route, plan, evidence, covers, badge, receipt, alignment, verdict."}
+  {
+   "id": "tr-gates",
+   "type": "component",
+   "label": "Gates",
+   "what": "Seven checks with pass or not and why."
+  },
+  {
+   "id": "tr-route",
+   "type": "component",
+   "label": "Kind of question",
+   "what": "A score for each candidate and the rule that chose."
+  },
+  {
+   "id": "tr-rubric",
+   "type": "component",
+   "label": "Trust badge rubric",
+   "what": "Support, ontology, reproduced, fresh: points and pass mark."
+  },
+  {
+   "id": "tr-steps",
+   "type": "component",
+   "label": "Steps",
+   "what": "Question, route, plan, evidence, covers, badge, receipt, alignment, verdict."
+  }
  ]
 }

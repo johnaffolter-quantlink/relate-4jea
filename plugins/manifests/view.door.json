@@ -4,7 +4,7 @@
  "kind": "view",
  "title": "Question box",
  "icon": "search",
- "summary": "Type a question; the graph picks the view and composes the answer from queries.",
+ "summary": "Compatibility entry for the consolidated question workspace.",
  "entry": {
   "element": "sovctx-plugin",
   "hash": "answer"
@@ -50,5 +50,6 @@
   "extension",
   "pwa"
  ],
- "parts": []
+ "parts": [],
+ "alias_of": "view.ask"
 }

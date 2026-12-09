@@ -2,9 +2,9 @@
  "schema": "sovctx-plugin/0.1",
  "id": "view.lab",
  "kind": "view",
- "title": "Query lab",
+ "title": "Query",
  "icon": "lab",
- "summary": "Run your own query on the graph.",
+ "summary": "Advanced query mode in the question workspace, with the executed query and parameters.",
  "entry": {
   "element": "sovctx-plugin",
   "hash": "lab"
@@ -44,22 +44,16 @@
  ],
  "parts": [
   {
-   "id": "cy",
+   "id": "query-cy",
    "type": "input",
-   "label": "Query box",
-   "what": "Edit any query on the graph."
+   "label": "Cypher",
+   "what": "The query from an answer or your own read-only query."
   },
   {
-   "id": "run",
+   "id": "query-run",
    "type": "button",
    "label": "Run query",
-   "what": "Runs it in this tab. Nothing is sent anywhere."
-  },
-  {
-   "id": "ask-q",
-   "type": "component",
-   "label": "Query panel",
-   "what": "Holds the query box."
+   "what": "Runs against the browser copy and records a distinct trace."
   }
  ]
 }

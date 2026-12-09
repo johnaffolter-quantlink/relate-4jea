@@ -4,7 +4,7 @@ Ranked by expected score gain on the rubric (Relate and connected context 30, Fu
 
 ## Done in this round
 - Question box on Overview: intent graph routes a question, the answer is composed from query templates and UI parts, with a Why this view note.
-- One type scale (5 sizes), one heading face, 3 weights, spacing on the 4 px grid, controls 32 or 36 px; `tools/ui_audit.js` enforces it.
+- Shared type scale, one heading face, three weights, spacing on the 4 px grid and consistent fields/actions. The audit checks typography, field heights, clipping and navigation; tabs and wrapping source cards have their own sizes.
 - Guides for law, finance, health and agents; every cell runs on WASM and on the CLI and is checked (`tools/guides_check.js`, `tools/guides.py check`).
 - Reliance receipts and gate, receipt card, answer trace (`sovctx_trace`), CLI verbs `ask`, `add-data`, `selfmap`.
 - `make check` and a CI job for build, UX check, audit and guides.
@@ -15,8 +15,8 @@ Ranked by expected score gain on the rubric (Relate and connected context 30, Fu
 ## Next, in order
 | # | Item | Rubric lines | Why |
 |---|------|--------------|-----|
-| 1 | Merge Ask and Query lab entry points behind the question box | Usefulness, Creativity | One front door; the lab stays for people who want to write Cypher. |
-| 2 | Render the answer trace in the page | Relate and connected context, Creativity | Shows each gate, query and receipt, which is the connected-context story. |
+| Done | One Ask entry: Question, Templates, Query and Trace | Usefulness, Creativity | Question-first landing, preserved state and contextual query/trace links. |
+| Done | Trace view with actual browser runs and separate native checks | Relate and connected context, Creativity | Shared components show the executed queries, parameters, evidence, errors and native gates; unrun checks stay unrun. |
 | 3 | Render page-slot files (law, finance, health) as pages | Functionality, Usefulness | 1,200 pages exist as data but the page does not show them. |
 | 4 | Footnote popovers (superscript, per section) | Docs | Cleaner than inline explanations. |
 | 5 | Fetchable packs: FDA recalls, Exhibit 21, oa2graph (`make fetch-packs`) | Relate and connected context | 14.7k concept edges are skipped without them. |

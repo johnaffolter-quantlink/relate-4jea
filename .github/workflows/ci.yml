@@ -40,6 +40,7 @@ jobs:
           node tools/guides_check.js
           node tools/door_check.js
           node tools/templates_check.js
+          node tools/question_check.js
           SOVCTX_A11Y_REPORT="$RUNNER_TEMP/sovctx-pages/accessibility.json" node tools/a11y_check.js
       - name: Keep page screenshots for review
         if: always()

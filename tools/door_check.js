@@ -47,21 +47,26 @@ const cases = [
           await p.locator('#door-out .cv-btn').first().click();
           await p.waitForSelector('#gx-detail');
           assert.match(p.url(), /#graph/);
+          if (width <= 800) await p.click('#nav-toggle');
           await p.click('#nav .tab[aria-label="Ask"]');
           await p.waitForSelector('#door-q');
           assert.equal(await p.inputValue('#door-q'), question, 'returning from a source must retain the question');
           assert.equal(await p.locator('#door-out').getAttribute('data-intent'), intent, 'returning from a source must restore the answer');
         }
       }
+      if (width <= 800) await p.click('#nav-toggle');
       await p.locator('#nav .tab[aria-label="Ask"]').focus();
       await p.keyboard.press('End');
-      assert.equal(await p.locator('#nav .tab[aria-label="Query lab"]').getAttribute('aria-selected'), 'true');
-      await p.keyboard.press('Home');
+      if (width <= 800) await p.keyboard.press('Enter');
       assert.equal(await p.locator('#nav .tab[aria-label="Canvas"]').getAttribute('aria-selected'), 'true');
+      if (width <= 800) await p.click('#nav-toggle');
+      await p.keyboard.press('Home');
+      if (width <= 800) await p.keyboard.press('Enter');
+      assert.equal(await p.locator('#nav .tab[aria-label="Overview"]').getAttribute('aria-selected'), 'true');
       await p.evaluate(() => location.hash = 'law');
       await p.waitForFunction(() => document.querySelector('body>header h1').textContent === 'Law');
       await p.click('#ask-cta');
-      assert.equal(await p.locator('#cy').isVisible(), true, 'Open the query must show its editor');
+      assert.equal(await p.locator('#query-cy').isVisible(), true, 'Open the query must show its editor');
       assert.deepEqual(errors, []);
       console.log(`door_check: ${theme} ${width}, ${cases.length} questions and source navigation passed`);
       await p.close();

@@ -202,3 +202,9 @@ One-opener file locking forces a queue wrapper; no first-class fork or merge, so
 
 ## License
 MIT. Third-party data keeps its own license.
+
+### One question workspace
+
+Ask opens with a plain question. Templates, Query and Trace stay in the same flow: follow a source, edit the executed query and inspect its result without losing the original answer. The phone shell keeps full navigation labels in a menu. [See the before/after review](demo/QUESTION-FLOW.html).
+
+Browser traces work offline and report actual statements, parameters, rows and errors. For separate full native checks, run `python3 -m sovctx.serve --read-only` and open the served page. Recorded examples are labeled recorded; browser runs do not claim that unrun native gates passed.

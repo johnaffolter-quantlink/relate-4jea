@@ -11,7 +11,7 @@ const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '.
   p.on('pageerror', (e) => errs.push(e.message));
   await p.addInitScript(() => localStorage.setItem('sovctx-notice-v1', '1'));
   await p.goto(file);
-  await p.waitForSelector('.cv', { timeout: 120000 });
+  await p.waitForSelector('html[data-ready=true]', { timeout: 120000 });
   await p.waitForTimeout(2500);
   let bad = 0;
   for (const guide of guides) {

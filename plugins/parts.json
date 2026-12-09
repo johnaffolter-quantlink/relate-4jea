@@ -5,7 +5,7 @@
    "id": "nav",
    "type": "layer",
    "label": "View tabs",
-   "what": "Switch between Canvas, Overview, Ask, Review, Explore and Query lab. Some tabs have a second row of sub-views."
+   "what": "Open Overview, Ask, Review, Explore, Guides or Canvas. Ask contains Question, Templates, Query and Trace."
   },
   {
    "id": "explain",
@@ -17,7 +17,7 @@
    "id": "theme",
    "type": "setting",
    "label": "Dark / Light",
-   "what": "Switches the colour theme. Saved in this browser."
+   "what": "Switches the color theme. Saved in this browser."
   },
   {
    "id": "dbar",
@@ -294,6 +294,150 @@
    "type": "component",
    "label": "Why this view",
    "what": "Shows the words matched, what was found in the question, which parts were used and how long it took."
+  },
+  {
+   "id": "ask-hero",
+   "type": "slot",
+   "label": "Lens question",
+   "what": "The selected example question and its computed metrics."
+  },
+  {
+   "id": "out",
+   "type": "slot",
+   "label": "Lens result",
+   "what": "Rows returned for the selected example."
+  },
+  {
+   "id": "nav-toggle",
+   "type": "button",
+   "label": "Navigation",
+   "what": "Opens the full navigation on phones."
+  },
+  {
+   "id": "primary-views",
+   "type": "layer",
+   "label": "Primary views",
+   "what": "The six core destinations; Chat is added by the local server."
+  },
+  {
+   "id": "view-select",
+   "type": "select",
+   "label": "Explore view",
+   "what": "Choose an exploration view on a phone."
+  },
+  {
+   "id": "tp-open",
+   "type": "button",
+   "label": "Open in Query",
+   "what": "Carries the current statement and parameters into Query."
+  },
+  {
+   "id": "tp-trace",
+   "type": "button",
+   "label": "Trace this run",
+   "what": "Shows the actual execution of the template."
+  },
+  {
+   "id": "door-edit",
+   "type": "button",
+   "label": "Edit query",
+   "what": "Open an executed answer query and its parameters."
+  },
+  {
+   "id": "query-title",
+   "type": "layer",
+   "label": "Query title",
+   "what": "Names the source of this query."
+  },
+  {
+   "id": "query-part",
+   "type": "select",
+   "label": "Answer part",
+   "what": "Choose which executed answer query to edit."
+  },
+  {
+   "id": "query-parameters",
+   "type": "component",
+   "label": "Parameters",
+   "what": "Expand to edit the JSON parameters."
+  },
+  {
+   "id": "query-params",
+   "type": "input",
+   "label": "JSON parameters",
+   "what": "The object bound to the query."
+  },
+  {
+   "id": "query-trace",
+   "type": "button",
+   "label": "Trace run",
+   "what": "Inspect the last completed execution."
+  },
+  {
+   "id": "query-status",
+   "type": "slot",
+   "label": "Query status",
+   "what": "Rows, timing or an input error."
+  },
+  {
+   "id": "query-result",
+   "type": "slot",
+   "label": "Query result",
+   "what": "The actual rows or failure message."
+  },
+  {
+   "id": "trace-back",
+   "type": "button",
+   "label": "Back",
+   "what": "Return to the question, template or query."
+  },
+  {
+   "id": "trace-download",
+   "type": "button",
+   "label": "Download trace",
+   "what": "Save this execution and any separate native check as JSON."
+  },
+  {
+   "id": "trace-kpis",
+   "type": "component",
+   "label": "Execution counts",
+   "what": "Query, row and error counts from the actual run."
+  },
+  {
+   "id": "trace-browser",
+   "type": "layer",
+   "label": "Execution details",
+   "what": "Route, statements, parameters and evidence."
+  },
+  {
+   "id": "trace-local-actions",
+   "type": "layer",
+   "label": "Local checks",
+   "what": "Optional separate native backend check."
+  },
+  {
+   "id": "trace-native",
+   "type": "layer",
+   "label": "Native trace",
+   "what": "Gates, calibration and steps from the backend."
+  },
+  {
+   "id": "trace-status",
+   "type": "slot",
+   "label": "Local check status",
+   "what": "Reports progress or failure without replacing browser evidence."
+  },
+  {
+   "id": "trace-check",
+   "type": "button",
+   "label": "Run local checks",
+   "what": "Read-only backend execution of this question."
+  },
+  {
+   "id": "trace-example",
+   "type": "button",
+   "label": "Recorded example",
+   "what": "A labeled saved backend trace, not a current check."
   }
  ],
  "pages": {
@@ -483,54 +627,30 @@
   ],
   "view.ask": [
    {
-    "id": "ask-hero",
-    "type": "slot",
-    "label": "Hero",
-    "what": "Headline, key numbers and the main button for this lens."
-   },
-   {
-    "id": "out",
-    "type": "slot",
-    "label": "Answer",
-    "what": "The answer, its table and its proof."
-   },
-   {
-    "id": "ask-q",
-    "type": "component",
-    "label": "Show the query",
-    "what": "Opens the Cypher behind the answer."
-   },
-   {
-    "id": "cy",
+    "id": "door-q",
     "type": "input",
-    "label": "Query box",
-    "what": "Edit the Cypher. Ctrl+Enter runs it."
+    "label": "Question",
+    "what": "Ask about the graph."
    },
    {
-    "id": "run",
+    "id": "door-trace",
     "type": "button",
-    "label": "Run query",
-    "what": "Runs the query in this tab."
+    "label": "Trace answer",
+    "what": "Read the actual browser execution."
    }
   ],
   "view.lab": [
    {
-    "id": "cy",
+    "id": "query-cy",
     "type": "input",
-    "label": "Query box",
-    "what": "Edit any query on the graph."
+    "label": "Cypher",
+    "what": "The query from an answer or your own read-only query."
    },
    {
-    "id": "run",
+    "id": "query-run",
     "type": "button",
     "label": "Run query",
-    "what": "Runs it in this tab. Nothing is sent anywhere."
-   },
-   {
-    "id": "ask-q",
-    "type": "component",
-    "label": "Query panel",
-    "what": "Holds the query box."
+    "what": "Runs against the browser copy and records a distinct trace."
    }
   ],
   "view.review": [
@@ -1085,6 +1205,32 @@
     "type": "layer",
     "label": "Replay graph",
     "what": "Agents and what they touched."
+   }
+  ],
+  "trace": [
+   {
+    "id": "tr-gates",
+    "type": "component",
+    "label": "Gates",
+    "what": "Seven checks with pass or not and why."
+   },
+   {
+    "id": "tr-route",
+    "type": "component",
+    "label": "Kind of question",
+    "what": "A score for each candidate and the rule that chose."
+   },
+   {
+    "id": "tr-rubric",
+    "type": "component",
+    "label": "Trust badge rubric",
+    "what": "Support, ontology, reproduced, fresh: points and pass mark."
+   },
+   {
+    "id": "tr-steps",
+    "type": "component",
+    "label": "Steps",
+    "what": "Question, route, plan, evidence, covers, badge, receipt, alignment, verdict."
    }
   ]
  }

@@ -4,10 +4,10 @@
  "kind": "view",
  "title": "Ask",
  "icon": "law",
- "summary": "Ask in plain words and get an answer with its proof.",
+ "summary": "One question workspace: answers, templates, editable queries and execution traces.",
  "entry": {
   "element": "sovctx-plugin",
-  "hash": "law"
+  "hash": "answer"
  },
  "needs": {
   "packs": [
@@ -33,16 +33,16 @@
  ],
  "walkthrough": [
   {
-   "say": "Pick a lens: law, finance or health.",
-   "why": "Each lens has its own data."
+   "say": "Start with a question.",
+   "why": "The graph routes it to reusable queries."
   },
   {
-   "say": "Choose a question or type your own.",
-   "why": "Answers come from queries, not guesses."
+   "say": "Follow a source or adjust the query.",
+   "why": "The question and executed query stay available."
   },
   {
-   "say": "Open the proof.",
-   "why": "Every claim links to its source."
+   "say": "Inspect Trace.",
+   "why": "Browser runs and full local checks are labeled separately."
   }
  ],
  "runs": [
@@ -52,34 +52,16 @@
  ],
  "parts": [
   {
-   "id": "ask-hero",
-   "type": "slot",
-   "label": "Hero",
-   "what": "Headline, key numbers and the main button for this lens."
-  },
-  {
-   "id": "out",
-   "type": "slot",
-   "label": "Answer",
-   "what": "The answer, its table and its proof."
-  },
-  {
-   "id": "ask-q",
-   "type": "component",
-   "label": "Show the query",
-   "what": "Opens the Cypher behind the answer."
-  },
-  {
-   "id": "cy",
+   "id": "door-q",
    "type": "input",
-   "label": "Query box",
-   "what": "Edit the Cypher. Ctrl+Enter runs it."
+   "label": "Question",
+   "what": "Ask about the graph."
   },
   {
-   "id": "run",
+   "id": "door-trace",
    "type": "button",
-   "label": "Run query",
-   "what": "Runs the query in this tab."
+   "label": "Trace answer",
+   "what": "Read the actual browser execution."
   }
  ]
 }
