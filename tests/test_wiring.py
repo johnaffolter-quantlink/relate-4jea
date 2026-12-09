@@ -23,7 +23,11 @@ def shared(tmp_path, monkeypatch):
 
 
 def rpc(db, name, **args):
+    import os
+
     from sovctx import mcp_server as m
+
+    os.environ["SOVCTX_TOOLS"] = "all"  # hidden write tools run only when the operator lists them
 
     out = m.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}, db)
     body = json.loads(out["content"][0]["text"])
@@ -105,3 +109,19 @@ def test_tool_annotations_tell_clients_which_tools_write(shared, monkeypatch):
         "sovctx_schema",
     ):
         assert tools[r]["readOnlyHint"] is True and tools[r]["idempotentHint"] is True, r
+
+
+def test_hidden_write_tool_is_refused_by_name(shared, monkeypatch):
+    from sovctx import mcp_server as m
+
+    monkeypatch.delenv("SOVCTX_TOOLS", raising=False)
+    out = m.handle(
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {"name": "sovctx_remember", "arguments": {"id": "x", "text": "y"}},
+        },
+        shared,
+    )
+    assert out["isError"] and "unknown tool" in out["content"][0]["text"]

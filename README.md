@@ -157,7 +157,7 @@ CLI, MCP and the Chat tab run the same functions with the same names and argumen
 - **Other tools:** json-render specs (`sovctx render`), CSV/JSON import, ontology files in `ontology/` (SKOS, PROV-O, OWL-Time, GeoSPARQL, schema.org mappings).
 
 ## Development
-`make test` (103 tests, about 1 minute), `make lint`, `make bench`, `bash demo/run_demo.sh`. CI runs lint and a one-minute test subset. Agent guide: [`AGENTS.md`](AGENTS.md). Design moves by TRIZ principle (segmentation, prior action, intermediary, dynamics, feedback): [`docs/TRIZ.md`](docs/TRIZ.md).
+`make test` (about 2 minutes), `make lint`, `make bench`, `bash demo/run_demo.sh`. CI runs lint and a one-minute test subset. Agent guide: [`AGENTS.md`](AGENTS.md). Design moves by TRIZ principle (segmentation, prior action, intermediary, dynamics, feedback): [`docs/TRIZ.md`](docs/TRIZ.md).
 
 ## Why local matters for legal work
 Local models plus an embedded graph mean client material is never sent to a third party, which supports a lawyer's confidentiality duty (ABA Model Rule 1.6; [ABA Formal Opinion 512](https://www.americanbar.org/groups/business_law/resources/business-law-today/2024-october/aba-ethics-opinion-generative-ai-offers-useful-framework/)). Local compute does not create privilege, and lawyers must still check every output. This is not legal advice.

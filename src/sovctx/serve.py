@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import sys
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,8 +27,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "explorer" / "standalone.html"
 
 GET = {
-    "agenda": lambda c, a: R.agenda(c, a.get("domain"), int(a.get("limit", 50))),
-    "triage": lambda c, a: R.triage(c, a.get("domain"), int(a.get("limit", 30))),
+    "agenda": lambda c, a: R.agenda(c, a.get("domain"), _limit(a, 50)),
+    "triage": lambda c, a: R.triage(c, a.get("domain"), _limit(a, 30)),
     "why": lambda c, a: R.explain(c, a["id"]),
     "brief": lambda c, a: R.brief(c, a.get("domain")),
     "derive": lambda c, a: R.summarize(c, a.get("domain")),
@@ -38,10 +40,27 @@ GET = {
         c, a.get("kind", "brief"), a.get("id"), a.get("domain"), a.get("agents", "agent-1,agent-2").split(",")
     ),
 }
+
+
+def _limit(a, default):
+    try:
+        return max(1, min(int(a.get("limit", default)), 500))
+    except (TypeError, ValueError):
+        raise q.QueryError("limit must be a whole number", "pass 1 to 500") from None
+
+
+WEB_AUTHOR = "web-user"
+REMOTE_OK = os.environ.get("SOVCTX_ALLOW_REMOTE") == "1"
+MAX_BODY = 65536
 POST = {
     "chat": lambda c, b: agent.chat(c, b.get("text"), b.get("tool"), b.get("args"), b.get("history")),
     "review": lambda c, b: R.review(
-        c, b["id"], b["verdict"], b["reason"], b.get("author", "web-user"), b.get("derivation")
+        c,
+        b["id"],
+        b["verdict"],
+        b["reason"],
+        WEB_AUTHOR,
+        b.get("derivation"),  # the client never names the author
     ),
     "claim": lambda c, b: coord.claim(
         c, b["agent"], b["id"], b.get("kind", "review"), b.get("intent", ""), int(b.get("ttl_min", 60))
@@ -50,8 +69,8 @@ POST = {
     "decide": lambda c, b: dc.decide(
         c,
         b["id"],
-        tuple(b.get("stages", "rules,openai").split(",")),
-        bool(b.get("allow_remote", False)),
+        ("rules", "openai") if REMOTE_OK else ("rules",),  # remote proofs are an operator choice, never a request field
+        REMOTE_OK,
         not b.get("dry_run", False),
     ),
 }
@@ -93,7 +112,14 @@ def make_handler(db, port):
             except KeyError as e:
                 self._send(400, {"error": f"missing {e}", "hint": "see /api/ping for routes"})
             except Exception as e:
-                self._send(500, {"error": str(e)[:300], "hint": "check the store path and arguments"})
+                print(f"sovctx serve: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+                self._send(
+                    500,
+                    {
+                        "error": "internal error",
+                        "hint": "check the store path and arguments; details are in the server log",
+                    },
+                )
 
         def do_GET(self):
             if not self._guard():
@@ -149,7 +175,7 @@ def make_handler(db, port):
             name = urllib.parse.urlparse(self.path).path.removeprefix("/api/")
             if name not in POST:
                 return self._send(404, {"error": "not found", "hint": "/api/ping lists routes"})
-            if "json" not in (self.headers.get("Content-Type") or ""):
+            if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
                 return self._send(
                     415,
                     {
@@ -157,9 +183,12 @@ def make_handler(db, port):
                         "hint": "browsers cannot make cross-site JSON posts without CORS",
                     },
                 )
-            n = int(self.headers.get("Content-Length") or 0)
-            if n > 65536:
-                return self._send(413, {"error": "body too large", "hint": "limit 64 KiB"})
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                n = -1
+            if not 0 <= n <= MAX_BODY:
+                return self._send(413, {"error": "bad or too large body", "hint": "limit 64 KiB"})
             try:
                 body = json.loads(self.rfile.read(n) or b"{}")
             except ValueError:

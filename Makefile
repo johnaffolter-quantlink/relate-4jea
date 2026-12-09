@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 export PYTHONPATH := src
-.PHONY: ui-check clinical help setup first agenda test lint bench demo app app-union demo-agents browse cylint
+.PHONY: ui-check clinical help keys setup first agenda test lint bench demo app app-union demo-agents browse cylint
 
 help:     ## list targets
 	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/'
@@ -32,7 +32,7 @@ demo-agents: ## two agents, one graph: memory vs no memory (needs pip install ti
 	PYTHONPATH=src:harness/src python3 harness/bench/two_agent_demo.py
 browse: ## read-only Bolt on 127.0.0.1:7687 for Neo4j Browser (needs the Relate CLI); open https://browser.neo4j.io, bolt://127.0.0.1:7687, no auth
 	relate serve --database store/sovctx.rl --read-only --bolt 7687 --auth none
-setup: ## show keys and fallbacks (no key needed)
+keys: ## show keys and fallbacks (no key needed)
 	PYTHONPATH=src:harness/src python3 -m sovharness.setup
 setup-test: ## test every row; passes with zero keys
 	PYTHONPATH=src:harness/src python3 -m sovharness.setup test

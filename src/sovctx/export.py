@@ -160,6 +160,7 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
     tpl = (ROOT / "explorer" / "wasm_template.html").read_text()
     html = (
         tpl.replace("__GEO__", (ROOT / "explorer" / "geo" / "us-states.json").read_text())
+        .replace("__GLOSSARY__", (ROOT / "ontology" / "glossary.json").read_text().replace("</", "<\\/"))
         .replace("__UISPEC__", (ROOT / "ontology" / "ui-catalog.json").read_text().replace("</", "<\\/"))
         .replace("__ALIGN__", json.dumps(alignment_terms()))
         .replace("__TYPED__", json.dumps(TYPED_STATEMENTS))

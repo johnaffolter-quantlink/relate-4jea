@@ -240,7 +240,9 @@ def call(conn, name, a):
         "sovctx_hybrid": lambda: q.hybrid(conn, a["text"]),
         "sovctx_why": lambda: rs_.explain(conn, a["id"]),
         "sovctx_agenda": lambda: rs_.agenda(conn, a.get("domain"), int(a.get("limit", 20))),
-        "sovctx_review": lambda: rs_.review(conn, a["id"], a["verdict"], a["reason"], a.get("author", "mcp-agent")),
+        "sovctx_review": lambda: rs_.review(
+            conn, a["id"], a["verdict"], a["reason"], "model:" + os.environ.get("SOVCTX_AGENT", "mcp")
+        ),
         "sovctx_derive": lambda: rs_.summarize(conn, a.get("domain")),
         "sovctx_audit": lambda: rs_.audit(conn),
         "sovctx_triage": lambda: rs_.triage(conn, a.get("domain"), int(a.get("limit", 20))),
@@ -265,8 +267,8 @@ def call(conn, name, a):
         "sovctx_decide": lambda: dc_.decide(
             conn,
             a["id"],
-            tuple(str(a.get("stages", "rules,openai")).split(",")),
-            bool(a.get("allow_remote", False)),
+            ("rules", "openai") if os.environ.get("SOVCTX_ALLOW_REMOTE") == "1" else ("rules",),
+            os.environ.get("SOVCTX_ALLOW_REMOTE") == "1",  # operator-only; the request cannot turn remote on
             not a.get("dry_run", False),
         ),
         "sovctx_sim": lambda: sim_.memory(conn, a.get("problem")),
@@ -324,6 +326,14 @@ def handle(msg, db):
         }
     if m == "tools/call":
         p = msg["params"]
+        listed = os.environ.get("SOVCTX_TOOLS") == "all" or p.get("name") in CORE
+        if p.get("name") not in TOOLS or (
+            p.get("name") in WRITES and not listed
+        ):  # hidden write tools cannot run by name
+            return {
+                "isError": True,
+                "content": [{"type": "text", "text": json.dumps({"error": "unknown tool", "hint": "see tools/list"})}],
+            }
         try:
             with open_store(
                 working_db(db, os.environ.get("SOVCTX_AGENT", "mcp"), p["name"] in WRITES),

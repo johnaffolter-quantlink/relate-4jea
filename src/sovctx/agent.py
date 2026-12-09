@@ -265,7 +265,15 @@ def status(conn=None):
 def answer_model(conn, text, url, history=None):
     model = os.environ.get("SOVCTX_LLM_MODEL", "llama3.2")
     h = {"Authorization": f"Bearer {os.environ['SOVCTX_LLM_KEY']}"} if os.environ.get("SOVCTX_LLM_KEY") else {}
-    msgs = [{"role": "system", "content": SYSTEM}, *(history or [])[-6:], {"role": "user", "content": text}]
+    msgs = [
+        {"role": "system", "content": SYSTEM},
+        *[
+            {"role": h["role"], "content": str(h.get("content", ""))[:2000]}
+            for h in (history or [])[-6:]
+            if isinstance(h, dict) and h.get("role") in ("user", "assistant")
+        ],
+        {"role": "user", "content": text},
+    ]
     steps = []
     for _ in range(MAX_STEPS):
         r = dc._post(
