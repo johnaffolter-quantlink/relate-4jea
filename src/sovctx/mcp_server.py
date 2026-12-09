@@ -12,6 +12,7 @@ import os
 import sys
 from pathlib import Path
 
+from . import context as ctx_
 from . import cookbookapi as cb_
 from . import coord
 from . import decide as dc_
@@ -201,6 +202,7 @@ TOOLS = {
 
 
 TOOLS.update(cb_.MCP_TOOLS)  # cookbook verbs: same names and arguments as the CLI; listed with SOVCTX_TOOLS=all
+TOOLS.update(ctx_.MCP_TOOLS)  # saved paths and add-data
 TOOLS.update(tpl_.MCP_TOOLS)  # query templates: list, run by id, agent-led ask
 TOOLS.update(geo_.MCP_TOOLS)  # geo verbs bbox and stale_near (nearby is above)
 
@@ -219,7 +221,16 @@ CORE = (
     "sovctx_plan",
 )
 
-WRITES = {"sovctx_review", "sovctx_claim", "sovctx_release", "sovctx_remember", "sovctx_decide", "sovctx_sim"}
+WRITES = {
+    "sovctx_context_save",
+    "sovctx_add_data",
+    "sovctx_review",
+    "sovctx_claim",
+    "sovctx_release",
+    "sovctx_remember",
+    "sovctx_decide",
+    "sovctx_sim",
+}
 
 
 def call(conn, name, a):
@@ -294,6 +305,7 @@ def call(conn, name, a):
         "sovctx_jurisdictions": lambda: q.jurisdictions(conn),
         "sovctx_cypher": lambda: q.cypher(conn, a["statement"]),
     }.get(name)
+    f = ctx_.lookup(conn, name, a) or f
     f = tpl_.lookup(conn, name, a) or f
     f = cb_.lookup(conn, name, a) or f  # the registry wins: traced review/remember, resolve with fuzzy fallback
     if f is None:

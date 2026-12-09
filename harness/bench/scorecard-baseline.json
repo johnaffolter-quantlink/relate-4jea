@@ -1,0 +1,99 @@
+{
+ "partial": false,
+ "date": "2026-12-09T065748Z",
+ "python": "3.13.18",
+ "suites": {
+  "badge": {
+   "status": "passed",
+   "metrics": {
+    "items": 240,
+    "correct_accepted": 1.0,
+    "planted_refused": 1.0,
+    "uncited_refused": 1.0
+   },
+   "notes": [],
+   "seconds": 3.1
+  },
+  "intent": {
+   "status": "passed",
+   "metrics": {
+    "intent_acc": 1.0,
+    "complete_on_answerable": 1.0,
+    "declines_or_asks": 1.0,
+    "verifier_detected": 1.0
+   },
+   "notes": [
+    "questions written blind by a separate model, but the intent rules were tuned on them since: a regression check, not a held-out score"
+   ],
+   "seconds": 3.4
+  },
+  "coord": {
+   "status": "passed",
+   "metrics": {
+    "none_duplicate": 10.8,
+    "leases_duplicate": 0.0,
+    "leases_overlap": 0.0,
+    "leases_covered": 120.4,
+    "leases_calls": 41.6
+   },
+   "notes": [
+    "5 seeds, 3 agents; duplicate = root causes taken twice"
+   ],
+   "seconds": 7.8
+  },
+  "live": {
+   "status": "passed",
+   "metrics": {
+    "coord_duplicate_filings": 0.0,
+    "coord_accurate_findings": 2.67,
+    "grounded_published_invented_numbers": 0.0,
+    "replay_frames": 45
+   },
+   "notes": [
+    "recorded run (qwen3b-cpu, 3 seeds)"
+   ],
+   "seconds": 0.0
+  },
+  "setup": {
+   "status": "passed",
+   "metrics": {
+    "rows_ok": 1.0
+   },
+   "notes": [
+    "12 rows, zero keys"
+   ],
+   "seconds": 0.4
+  },
+  "ui": {
+   "status": "passed",
+   "metrics": {
+    "failures": 4
+   },
+   "notes": [
+    "76 checks (rubric rows 3, 4, 5, 7)",
+    "Ask/phone: C1 one call to action above the fold",
+    "Explore/desktop: C1 one call to action above the fold",
+    "Explore/phone: C1 one call to action above the fold"
+   ],
+   "seconds": 39.5
+  },
+  "canonical": {
+   "status": "skipped",
+   "metrics": null,
+   "notes": [
+    "full tier only (--full)"
+   ],
+   "seconds": 0.0
+  },
+  "fresh_run": {
+   "status": "skipped",
+   "metrics": null,
+   "notes": [
+    "full tier only (--full)"
+   ],
+   "seconds": 0.0
+  }
+ },
+ "compared_with": null,
+ "regressions": []
+}

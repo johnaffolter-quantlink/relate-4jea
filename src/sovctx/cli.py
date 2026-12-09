@@ -9,7 +9,7 @@ from pathlib import Path
 
 import relate
 
-from . import coord, geo, ingest
+from . import context, coord, geo, ingest
 from . import decide as dc_
 from . import fork as fk_
 from . import queries as q
@@ -149,6 +149,7 @@ def init_store(path, seed="starter"):
         from . import schema
 
         schema.apply(conn, provenance=False)
+        context.ensure(conn)
         counts = {"nodes": 0, "edges": 0}
         if seed == "agents":
             from . import cookbookapi

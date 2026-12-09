@@ -34,6 +34,9 @@ WRITE_LABELS = [
     "EvalContext",
     "Session",
     "ToolCall",
+    "Tool",
+    "Context",
+    "Tag",
 ]
 
 

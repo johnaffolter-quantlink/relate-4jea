@@ -1,6 +1,7 @@
 """Local web interface: serves the explorer page and a small JSON API over the same functions the CLI and MCP server use.
 
-Run: python3 -m sovctx.serve [--port 8765] [--db store/sovctx.rl]. Binds 127.0.0.1 only. Writes (review, claim, decide) need a JSON body and
+Run: python3 -m sovctx.serve [--port 8765] [--db store/sovctx.rl] [--read-only]. Binds 127.0.0.1 only.
+--read-only (or SOVCTX_READ_ONLY=1) refuses Confirm / Dismiss and other writes, the same default `relate serve --read-only` gives judges. Writes (review, claim, decide) need a JSON body and
 an allowed Host header (blocks DNS-rebinding) and, when present, a same-origin Origin header (blocks cross-site posts).
 The page detects /api/ping and then shows Confirm / Dismiss buttons in the Why tab; opened from a file it stays read-only.
 """
@@ -76,7 +77,7 @@ POST = {
 }
 
 
-def make_handler(db, port):
+def make_handler(db, port, read_only=False):
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
     class H(BaseHTTPRequestHandler):
@@ -129,7 +130,9 @@ def make_handler(db, port):
             if u.path in ("/", "/index.html"):
                 return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
             if u.path == "/api/ping":
-                return self._send(200, {"ok": True, "get": sorted(GET), "post": sorted(POST), "writable": True})
+                return self._send(
+                    200, {"ok": True, "get": sorted(GET), "post": sorted(POST), "writable": not read_only}
+                )
             if u.path == "/api/demo":
                 from . import cli, cookbookapi, usecases
 
@@ -193,14 +196,24 @@ def make_handler(db, port):
                 body = json.loads(self.rfile.read(n) or b"{}")
             except ValueError:
                 return self._send(400, {"error": "invalid JSON", "hint": "send an object"})
-            self._run(POST[name], body, name != "chat")
+            write = name != "chat"
+            if write and read_only:
+                return self._send(
+                    403,
+                    {
+                        "error": "this server is read-only, so nothing was saved",
+                        "hint": "restart without --read-only to confirm or dismiss flags",
+                    },
+                )
+            self._run(POST[name], body, write)
 
     return H
 
 
-def serve(db, port=8765):
-    srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(db, port))
-    print(f"sovctx on http://127.0.0.1:{port}  (store {db})", flush=True)
+def serve(db, port=8765, read_only=False):
+    srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(db, port, read_only))
+    mode = "read-only" if read_only else "writes go to store/work/"
+    print(f"sovctx on http://127.0.0.1:{port}  (store {db}, {mode})", flush=True)
     srv.serve_forever()
 
 
@@ -208,5 +221,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--db", default=str(ROOT / "store" / "sovctx.rl"))
+    ap.add_argument("--read-only", action="store_true", default=os.environ.get("SOVCTX_READ_ONLY") == "1")
     a = ap.parse_args()
-    serve(a.db, a.port)
+    serve(a.db, a.port, a.read_only)

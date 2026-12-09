@@ -1,0 +1,17 @@
+# One Context node groups the nodes and edges of an answer path, a chat turn, or a saved view (a hyperedge).
+version: 1
+kinds: [path, chat_turn, answer, view]
+roles: [anchor, step, evidence, result]       # role of a member inside a context
+member_rel: INCLUDES                          # (Context)-[:INCLUDES {role, ord}]->(any node)
+tag_rel: TAGGED                               # (Context|any node)-[:TAGGED]->(Tag)
+tag_namespaces: [vertical, concept, topic, user, status]   # tag id = tag:<namespace>:<name>
+provenance: [source_id, license, available_at]
+# vertical of a node: its own `vertical` property, else label, else id prefix, else "unknown"
+verticals: [law, finance, health, geo, agents]   # `shared` = concepts, sources, tags, contexts (bridges, not a vertical)
+by_label: {Statute: law, Opinion: law, Bill: law, Form: law, Issue: law, IssueCategory: law, Legislator: law, Question: law,
+  RuleDocument: law, Task: law, Company: finance, Filing: finance, Fact: finance, Contract: finance, Subaward: finance,
+  LegalEntity: finance, QAItem: finance, Analysis: finance, Product: health, Firm: health, Study: health, Trial: health,
+  Publication: health, Recommendation: health, Variant: health, Gene: health, HazardEvent: geo, Jurisdiction: geo,
+  Concept: shared, Source: shared, Tag: shared, Context: shared, Session: agents, ToolCall: agents, Query: agents, Finding: agents, Disposition: agents}
+by_id_prefix: {usc: law, cfr: law, fr: law, statute: law, sec: finance, gleif: finance, usa: finance, ent: finance, finqa: finance,
+  fdaprod: health, firm: health, trial: health, pub: health, work: health, hazard: geo, geo: geo, jur: geo}

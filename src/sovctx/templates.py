@@ -642,7 +642,7 @@ MCP_TOOLS = {
         {"id": S_, "values": {"type": "object"}},
         ["id"],
     ),
-    "sovctx_ask": (
+    "sovctx_template_ask": (
         "Agent-led: give a question; the best template is picked, its slots are filled from the question and the graph, and it runs. Missing slots come back as a form.",
         {"question": S_},
         ["question"],
@@ -661,7 +661,7 @@ def lookup(conn, name, a):
     if name == "sovctx_template_run":
         a["id"]
         return lambda: run_template(conn, a["id"], a.get("values") or {})
-    if name == "sovctx_ask":
+    if name == "sovctx_template_ask":
         a["question"]
         return lambda: ask(conn, a["question"])
     return None

@@ -110,12 +110,12 @@ def test_ui_json_describes_every_slot():
 
 
 def test_mcp_tools_list_run_and_ask(conn):
-    assert {"sovctx_templates", "sovctx_template_run", "sovctx_ask"} <= set(T.MCP_TOOLS)
+    assert {"sovctx_templates", "sovctx_template_run", "sovctx_template_ask"} <= set(T.MCP_TOOLS)
     assert len(T.lookup(conn, "sovctx_templates", {})()["templates"]) == len(T.TEMPLATES)
     assert T.lookup(conn, "sovctx_templates", {"id": "rests-on"})()["id"] == "rests-on"
     out = T.lookup(conn, "sovctx_template_run", {"id": "latest-events", "values": {"n": 2}})()
     assert len(out["rows"]) == 2
-    assert T.lookup(conn, "sovctx_ask", {"question": "latest 2 amendments"})()["status"] == "ok"
+    assert T.lookup(conn, "sovctx_template_ask", {"question": "latest 2 amendments"})()["status"] == "ok"
     assert T.lookup(conn, "sovctx_cypher", {}) is None
     with pytest.raises(KeyError):
         T.lookup(conn, "sovctx_template_run", {})

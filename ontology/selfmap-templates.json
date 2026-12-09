@@ -1,0 +1,45 @@
+{
+ "about": "Query lab templates over the selfmap store. Words are plain; no stemming, so use a trailing * for prefixes (full-text guide).",
+ "templates": [
+  {
+   "id": "selfmap-hotspots",
+   "title": "Hotspots with no test",
+   "cypher": "MATCH (m:Module) WHERE m.commits >= 3 AND NOT EXISTS { (:Test)-[:TESTS]->(m) } RETURN m.id AS module, m.commits AS commits, m.owner AS owner ORDER BY commits DESC, module LIMIT 10",
+   "needs": "selfmap store (sovctx selfmap --db FILE)"
+  },
+  {
+   "id": "selfmap-cochange",
+   "title": "What changes together with a file",
+   "cypher": "MATCH (a:Module {id: $id})-[c:CO_CHANGED]-(b:Module) RETURN b.id AS co_changed, c.count AS times ORDER BY times DESC, co_changed LIMIT 10",
+   "params": {
+    "id": "module:src/sovctx/queries.py"
+   }
+  },
+  {
+   "id": "selfmap-hidden-coupling",
+   "title": "Changes together, no import between",
+   "cypher": "MATCH (a:Module)-[c:CO_CHANGED]->(b:Module) WHERE c.count >= 3 AND NOT EXISTS { (a)-[:IMPORTS]-(b) } RETURN a.id AS a, b.id AS b, c.count AS times ORDER BY times DESC, a LIMIT 10"
+  },
+  {
+   "id": "selfmap-owners",
+   "title": "Who owns what (anonymous author numbers)",
+   "cypher": "MATCH (m:Module) WHERE m.commits >= 5 RETURN m.owner AS owner, count(*) AS modules, sum(m.commits) AS commits ORDER BY commits DESC, owner LIMIT 10"
+  },
+  {
+   "id": "selfmap-who-uses",
+   "title": "Who imports a module, and is it tested",
+   "cypher": "MATCH (m:Module {id: $id}) RETURN m.id AS module, COUNT { (:File)-[:IMPORTS]->(m) } AS imported_by, COUNT { (:Test)-[:TESTS]->(m) } AS tests, COUNT { (:Doc)-[:DOCUMENTS]->(m) } AS docs",
+   "params": {
+    "id": "module:src/sovctx/queries.py"
+   }
+  },
+  {
+   "id": "selfmap-search",
+   "title": "Find files by words",
+   "cypher": "MATCH (n:File) SEARCH n IN (FULLTEXT INDEX selfmap_t FOR $q LIMIT 10) SCORE AS score RETURN n.id AS id, score ORDER BY score DESC, id",
+   "params": {
+    "q": "amend*"
+   }
+  }
+ ]
+}

@@ -16,14 +16,18 @@ SCHEMA = (
     "CREATE CONSTRAINT call_key IF NOT EXISTS FOR (c:ToolCall) REQUIRE (c.session, c.seq) IS NODE KEY",
     "CREATE CONSTRAINT has_call_ts IF NOT EXISTS FOR ()-[h:HAS_CALL]-() REQUIRE h.ts IS :: INTEGER",
     "CREATE CONSTRAINT has_call_ts_nn IF NOT EXISTS FOR ()-[h:HAS_CALL]-() REQUIRE h.ts IS NOT NULL",
+    "CREATE CONSTRAINT tool_name IF NOT EXISTS FOR (t:Tool) REQUIRE t.name IS UNIQUE",
+    "CREATE CONSTRAINT has_call_tokens IF NOT EXISTS FOR ()-[h:HAS_CALL]-() REQUIRE h.tokens IS :: INTEGER",
 )
 
 _TRACER = """
 WITH collect(answer) AS answers, collect(touched) AS touched
 MERGE (s:Session {id: $call.session})
-CREATE (s)-[:HAS_CALL {ts: $call.ts}]->
+CREATE (s)-[:HAS_CALL {ts: $call.ts, tokens: $call.tokens}]->
        (c:ToolCall {id: $call.id, session: $call.session, seq: $call.seq, name: $call.tool,
                     ask: $call.ask, status: $call.status, rows: size(answers)})
+MERGE (tl:Tool {name: $call.tool}) ON CREATE SET tl.id = 'tool:' + $call.tool
+CREATE (c)-[:CALLED]->(tl)
 FOREACH (n IN reduce(ns = [], t IN touched | ns + [x IN t WHERE x IS NOT NULL]) |
          MERGE (c)-[:TOUCHED]->(n))
 WITH answers
@@ -48,7 +52,7 @@ def next_seq(conn, session):
     return r[0]["n"]
 
 
-def traced(conn, session, tool, ask, inner, params, status="committed", seq=None):
+def traced(conn, session, tool, ask, inner, params, status="committed", seq=None, tokens=0):
     """Run `inner` (Cypher that returns `answer` and `touched`) and write its ToolCall in one statement."""
     seq = seq if seq is not None else next_seq(conn, session)
     call = {
@@ -59,6 +63,7 @@ def traced(conn, session, tool, ask, inner, params, status="committed", seq=None
         "ask": ask or "",
         "ts": _now_ms(),
         "status": status,
+        "tokens": int(tokens),
     }
     try:
         rows = conn.execute("CALL () {\n" + inner + "\n}" + _TRACER, {**params, "call": call}).fetchall()
@@ -67,8 +72,10 @@ def traced(conn, session, tool, ask, inner, params, status="committed", seq=None
         if "call_key" in str(e):  # a retried call: the audit row refused the duplicate and took the write with it
             raise
         conn.execute(
-            "MERGE (s:Session {id: $call.session}) CREATE (s)-[:HAS_CALL {ts: $call.ts}]->"
-            "(:ToolCall {id: $call.id, session: $call.session, seq: $call.seq, name: $call.tool, ask: $call.ask, status: 'rolled_back', rows: 0, error: $e})",
+            "MERGE (s:Session {id: $call.session}) MERGE (tl:Tool {name: $call.tool}) ON CREATE SET tl.id = 'tool:' + $call.tool "
+            "CREATE (s)-[:HAS_CALL {ts: $call.ts, tokens: $call.tokens}]->"
+            "(c:ToolCall {id: $call.id, session: $call.session, seq: $call.seq, name: $call.tool, ask: $call.ask, status: 'rolled_back', rows: 0, error: $e}) "
+            "CREATE (c)-[:CALLED]->(tl)",
             {"call": {**call, "status": "rolled_back"}, "e": str(e)[:300]},
         )
         raise

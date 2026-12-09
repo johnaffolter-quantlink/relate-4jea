@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 export PYTHONPATH := src
-.PHONY: ui-check clinical help keys setup first agenda test lint bench demo app app-union demo-agents browse cylint
+.PHONY: ui-check clinical help keys setup first agenda test lint bench demo app app-union bench bench-coord demo-agents browse cylint
 
 help:     ## list targets
 	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/'
@@ -16,8 +16,12 @@ clinical: ## clinical lens: tests, then rebuild its explorer data (Lean optional
 	cd clinical && PYTHONPATH=. python3 -m pytest -q && PYTHONPATH=. python3 examples/build_site.py
 lint:     ## ruff check and format check
 	ruff check src tests tools harness && ruff format --check src tests tools harness
-bench:    ## collision benchmark, about 3 min
+bench:    ## benchmarks + regression check, about 1 min, no model or keys; ARGS=--live --full --accept
+	PYTHONPATH=src:harness/src python3 harness/bench/regress.py $(ARGS)
+bench-coord: ## collision benchmark only, about 3 min
 	python3 bench/coord_bench.py --seeds 20
+selfmap:  ## map this repo as a graph, print the next fixes (add ARGS='--ask "who imports queries"')
+	python3 -m sovctx.selfmap $(ARGS)
 demo:
 	bash demo/run_demo.sh
 packs:   ## all 21 data packs on a fresh scratch build, about 30 s

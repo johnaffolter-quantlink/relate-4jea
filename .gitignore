@@ -8,3 +8,6 @@ store/work/
 !store/sovctx.rl
 *.whl
 dist/
+*.auth-token
+harness/bench/scorecards/
+harness/bench/results/regress-intent.*

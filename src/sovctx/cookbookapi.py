@@ -13,7 +13,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import bitemporal, hybrid2, rehearse, resolve2, trace
+from . import bitemporal, ctxask, hybrid2, rehearse, resolve2, selfmap, timeline, trace
 from . import queries as q
 
 S = {"type": "string"}
@@ -95,6 +95,12 @@ _DOC = {
     "resolve": "Resolve a citation in any spelling to the statute node; when the rules find nothing, scored typo-tolerant candidates come back as `fuzzy` (band match or review, never merged).",
 }
 MCP_TOOLS = {f"sovctx_{v}": (_DOC[v], {k: _P[k] for k in req + opt}, req) for v, (_f, req, opt) in VERBS.items()}
+VERBS.update(timeline.VERBS)
+MCP_TOOLS.update(timeline.MCP_TOOLS)
+VERBS.update(ctxask.VERBS)
+MCP_TOOLS.update(ctxask.MCP_TOOLS)
+VERBS.update(selfmap.VERBS)
+MCP_TOOLS.update(selfmap.MCP_TOOLS)
 
 
 def lookup(conn, name, a):

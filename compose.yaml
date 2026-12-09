@@ -1,0 +1,28 @@
+# OPTIONAL. Not run by us. The main path is the single-file store: make app or explorer/standalone.html.
+# There is no published Relate image: build one from the Relate source and tag it relate:1.6.0 first.
+# Read-only store, auth required, ports on 127.0.0.1 only. For other machines put a TLS proxy in front.
+services:
+  relate:
+    image: relate:1.6.0
+    command:
+      - serve
+      - --database
+      - /data/sovctx.rl
+      - --read-only
+      - --host
+      - 0.0.0.0 # inside the container only; the ports below stay on 127.0.0.1
+      - --bolt
+      - "7687"
+      - --http
+      - "7474"
+      - --mcp
+      - "7475"
+    environment:
+      DO_NOT_TRACK: "1"
+      RELATE_AUTH: ${RELATE_AUTH:?set RELATE_AUTH to user:password from a local file, never commit it}
+    volumes:
+      - ./store:/data:ro
+    ports:
+      - "127.0.0.1:7687:7687"
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7475:7475"

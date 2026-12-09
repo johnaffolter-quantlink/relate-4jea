@@ -11,5 +11,10 @@
   "harness/live/agents.py:01N51": "finance pack (Exhibit 21) labels; the pack is optional and not in the committed store",
   "harness/src/sovharness/grounding.py:01N50": "finance pack (Exhibit 21) labels; the pack is optional and not in the committed store",
   "harness/src/sovharness/grounding.py:01N51": "finance pack (Exhibit 21) labels; the pack is optional and not in the committed store",
-  "packs/law-federal-crossstate/pack.json:03C91": "one-shot pack load; scans :Statute once per run"
+  "packs/law-federal-crossstate/pack.json:03C91": "one-shot pack load; scans :Statute once per run",
+  "src/sovctx/context.py:PARSE": "find() builds one statement from optional fragments; linted whole at run time by the tests",
+  "src/sovctx/adddata.py:01N50": "label comes from the pack row, validated against the gates before use",
+  "src/sovctx/adddata.py:03C91": "one-shot pack load; scans once per run",
+  "src/sovctx/selfmap.py:01N50": "selfmap builds its own scratch repo graph; labels exist after its first write",
+  "src/sovctx/selfmap.py:01N51": "selfmap builds its own scratch repo graph; types exist after its first write"
 }

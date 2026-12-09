@@ -1,0 +1,41 @@
+### relate --version
+Relate v1.6.0
+
+### MCP stdio, read-only + --safe: tools/list (names)
+"name":"read_cypher"
+"name":"get_schema"
+
+### MCP stdio: read_cypher, the 220 flagged decisions
+isError: False
+columns: ['flagged_decisions'] rows: [{'flagged_decisions': 220}]
+
+### MCP stdio: a write sent to read_cypher is refused (isError result)
+isError: True
+Only MATCH queries are allowed for read-query
+
+### HTTP Query API: relate serve --http 7474 --database store/sovctx.rl --read-only (stderr, token redacted)
+serve: opened the store read-only — no writer lease and never creates the store; every write fails
+hint: agent feedback is not enabled — ask the person to run 'relate feedback enable' before drafting a report
+auth: generated token for user relate: <redacted>
+auth: persisted at ./sovctx.rl.auth-token (reused on restart)
+HTTP enabled on 127.0.0.1:7474.
+
+### token file mode
+600 sovctx.rl.auth-token
+
+### GET / (no credential needed)
+{"query":"http://127.0.0.1:7474/db/{databaseName}/query/v2","transaction":"http://127.0.0.1:7474/db/{databaseName}/query/v2/tx","neo4j_version":"1.6.0","neo4j_edition":"community","auth_config":{"oidc_providers":[]}}
+
+### POST without credential
+401
+
+### POST the 220 flags, with the token file
+{"fields": ["flagged_decisions"], "values": [[220]]}
+
+### parameters: flagged decisions resting on one statute
+{"fields": ["n"], "values": [[1]]}
+
+### a write on the read-only server
+{"errors":[{"code":"42N18","message":"semantic error: WriteOnReadOnlyAccessDatabase: No write operations are allowed on this database. The database is in read-only mode on this Neo4j instance."}]}
+HTTP 400
+
