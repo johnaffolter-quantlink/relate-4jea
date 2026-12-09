@@ -1,9 +1,19 @@
 {
   "mcpServers": {
     "sovctx": {
-      "command": "python3",
-      "args": ["-m", "sovctx.mcp_server"],
-      "env": {"PYTHONPATH": "src"}
+      "command": "sovctx-mcp"
+    },
+    "relate": {
+      "command": "relate",
+      "args": [
+        "serve",
+        "--mcp",
+        "stdio",
+        "--read-only",
+        "--safe",
+        "--database",
+        "store/sovctx.rl"
+      ]
     }
   }
 }

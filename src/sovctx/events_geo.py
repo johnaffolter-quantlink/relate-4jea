@@ -23,6 +23,10 @@ TYPED_STATEMENTS = [
     "MATCH (j:Jurisdiction) WHERE j.lat IS NOT NULL SET j.loc = point({latitude: j.lat, longitude: j.lon})",
 ]
 
+# Named point index: serves point.distance(...) < r and point.withinBBox when that is the only WHERE predicate (see geo.py).
+# Kept out of TYPED_STATEMENTS because the page and the Neo4j export replay that list; the index matters for the store file.
+POINT_INDEX_STATEMENT = "CREATE POINT INDEX jurisdiction_loc IF NOT EXISTS FOR (j:Jurisdiction) ON (j.loc)"
+
 
 def _span(at: str) -> tuple[str, str, str]:
     """ISO-8601 value of any precision -> (precision, first day, last day)."""

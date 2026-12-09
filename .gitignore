@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 *.egg-info/
 neo4j-export.cypher
+store/work/
+*.rl
+!store/sovctx.rl
+*.whl

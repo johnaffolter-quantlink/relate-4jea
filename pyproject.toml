@@ -6,11 +6,14 @@ requires-python = ">=3.10"
 dependencies = ["relate-db>=1.6", "pyyaml>=6"]
 [project.scripts]
 sovctx = "sovctx.cli:main"
+sovctx-mcp = "sovctx.mcp_server:main"
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["src"]
+[tool.setuptools.package-data]
+sovctx = ["schema_data/*"]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]

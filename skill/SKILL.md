@@ -1,6 +1,7 @@
 ---
 name: sovctx
-description: Query the project provenance graph (specs, claims, Lean theorems, datasets) before changing or trusting anything.
+version: 0.3.0
+description: Query and update the sovctx provenance graph (law, finance, health, proofs) before trusting or changing anything. Use when asked what rests on a statute, study or filing, whether a flag is stale, who decided what and when, or to find a decision by meaning. Pairs with the relate skill (`relate skill install`) for engine questions.
 ---
 Run from the repo root with `PYTHONPATH=src python3 -m sovctx.cli <cmd>`; output is one JSON envelope (`columns, rows, truncated`).
 - `impact <decl:...>`: what breaks if this theorem/def changes (dependents, claims at risk).
@@ -17,3 +18,12 @@ Run from the repo root with `PYTHONPATH=src python3 -m sovctx.cli <cmd>`; output
 - `python3 tools/improve.py [--apply]`: bounded loop that retunes strengths from the verdicts above; needs 20 labels and a held-out gain of 0.02, logs to improve/ledger.jsonl.
 - `cypher "<MATCH ...>"`: read-only; writes need `--write`. Labels add Opinion Statute Authority Event Jurisdiction Rule Computation Source Guideline Recommendation Study OrderSet IcdCode; dates and points are typed (`e.start_d`, `j.loc`).
 Errors print `{"error","hint"}` on stderr; follow the hint. Ids: `claim:proofdemo:eq1`, `decl:ProofDemo.total_split`, `proj:example`.
+- Provenance and recall (same names in CLI, MCP and chat; see `cookbookapi.VERBS`): `review <id> <verdict> "<reason>"` and `remember <id> "<text>"` write and record the call that wrote them; `calls` lists this session's newest calls (failed ones show as rolled_back); `lineage <id>` names the call and the question that wrote a node and the reads since; `believed <id> <YYYY-MM-DD>` shows what the review log believed on that date and what it learned later; `decisions "<words>"` finds court decisions by meaning and words together with the amendment after each; `resolve "<citation>"` returns scored typo-tolerant candidates (`fuzzy`, band match or review) when the rules find nothing. Never merge a `review` band automatically.
+
+Rules (aligned with the relate skill, which governs the engine):
+1. Run `sovctx schema` first, then `agenda` before acting on flags; the graph is the shared memory.
+2. Values go in arguments, never into Cypher text. `cypher` is read-only; give it a `LIMIT`.
+3. A capped result is not complete: check `truncated` before treating rows as the whole answer.
+4. Do not retry a failed call blindly: a repeated (session, seq) is refused on purpose. Fix the cause and read the `hint`.
+5. Work in your own fork (`SOVCTX_AGENT=<name>`); the committed store is never written. `delta` and `merge` carry decisions back.
+6. For the raw engine, `relate serve --mcp stdio --read-only --safe --database store/sovctx.rl` exposes `get_schema` and `read_cypher`; install its skill with `relate skill install`.

@@ -41,6 +41,93 @@ def alignment_terms(ttl=ROOT / "ontology" / "alignment.ttl"):
     return [o for o in out if o["matches"]]
 
 
+def schema_docs() -> dict:
+    """Declared model (graph type, indexes, constraints, SHACL shapes) embedded for the Schema tab."""
+    d = ROOT / "ontology"
+    names = {
+        "type": d / "declared" / "graph_type.cypher.txt",
+        "indexes": d / "declared" / "indexes.cypher.txt",
+        "constraints": d / "declared" / "provenance.cypher.txt",
+        "shapes": d / "model" / "shapes.ttl",
+    }
+    return {k: (f.read_text() if f.exists() else "") for k, f in names.items()}
+
+
+def agent_rows():
+    """Rows of the saved two-agent memory run (measure, no memory, with memory), or [] if it was not run."""
+    f = ROOT / "harness" / "bench" / "results" / "two_agent.md"
+    if not f.exists():
+        return []
+    rows = []
+    for line in f.read_text().splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if line.startswith("|") and len(cells) == 3 and not set(cells[0]) <= set("-: ") and cells[0] != "agent B":
+            rows.append(cells)
+    return rows
+
+
+def replay_data():
+    """Steps of the two-agent run for the Replay view, built from the saved harness result (no invented numbers). {} if not run."""
+    f = ROOT / "harness" / "bench" / "results" / "two_agent.json"
+    if not f.exists():
+        return {}
+    d = json.load(open(f))
+    cov = d["baseline"]["shared"]["dup_nodes"]
+    hold = d["baseline"]["agent_a"]["lease_held_on"]
+    new = d["memory"]["agent_b"]["found_new"]
+
+    def short(x):
+        return x.replace("statute:", "")
+
+    base = [
+        {"t": "Agent A runs a program over the graph and saves it as a query.", "who": "A", "ev": []},
+        {
+            "t": f"A records a finding on {len(cov)} statutes and publishes them.",
+            "who": "A",
+            "ev": [["A", n, "found"] for n in cov],
+        },
+        {"t": f"A takes a lease on {short(hold)} and keeps working on it.", "who": "A", "ev": [["A", hold, "lease"]]},
+    ]
+    out = {
+        "nodes": {"baseline": [*cov, hold], "memory": [*cov, hold, *new]},
+        "short": {n: short(n) for n in [*cov, hold, *new]},
+    }
+    out["baseline"] = [
+        *base,
+        {"t": "Agent B starts blank and writes its own program. It cannot see A's work.", "who": "B", "ev": []},
+        {
+            "t": f"B records the same {len(cov)} findings again: {d['baseline']['shared']['duplicate_findings']} duplicates.",
+            "who": "B",
+            "ev": [["B", n, "dup"] for n in cov],
+        },
+        {
+            "t": f"B publishes and is refused on {short(hold)}: A holds the lease.",
+            "who": "B",
+            "ev": [["B", hold, "refused"]],
+        },
+    ]
+    sk = d["memory"]["agent_b"]["skipped_before_work"]
+    out["memory"] = [
+        *base,
+        {
+            "t": "Agent B starts blank, finds A's saved query by intent and reuses it (cache hit). No program written.",
+            "who": "B",
+            "ev": [],
+        },
+        {
+            "t": f"B reads context first: skips {sk['covered']} covered statutes and {sk['leased']} held by A.",
+            "who": "B",
+            "ev": [["B", n, "skip"] for n in [*cov, hold]],
+        },
+        {
+            "t": f"B records {len(new)} new findings and publishes under leases: no duplicates, no collisions.",
+            "who": "B",
+            "ev": [["B", n, "new"] for n in new],
+        },
+    ]
+    return out
+
+
 def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standalone.html"):
     """Build one self-contained HTML that runs Relate WASM on the graph (vectors omitted). Needs the @relate/relate-wasm files in explorer/vendor/relate-wasm."""
     import base64
@@ -73,8 +160,13 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
     tpl = (ROOT / "explorer" / "wasm_template.html").read_text()
     html = (
         tpl.replace("__GEO__", (ROOT / "explorer" / "geo" / "us-states.json").read_text())
+        .replace("__UISPEC__", (ROOT / "ontology" / "ui-catalog.json").read_text().replace("</", "<\\/"))
         .replace("__ALIGN__", json.dumps(alignment_terms()))
         .replace("__TYPED__", json.dumps(TYPED_STATEMENTS))
+        .replace("__AGENTS__", json.dumps(agent_rows()))
+        .replace("__REPLAY__", json.dumps(replay_data()))
+        .replace("__ASOF__", __import__("datetime").date.today().isoformat())
+        .replace("__SCHEMA__", json.dumps(schema_docs()).replace("</", "<\\/"))
         .replace("__RELATE_JS__", js.replace("</script", "<\\/script"))
         .replace("__WASM_B64__", base64.b64encode((WASM_PKG / "relate_bg.wasm").read_bytes()).decode())
         .replace("__GRAPH__", json.dumps({"nodes": nodes, "rels": rels}, separators=(",", ":")).replace("</", "<\\/"))

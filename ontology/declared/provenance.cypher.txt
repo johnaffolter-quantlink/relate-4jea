@@ -1,0 +1,32 @@
+// Required provenance on cross-source edges. Named, replay-safe. Fails writes that omit or mistype a property.
+// Apply AFTER `provenance.py backfill` on an existing store, or the existence constraints reject the existing edges.
+CREATE CONSTRAINT sovctx_prov_rests_on_available_at_exists IF NOT EXISTS FOR ()-[r:RESTS_ON]-() REQUIRE r.available_at IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_rests_on_available_at_type IF NOT EXISTS FOR ()-[r:RESTS_ON]-() REQUIRE r.available_at IS :: DATE;
+CREATE CONSTRAINT sovctx_prov_rests_on_license_exists IF NOT EXISTS FOR ()-[r:RESTS_ON]-() REQUIRE r.license IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_rests_on_license_type IF NOT EXISTS FOR ()-[r:RESTS_ON]-() REQUIRE r.license IS :: STRING;
+CREATE CONSTRAINT sovctx_prov_rests_on_source_id_exists IF NOT EXISTS FOR ()-[r:RESTS_ON]-() REQUIRE r.source_id IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_rests_on_source_id_type IF NOT EXISTS FOR ()-[r:RESTS_ON]-() REQUIRE r.source_id IS :: STRING;
+CREATE CONSTRAINT sovctx_prov_outdates_available_at_exists IF NOT EXISTS FOR ()-[r:OUTDATES]-() REQUIRE r.available_at IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_outdates_available_at_type IF NOT EXISTS FOR ()-[r:OUTDATES]-() REQUIRE r.available_at IS :: DATE;
+CREATE CONSTRAINT sovctx_prov_outdates_license_exists IF NOT EXISTS FOR ()-[r:OUTDATES]-() REQUIRE r.license IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_outdates_license_type IF NOT EXISTS FOR ()-[r:OUTDATES]-() REQUIRE r.license IS :: STRING;
+CREATE CONSTRAINT sovctx_prov_outdates_source_id_exists IF NOT EXISTS FOR ()-[r:OUTDATES]-() REQUIRE r.source_id IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_outdates_source_id_type IF NOT EXISTS FOR ()-[r:OUTDATES]-() REQUIRE r.source_id IS :: STRING;
+CREATE CONSTRAINT sovctx_prov_amends_available_at_exists IF NOT EXISTS FOR ()-[r:AMENDS]-() REQUIRE r.available_at IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_amends_available_at_type IF NOT EXISTS FOR ()-[r:AMENDS]-() REQUIRE r.available_at IS :: DATE;
+CREATE CONSTRAINT sovctx_prov_amends_license_exists IF NOT EXISTS FOR ()-[r:AMENDS]-() REQUIRE r.license IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_amends_license_type IF NOT EXISTS FOR ()-[r:AMENDS]-() REQUIRE r.license IS :: STRING;
+CREATE CONSTRAINT sovctx_prov_amends_source_id_exists IF NOT EXISTS FOR ()-[r:AMENDS]-() REQUIRE r.source_id IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_amends_source_id_type IF NOT EXISTS FOR ()-[r:AMENDS]-() REQUIRE r.source_id IS :: STRING;
+CREATE CONSTRAINT sovctx_prov_aligned_to_available_at_exists IF NOT EXISTS FOR ()-[r:ALIGNED_TO]-() REQUIRE r.available_at IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_aligned_to_available_at_type IF NOT EXISTS FOR ()-[r:ALIGNED_TO]-() REQUIRE r.available_at IS :: DATE;
+CREATE CONSTRAINT sovctx_prov_aligned_to_license_exists IF NOT EXISTS FOR ()-[r:ALIGNED_TO]-() REQUIRE r.license IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_aligned_to_license_type IF NOT EXISTS FOR ()-[r:ALIGNED_TO]-() REQUIRE r.license IS :: STRING;
+CREATE CONSTRAINT sovctx_prov_aligned_to_source_id_exists IF NOT EXISTS FOR ()-[r:ALIGNED_TO]-() REQUIRE r.source_id IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_aligned_to_source_id_type IF NOT EXISTS FOR ()-[r:ALIGNED_TO]-() REQUIRE r.source_id IS :: STRING;
+CREATE CONSTRAINT sovctx_prov_supersedes_available_at_exists IF NOT EXISTS FOR ()-[r:SUPERSEDES]-() REQUIRE r.available_at IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_supersedes_available_at_type IF NOT EXISTS FOR ()-[r:SUPERSEDES]-() REQUIRE r.available_at IS :: DATE;
+CREATE CONSTRAINT sovctx_prov_supersedes_license_exists IF NOT EXISTS FOR ()-[r:SUPERSEDES]-() REQUIRE r.license IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_supersedes_license_type IF NOT EXISTS FOR ()-[r:SUPERSEDES]-() REQUIRE r.license IS :: STRING;
+CREATE CONSTRAINT sovctx_prov_supersedes_source_id_exists IF NOT EXISTS FOR ()-[r:SUPERSEDES]-() REQUIRE r.source_id IS NOT NULL;
+CREATE CONSTRAINT sovctx_prov_supersedes_source_id_type IF NOT EXISTS FOR ()-[r:SUPERSEDES]-() REQUIRE r.source_id IS :: STRING;

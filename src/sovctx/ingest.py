@@ -283,6 +283,24 @@ VEC_LABELS = {
 }
 
 
+# Equality filters the query layer runs on labels with hundreds of nodes; found by tools/cypher_lint.py (notification 03C91).
+SECONDARY_INDEXES = [
+    ("Jurisdiction", "level"),
+    ("Jurisdiction", "geoid"),
+    ("Event", "precision"),
+    ("Statute", "canon"),
+    ("Event", "statute"),
+    ("Event", "domain"),
+    ("Event", "kind"),
+]
+
+
+def ensure_secondary_indexes(conn):
+    """Idempotent: safe on a fresh build and on the committed store."""
+    for label, prop in SECONDARY_INDEXES:
+        conn.execute(f"CREATE INDEX idx_{label.lower()}_{prop} IF NOT EXISTS FOR (n:{label}) ON (n.{prop})")
+
+
 def load(g: Graph, conn, batch: int = 500):
     from .embed import backend_name, dim_of, embed_many, split_ident
 
@@ -316,16 +334,28 @@ def load(g: Graph, conn, batch: int = 500):
         else:
             for i in range(0, len(rows), batch):
                 conn.execute(f"UNWIND $rows AS r CREATE (n:{label}) SET n = r", {"rows": rows[i : i + batch]})
+    # Group by (relationship, source label, target label) so each MATCH uses the label's id index.
+    # An unlabeled `MATCH (a {id: ...})` is an AllNodesScan per row: O(edges x nodes).
     by_rel: dict = {}
     for s, rel, d, props in g.edges:
-        by_rel.setdefault(rel, []).append({"s": s, "d": d, "p": props})
-    for rel, rows in by_rel.items():
+        if s not in g.nodes or d not in g.nodes:
+            continue
+        key = (rel, g.nodes[s][0], g.nodes[d][0])
+        by_rel.setdefault(key, []).append({"s": s, "d": d, "p": props})
+    for (rel, src_label, dst_label), rows in by_rel.items():
         for i in range(0, len(rows), batch):
             conn.execute(
-                f"UNWIND $rows AS r MATCH (a {{id: r.s}}), (b {{id: r.d}}) CREATE (a)-[e:{rel}]->(b) SET e = r.p",
+                f"UNWIND $rows AS r MATCH (a:{src_label} {{id: r.s}}) MATCH (b:{dst_label} {{id: r.d}}) "
+                f"CREATE (a)-[e:{rel}]->(b) SET e = r.p",
                 {"rows": rows[i : i + batch]},
             )
-    from .events_geo import TYPED_STATEMENTS
+    from .events_geo import POINT_INDEX_STATEMENT, TYPED_STATEMENTS
 
-    for stmt in TYPED_STATEMENTS:
+    for stmt in [*TYPED_STATEMENTS, POINT_INDEX_STATEMENT]:
         conn.execute(stmt)
+    ensure_secondary_indexes(conn)
+    for label in ("Opinion", "Statute"):  # full-text over text: search that needs no model
+        conn.execute(f"CREATE FULLTEXT INDEX {label.lower()}_t IF NOT EXISTS FOR (n:{label}) ON EACH [n.text]")
+    from .hybrid2 import FULLTEXT as HOLDING_FT  # decisions by text and holding, for hybrid recall
+
+    conn.execute(HOLDING_FT)

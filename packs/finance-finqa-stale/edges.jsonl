@@ -3,436 +3,420 @@
 {"src": "finqa:CCI/2003/page_21.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:1051470:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1051470", "type": "REPORTED", "dst": "event:sec:0001193125-06-029006", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-06-029006", "type": "AMENDS", "dst": "sec:10k:1051470:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-06-029006", "type": "OUTDATES", "dst": "finqa:CCI/2003/page_21.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-06-029006", "type": "OUTDATES", "dst": "finqa:CCI/2003/page_21.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "income", "statement_match": false}
 {"src": "sec:cik:1051470", "type": "FILED", "dst": "sec:10k:1051470:2004", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:CCI/2004/page_32.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:CCI/2004/page_32.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:1051470:2004", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1051470", "type": "REPORTED", "dst": "event:sec:0001193125-06-029006", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-06-029006", "type": "AMENDS", "dst": "sec:10k:1051470:2004", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-06-029006", "type": "OUTDATES", "dst": "finqa:CCI/2004/page_32.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-06-029006", "type": "OUTDATES", "dst": "finqa:CCI/2004/page_32.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1051470", "type": "FILED", "dst": "sec:10k:1051470:2004", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:CCI/2004/page_32.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:CCI/2004/page_32.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:1051470:2004", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1051470", "type": "REPORTED", "dst": "event:sec:0001193125-06-029006", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-06-029006", "type": "AMENDS", "dst": "sec:10k:1051470:2004", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-06-029006", "type": "OUTDATES", "dst": "finqa:CCI/2004/page_32.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-06-029006", "type": "OUTDATES", "dst": "finqa:CCI/2004/page_32.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1053507", "type": "FILED", "dst": "sec:10k:1053507:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AMT/2003/page_92.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AMT/2003/page_92.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:1053507:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1053507", "type": "REPORTED", "dst": "event:sec:0001193125-05-038774", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-05-038774", "type": "AMENDS", "dst": "sec:10k:1053507:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_92.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_92.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1053507", "type": "FILED", "dst": "sec:10k:1053507:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AMT/2003/page_92.pdf-4", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AMT/2003/page_92.pdf-4", "type": "RESTS_ON", "dst": "sec:10k:1053507:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1053507", "type": "REPORTED", "dst": "event:sec:0001193125-05-038774", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-05-038774", "type": "AMENDS", "dst": "sec:10k:1053507:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_92.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_92.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1053507", "type": "FILED", "dst": "sec:10k:1053507:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AMT/2003/page_85.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AMT/2003/page_85.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:1053507:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1053507", "type": "REPORTED", "dst": "event:sec:0001193125-05-038774", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-05-038774", "type": "AMENDS", "dst": "sec:10k:1053507:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_85.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_85.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "balance_sheet", "statement_match": false}
 {"src": "sec:cik:1053507", "type": "FILED", "dst": "sec:10k:1053507:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AMT/2003/page_92.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AMT/2003/page_92.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:1053507:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1053507", "type": "REPORTED", "dst": "event:sec:0001193125-05-038774", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-05-038774", "type": "AMENDS", "dst": "sec:10k:1053507:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_92.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_92.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1053507", "type": "FILED", "dst": "sec:10k:1053507:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AMT/2003/page_85.pdf-4", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AMT/2003/page_85.pdf-4", "type": "RESTS_ON", "dst": "sec:10k:1053507:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1053507", "type": "REPORTED", "dst": "event:sec:0001193125-05-038774", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-05-038774", "type": "AMENDS", "dst": "sec:10k:1053507:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_85.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_85.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1053507", "type": "FILED", "dst": "sec:10k:1053507:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AMT/2003/page_92.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AMT/2003/page_92.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:1053507:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1053507", "type": "REPORTED", "dst": "event:sec:0001193125-05-038774", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-05-038774", "type": "AMENDS", "dst": "sec:10k:1053507:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_92.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_92.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1053507", "type": "FILED", "dst": "sec:10k:1053507:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AMT/2003/page_85.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AMT/2003/page_85.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:1053507:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1053507", "type": "REPORTED", "dst": "event:sec:0001193125-05-038774", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-05-038774", "type": "AMENDS", "dst": "sec:10k:1053507:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_85.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_85.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "balance_sheet", "statement_match": false}
 {"src": "sec:cik:1053507", "type": "FILED", "dst": "sec:10k:1053507:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AMT/2003/page_85.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AMT/2003/page_85.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:1053507:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1053507", "type": "REPORTED", "dst": "event:sec:0001193125-05-038774", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-05-038774", "type": "AMENDS", "dst": "sec:10k:1053507:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_85.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_85.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "balance_sheet", "statement_match": false}
 {"src": "sec:cik:1053507", "type": "FILED", "dst": "sec:10k:1053507:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AMT/2003/page_102.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AMT/2003/page_102.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:1053507:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1053507", "type": "REPORTED", "dst": "event:sec:0001193125-05-038774", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-05-038774", "type": "AMENDS", "dst": "sec:10k:1053507:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_102.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_102.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "balance_sheet", "statement_match": false}
 {"src": "sec:cik:1053507", "type": "FILED", "dst": "sec:10k:1053507:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AMT/2003/page_102.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AMT/2003/page_102.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:1053507:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1053507", "type": "REPORTED", "dst": "event:sec:0001193125-05-038774", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-05-038774", "type": "AMENDS", "dst": "sec:10k:1053507:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_102.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_102.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "balance_sheet", "statement_match": false}
 {"src": "sec:cik:1053507", "type": "FILED", "dst": "sec:10k:1053507:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AMT/2003/page_27.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AMT/2003/page_27.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:1053507:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1053507", "type": "REPORTED", "dst": "event:sec:0001193125-05-038774", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-05-038774", "type": "AMENDS", "dst": "sec:10k:1053507:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_27.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_27.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1053507", "type": "FILED", "dst": "sec:10k:1053507:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AMT/2003/page_102.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AMT/2003/page_102.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:1053507:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1053507", "type": "REPORTED", "dst": "event:sec:0001193125-05-038774", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-05-038774", "type": "AMENDS", "dst": "sec:10k:1053507:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_102.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_102.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1053507", "type": "FILED", "dst": "sec:10k:1053507:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AMT/2003/page_27.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AMT/2003/page_27.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:1053507:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1053507", "type": "REPORTED", "dst": "event:sec:0001193125-05-038774", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-05-038774", "type": "AMENDS", "dst": "sec:10k:1053507:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_27.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_27.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1053507", "type": "FILED", "dst": "sec:10k:1053507:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AMT/2003/page_102.pdf-4", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AMT/2003/page_102.pdf-4", "type": "RESTS_ON", "dst": "sec:10k:1053507:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1053507", "type": "REPORTED", "dst": "event:sec:0001193125-05-038774", "prov": "8-K filer"}
 {"src": "event:sec:0001193125-05-038774", "type": "AMENDS", "dst": "sec:10k:1053507:2003", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_102.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0001193125-05-038774", "type": "OUTDATES", "dst": "finqa:AMT/2003/page_102.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1278021", "type": "FILED", "dst": "sec:10k:1278021:2004", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:MKTX/2004/page_24.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:MKTX/2004/page_24.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:1278021:2004", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1278021", "type": "REPORTED", "dst": "event:sec:0000950123-05-009700", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-05-009700", "type": "AMENDS", "dst": "sec:10k:1278021:2004", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-05-009700", "type": "OUTDATES", "dst": "finqa:MKTX/2004/page_24.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0000950123-05-009700", "type": "OUTDATES", "dst": "finqa:MKTX/2004/page_24.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1278021", "type": "FILED", "dst": "sec:10k:1278021:2004", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:MKTX/2004/page_24.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:MKTX/2004/page_24.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:1278021:2004", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1278021", "type": "REPORTED", "dst": "event:sec:0000950123-05-009700", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-05-009700", "type": "AMENDS", "dst": "sec:10k:1278021:2004", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-05-009700", "type": "OUTDATES", "dst": "finqa:MKTX/2004/page_24.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:1278021", "type": "FILED", "dst": "sec:10k:1278021:2004", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:MKTX/2004/page_24.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:MKTX/2004/page_24.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:1278021:2004", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1278021", "type": "REPORTED", "dst": "event:sec:0000950123-05-009700", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-05-009700", "type": "AMENDS", "dst": "sec:10k:1278021:2004", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-05-009700", "type": "OUTDATES", "dst": "finqa:MKTX/2004/page_24.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0000950123-05-009700", "type": "OUTDATES", "dst": "finqa:MKTX/2004/page_24.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1278021", "type": "FILED", "dst": "sec:10k:1278021:2004", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:MKTX/2004/page_99.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:MKTX/2004/page_99.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:1278021:2004", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1278021", "type": "REPORTED", "dst": "event:sec:0000950123-05-009700", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-05-009700", "type": "AMENDS", "dst": "sec:10k:1278021:2004", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-05-009700", "type": "OUTDATES", "dst": "finqa:MKTX/2004/page_99.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0000950123-05-009700", "type": "OUTDATES", "dst": "finqa:MKTX/2004/page_99.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1278021", "type": "FILED", "dst": "sec:10k:1278021:2004", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:MKTX/2004/page_99.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:MKTX/2004/page_99.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:1278021:2004", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1278021", "type": "REPORTED", "dst": "event:sec:0000950123-05-009700", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-05-009700", "type": "AMENDS", "dst": "sec:10k:1278021:2004", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-05-009700", "type": "OUTDATES", "dst": "finqa:MKTX/2004/page_99.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0000950123-05-009700", "type": "OUTDATES", "dst": "finqa:MKTX/2004/page_99.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1278021", "type": "FILED", "dst": "sec:10k:1278021:2004", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:MKTX/2004/page_99.pdf-4", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:MKTX/2004/page_99.pdf-4", "type": "RESTS_ON", "dst": "sec:10k:1278021:2004", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1278021", "type": "REPORTED", "dst": "event:sec:0000950123-05-009700", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-05-009700", "type": "AMENDS", "dst": "sec:10k:1278021:2004", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-05-009700", "type": "OUTDATES", "dst": "finqa:MKTX/2004/page_99.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0000950123-05-009700", "type": "OUTDATES", "dst": "finqa:MKTX/2004/page_99.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:1278021", "type": "FILED", "dst": "sec:10k:1278021:2004", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:MKTX/2004/page_99.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:MKTX/2004/page_99.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:1278021:2004", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:1278021", "type": "REPORTED", "dst": "event:sec:0000950123-05-009700", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-05-009700", "type": "AMENDS", "dst": "sec:10k:1278021:2004", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-05-009700", "type": "OUTDATES", "dst": "finqa:MKTX/2004/page_99.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0000950123-05-009700", "type": "OUTDATES", "dst": "finqa:MKTX/2004/page_99.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:19617", "type": "FILED", "dst": "sec:10k:19617:2005", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:JPM/2005/page_70.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:JPM/2005/page_70.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:19617:2005", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:19617", "type": "REPORTED", "dst": "event:sec:0000950123-06-009853", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-06-009853", "type": "AMENDS", "dst": "sec:10k:19617:2005", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-06-009853", "type": "OUTDATES", "dst": "finqa:JPM/2005/page_70.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:19617", "type": "FILED", "dst": "sec:10k:19617:2005", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:JPM/2005/page_125.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:JPM/2005/page_125.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:19617:2005", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:19617", "type": "REPORTED", "dst": "event:sec:0000950123-06-009853", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-06-009853", "type": "AMENDS", "dst": "sec:10k:19617:2005", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-06-009853", "type": "OUTDATES", "dst": "finqa:JPM/2005/page_125.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:19617", "type": "FILED", "dst": "sec:10k:19617:2005", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:JPM/2005/page_125.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:JPM/2005/page_125.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:19617:2005", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:19617", "type": "REPORTED", "dst": "event:sec:0000950123-06-009853", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-06-009853", "type": "AMENDS", "dst": "sec:10k:19617:2005", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-06-009853", "type": "OUTDATES", "dst": "finqa:JPM/2005/page_125.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:19617", "type": "FILED", "dst": "sec:10k:19617:2005", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:JPM/2005/page_70.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:JPM/2005/page_70.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:19617:2005", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:19617", "type": "REPORTED", "dst": "event:sec:0000950123-06-009853", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-06-009853", "type": "AMENDS", "dst": "sec:10k:19617:2005", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-06-009853", "type": "OUTDATES", "dst": "finqa:JPM/2005/page_70.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:19617", "type": "FILED", "dst": "sec:10k:19617:2005", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:JPM/2005/page_70.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:JPM/2005/page_70.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:19617:2005", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:19617", "type": "REPORTED", "dst": "event:sec:0000950123-06-009853", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-06-009853", "type": "AMENDS", "dst": "sec:10k:19617:2005", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-06-009853", "type": "OUTDATES", "dst": "finqa:JPM/2005/page_70.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:19617", "type": "FILED", "dst": "sec:10k:19617:2005", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:JPM/2005/page_37.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:JPM/2005/page_37.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:19617:2005", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:19617", "type": "REPORTED", "dst": "event:sec:0000950123-06-009853", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-06-009853", "type": "AMENDS", "dst": "sec:10k:19617:2005", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-06-009853", "type": "OUTDATES", "dst": "finqa:JPM/2005/page_37.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:19617", "type": "FILED", "dst": "sec:10k:19617:2005", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:JPM/2005/page_37.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:JPM/2005/page_37.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:19617:2005", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:19617", "type": "REPORTED", "dst": "event:sec:0000950123-06-009853", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-06-009853", "type": "AMENDS", "dst": "sec:10k:19617:2005", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-06-009853", "type": "OUTDATES", "dst": "finqa:JPM/2005/page_37.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:19617", "type": "FILED", "dst": "sec:10k:19617:2005", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:JPM/2005/page_37.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:JPM/2005/page_37.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:19617:2005", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:19617", "type": "REPORTED", "dst": "event:sec:0000950123-06-009853", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-06-009853", "type": "AMENDS", "dst": "sec:10k:19617:2005", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-06-009853", "type": "OUTDATES", "dst": "finqa:JPM/2005/page_37.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:19617", "type": "FILED", "dst": "sec:10k:19617:2005", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:JPM/2005/page_80.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:JPM/2005/page_80.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:19617:2005", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:19617", "type": "REPORTED", "dst": "event:sec:0000950123-06-009853", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-06-009853", "type": "AMENDS", "dst": "sec:10k:19617:2005", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-06-009853", "type": "OUTDATES", "dst": "finqa:JPM/2005/page_80.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:19617", "type": "FILED", "dst": "sec:10k:19617:2005", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:JPM/2005/page_80.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:JPM/2005/page_80.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:19617:2005", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:19617", "type": "REPORTED", "dst": "event:sec:0000950123-06-009853", "prov": "8-K filer"}
 {"src": "event:sec:0000950123-06-009853", "type": "AMENDS", "dst": "sec:10k:19617:2005", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000950123-06-009853", "type": "OUTDATES", "dst": "finqa:JPM/2005/page_80.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:40704", "type": "FILED", "dst": "sec:10k:40704:2006", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:GIS/2006/page_51.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:GIS/2006/page_51.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:40704:2006", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:40704", "type": "REPORTED", "dst": "event:sec:0000897101-07-000052", "prov": "8-K filer"}
 {"src": "event:sec:0000897101-07-000052", "type": "AMENDS", "dst": "sec:10k:40704:2006", "prov": "route B", "strength": 0.8, "routes": "B"}
-{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_51.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true}
+{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_51.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:40704", "type": "FILED", "dst": "sec:10k:40704:2006", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:GIS/2006/page_43.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:GIS/2006/page_43.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:40704:2006", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:40704", "type": "REPORTED", "dst": "event:sec:0000897101-07-000052", "prov": "8-K filer"}
 {"src": "event:sec:0000897101-07-000052", "type": "AMENDS", "dst": "sec:10k:40704:2006", "prov": "route B", "strength": 0.8, "routes": "B"}
-{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_43.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true}
+{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_43.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true, "qa_kind": "balance_sheet", "statement_match": false}
 {"src": "sec:cik:40704", "type": "FILED", "dst": "sec:10k:40704:2006", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:GIS/2006/page_43.pdf-4", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:GIS/2006/page_43.pdf-4", "type": "RESTS_ON", "dst": "sec:10k:40704:2006", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:40704", "type": "REPORTED", "dst": "event:sec:0000897101-07-000052", "prov": "8-K filer"}
 {"src": "event:sec:0000897101-07-000052", "type": "AMENDS", "dst": "sec:10k:40704:2006", "prov": "route B", "strength": 0.8, "routes": "B"}
-{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_43.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true}
+{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_43.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true, "qa_kind": "balance_sheet", "statement_match": false}
 {"src": "sec:cik:40704", "type": "FILED", "dst": "sec:10k:40704:2006", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:GIS/2006/page_45.pdf-4", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:GIS/2006/page_45.pdf-4", "type": "RESTS_ON", "dst": "sec:10k:40704:2006", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:40704", "type": "REPORTED", "dst": "event:sec:0000897101-07-000052", "prov": "8-K filer"}
 {"src": "event:sec:0000897101-07-000052", "type": "AMENDS", "dst": "sec:10k:40704:2006", "prov": "route B", "strength": 0.8, "routes": "B"}
-{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_45.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true}
+{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_45.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true, "qa_kind": "balance_sheet", "statement_match": false}
 {"src": "sec:cik:40704", "type": "FILED", "dst": "sec:10k:40704:2006", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:GIS/2006/page_35.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:GIS/2006/page_35.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:40704:2006", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:40704", "type": "REPORTED", "dst": "event:sec:0000897101-07-000052", "prov": "8-K filer"}
 {"src": "event:sec:0000897101-07-000052", "type": "AMENDS", "dst": "sec:10k:40704:2006", "prov": "route B", "strength": 0.8, "routes": "B"}
-{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_35.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true}
+{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_35.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:40704", "type": "FILED", "dst": "sec:10k:40704:2006", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:GIS/2006/page_35.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:GIS/2006/page_35.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:40704:2006", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:40704", "type": "REPORTED", "dst": "event:sec:0000897101-07-000052", "prov": "8-K filer"}
 {"src": "event:sec:0000897101-07-000052", "type": "AMENDS", "dst": "sec:10k:40704:2006", "prov": "route B", "strength": 0.8, "routes": "B"}
-{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_35.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true}
+{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_35.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:40704", "type": "FILED", "dst": "sec:10k:40704:2006", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:GIS/2006/page_45.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:GIS/2006/page_45.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:40704:2006", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:40704", "type": "REPORTED", "dst": "event:sec:0000897101-07-000052", "prov": "8-K filer"}
 {"src": "event:sec:0000897101-07-000052", "type": "AMENDS", "dst": "sec:10k:40704:2006", "prov": "route B", "strength": 0.8, "routes": "B"}
-{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_45.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true}
+{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_45.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true, "qa_kind": "balance_sheet", "statement_match": false}
 {"src": "sec:cik:40704", "type": "FILED", "dst": "sec:10k:40704:2006", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:GIS/2006/page_45.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:GIS/2006/page_45.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:40704:2006", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:40704", "type": "REPORTED", "dst": "event:sec:0000897101-07-000052", "prov": "8-K filer"}
 {"src": "event:sec:0000897101-07-000052", "type": "AMENDS", "dst": "sec:10k:40704:2006", "prov": "route B", "strength": 0.8, "routes": "B"}
-{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_45.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true}
+{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_45.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true, "qa_kind": "balance_sheet", "statement_match": false}
 {"src": "sec:cik:40704", "type": "FILED", "dst": "sec:10k:40704:2006", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:GIS/2006/page_45.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:GIS/2006/page_45.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:40704:2006", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:40704", "type": "REPORTED", "dst": "event:sec:0000897101-07-000052", "prov": "8-K filer"}
 {"src": "event:sec:0000897101-07-000052", "type": "AMENDS", "dst": "sec:10k:40704:2006", "prov": "route B", "strength": 0.8, "routes": "B"}
-{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_45.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true}
+{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_45.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true, "qa_kind": "balance_sheet", "statement_match": false}
 {"src": "sec:cik:40704", "type": "FILED", "dst": "sec:10k:40704:2006", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:GIS/2006/page_43.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:GIS/2006/page_43.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:40704:2006", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:40704", "type": "REPORTED", "dst": "event:sec:0000897101-07-000052", "prov": "8-K filer"}
 {"src": "event:sec:0000897101-07-000052", "type": "AMENDS", "dst": "sec:10k:40704:2006", "prov": "route B", "strength": 0.8, "routes": "B"}
-{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_43.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true}
+{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_43.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true, "qa_kind": "balance_sheet", "statement_match": false}
 {"src": "sec:cik:40704", "type": "FILED", "dst": "sec:10k:40704:2006", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:GIS/2006/page_43.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:GIS/2006/page_43.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:40704:2006", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:40704", "type": "REPORTED", "dst": "event:sec:0000897101-07-000052", "prov": "8-K filer"}
 {"src": "event:sec:0000897101-07-000052", "type": "AMENDS", "dst": "sec:10k:40704:2006", "prov": "route B", "strength": 0.8, "routes": "B"}
-{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_43.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true}
+{"src": "event:sec:0000897101-07-000052", "type": "OUTDATES", "dst": "finqa:GIS/2006/page_43.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.64, "review": true, "qa_kind": "balance_sheet", "statement_match": false}
 {"src": "sec:cik:779152", "type": "FILED", "dst": "sec:10k:779152:2014", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:JKHY/2014/page_30.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:JKHY/2014/page_30.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:779152:2014", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:779152", "type": "REPORTED", "dst": "event:sec:0000779152-15-000021", "prov": "8-K filer"}
 {"src": "event:sec:0000779152-15-000021", "type": "AMENDS", "dst": "sec:10k:779152:2014", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000779152-15-000021", "type": "OUTDATES", "dst": "finqa:JKHY/2014/page_30.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:779152", "type": "FILED", "dst": "sec:10k:779152:2014", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:JKHY/2014/page_30.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:JKHY/2014/page_30.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:779152:2014", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:779152", "type": "REPORTED", "dst": "event:sec:0000779152-15-000021", "prov": "8-K filer"}
 {"src": "event:sec:0000779152-15-000021", "type": "AMENDS", "dst": "sec:10k:779152:2014", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0000779152-15-000021", "type": "OUTDATES", "dst": "finqa:JKHY/2014/page_30.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:79879", "type": "FILED", "dst": "sec:10k:79879:2016", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:PPG/2016/page_52.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:PPG/2016/page_52.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:79879:2016", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:79879", "type": "REPORTED", "dst": "event:sec:0000079879-18-000041", "prov": "8-K filer"}
 {"src": "event:sec:0000079879-18-000041", "type": "AMENDS", "dst": "sec:10k:79879:2016", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0000079879-18-000041", "type": "OUTDATES", "dst": "finqa:PPG/2016/page_52.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0000079879-18-000041", "type": "OUTDATES", "dst": "finqa:PPG/2016/page_52.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.85, "review": true, "qa_kind": "income", "statement_match": true}
 {"src": "sec:cik:79879", "type": "FILED", "dst": "sec:10k:79879:2016", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:PPG/2016/page_42.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:PPG/2016/page_42.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:79879:2016", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:79879", "type": "REPORTED", "dst": "event:sec:0000079879-18-000041", "prov": "8-K filer"}
 {"src": "event:sec:0000079879-18-000041", "type": "AMENDS", "dst": "sec:10k:79879:2016", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0000079879-18-000041", "type": "OUTDATES", "dst": "finqa:PPG/2016/page_42.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0000079879-18-000041", "type": "OUTDATES", "dst": "finqa:PPG/2016/page_42.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.85, "review": true, "qa_kind": "income", "statement_match": true}
 {"src": "sec:cik:79879", "type": "FILED", "dst": "sec:10k:79879:2016", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:PPG/2016/page_42.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:PPG/2016/page_42.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:79879:2016", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:79879", "type": "REPORTED", "dst": "event:sec:0000079879-18-000041", "prov": "8-K filer"}
 {"src": "event:sec:0000079879-18-000041", "type": "AMENDS", "dst": "sec:10k:79879:2016", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0000079879-18-000041", "type": "OUTDATES", "dst": "finqa:PPG/2016/page_42.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0000079879-18-000041", "type": "OUTDATES", "dst": "finqa:PPG/2016/page_42.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.85, "review": true, "qa_kind": "income", "statement_match": true}
 {"src": "sec:cik:79879", "type": "FILED", "dst": "sec:10k:79879:2016", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:PPG/2016/page_42.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:PPG/2016/page_42.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:79879:2016", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:79879", "type": "REPORTED", "dst": "event:sec:0000079879-18-000041", "prov": "8-K filer"}
 {"src": "event:sec:0000079879-18-000041", "type": "AMENDS", "dst": "sec:10k:79879:2016", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0000079879-18-000041", "type": "OUTDATES", "dst": "finqa:PPG/2016/page_42.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0000079879-18-000041", "type": "OUTDATES", "dst": "finqa:PPG/2016/page_42.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:79879", "type": "FILED", "dst": "sec:10k:79879:2016", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:PPG/2016/page_42.pdf-4", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:PPG/2016/page_42.pdf-4", "type": "RESTS_ON", "dst": "sec:10k:79879:2016", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:79879", "type": "REPORTED", "dst": "event:sec:0000079879-18-000041", "prov": "8-K filer"}
 {"src": "event:sec:0000079879-18-000041", "type": "AMENDS", "dst": "sec:10k:79879:2016", "prov": "route AB", "strength": 0.95, "routes": "AB"}
-{"src": "event:sec:0000079879-18-000041", "type": "OUTDATES", "dst": "finqa:PPG/2016/page_42.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true}
+{"src": "event:sec:0000079879-18-000041", "type": "OUTDATES", "dst": "finqa:PPG/2016/page_42.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.76, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_156.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_156.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_156.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_156.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_93.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_93.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_93.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_93.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_168.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_168.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_168.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_168.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_112.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_112.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_112.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_112.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "income", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_168.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_168.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_168.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_168.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_156.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_156.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_156.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_156.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_48.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_48.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_48.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_55.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_55.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_55.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_55.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_48.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_48.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_48.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_93.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_93.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_93.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_93.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_93.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_93.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_93.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_93.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_168.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_168.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_168.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_168.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_55.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_55.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_55.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_55.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_112.pdf-4", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_112.pdf-4", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_112.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_112.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "income", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_55.pdf-3", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_55.pdf-3", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_55.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_55.pdf-3", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "other", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_112.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_112.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_112.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_112.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "income", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_55.pdf-4", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_55.pdf-4", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_55.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_55.pdf-4", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "balance_sheet", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_112.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_112.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_112.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_112.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "income", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_48.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_48.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_48.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_52.pdf-1", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_52.pdf-1", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_52.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_52.pdf-1", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "income", "statement_match": false}
 {"src": "sec:cik:874761", "type": "FILED", "dst": "sec:10k:874761:2003", "prov": "ticker->CIK via SEC company_tickers.json (current tickers)"}
 {"src": "finqa:AES/2003/page_52.pdf-2", "type": "PART_OF", "dst": "bench:finqa", "prov": "FinQA split file"}
 {"src": "finqa:AES/2003/page_52.pdf-2", "type": "RESTS_ON", "dst": "sec:10k:874761:2003", "prov": "FinQA item cut from this company's 10-K for this fiscal year", "strength": 0.8}
 {"src": "sec:cik:874761", "type": "REPORTED", "dst": "event:sec:0001104659-07-020466", "prov": "8-K filer"}
 {"src": "event:sec:0001104659-07-020466", "type": "AMENDS", "dst": "sec:10k:874761:2003", "prov": "route A", "strength": 0.85, "routes": "A"}
-{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_52.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true}
+{"src": "event:sec:0001104659-07-020466", "type": "OUTDATES", "dst": "finqa:AES/2003/page_52.pdf-2", "prov": "QA gold answer rests on a filing named non-reliable; value change not verified", "strength": 0.68, "review": true, "qa_kind": "income", "statement_match": false}

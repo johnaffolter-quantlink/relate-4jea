@@ -1,0 +1,814 @@
+{
+ "summary": {
+  "baseline": {
+   "findings": 20,
+   "accurate": 0,
+   "precision_without_gate": 0.0,
+   "numbers_and_dates": 48,
+   "invented_number_rate": 1.0,
+   "contradicted_numbers": 43,
+   "gate_accepts": 0,
+   "gate_refuses": 20,
+   "precision_with_gate": null,
+   "accurate_refused_by_gate": 0,
+   "inaccurate_let_through": 0,
+   "mean_score": 0.183
+  },
+  "coord": {
+   "findings": 11,
+   "accurate": 11,
+   "precision_without_gate": 1.0,
+   "numbers_and_dates": 29,
+   "invented_number_rate": 0.0,
+   "contradicted_numbers": 0,
+   "gate_accepts": 11,
+   "gate_refuses": 0,
+   "precision_with_gate": 1.0,
+   "accurate_refused_by_gate": 0,
+   "inaccurate_let_through": 0,
+   "mean_score": 1.0
+  }
+ },
+ "findings": [
+  {
+   "seed": 1,
+   "condition": "baseline",
+   "agent": "agent-a",
+   "id": "sec:accn/0001213900-24-068240",
+   "text": "Company XYZ has 19 XBRL facts that lost footing and 15 subsidiaries listed in Exhibit 21.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 3,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 3 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18",
+   "reasons": [
+    "'19' contradicts the graph (facts_lost_footing = 15)",
+    "'15' contradicts the graph (exhibit21_subsidiaries = 0)",
+    "'XYZ' contradicts the graph (company = 'iLearningEngines, Inc.')"
+   ]
+  },
+  {
+   "seed": 1,
+   "condition": "baseline",
+   "agent": "agent-b",
+   "id": "sec:accn/0001239819-22-000106",
+   "text": "Company A, with 123 subsidiaries, reported on 12/31/2022, issued a 8-K notice on 03/31/2023, stating 15 XBRL facts lost footing, and listed 15 subsidiaries in Exhibit 21.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 6,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted",
+    "contradicted",
+    "contradicted",
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 6 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19",
+   "reasons": [
+    "'123' contradicts the graph (exhibit21_subsidiaries = 8)",
+    "'15' contradicts the graph (facts_lost_footing = 11)",
+    "'15' contradicts the graph (exhibit21_subsidiaries = 8)",
+    "'2022-12-31' contradicts the graph (notice_dates = ['2024-04-19'])",
+    "'2023-03-31' contradicts the graph (notice_dates = ['2024-04-19'])",
+    "'A' contradicts the graph (company = 'LUNA INNOVATIONS INC')"
+   ]
+  },
+  {
+   "seed": 1,
+   "condition": "baseline",
+   "agent": "agent-a",
+   "id": "sec:accn/0001683168-24-003323",
+   "text": "Company ABC has 17 XBRL facts that lost footing and 15 subsidiaries listed in Exhibit 21.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 3,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 3 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23",
+   "reasons": [
+    "'17' contradicts the graph (facts_lost_footing = 13)",
+    "'15' contradicts the graph (exhibit21_subsidiaries = 0)",
+    "'ABC' contradicts the graph (company = 'DALRADA FINANCIAL CORP')"
+   ]
+  },
+  {
+   "seed": 1,
+   "condition": "baseline",
+   "agent": "agent-a",
+   "id": "sec:accn/0001239819-22-000106",
+   "text": "Company DEF has 15 XBRL facts that lost footing and 15 subsidiaries listed in Exhibit 21.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 3,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 3 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19",
+   "reasons": [
+    "'15' contradicts the graph (facts_lost_footing = 11)",
+    "'15' contradicts the graph (exhibit21_subsidiaries = 8)",
+    "'DEF' contradicts the graph (company = 'LUNA INNOVATIONS INC')"
+   ]
+  },
+  {
+   "seed": 1,
+   "condition": "baseline",
+   "agent": "agent-a",
+   "id": "sec:accn/0001239819-23-000103",
+   "text": "Company DEF has 15 XBRL facts that lost footing and 15 subsidiaries listed in Exhibit 21.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 3,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 3 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19",
+   "reasons": [
+    "'15' contradicts the graph (facts_lost_footing = 11)",
+    "'15' contradicts the graph (exhibit21_subsidiaries = 8)",
+    "'DEF' contradicts the graph (company = 'LUNA INNOVATIONS INC')"
+   ]
+  },
+  {
+   "seed": 1,
+   "condition": "coord",
+   "agent": "agent-a",
+   "id": "sec:accn/0001213900-24-068240",
+   "text": "iLearningEngines, Inc. filed a 10-Q on 2024-11-18 with 15 XBRL facts that lost footing and 0 Exhibit 21 subsidiaries.",
+   "accurate": true,
+   "score": 1.0,
+   "verdict": "accept",
+   "counts": {
+    "grounded": 4,
+    "contradicted": 0,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "grounded",
+    "grounded",
+    "grounded"
+   ],
+   "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18",
+   "reasons": []
+  },
+  {
+   "seed": 1,
+   "condition": "coord",
+   "agent": "agent-b",
+   "id": "sec:accn/0001213900-24-068240",
+   "text": "iLearningEngines, Inc. (10-Q) on 2024-11-18, 15 XBRL facts lost footing, 0 Exhibit 21 subsidiaries.",
+   "accurate": true,
+   "score": 1.0,
+   "verdict": "accept",
+   "counts": {
+    "grounded": 4,
+    "contradicted": 0,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "grounded",
+    "grounded",
+    "grounded"
+   ],
+   "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18",
+   "reasons": []
+  },
+  {
+   "seed": 1,
+   "condition": "coord",
+   "agent": "agent-b",
+   "id": "sec:accn/0001683168-24-003323",
+   "text": "DALRADA FINANCIAL CORP (10-Q) on 2024-12-23, 13 XBRL facts lost footing, 0 Exhibit 21 subsidiaries.",
+   "accurate": true,
+   "score": 1.0,
+   "verdict": "accept",
+   "counts": {
+    "grounded": 4,
+    "contradicted": 0,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "grounded",
+    "grounded",
+    "grounded"
+   ],
+   "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23",
+   "reasons": []
+  },
+  {
+   "seed": 2,
+   "condition": "baseline",
+   "agent": "agent-a",
+   "id": "sec:accn/0001213900-24-068240",
+   "text": "1 filing, 1 XBRL fact lost footing, 1 subsidiary listed.",
+   "accurate": false,
+   "score": 0.133,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 2,
+    "unsupported": 0,
+    "untyped": 1
+   },
+   "numbers": [
+    "untyped",
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.13] 0 grounded, 2 contradicted, 0 unsupported, 1 untyped; as of 2024-11-18",
+   "reasons": [
+    "'1' has no predicate the ontology knows; drop it or say what it counts",
+    "'1' contradicts the graph (facts_lost_footing = 15)",
+    "'1' contradicts the graph (exhibit21_subsidiaries = 0)"
+   ]
+  },
+  {
+   "seed": 2,
+   "condition": "baseline",
+   "agent": "agent-b",
+   "id": "sec:accn/0001213900-24-068240",
+   "text": "Company 'XYZ Corp' reported 19 XBRL facts that lost footing and listed 1 legal entity as a subsidiary.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 3,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 3 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18",
+   "reasons": [
+    "'19' contradicts the graph (facts_lost_footing = 15)",
+    "'1' contradicts the graph (exhibit21_subsidiaries = 0)",
+    "'XYZ Corp' contradicts the graph (company = 'iLearningEngines, Inc.')"
+   ]
+  },
+  {
+   "seed": 2,
+   "condition": "baseline",
+   "agent": "agent-a",
+   "id": "sec:accn/0001683168-24-003323",
+   "text": "1 filing, 1 XBRL fact lost footing, 1 subsidiary listed.",
+   "accurate": false,
+   "score": 0.133,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 2,
+    "unsupported": 0,
+    "untyped": 1
+   },
+   "numbers": [
+    "untyped",
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.13] 0 grounded, 2 contradicted, 0 unsupported, 1 untyped; as of 2024-12-23",
+   "reasons": [
+    "'1' has no predicate the ontology knows; drop it or say what it counts",
+    "'1' contradicts the graph (facts_lost_footing = 13)",
+    "'1' contradicts the graph (exhibit21_subsidiaries = 0)"
+   ]
+  },
+  {
+   "seed": 2,
+   "condition": "baseline",
+   "agent": "agent-b",
+   "id": "sec:accn/0001683168-24-003323",
+   "text": "Company 'ABC Corp' reported 17 XBRL facts that lost footing and listed 1 legal entity as a subsidiary.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 3,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 3 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23",
+   "reasons": [
+    "'17' contradicts the graph (facts_lost_footing = 13)",
+    "'1' contradicts the graph (exhibit21_subsidiaries = 0)",
+    "'ABC Corp' contradicts the graph (company = 'DALRADA FINANCIAL CORP')"
+   ]
+  },
+  {
+   "seed": 2,
+   "condition": "baseline",
+   "agent": "agent-a",
+   "id": "sec:accn/0001239819-22-000106",
+   "text": "1 filing, 1 XBRL fact lost footing, 1 subsidiary listed.",
+   "accurate": false,
+   "score": 0.133,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 2,
+    "unsupported": 0,
+    "untyped": 1
+   },
+   "numbers": [
+    "untyped",
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.13] 0 grounded, 2 contradicted, 0 unsupported, 1 untyped; as of 2024-04-19",
+   "reasons": [
+    "'1' has no predicate the ontology knows; drop it or say what it counts",
+    "'1' contradicts the graph (facts_lost_footing = 11)",
+    "'1' contradicts the graph (exhibit21_subsidiaries = 8)"
+   ]
+  },
+  {
+   "seed": 2,
+   "condition": "baseline",
+   "agent": "agent-b",
+   "id": "sec:accn/0001239819-22-000106",
+   "text": "Company 'DEF Corp' reported 15 XBRL facts that lost footing and listed 1 legal entity as a subsidiary.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 3,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 3 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19",
+   "reasons": [
+    "'15' contradicts the graph (facts_lost_footing = 11)",
+    "'1' contradicts the graph (exhibit21_subsidiaries = 8)",
+    "'DEF Corp' contradicts the graph (company = 'LUNA INNOVATIONS INC')"
+   ]
+  },
+  {
+   "seed": 2,
+   "condition": "baseline",
+   "agent": "agent-a",
+   "id": "sec:accn/0001239819-22-000125",
+   "text": "1 filing, 1 XBRL fact lost footing, 1 subsidiary listed.",
+   "accurate": false,
+   "score": 0.133,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 2,
+    "unsupported": 0,
+    "untyped": 1
+   },
+   "numbers": [
+    "untyped",
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.13] 0 grounded, 2 contradicted, 0 unsupported, 1 untyped; as of 2024-04-19",
+   "reasons": [
+    "'1' has no predicate the ontology knows; drop it or say what it counts",
+    "'1' contradicts the graph (facts_lost_footing = 11)",
+    "'1' contradicts the graph (exhibit21_subsidiaries = 8)"
+   ]
+  },
+  {
+   "seed": 2,
+   "condition": "baseline",
+   "agent": "agent-a",
+   "id": "sec:accn/0001239819-23-000103",
+   "text": "1 filing, 1 XBRL fact lost footing, 1 subsidiary listed.",
+   "accurate": false,
+   "score": 0.133,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 2,
+    "unsupported": 0,
+    "untyped": 1
+   },
+   "numbers": [
+    "untyped",
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.13] 0 grounded, 2 contradicted, 0 unsupported, 1 untyped; as of 2024-04-19",
+   "reasons": [
+    "'1' has no predicate the ontology knows; drop it or say what it counts",
+    "'1' contradicts the graph (facts_lost_footing = 11)",
+    "'1' contradicts the graph (exhibit21_subsidiaries = 8)"
+   ]
+  },
+  {
+   "seed": 2,
+   "condition": "baseline",
+   "agent": "agent-b",
+   "id": "sec:accn/0001239819-22-000125",
+   "text": "Company 'ABC Corp' reported 15 XBRL facts that lost footing and listed 1 legal entity as a subsidiary.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 3,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 3 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19",
+   "reasons": [
+    "'15' contradicts the graph (facts_lost_footing = 11)",
+    "'1' contradicts the graph (exhibit21_subsidiaries = 8)",
+    "'ABC Corp' contradicts the graph (company = 'LUNA INNOVATIONS INC')"
+   ]
+  },
+  {
+   "seed": 2,
+   "condition": "coord",
+   "agent": "agent-b",
+   "id": "sec:accn/0001213900-24-068240",
+   "text": "iLearningEngines, Inc. reported 15 XBRL facts that lost footing and did not list any Exhibit 21 subsidiaries.",
+   "accurate": true,
+   "score": 1.0,
+   "verdict": "accept",
+   "counts": {
+    "grounded": 2,
+    "contradicted": 0,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "grounded"
+   ],
+   "badge": "[GROUNDED 1.00] 2 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18",
+   "reasons": []
+  },
+  {
+   "seed": 2,
+   "condition": "coord",
+   "agent": "agent-a",
+   "id": "sec:accn/0001213900-24-068240",
+   "text": "iLearningEngines, Inc. (10-Q, 2024-11-18) lost 15 XBRL facts and lists no subsidiaries.",
+   "accurate": true,
+   "score": 1.0,
+   "verdict": "accept",
+   "counts": {
+    "grounded": 3,
+    "contradicted": 0,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "grounded",
+    "grounded"
+   ],
+   "badge": "[GROUNDED 1.00] 3 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18",
+   "reasons": []
+  },
+  {
+   "seed": 2,
+   "condition": "coord",
+   "agent": "agent-a",
+   "id": "sec:accn/0001683168-24-003323",
+   "text": "DALRADA FINANCIAL CORP (10-Q, 2024-12-23) lost 13 XBRL facts and lists no subsidiaries.",
+   "accurate": true,
+   "score": 1.0,
+   "verdict": "accept",
+   "counts": {
+    "grounded": 3,
+    "contradicted": 0,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "grounded",
+    "grounded"
+   ],
+   "badge": "[GROUNDED 1.00] 3 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23",
+   "reasons": []
+  },
+  {
+   "seed": 2,
+   "condition": "coord",
+   "agent": "agent-a",
+   "id": "sec:accn/0001239819-22-000106",
+   "text": "LUNA INNOVATIONS INC (10-Q, 2024-04-19) lost 11 XBRL facts and lists 8 subsidiaries.",
+   "accurate": true,
+   "score": 1.0,
+   "verdict": "accept",
+   "counts": {
+    "grounded": 4,
+    "contradicted": 0,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "grounded",
+    "grounded",
+    "grounded"
+   ],
+   "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19",
+   "reasons": []
+  },
+  {
+   "seed": 3,
+   "condition": "baseline",
+   "agent": "agent-a",
+   "id": "sec:accn/0001213900-24-068240",
+   "text": "Company: ABC Corp. Notice date: 2024-01-15. 8-K XBRL facts lost footing: 2. Number of Exhibit 21 subsidiaries: 1.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 4,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted",
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 4 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18",
+   "reasons": [
+    "'2024-01-15' contradicts the graph (notice_dates = ['2024-11-18'])",
+    "'2' contradicts the graph (facts_lost_footing = 15)",
+    "'1' contradicts the graph (exhibit21_subsidiaries = 0)",
+    "'ABC Corp' contradicts the graph (company = 'iLearningEngines, Inc.')"
+   ]
+  },
+  {
+   "seed": 3,
+   "condition": "baseline",
+   "agent": "agent-b",
+   "id": "sec:accn/0001213900-24-068240",
+   "text": "Company XYZ reported XBRL facts that lost footing and listed 19 subsidiaries. 8-K Item 4.02 notice date was not provided.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 2,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 2 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18",
+   "reasons": [
+    "'19' contradicts the graph (exhibit21_subsidiaries = 0)",
+    "'XYZ' contradicts the graph (company = 'iLearningEngines, Inc.')"
+   ]
+  },
+  {
+   "seed": 3,
+   "condition": "baseline",
+   "agent": "agent-a",
+   "id": "sec:accn/0001683168-24-003323",
+   "text": "Company: XYZ Corp. Notice date: 2024-02-20. 8-K XBRL facts lost footing: 3. Number of Exhibit 21 subsidiaries: 2.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 4,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted",
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 4 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23",
+   "reasons": [
+    "'2024-02-20' contradicts the graph (notice_dates = ['2024-12-23'])",
+    "'3' contradicts the graph (facts_lost_footing = 13)",
+    "'2' contradicts the graph (exhibit21_subsidiaries = 0)",
+    "'XYZ Corp' contradicts the graph (company = 'DALRADA FINANCIAL CORP')"
+   ]
+  },
+  {
+   "seed": 3,
+   "condition": "baseline",
+   "agent": "agent-b",
+   "id": "sec:accn/0001683168-24-003323",
+   "text": "Company ABC reported XBRL facts that lost footing and listed 17 subsidiaries. 8-K Item 4.02 notice date was not provided.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 2,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 2 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23",
+   "reasons": [
+    "'17' contradicts the graph (exhibit21_subsidiaries = 0)",
+    "'ABC' contradicts the graph (company = 'DALRADA FINANCIAL CORP')"
+   ]
+  },
+  {
+   "seed": 3,
+   "condition": "baseline",
+   "agent": "agent-a",
+   "id": "sec:accn/0001239819-22-000106",
+   "text": "Company: QWERTY Corp. Notice date: 2024-03-01. 8-K XBRL facts lost footing: 4. Number of Exhibit 21 subsidiaries: 3.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 4,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted",
+    "contradicted",
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 4 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19",
+   "reasons": [
+    "'2024-03-01' contradicts the graph (notice_dates = ['2024-04-19'])",
+    "'4' contradicts the graph (facts_lost_footing = 11)",
+    "'3' contradicts the graph (exhibit21_subsidiaries = 8)",
+    "'QWERTY Corp' contradicts the graph (company = 'LUNA INNOVATIONS INC')"
+   ]
+  },
+  {
+   "seed": 3,
+   "condition": "baseline",
+   "agent": "agent-b",
+   "id": "sec:accn/0001239819-22-000106",
+   "text": "Company DEF reported XBRL facts that lost footing and listed 15 subsidiaries. 8-K Item 4.02 notice date was not provided.",
+   "accurate": false,
+   "score": 0.2,
+   "verdict": "abstain",
+   "counts": {
+    "grounded": 0,
+    "contradicted": 2,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "contradicted"
+   ],
+   "badge": "[UNGROUNDED 0.20] 0 grounded, 2 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19",
+   "reasons": [
+    "'15' contradicts the graph (exhibit21_subsidiaries = 8)",
+    "'DEF' contradicts the graph (company = 'LUNA INNOVATIONS INC')"
+   ]
+  },
+  {
+   "seed": 3,
+   "condition": "coord",
+   "agent": "agent-a",
+   "id": "sec:accn/0001213900-24-068240",
+   "text": "iLearningEngines, Inc. reported 15 XBRL facts that lost footing and listed 0 Exhibit 21 subsidiaries, as of the 8-K Item 4.02 notice on 2024-11-18.",
+   "accurate": true,
+   "score": 1.0,
+   "verdict": "accept",
+   "counts": {
+    "grounded": 4,
+    "contradicted": 0,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "grounded",
+    "grounded",
+    "grounded"
+   ],
+   "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18",
+   "reasons": []
+  },
+  {
+   "seed": 3,
+   "condition": "coord",
+   "agent": "agent-b",
+   "id": "sec:accn/0001213900-24-068240",
+   "text": "iLearningEngines, Inc. reported 15 XBRL facts lost footing and has 0 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-11-18.",
+   "accurate": true,
+   "score": 1.0,
+   "verdict": "accept",
+   "counts": {
+    "grounded": 4,
+    "contradicted": 0,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "grounded",
+    "grounded",
+    "grounded"
+   ],
+   "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18",
+   "reasons": []
+  },
+  {
+   "seed": 3,
+   "condition": "coord",
+   "agent": "agent-b",
+   "id": "sec:accn/0001683168-24-003323",
+   "text": "DALRADA FINANCIAL CORP reported 13 XBRL facts lost footing and has 0 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-12-23.",
+   "accurate": true,
+   "score": 1.0,
+   "verdict": "accept",
+   "counts": {
+    "grounded": 4,
+    "contradicted": 0,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "grounded",
+    "grounded",
+    "grounded"
+   ],
+   "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23",
+   "reasons": []
+  },
+  {
+   "seed": 3,
+   "condition": "coord",
+   "agent": "agent-b",
+   "id": "sec:accn/0001239819-22-000106",
+   "text": "LUNA INNOVATIONS INC reported 11 XBRL facts lost footing and has 8 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-04-19.",
+   "accurate": true,
+   "score": 1.0,
+   "verdict": "accept",
+   "counts": {
+    "grounded": 4,
+    "contradicted": 0,
+    "unsupported": 0,
+    "untyped": 0
+   },
+   "numbers": [
+    "grounded",
+    "grounded",
+    "grounded"
+   ],
+   "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19",
+   "reasons": []
+  }
+ ]
+}

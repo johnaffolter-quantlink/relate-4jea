@@ -95,7 +95,7 @@ def plan(conn, mapping: dict) -> dict:
                     )
                 else:
                     unmatched.append(
-                        {"node": nid, "citation": cite, "reason": "unrecognised form" if k is None else "not in graph"}
+                        {"node": nid, "citation": cite, "reason": "unrecognized form" if k is None else "not in graph"}
                     )
         for link in mapping.get("links", []):
             edges.append((nid, link["rel"], _fmt(link["to"], row), "mapping"))
@@ -146,7 +146,7 @@ def apply(conn, mapping: dict) -> dict:
             conn.execute(f"MERGE (n:{label} {{id: $id}}) SET {sets}", {"id": nid, "p": props, "prov": prov})
         for s, rel, d, how in p["_edges"]:
             conn.execute(
-                f"MATCH (a {{id: $s}}), (b {{id: $d}}) MERGE (a)-[r:{rel}]->(b) SET r.prov = coalesce(r.prov, $prov), r.align = coalesce(r.align, $how)",
+                f"MATCH (a {{id: $s}}) MATCH (b {{id: $d}}) MERGE (a)-[r:{rel}]->(b) SET r.prov = coalesce(r.prov, $prov), r.align = coalesce(r.align, $how)",
                 {"s": s, "d": d, "prov": prov, "how": how},
             )
         if mapping.get("stale_from"):
@@ -239,7 +239,7 @@ def load_pack(conn, pack_dir, apply=False, domain=None, stale_where=None):
     for (sl, t, dl), rows in groups.items():
         for i in range(0, len(rows), 500):
             conn.execute(
-                f"UNWIND $rows AS r MATCH (a:{sl} {{id: r.s}}), (b:{dl} {{id: r.d}}) MERGE (a)-[x:{t}]->(b) SET x += r.p",
+                f"UNWIND $rows AS r MATCH (a:{sl} {{id: r.s}}) MATCH (b:{dl} {{id: r.d}}) MERGE (a)-[x:{t}]->(b) SET x += r.p",
                 {"rows": rows[i : i + 500]},
             )
     out["edges_skipped_missing_endpoint"] = skipped

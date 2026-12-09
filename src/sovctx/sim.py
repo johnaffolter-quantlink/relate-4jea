@@ -90,7 +90,7 @@ def record(conn, problem, params_before, params_after, status, rationale, predic
             )
         if prev:
             conn.execute(
-                "MATCH (a:Edit {id: $a}), (b:Edit {id: $b}) CREATE (a)-[:SUPERSEDES]->(b)",
+                "MATCH (a:Edit {id: $a}) MATCH (b:Edit {id: $b}) CREATE (a)-[:SUPERSEDES]->(b)",
                 {"a": eid, "b": prev[0]["id"]},
             )
         conn.commit()

@@ -1,0 +1,8 @@
+- [x] grounding.py: extract, ledger, predicates (finance FIBO-aligned, law), schema signature, score, verdict, why_trust, badge, CLI
+- [x] server: sovctx_ground, session ledger from sovctx_run/sovctx_ask, gate on sovctx_finding, grounding on ask drafts
+- [x] live: grounded and coord-grounded conditions, invented_number_rate, precision, published_invented_numbers
+- [x] ground_replay.py: offline re-score of a recorded run
+- [x] providers.py + agents.py wiring; demo_live.sh detection via providers.choose()
+- [x] MCP 2026-07-28 support
+- [x] tests: test_grounding (9), test_providers (10), server stateless (2), qmem gate (1)
+- [ ] page badge (build thread), JS port for in-browser models (next)

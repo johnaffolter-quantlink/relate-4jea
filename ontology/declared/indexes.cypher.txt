@@ -1,0 +1,20 @@
+// sovctx additive schema. Replay-safe: every statement is named and IF NOT EXISTS.
+// Selected from the filters the code runs (src/sovctx/*.py: start_d range, domain/kind/status equality, {geoid}, {canon}, {level}, RESTS_ON {stale}).
+CREATE INDEX sovctx_event_start_d IF NOT EXISTS FOR (n:Event) ON (n.start_d);
+CREATE INDEX sovctx_event_kind IF NOT EXISTS FOR (n:Event) ON (n.kind);
+CREATE INDEX sovctx_event_domain IF NOT EXISTS FOR (n:Event) ON (n.domain);
+CREATE INDEX sovctx_statute_canon IF NOT EXISTS FOR (n:Statute) ON (n.canon);
+CREATE INDEX sovctx_statute_domain IF NOT EXISTS FOR (n:Statute) ON (n.domain);
+CREATE INDEX sovctx_opinion_domain IF NOT EXISTS FOR (n:Opinion) ON (n.domain);
+CREATE INDEX sovctx_jurisdiction_geoid IF NOT EXISTS FOR (n:Jurisdiction) ON (n.geoid);
+CREATE INDEX sovctx_jurisdiction_level IF NOT EXISTS FOR (n:Jurisdiction) ON (n.level);
+CREATE INDEX sovctx_authority_status IF NOT EXISTS FOR (n:Authority) ON (n.status);
+CREATE INDEX sovctx_rests_on_stale IF NOT EXISTS FOR ()-[r:RESTS_ON]-() ON (r.stale);
+CREATE INDEX sovctx_outdates_lag IF NOT EXISTS FOR ()-[r:OUTDATES]-() ON (r.lag_days);
+// Typed constraints on temporal and flag properties (named; the graph type's own constraints get engine-generated names).
+// Event.start_d IS :: DATE comes from the graph type itself (a named duplicate is skipped silently by IF NOT EXISTS).
+CREATE CONSTRAINT sovctx_rests_on_stale_bool IF NOT EXISTS FOR ()-[r:RESTS_ON]-() REQUIRE r.stale IS :: BOOLEAN;
+CREATE CONSTRAINT sovctx_outdates_lag_int IF NOT EXISTS FOR ()-[r:OUTDATES]-() REQUIRE r.lag_days IS :: INTEGER;
+// Redundant range indexes: each NODE KEY (id_<Label>_key) already owns a range index on id.
+// The unnamed `<Label>_id` indexes duplicate them. Removal is optional and reversible; see AUDIT-SCHEMA.md.
+// DROP INDEX Statute_id IF EXISTS;  (one per label; run via tools/drop_redundant.py)

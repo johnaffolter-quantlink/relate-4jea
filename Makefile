@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 export PYTHONPATH := src
-.PHONY: help setup first agenda test lint bench demo
+.PHONY: help setup first agenda test lint bench demo app app-union demo-agents browse cylint
 
 help:     ## list targets
 	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/'
@@ -10,13 +10,27 @@ first:    ## one answer with its proof (the committed store, no setup beyond set
 	python3 -m sovctx.cli why opinion:cap:9488519
 agenda:   ## what to review first
 	python3 -m sovctx.cli --mode table --limit 10 agenda --domain law
-test:     ## about 8 min; add ARGS='-k "not build"'
-	python3 -m pytest -q $(ARGS) tests
+test:     ## about 1 min; add ARGS='-k "not build"'
+	PYTHONPATH=src:harness/src python3 -m pytest -q $(ARGS) tests harness/tests
 lint:     ## ruff check and format check
-	ruff check src tests tools && ruff format --check src tests tools
+	ruff check src tests tools harness && ruff format --check src tests tools harness
 bench:    ## collision benchmark, about 3 min
 	python3 bench/coord_bench.py --seeds 20
 demo:
 	bash demo/run_demo.sh
 packs:   ## all data packs on a fresh scratch build, about 1 min
 	python3 tools/load_all_packs.py --out /tmp/sovctx-union.rl
+app:     ## page + chat API on http://127.0.0.1:8765 (committed store; chat works with no model)
+	python3 -m sovctx.serve --port 8765
+app-union: packs   ## same, over the committed store plus all eight packs
+	python3 -m sovctx.serve --port 8765 --db /tmp/sovctx-union.rl
+cylint:   ## EXPLAIN every Cypher statement in the repo (relate-db); fails on errors, deprecations, perf notes
+	python3 tools/cypher_lint.py --strict
+demo-agents: ## two agents, one graph: memory vs no memory (needs pip install tiktoken)
+	PYTHONPATH=src:harness/src python3 harness/bench/two_agent_demo.py
+browse: ## read-only Bolt on 127.0.0.1:7687 for Neo4j Browser (needs the Relate CLI); open https://browser.neo4j.io, bolt://127.0.0.1:7687, no auth
+	relate serve --database store/sovctx.rl --read-only --bolt 7687 --auth none
+setup: ## show keys and fallbacks (no key needed)
+	PYTHONPATH=src:harness/src python3 -m sovharness.setup
+setup-test: ## test every row; passes with zero keys
+	PYTHONPATH=src:harness/src python3 -m sovharness.setup test

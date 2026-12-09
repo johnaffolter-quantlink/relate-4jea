@@ -13,12 +13,13 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import coord
+from . import agent, coord
 from . import decide as dc
 from . import queries as q
 from . import reason as R
 from . import render as rd
 from .db import open_store
+from .fork import working_db
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "explorer" / "standalone.html"
@@ -38,6 +39,7 @@ GET = {
     ),
 }
 POST = {
+    "chat": lambda c, b: agent.chat(c, b.get("text"), b.get("tool"), b.get("args"), b.get("history")),
     "review": lambda c, b: R.review(
         c, b["id"], b["verdict"], b["reason"], b.get("author", "web-user"), b.get("derivation")
     ),
@@ -82,9 +84,9 @@ def make_handler(db, port):
                 return False
             return True
 
-        def _run(self, fn, arg):
+        def _run(self, fn, arg, write=False):
             try:
-                with open_store(db) as conn:
+                with open_store(working_db(db, "web", write)) as conn:
                     return self._send(200, fn(conn, arg))
             except q.QueryError as e:
                 self._send(400, {"error": str(e), "hint": e.hint})
@@ -102,6 +104,40 @@ def make_handler(db, port):
                 return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
             if u.path == "/api/ping":
                 return self._send(200, {"ok": True, "get": sorted(GET), "post": sorted(POST), "writable": True})
+            if u.path == "/api/demo":
+                from . import cli, cookbookapi, usecases
+
+                lens = a.get("lens", "law")
+                if lens not in cli.LENS_DOMAINS and lens != "all":
+                    return self._send(
+                        400, {"error": f"unknown lens {lens!r}", "hint": "law, finance, health, geo, agents, all"}
+                    )
+                out = []
+                if lens != "agents":
+                    only = (
+                        None if lens == "all" else [x[0] for x in usecases.USE_CASES if x[1] in cli.LENS_DOMAINS[lens]]
+                    )
+                    out = usecases.run(db, only=only, quiet=True) if lens == "all" or only else []
+                if lens in ("all", "agents"):
+                    d = cookbookapi.demo()
+                    out.append(
+                        {
+                            "id": "agents",
+                            "domain": "agents",
+                            "question": d["story"],
+                            "command": "sovctx demo agents",
+                            "ok": d["ok"],
+                            "answer": "; ".join(f"{k}: {'ok' if v else 'FAIL'}" for k, v in d["checks"].items()),
+                        }
+                    )
+                return self._send(200, {"lens": lens, "cases": out})
+            if u.path == "/api/demo/agents":
+                f = ROOT / "harness" / "bench" / "results" / "two_agent.md"
+                if not f.exists():
+                    return self._send(404, {"error": "no saved run", "hint": "run `make demo-agents`"})
+                return self._send(200, {"markdown": f.read_text(), "source": "harness/bench/results/two_agent.md"})
+            if u.path == "/api/chat/status":
+                return self._run(lambda c, a: agent.status(c), {})
             name = u.path.removeprefix("/api/")
             if name in GET:
                 return self._run(GET[name], a)
@@ -128,7 +164,7 @@ def make_handler(db, port):
                 body = json.loads(self.rfile.read(n) or b"{}")
             except ValueError:
                 return self._send(400, {"error": "invalid JSON", "hint": "send an object"})
-            self._run(POST[name], body)
+            self._run(POST[name], body, name != "chat")
 
     return H
 

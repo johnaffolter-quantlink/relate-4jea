@@ -4,7 +4,7 @@
  "built": "2026-12-08",
  "domain": "all",
  "criterion": "Relate and connected context (30); docs (15); creativity (10)",
- "claim": "Schema-as-graph: upper classes, domain labels, relationship domain/range, time formats, units, ontology mappings, licences, packs and sources as queryable nodes.",
+ "claim": "Schema-as-graph: upper classes, domain labels, relationship domain/range, time formats, units, ontology mappings, licenses, packs and sources as queryable nodes.",
  "sources": [
   {
    "name": "model.yaml",

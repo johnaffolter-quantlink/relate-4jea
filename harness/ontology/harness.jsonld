@@ -1,0 +1,15 @@
+{
+  "@context": {"sov": "https://sovctx.dev/ns#", "prov": "http://www.w3.org/ns/prov#", "skos": "http://www.w3.org/2004/02/skos/core#",
+               "oa": "http://www.w3.org/ns/oa#", "rdfs": "http://www.w3.org/2000/01/rdf-schema#"},
+  "@graph": [
+    {"@id": "sov:Query", "rdfs:subClassOf": "prov:Plan", "rdfs:comment": "Saved program or Cypher with intent, parameter names, uses, last params/result (cache)."},
+    {"@id": "sov:Finding", "rdfs:subClassOf": ["prov:Entity", "oa:Annotation"], "rdfs:comment": "What an agent learned about a node; CONCERNS = oa:hasTarget."},
+    {"@id": "sov:CONCERNS", "rdfs:subPropertyOf": "oa:hasTarget"},
+    {"@id": "sov:FROM_QUERY", "rdfs:subPropertyOf": "prov:wasGeneratedBy"},
+    {"@id": "sov:TOUCHED", "rdfs:subPropertyOf": "prov:used"},
+    {"@id": "sov:Intent", "rdfs:subClassOf": "skos:Concept", "rdfs:comment": "Closed intent scheme; members below."},
+    {"@id": "sov:intents", "@type": "skos:ConceptScheme", "skos:hasTopConcept": [
+      {"@id": "sov:good_law"}, {"@id": "sov:what_changed"}, {"@id": "sov:blast_radius"}, {"@id": "sov:as_of"},
+      {"@id": "sov:review_queue"}, {"@id": "sov:forecast"}, {"@id": "sov:jurisdiction"}, {"@id": "sov:out_of_scope"}]}
+  ]
+}

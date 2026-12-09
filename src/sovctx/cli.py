@@ -9,7 +9,7 @@ from pathlib import Path
 
 import relate
 
-from . import coord, ingest
+from . import coord, geo, ingest
 from . import decide as dc_
 from . import fork as fk_
 from . import queries as q
@@ -91,12 +91,132 @@ def emit(obj, mode):
         _walk(obj)
 
 
+LENS_DOMAINS = {
+    "law": {"law", "align", "review"},
+    "finance": {"finance"},
+    "health": {"health"},
+    "geo": {"geo"},
+    "agents": {"agents", "memory", "any"},
+}
+
+
+def demo(db, lens="all"):
+    """Run the showcase for one lens (or all): the question, the exact command, the answer. Exit 1 if any check fails."""
+    from . import cookbookapi, usecases
+
+    ok = True
+    if lens in ("all", "law", "finance", "health", "geo", "agents"):
+        only = None if lens == "all" else [u[0] for u in usecases.USE_CASES if u[1] in LENS_DOMAINS[lens]]
+        if lens == "all" or only:
+            for r in usecases.run(db, only=only, quiet=True):
+                print(
+                    f"[{'ok' if r['ok'] else 'FAIL'}] {r['question']}\n      {r['command']}\n      {r['answer'] if r['ok'] else r['why']}"
+                )
+                ok = ok and r["ok"]
+    if lens in ("all", "agents"):
+        out = cookbookapi.demo()
+        print(f"[{'ok' if out['ok'] else 'FAIL'}] agents: {out['story']}")
+        for k, v in out["checks"].items():
+            print(f"      {'ok  ' if v else 'FAIL'} {k}")
+        ok = ok and out["ok"]
+    if lens == "finance":
+        print("      more finance cases (8-K non-reliance facts, FinQA) load with `make app-union`")
+    return 0 if ok else 1
+
+
+STARTER = (
+    "statute:Tex. Tax Code § 151.051",
+    "statute:Tex. Tax Code § 151.052",
+    "statute:C.R.S. § 39-26-105",
+)
+
+
+def init_store(path, seed="starter"):
+    """Create an empty store with the shared schema (id indexes, secondary and full-text indexes).
+    seed=starter copies three real statutes with their amendment events from the committed store, so an import can flag stale support
+    right away; seed=agents loads the synthetic two-agent demo graph; seed=none leaves it empty."""
+    path = Path(path)
+    if path.exists():
+        raise q.QueryError(f"{path} exists", "pick a new path; init never overwrites a store", 1)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = relate.connect(str(path))
+    try:
+        for label in q.LABELS_SHARED:
+            conn.execute(f"CREATE INDEX FOR (n:{label}) ON (n.id)")
+        ingest.ensure_secondary_indexes(conn)
+        for label in ("Opinion", "Statute"):
+            conn.execute(f"CREATE FULLTEXT INDEX {label.lower()}_t IF NOT EXISTS FOR (n:{label}) ON EACH [n.text]")
+        from . import schema
+
+        schema.apply(conn, provenance=False)
+        counts = {"nodes": 0, "edges": 0}
+        if seed == "agents":
+            from . import cookbookapi
+
+            counts = cookbookapi.init(conn)
+        elif seed == "starter" and Path(DEFAULT_DB).exists():
+            counts = _copy_starter(conn)
+    finally:
+        conn.close()
+    return {
+        "store": str(path),
+        "seed": seed,
+        **counts,
+        "next": f"sovctx --db {path} import examples/import/decisions.mapping.yaml --apply",
+    }
+
+
+def _copy_starter(conn):
+    n = e = 0
+    src = relate.connect(str(DEFAULT_DB), read_only=True)
+    try:
+        for sid in STARTER:
+            for r in src.execute("MATCH (s:Statute {id: $i}) RETURN properties(s) AS p", {"i": sid}):
+                p = dict(r.data()["p"])
+                p.pop("vec", None)
+                conn.execute("CREATE (s:Statute) SET s = $p", {"p": p})
+                n += 1
+            for r in src.execute(
+                "MATCH (ev:Event)-[:AMENDS]->(:Statute {id: $i}) RETURN properties(ev) AS p, ev.start_d AS d",
+                {"i": sid},
+            ):
+                row = r.data()
+                p = dict(row["p"])
+                p.pop("start_d", None)
+                conn.execute("CREATE (ev:Event) SET ev = $p", {"p": p})
+                if row["d"] is not None:
+                    conn.execute(
+                        "MATCH (ev:Event {id: $i}) SET ev.start_d = date($d)", {"i": p["id"], "d": str(row["d"])}
+                    )
+                conn.execute(
+                    "MATCH (ev:Event {id: $e}) MATCH (s:Statute {id: $s}) CREATE (ev)-[:AMENDS {prov: 'starter'}]->(s)",
+                    {"e": p["id"], "s": sid},
+                )
+                n += 1
+                e += 1
+    finally:
+        src.close()
+    return {"nodes": n, "edges": e}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="sovctx")
     ap.add_argument("--db", default=str(DEFAULT_DB))
     ap.add_argument("--limit", type=int, default=50)
     ap.add_argument("--mode", choices=["envelope", "table"], default="envelope")
+    # the same three options are accepted after the subcommand too (`sovctx agenda --limit 10`)
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--db", default=argparse.SUPPRESS)
+    common.add_argument("--limit", type=int, default=argparse.SUPPRESS)
+    common.add_argument("--mode", choices=["envelope", "table"], default=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    _add = sub.add_parser
+    sub.add_parser = lambda name, **k: _add(name, parents=[common], **k)
+    it = sub.add_parser("init")
+    it.add_argument("path", nargs="?", default="sovctx.rl")
+    it.add_argument("--seed", choices=["starter", "agents", "none"], default="starter")
+    dm = sub.add_parser("demo")
+    dm.add_argument("lens", nargs="?", default="all", choices=["all", "law", "finance", "health", "geo", "agents"])
     b = sub.add_parser("build")
     b.add_argument("--corpus", default=str(DEFAULT_CORPUS))
     for name in ("summary", "stale", "rights", "projects", "blast", "domains"):
@@ -136,6 +256,17 @@ def main(argv=None):
     nb.add_argument("lon", type=float)
     nb.add_argument("--km", type=float, default=100)
     nb.add_argument("--level", default="county")
+    bb = sub.add_parser("bbox")
+    for k in ("south", "west", "north", "east"):
+        bb.add_argument(k, type=float)
+    bb.add_argument("--level", default="county")
+    sn = sub.add_parser("stale-near")
+    sn.add_argument("lat", type=float)
+    sn.add_argument("lon", type=float)
+    sn.add_argument("--km", type=float, default=150)
+    sub.add_parser(
+        "setup", help="keys and providers: status, test, steps (delegates to sovharness.setup)"
+    ).add_argument("rest", nargs=argparse.REMAINDER)
     gd = sub.add_parser("geoid")
     gd.add_argument("value")
     rs = sub.add_parser("resolve")
@@ -221,6 +352,19 @@ def main(argv=None):
     c.add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
     try:
+        if a.cmd == "setup":
+            import runpy
+
+            root = Path(__file__).resolve().parents[2] / "harness" / "src"
+            sys.path.insert(0, str(root))
+            sys.argv = ["sovharness.setup", *a.rest]
+            runpy.run_module("sovharness.setup", run_name="__main__")
+            return 0
+        if a.cmd == "init":
+            emit(init_store(a.path, a.seed), a.mode)
+            return 0
+        if a.cmd == "demo":
+            return demo(a.db, a.lens)
         if a.cmd == "build":
             emit(build(Path(a.db), Path(a.corpus)), a.mode)
             return 0
@@ -234,7 +378,8 @@ def main(argv=None):
             return 0
         if not Path(a.db).exists():
             raise q.QueryError(f"store not found: {a.db}", "run `sovctx build` first or pass --db", 1)
-        conn = relate.connect(a.db)
+        # `cypher` without --write opens the engine read-only: the engine refuses writes, not a keyword list
+        conn = relate.connect(a.db, read_only=True) if a.cmd == "cypher" and not a.write else relate.connect(a.db)
         try:
             if a.cmd in ("summary", "stale", "rights", "projects", "blast", "domains"):
                 out = getattr(q, a.cmd)(conn, limit=a.limit)
@@ -260,6 +405,10 @@ def main(argv=None):
                 out = q.as_of(conn, a.id, a.date, a.limit)
             elif a.cmd == "nearby":
                 out = q.nearby(conn, a.lat, a.lon, a.km, a.level, a.limit)
+            elif a.cmd == "bbox":
+                out = geo.bbox(conn, a.south, a.west, a.north, a.east, a.level, a.limit)
+            elif a.cmd == "stale-near":
+                out = geo.stale_near(conn, a.lat, a.lon, a.km, a.limit)
             elif a.cmd == "geoid":
                 out = q.geoid(conn, a.value, a.limit)
             elif a.cmd == "resolve":
@@ -356,4 +505,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except BrokenPipeError:  # `sovctx ... | head` closes the pipe early; not an error
+        sys.stderr.close()
+        sys.exit(0)

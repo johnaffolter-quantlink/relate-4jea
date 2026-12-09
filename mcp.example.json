@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "sovctx": {
+      "command": "/ABS/PATH/TO/REPO/.venv/bin/sovctx-mcp"
+    },
+    "relate": {
+      "command": "relate",
+      "args": [
+        "serve",
+        "--mcp",
+        "stdio",
+        "--read-only",
+        "--safe",
+        "--database",
+        "/ABS/PATH/TO/REPO/store/sovctx.rl"
+      ]
+    }
+  }
+}

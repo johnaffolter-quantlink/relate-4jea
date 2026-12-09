@@ -1,0 +1,10 @@
+{
+  "src/sovctx/importer.py:03C91": "one-shot import of a pack; scans :Statute once per run",
+  "src/sovctx/trace.py:PARSE": "suffix fragment appended to a caller's query; linted only after concatenation",
+  "tests/test_cookbook.py:PARSE": "asserts on a hint string that quotes DDL",
+  "tests/test_wiring.py:PARSE": "asserts on a hint string that quotes DDL",
+  "examples/geo_from_scratch.py:01N50": "example builds its own scratch store; the Place label is created by the first write",
+  "src/sovctx/geo.py:03N90": "two id-anchored lookups (index seeks) joined by a scalar, not a cross scan",
+  "harvest/packs/law-federal-crossstate/pack.json:03C91": "one-shot pack load; scans :Statute once per run",
+  "src/sovctx/schema.py:PARSE": "regex that matches DDL text, not a statement"
+}

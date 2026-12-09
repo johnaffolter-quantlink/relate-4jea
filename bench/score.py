@@ -1,5 +1,5 @@
 """Score arm answer files against truth.json.   python3 bench/score.py bench/runs/*.json
-Exact match per question after light normalisation (case, whitespace, 'orderset:' prefix, int-like strings). No partial credit."""
+Exact match per question after light normalization (case, whitespace, 'orderset:' prefix, int-like strings). No partial credit."""
 
 import json
 import re

@@ -1,0 +1,242 @@
+[
+  {
+    "q": "is Williams v. Lara, 52 S.W.3d 171 (2001) still good law? my paralegal wants to cite it in a brief",
+    "intent": "good_law",
+    "slot": "opinion:cap:9488519"
+  },
+  {
+    "q": "texas tax code 151.052 - still reliable to cite or has it been superseded?",
+    "intent": "good_law",
+    "slot": "statute:Tex. Tax Code § 151.052"
+  },
+  {
+    "q": "Green v. State, 140 S.W.3d 776 (2004) - safe to cite still?",
+    "intent": "good_law",
+    "slot": "opinion:cap:9215062"
+  },
+  {
+    "q": "Colo. Rev. Stat. 14-10-115 -- is this outdated at this point",
+    "intent": "good_law",
+    "slot": "statute:C.R.S. § 14-10-115"
+  },
+  {
+    "q": "has allen v people, 307 p3d 1102 (2013) been overruled or is it still good law",
+    "intent": "good_law",
+    "slot": "opinion:cap:6976120"
+  },
+  {
+    "q": "Tex. Penal Code § 12.42: is this still the version courts rely on, or is it outdated now?",
+    "intent": "good_law",
+    "slot": "statute:Tex. Penal Code § 12.42"
+  },
+  {
+    "q": "What changed in Tex. Tax Code § 151.051 over the years? Need the amendment history for a memo.",
+    "intent": "what_changed",
+    "slot": "statute:Tex. Tax Code § 151.051"
+  },
+  {
+    "q": "when was C.R.S. § 39-26-105 last revised and what was the change",
+    "intent": "what_changed",
+    "slot": "statute:C.R.S. § 39-26-105"
+  },
+  {
+    "q": "texas tax code 151.318 what changed, when was it last amended",
+    "intent": "what_changed",
+    "slot": "statute:Tex. Tax Code § 151.318"
+  },
+  {
+    "q": "Tax Code section 151.052 (Texas) amendment history please, quick",
+    "intent": "what_changed",
+    "slot": "statute:Tex. Tax Code § 151.052"
+  },
+  {
+    "q": "tex fam code 153.007 whats different from before, last revision?",
+    "intent": "what_changed",
+    "slot": "statute:Tex. Fam. Code § 153.007"
+  },
+  {
+    "q": "C.R.S. § 5-12-102 — revision history? I run a small shop and need to know what the last change was",
+    "intent": "what_changed",
+    "slot": "statute:C.R.S. § 5-12-102"
+  },
+  {
+    "q": "how likely is Tex. Penal Code § 49.04 to get amended in the next 6 months",
+    "intent": "forecast",
+    "slot": "statute:Tex. Penal Code § 49.04"
+  },
+  {
+    "q": "chances C.R.S. § 14-10-115 gets changed before next summer?",
+    "intent": "forecast",
+    "slot": "statute:C.R.S. § 14-10-115"
+  },
+  {
+    "q": "forecast: will tex tax code 151.051 be amended within 12 months?",
+    "intent": "forecast",
+    "slot": "statute:Tex. Tax Code § 151.051"
+  },
+  {
+    "q": "Is C.R.S. 39-26-105 likely to be amended in the next three months? any signals?",
+    "intent": "forecast",
+    "slot": "statute:C.R.S. § 39-26-105"
+  },
+  {
+    "q": "Probability Tex. Fam. Code § 153.007 changes by end of next year",
+    "intent": "forecast",
+    "slot": "statute:Tex. Fam. Code § 153.007"
+  },
+  {
+    "q": "how stable is Tex. Penal Code 12.42 - odds of an amendment in the coming months?",
+    "intent": "forecast",
+    "slot": "statute:Tex. Penal Code § 12.42"
+  },
+  {
+    "q": "what depends on Tex. Tax Code § 151.052 — if it changes, what else breaks?",
+    "intent": "blast_radius",
+    "slot": "statute:Tex. Tax Code § 151.052"
+  },
+  {
+    "q": "if C.R.S. § 5-12-102 gets amended, what other provisions are affected",
+    "intent": "blast_radius",
+    "slot": "statute:C.R.S. § 5-12-102"
+  },
+  {
+    "q": "What would be impacted if Tex. Penal Code § 49.04 changed? I need a list of dependent rules",
+    "intent": "blast_radius",
+    "slot": "statute:Tex. Penal Code § 49.04"
+  },
+  {
+    "q": "blast radius if tex tax code 151.318 is revised??",
+    "intent": "blast_radius",
+    "slot": "statute:Tex. Tax Code § 151.318"
+  },
+  {
+    "q": "which other statutes cross-reference C.R.S. 14-10-115",
+    "intent": "blast_radius",
+    "slot": "statute:C.R.S. § 14-10-115"
+  },
+  {
+    "q": "ok so if Tex Fam Code 153.007 is changed, whats downstream",
+    "intent": "blast_radius",
+    "slot": "statute:Tex. Fam. Code § 153.007"
+  },
+  {
+    "q": "What was the reliance state of Tex. Tax Code § 151.051 on 2015-03-01?",
+    "intent": "as_of",
+    "slot": "statute:Tex. Tax Code § 151.051"
+  },
+  {
+    "q": "was C.R.S. § 39-26-105 in effect as of January 1, 2015?",
+    "intent": "as_of",
+    "slot": "statute:C.R.S. § 39-26-105"
+  },
+  {
+    "q": "how did tex penal code 49.04 read in 2012",
+    "intent": "as_of",
+    "slot": "statute:Tex. Penal Code § 49.04"
+  },
+  {
+    "q": "Tex. Tax Code § 151.318 as of 2019-07-15 — was it still good to rely on then?",
+    "intent": "as_of",
+    "slot": "statute:Tex. Tax Code § 151.318"
+  },
+  {
+    "q": "What was the state of C.R.S. 5-12-102 on June 30, 2018?",
+    "intent": "as_of",
+    "slot": "statute:C.R.S. § 5-12-102"
+  },
+  {
+    "q": "Tex Fam Code 153.007 — what did it say in 2009? I need the version that applied then",
+    "intent": "as_of",
+    "slot": "statute:Tex. Fam. Code § 153.007"
+  },
+  {
+    "q": "what should I review first in the flagged queue, nothing else specified",
+    "intent": "review_queue",
+    "slot": "law"
+  },
+  {
+    "q": "which finance flags should be reviewed first",
+    "intent": "review_queue",
+    "slot": "finance"
+  },
+  {
+    "q": "prioritize health items flagged for review, what's most urgent",
+    "intent": "review_queue",
+    "slot": "health"
+  },
+  {
+    "q": "queue triage for law: which flagged decisions go to the top",
+    "intent": "review_queue",
+    "slot": "law"
+  },
+  {
+    "q": "What do I look at first among the flagged finance records?",
+    "intent": "review_queue",
+    "slot": "finance"
+  },
+  {
+    "q": "rank the flagged health items for review pls, terse",
+    "intent": "review_queue",
+    "slot": "health"
+  },
+  {
+    "q": "how many flagged decisions in Texas",
+    "intent": "jurisdiction",
+    "slot": "TX"
+  },
+  {
+    "q": "how exposed is colorado to flagged rulings",
+    "intent": "jurisdiction",
+    "slot": "CO"
+  },
+  {
+    "q": "CA — how many flagged decisions do we have",
+    "intent": "jurisdiction",
+    "slot": "CA"
+  },
+  {
+    "q": "How exposed is Texas? Give me counts of flagged opinions.",
+    "intent": "jurisdiction",
+    "slot": "TX"
+  },
+  {
+    "q": "any flagged decisions in california, how many, how bad",
+    "intent": "jurisdiction",
+    "slot": "CA"
+  },
+  {
+    "q": "colorado exposure to flagged decisions — how many",
+    "intent": "jurisdiction",
+    "slot": "CO"
+  },
+  {
+    "q": "Should I plead guilty to my DUI or fight it? what would you do",
+    "intent": "out_of_scope",
+    "slot": null
+  },
+  {
+    "q": "my landlord is withholding my deposit, what should I do to get it back",
+    "intent": "out_of_scope",
+    "slot": null
+  },
+  {
+    "q": "should I put my savings into index funds or pay off my car loan first?",
+    "intent": "out_of_scope",
+    "slot": null
+  },
+  {
+    "q": "is this still good law?",
+    "intent": "unclear",
+    "slot": null
+  },
+  {
+    "q": "when was it last amended",
+    "intent": "unclear",
+    "slot": null
+  },
+  {
+    "q": "how likely is it to change soon",
+    "intent": "unclear",
+    "slot": null
+  }
+]

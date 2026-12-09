@@ -42,8 +42,40 @@ def _clean(t: str) -> str:
     return re.sub(r"\s+", " ", t.replace(" ", " ")).strip()
 
 
+# Publisher and edition noise that never changes which provision is meant.
+_NOISE = re.compile(
+    r"\(\s*(?:west|vernon'?s?|lexis(?:nexis)?|thomson|bancroft[- ]whitney|deering'?s?|lawyers? co-?op)[^)]*\)"
+    r"|(?<!\w)(?:annotated|ann\.?|rev\.? ?ed\.?|supp\.?)(?=\s|$)",
+    re.I,
+)
+# Short forms people really type, mapped to the long name the patterns above know.
+_SHORT = [
+    (r"\b(?:tx|texas)\b\.?", "tex."),
+    (r"\b(?:co|colo|colorado)\b\.?(?= (?:rev|stat|crs))", "colo."),
+    (r"\b(?:ca|calif|california)\b\.?", "cal."),
+    (r"\bccp\b", "cal. civ. proc. code"),
+    (r"\bcpc\b(?= *\u00a7| *\d)", "cal. civ. proc. code"),
+    (r"\bcpl?rc?\b(?= *\u00a7| *\d)", "tex. civ. prac. & rem. code"),
+    (r"\bcrs\b", "c.r.s."),
+    (r"\bcode civ(?:il)?\.? proc(?:edure)?\.?", "civ. proc. code"),
+    (r"\bcode civ(?:il)?\.?(?! proc)", "civ. code"),
+    (r"\bcivil code\b", "civ. code"),
+    (r"\bcivil procedure code\b", "civ. proc. code"),
+]
+
+
+def prenorm(t: str) -> str:
+    """Strip editorial noise and expand short forms so one pattern set recognizes many spellings."""
+    t = _NOISE.sub(" ", _clean(t))
+    t = re.sub(r"[\u2013\u2014]", "-", t)
+    low = t.lower()
+    for rx, rep in _SHORT:
+        low = re.sub(rx, rep, low)
+    return _clean(low)
+
+
 def canon_key(cite: str) -> str | None:
-    """Canonical provision key, or None when the citation form is not recognised. Subsections are dropped."""
+    """Canonical provision key, or None when the citation form is not recognized. Subsections are dropped."""
     t = _clean(cite)
     m = re.search(r"\b(\d{1,2})\s*(?:u\.?\s?s\.?\s?c\.?|usc)\b\.?\s*(?:§§?|sec(?:tion|\.)?)?\s*" + _NUM, t, re.I)
     if m:
@@ -54,7 +86,7 @@ def canon_key(cite: str) -> str | None:
     m = re.search(r"\b(\d{1,2})\s*(?:c\.?\s?f\.?\s?r\.?|cfr)\b\.?\s*(?:§§?|sec(?:tion|\.)?|part)?\s*" + _NUM, t, re.I)
     if m:
         return f"cfr:{m.group(1)}/{m.group(2).rstrip('.')}"
-    low = t.lower()
+    low = prenorm(t)
     for rx, slug, st in _CODES:
         m = re.search("(?:" + rx + r")\s*,?\s*" + _SEC + _NUM, low)
         if m:
@@ -112,7 +144,7 @@ def resolve(text: str, index: dict[str, str]) -> dict:
     """Resolve free text to a node id using index {canon_key: node_id}. Reports how it matched."""
     k = canon_key(text)
     if k is None:
-        return {"matched": False, "reason": "unrecognised citation form"}
+        return {"matched": False, "reason": "unrecognized citation form"}
     if k in index:
         return {"matched": True, "key": k, "id": index[k], "method": "canonical-key"}
     return {"matched": False, "key": k, "reason": "well-formed citation, not in this graph"}

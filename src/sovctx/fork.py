@@ -14,6 +14,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -31,6 +32,8 @@ WRITE_LABELS = [
     "Prediction",
     "Observation",
     "EvalContext",
+    "Session",
+    "ToolCall",
 ]
 
 
@@ -144,7 +147,8 @@ def merge(conn, records):
             )["rows"][0]["n"]:
                 continue
             conn.execute(
-                f"MATCH (a {{id: $a}}), (b {{id: $b}}) CREATE (a)-[:{r['type']}]->(b)", {"a": r["from"], "b": r["to"]}
+                f"MATCH (a {{id: $a}}) MATCH (b {{id: $b}}) CREATE (a)-[:{r['type']}]->(b)",
+                {"a": r["from"], "b": r["to"]},
             )
         conn.commit()
     except Exception:
@@ -173,9 +177,27 @@ def delta_cypher(records):
         props.update({"fork": r["prov"]["fork"], "forked_agent": r["prov"]["agent"], "base": r["prov"]["base"]})
         L.append(f"MERGE (n:{r['label']} {{id: {q._s(r['props']['id'])}}}) ON CREATE SET n += {q._lit(props)};")
     for r in (x for x in records if x["kind"] == "edge"):
-        L.append(f"MATCH (a {{id: {q._s(r['from'])}}}), (b {{id: {q._s(r['to'])}}}) MERGE (a)-[:{r['type']}]->(b);")
+        L.append(
+            f"MATCH (a {{id: {q._s(r['from'])}}}) MATCH (b {{id: {q._s(r['to'])}}}) MERGE (a)-[:{r['type']}]->(b);"
+        )
     L += [
         "// disputes in the shared layer: different people or agents, opposite final verdicts",
         "// MATCH (d1:Disposition)-[:DISPOSES]->(t)<-[:DISPOSES]-(d2:Disposition) WHERE d1.author < d2.author AND d1.verdict <> d2.verdict AND d1.verdict IN ['confirmed','dismissed'] AND d2.verdict IN ['confirmed','dismissed'] AND NOT d1.author STARTS WITH 'model:' AND NOT d2.author STARTS WITH 'model:' RETURN t.id, d1.author, d1.verdict, d2.author, d2.verdict;",
     ]
     return "\n".join(L) + "\n"
+
+
+def working_db(base, agent, write):
+    """Where an agent should open the store. Reads use the agent's private fork once it exists, else the shared file.
+    The first write forks the shared store into store/work/<agent>.rl (gitignored), so tools never modify the committed file.
+    Set SOVCTX_WORK to move the work directory. `sovctx delta` and `merge` carry a fork's work back."""
+    safe = "".join(ch if ch.isalnum() or ch in "-_" else "-" for ch in str(agent))[:40] or "agent"
+    wd = Path(os.environ.get("SOVCTX_WORK") or Path(base).parent / "work")
+    path = wd / f"{safe}.rl"
+    if path.exists():
+        return str(path)
+    if not write:
+        return str(base)
+    wd.mkdir(parents=True, exist_ok=True)
+    fork(base, path, safe)
+    return str(path)

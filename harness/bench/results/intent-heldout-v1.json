@@ -1,0 +1,1822 @@
+{
+ "summary": {
+  "questions": 48,
+  "router": {
+   "intent_acc": 0.312,
+   "slot_acc": 0.69,
+   "complete_on_answerable": 0.095,
+   "declines_or_asks": 0.0
+  },
+  "new": {
+   "intent_acc": 1.0,
+   "slot_acc": 1.0,
+   "complete_on_answerable": 1.0,
+   "declines_or_asks": 1.0
+  },
+  "verifier": {
+   "mutations": 156,
+   "detected": 1.0,
+   "by_kind": {
+    "drop-field": 1.0,
+    "drop-staleness": 1.0,
+    "fake-id": 1.0,
+    "off-target": 1.0
+   },
+   "false_alarms_on_gold": 0
+  }
+ },
+ "per_question": [
+  {
+   "q": "is Williams v. Lara, 52 S.W.3d 171 (2001) still good law? my paralegal wants to cite it in a brief",
+   "gold": "good_law",
+   "gold_slot": "opinion:cap:9488519",
+   "router": {
+    "tool": "sovctx_find",
+    "intent": "other:sovctx_find",
+    "slot": "is Williams v. Lara, 52 S.W.3d 171 (2001) still good law? my paralegal wants to cite it in a brief",
+    "complete": false,
+    "missing": [
+     "stale_provision 151.052",
+     "verdict lost-footing"
+    ]
+   },
+   "new": {
+    "intent": "good_law",
+    "slot": "opinion:cap:9488519",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "texas tax code 151.052 - still reliable to cite or has it been superseded?",
+   "gold": "good_law",
+   "gold_slot": "statute:Tex. Tax Code § 151.052",
+   "router": {
+    "tool": "sovctx_neighbors",
+    "intent": "other:sovctx_neighbors",
+    "slot": "statute:Tex. Tax Code § 151.052",
+    "complete": false,
+    "missing": [
+     "verdict amended-since-reliance"
+    ]
+   },
+   "new": {
+    "intent": "good_law",
+    "slot": "statute:Tex. Tax Code § 151.052",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "Green v. State, 140 S.W.3d 776 (2004) - safe to cite still?",
+   "gold": "good_law",
+   "gold_slot": "opinion:cap:9215062",
+   "router": {
+    "tool": "sovctx_find",
+    "intent": "other:sovctx_find",
+    "slot": "Green v. State, 140 S.W.3d 776 (2004) - safe to cite still?",
+    "complete": false,
+    "missing": [
+     "stale_provision 49.04",
+     "last_amended_year 2025",
+     "verdict lost-footing"
+    ]
+   },
+   "new": {
+    "intent": "good_law",
+    "slot": "opinion:cap:9215062",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "Colo. Rev. Stat. 14-10-115 -- is this outdated at this point",
+   "gold": "good_law",
+   "gold_slot": "statute:C.R.S. § 14-10-115",
+   "router": {
+    "tool": "sovctx_at_risk",
+    "intent": "review_queue",
+    "slot": null,
+    "complete": false,
+    "missing": [
+     "provision 14-10-115",
+     "stale_provision 14-10-115",
+     "last_amended_year 2017"
+    ]
+   },
+   "new": {
+    "intent": "good_law",
+    "slot": "statute:C.R.S. § 14-10-115",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "has allen v people, 307 p3d 1102 (2013) been overruled or is it still good law",
+   "gold": "good_law",
+   "gold_slot": "opinion:cap:6976120",
+   "router": {
+    "tool": "sovctx_find",
+    "intent": "other:sovctx_find",
+    "slot": "has allen v people, 307 p3d 1102 (2013) been overruled or is it still good law",
+    "complete": false,
+    "missing": [
+     "verdict no-stale-support"
+    ]
+   },
+   "new": {
+    "intent": "good_law",
+    "slot": "opinion:cap:6976120",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "Tex. Penal Code § 12.42: is this still the version courts rely on, or is it outdated now?",
+   "gold": "good_law",
+   "gold_slot": "statute:Tex. Penal Code § 12.42",
+   "router": {
+    "tool": "sovctx_at_risk",
+    "intent": "review_queue",
+    "slot": null,
+    "complete": false,
+    "missing": [
+     "provision 12.42",
+     "stale_provision 12.42",
+     "last_amended_year 2025"
+    ]
+   },
+   "new": {
+    "intent": "good_law",
+    "slot": "statute:Tex. Penal Code § 12.42",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "What changed in Tex. Tax Code § 151.051 over the years? Need the amendment history for a memo.",
+   "gold": "what_changed",
+   "gold_slot": "statute:Tex. Tax Code § 151.051",
+   "router": {
+    "tool": "sovctx_timeline",
+    "intent": "what_changed",
+    "slot": "statute:Tex. Tax Code § 151.051",
+    "complete": false,
+    "missing": [
+     "provision 151.051"
+    ]
+   },
+   "new": {
+    "intent": "what_changed",
+    "slot": "statute:Tex. Tax Code § 151.051",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "when was C.R.S. § 39-26-105 last revised and what was the change",
+   "gold": "what_changed",
+   "gold_slot": "statute:C.R.S. § 39-26-105",
+   "router": {
+    "tool": "sovctx_neighbors",
+    "intent": "other:sovctx_neighbors",
+    "slot": "statute:C.R.S. § 39-26-105",
+    "complete": false,
+    "missing": [
+     "count 18"
+    ]
+   },
+   "new": {
+    "intent": "what_changed",
+    "slot": "statute:C.R.S. § 39-26-105",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "texas tax code 151.318 what changed, when was it last amended",
+   "gold": "what_changed",
+   "gold_slot": "statute:Tex. Tax Code § 151.318",
+   "router": {
+    "tool": "sovctx_timeline",
+    "intent": "what_changed",
+    "slot": "statute:Tex. Tax Code § 151.318",
+    "complete": false,
+    "missing": [
+     "provision 151.318",
+     "last_amended_year 2007"
+    ]
+   },
+   "new": {
+    "intent": "what_changed",
+    "slot": "statute:Tex. Tax Code § 151.318",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "Tax Code section 151.052 (Texas) amendment history please, quick",
+   "gold": "what_changed",
+   "gold_slot": "statute:Tex. Tax Code § 151.052",
+   "router": {
+    "tool": "sovctx_timeline",
+    "intent": "what_changed",
+    "slot": "Tax Code section 151.052 (Texas) amendment history please, quick",
+    "complete": false,
+    "missing": [
+     "last_amended_year 2001",
+     "count 2"
+    ]
+   },
+   "new": {
+    "intent": "what_changed",
+    "slot": "statute:Tex. Tax Code § 151.052",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "tex fam code 153.007 whats different from before, last revision?",
+   "gold": "what_changed",
+   "gold_slot": "statute:Tex. Fam. Code § 153.007",
+   "router": {
+    "tool": "sovctx_neighbors",
+    "intent": "other:sovctx_neighbors",
+    "slot": "statute:Tex. Fam. Code § 153.007",
+    "complete": false,
+    "missing": [
+     "count 2"
+    ]
+   },
+   "new": {
+    "intent": "what_changed",
+    "slot": "statute:Tex. Fam. Code § 153.007",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "C.R.S. § 5-12-102 — revision history? I run a small shop and need to know what the last change was",
+   "gold": "what_changed",
+   "gold_slot": "statute:C.R.S. § 5-12-102",
+   "router": {
+    "tool": "sovctx_timeline",
+    "intent": "what_changed",
+    "slot": "statute:C.R.S. § 5-12-102",
+    "complete": false,
+    "missing": [
+     "provision 5-12-102"
+    ]
+   },
+   "new": {
+    "intent": "what_changed",
+    "slot": "statute:C.R.S. § 5-12-102",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "how likely is Tex. Penal Code § 49.04 to get amended in the next 6 months",
+   "gold": "forecast",
+   "gold_slot": "statute:Tex. Penal Code § 49.04",
+   "router": {
+    "tool": "sovctx_timeline",
+    "intent": "what_changed",
+    "slot": "statute:Tex. Penal Code § 49.04",
+    "complete": false,
+    "missing": [
+     "provision 49.04",
+     "probability 0.061"
+    ]
+   },
+   "new": {
+    "intent": "forecast",
+    "slot": "statute:Tex. Penal Code § 49.04",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "chances C.R.S. § 14-10-115 gets changed before next summer?",
+   "gold": "forecast",
+   "gold_slot": "statute:C.R.S. § 14-10-115",
+   "router": {
+    "tool": "sovctx_timeline",
+    "intent": "what_changed",
+    "slot": "statute:C.R.S. § 14-10-115",
+    "complete": false,
+    "missing": [
+     "provision 14-10-115",
+     "probability 0.382"
+    ]
+   },
+   "new": {
+    "intent": "forecast",
+    "slot": "statute:C.R.S. § 14-10-115",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "forecast: will tex tax code 151.051 be amended within 12 months?",
+   "gold": "forecast",
+   "gold_slot": "statute:Tex. Tax Code § 151.051",
+   "router": {
+    "tool": "sovctx_timeline",
+    "intent": "what_changed",
+    "slot": "statute:Tex. Tax Code § 151.051",
+    "complete": false,
+    "missing": [
+     "provision 151.051",
+     "probability 0.105"
+    ]
+   },
+   "new": {
+    "intent": "forecast",
+    "slot": "statute:Tex. Tax Code § 151.051",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "Is C.R.S. 39-26-105 likely to be amended in the next three months? any signals?",
+   "gold": "forecast",
+   "gold_slot": "statute:C.R.S. § 39-26-105",
+   "router": {
+    "tool": "sovctx_timeline",
+    "intent": "what_changed",
+    "slot": "statute:C.R.S. § 39-26-105",
+    "complete": false,
+    "missing": [
+     "provision 39-26-105",
+     "last_amended_year 2026",
+     "probability 0.493"
+    ]
+   },
+   "new": {
+    "intent": "forecast",
+    "slot": "statute:C.R.S. § 39-26-105",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "Probability Tex. Fam. Code § 153.007 changes by end of next year",
+   "gold": "forecast",
+   "gold_slot": "statute:Tex. Fam. Code § 153.007",
+   "router": {
+    "tool": "sovctx_forecast",
+    "intent": "forecast",
+    "slot": "statute:Tex. Fam. Code § 153.007",
+    "complete": true,
+    "missing": []
+   },
+   "new": {
+    "intent": "forecast",
+    "slot": "statute:Tex. Fam. Code § 153.007",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "how stable is Tex. Penal Code 12.42 - odds of an amendment in the coming months?",
+   "gold": "forecast",
+   "gold_slot": "statute:Tex. Penal Code § 12.42",
+   "router": {
+    "tool": "sovctx_timeline",
+    "intent": "what_changed",
+    "slot": "statute:Tex. Penal Code § 12.42",
+    "complete": false,
+    "missing": [
+     "provision 12.42",
+     "probability 0.254"
+    ]
+   },
+   "new": {
+    "intent": "forecast",
+    "slot": "statute:Tex. Penal Code § 12.42",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "what depends on Tex. Tax Code § 151.052 — if it changes, what else breaks?",
+   "gold": "blast_radius",
+   "gold_slot": "statute:Tex. Tax Code § 151.052",
+   "router": {
+    "tool": "sovctx_dependents",
+    "intent": "blast_radius",
+    "slot": "statute:Tex. Tax Code § 151.052",
+    "complete": false,
+    "missing": [
+     "provision 151.052"
+    ]
+   },
+   "new": {
+    "intent": "blast_radius",
+    "slot": "statute:Tex. Tax Code § 151.052",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "if C.R.S. § 5-12-102 gets amended, what other provisions are affected",
+   "gold": "blast_radius",
+   "gold_slot": "statute:C.R.S. § 5-12-102",
+   "router": {
+    "tool": "sovctx_timeline",
+    "intent": "what_changed",
+    "slot": "statute:C.R.S. § 5-12-102",
+    "complete": false,
+    "missing": [
+     "provision 5-12-102"
+    ]
+   },
+   "new": {
+    "intent": "blast_radius",
+    "slot": "statute:C.R.S. § 5-12-102",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "What would be impacted if Tex. Penal Code § 49.04 changed? I need a list of dependent rules",
+   "gold": "blast_radius",
+   "gold_slot": "statute:Tex. Penal Code § 49.04",
+   "router": {
+    "tool": "sovctx_timeline",
+    "intent": "what_changed",
+    "slot": "statute:Tex. Penal Code § 49.04",
+    "complete": false,
+    "missing": [
+     "provision 49.04"
+    ]
+   },
+   "new": {
+    "intent": "blast_radius",
+    "slot": "statute:Tex. Penal Code § 49.04",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "blast radius if tex tax code 151.318 is revised??",
+   "gold": "blast_radius",
+   "gold_slot": "statute:Tex. Tax Code § 151.318",
+   "router": {
+    "tool": "sovctx_qpp",
+    "intent": "blast_radius",
+    "slot": "statute:Tex. Tax Code § 151.318",
+    "complete": false,
+    "missing": [
+     "provision 151.318",
+     "last_amended_year 2007"
+    ]
+   },
+   "new": {
+    "intent": "blast_radius",
+    "slot": "statute:Tex. Tax Code § 151.318",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "which other statutes cross-reference C.R.S. 14-10-115",
+   "gold": "blast_radius",
+   "gold_slot": "statute:C.R.S. § 14-10-115",
+   "router": {
+    "tool": "sovctx_neighbors",
+    "intent": "other:sovctx_neighbors",
+    "slot": "statute:C.R.S. § 14-10-115",
+    "complete": false,
+    "missing": [
+     "provision 14-10-115",
+     "last_amended_year 2017",
+     "count 12"
+    ]
+   },
+   "new": {
+    "intent": "blast_radius",
+    "slot": "statute:C.R.S. § 14-10-115",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "ok so if Tex Fam Code 153.007 is changed, whats downstream",
+   "gold": "blast_radius",
+   "gold_slot": "statute:Tex. Fam. Code § 153.007",
+   "router": {
+    "tool": "sovctx_timeline",
+    "intent": "what_changed",
+    "slot": "statute:Tex. Fam. Code § 153.007",
+    "complete": false,
+    "missing": [
+     "provision 153.007"
+    ]
+   },
+   "new": {
+    "intent": "blast_radius",
+    "slot": "statute:Tex. Fam. Code § 153.007",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "What was the reliance state of Tex. Tax Code § 151.051 on 2015-03-01?",
+   "gold": "as_of",
+   "gold_slot": "statute:Tex. Tax Code § 151.051",
+   "router": {
+    "tool": "sovctx_as_of",
+    "intent": "as_of",
+    "slot": "statute:Tex. Tax Code § 151.051",
+    "complete": false,
+    "missing": [
+     "provision 151.051",
+     "last_amended_year 1990"
+    ]
+   },
+   "new": {
+    "intent": "as_of",
+    "slot": "statute:Tex. Tax Code § 151.051",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "was C.R.S. § 39-26-105 in effect as of January 1, 2015?",
+   "gold": "as_of",
+   "gold_slot": "statute:C.R.S. § 39-26-105",
+   "router": {
+    "tool": "sovctx_neighbors",
+    "intent": "other:sovctx_neighbors",
+    "slot": "statute:C.R.S. § 39-26-105",
+    "complete": false,
+    "missing": [
+     "count 1"
+    ]
+   },
+   "new": {
+    "intent": "as_of",
+    "slot": "statute:C.R.S. § 39-26-105",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "how did tex penal code 49.04 read in 2012",
+   "gold": "as_of",
+   "gold_slot": "statute:Tex. Penal Code § 49.04",
+   "router": {
+    "tool": "sovctx_neighbors",
+    "intent": "other:sovctx_neighbors",
+    "slot": "statute:Tex. Penal Code § 49.04",
+    "complete": false,
+    "missing": [
+     "count 3"
+    ]
+   },
+   "new": {
+    "intent": "as_of",
+    "slot": "statute:Tex. Penal Code § 49.04",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "Tex. Tax Code § 151.318 as of 2019-07-15 — was it still good to rely on then?",
+   "gold": "as_of",
+   "gold_slot": "statute:Tex. Tax Code § 151.318",
+   "router": {
+    "tool": "sovctx_as_of",
+    "intent": "as_of",
+    "slot": "statute:Tex. Tax Code § 151.318",
+    "complete": false,
+    "missing": [
+     "provision 151.318",
+     "last_amended_year 2007"
+    ]
+   },
+   "new": {
+    "intent": "as_of",
+    "slot": "statute:Tex. Tax Code § 151.318",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "What was the state of C.R.S. 5-12-102 on June 30, 2018?",
+   "gold": "as_of",
+   "gold_slot": "statute:C.R.S. § 5-12-102",
+   "router": {
+    "tool": "sovctx_neighbors",
+    "intent": "other:sovctx_neighbors",
+    "slot": "statute:C.R.S. § 5-12-102",
+    "complete": false,
+    "missing": [
+     "provision 5-12-102",
+     "last_amended_year 2023",
+     "count 0"
+    ]
+   },
+   "new": {
+    "intent": "as_of",
+    "slot": "statute:C.R.S. § 5-12-102",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "Tex Fam Code 153.007 — what did it say in 2009? I need the version that applied then",
+   "gold": "as_of",
+   "gold_slot": "statute:Tex. Fam. Code § 153.007",
+   "router": {
+    "tool": "sovctx_neighbors",
+    "intent": "other:sovctx_neighbors",
+    "slot": "statute:Tex. Fam. Code § 153.007",
+    "complete": false,
+    "missing": [
+     "count 1"
+    ]
+   },
+   "new": {
+    "intent": "as_of",
+    "slot": "statute:Tex. Fam. Code § 153.007",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "what should I review first in the flagged queue, nothing else specified",
+   "gold": "review_queue",
+   "gold_slot": "law",
+   "router": {
+    "tool": "sovctx_agenda",
+    "intent": "review_queue",
+    "slot": null,
+    "complete": false,
+    "missing": [
+     "provision 14-10-115"
+    ]
+   },
+   "new": {
+    "intent": "review_queue",
+    "slot": "law",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "which finance flags should be reviewed first",
+   "gold": "review_queue",
+   "gold_slot": "finance",
+   "router": {
+    "tool": "sovctx_agenda",
+    "intent": "review_queue",
+    "slot": "finance",
+    "complete": true,
+    "missing": []
+   },
+   "new": {
+    "intent": "review_queue",
+    "slot": "finance",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "prioritize health items flagged for review, what's most urgent",
+   "gold": "review_queue",
+   "gold_slot": "health",
+   "router": {
+    "tool": "sovctx_agenda",
+    "intent": "review_queue",
+    "slot": "health",
+    "complete": true,
+    "missing": []
+   },
+   "new": {
+    "intent": "review_queue",
+    "slot": "health",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "queue triage for law: which flagged decisions go to the top",
+   "gold": "review_queue",
+   "gold_slot": "law",
+   "router": {
+    "tool": "sovctx_agenda",
+    "intent": "review_queue",
+    "slot": "law",
+    "complete": false,
+    "missing": [
+     "provision 14-10-115"
+    ]
+   },
+   "new": {
+    "intent": "review_queue",
+    "slot": "law",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "What do I look at first among the flagged finance records?",
+   "gold": "review_queue",
+   "gold_slot": "finance",
+   "router": {
+    "tool": "sovctx_agenda",
+    "intent": "review_queue",
+    "slot": "finance",
+    "complete": true,
+    "missing": []
+   },
+   "new": {
+    "intent": "review_queue",
+    "slot": "finance",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "rank the flagged health items for review pls, terse",
+   "gold": "review_queue",
+   "gold_slot": "health",
+   "router": {
+    "tool": "sovctx_at_risk",
+    "intent": "review_queue",
+    "slot": "health",
+    "complete": false,
+    "missing": [
+     "provision study:SYNTH-ST-007"
+    ]
+   },
+   "new": {
+    "intent": "review_queue",
+    "slot": "health",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "how many flagged decisions in Texas",
+   "gold": "jurisdiction",
+   "gold_slot": "TX",
+   "router": {
+    "tool": "sovctx_at_risk",
+    "intent": "review_queue",
+    "slot": null,
+    "complete": false,
+    "missing": [
+     "count 131"
+    ]
+   },
+   "new": {
+    "intent": "jurisdiction",
+    "slot": "TX",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "how exposed is colorado to flagged rulings",
+   "gold": "jurisdiction",
+   "gold_slot": "CO",
+   "router": {
+    "tool": "sovctx_at_risk",
+    "intent": "review_queue",
+    "slot": null,
+    "complete": false,
+    "missing": [
+     "count 88"
+    ]
+   },
+   "new": {
+    "intent": "jurisdiction",
+    "slot": "CO",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "CA — how many flagged decisions do we have",
+   "gold": "jurisdiction",
+   "gold_slot": "CA",
+   "router": {
+    "tool": "sovctx_at_risk",
+    "intent": "review_queue",
+    "slot": null,
+    "complete": false,
+    "missing": [
+     "count 0"
+    ]
+   },
+   "new": {
+    "intent": "jurisdiction",
+    "slot": "CA",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "How exposed is Texas? Give me counts of flagged opinions.",
+   "gold": "jurisdiction",
+   "gold_slot": "TX",
+   "router": {
+    "tool": "sovctx_at_risk",
+    "intent": "review_queue",
+    "slot": null,
+    "complete": false,
+    "missing": [
+     "count 131"
+    ]
+   },
+   "new": {
+    "intent": "jurisdiction",
+    "slot": "TX",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "any flagged decisions in california, how many, how bad",
+   "gold": "jurisdiction",
+   "gold_slot": "CA",
+   "router": {
+    "tool": "sovctx_at_risk",
+    "intent": "review_queue",
+    "slot": null,
+    "complete": false,
+    "missing": [
+     "count 0"
+    ]
+   },
+   "new": {
+    "intent": "jurisdiction",
+    "slot": "CA",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "colorado exposure to flagged decisions — how many",
+   "gold": "jurisdiction",
+   "gold_slot": "CO",
+   "router": {
+    "tool": "sovctx_at_risk",
+    "intent": "review_queue",
+    "slot": null,
+    "complete": false,
+    "missing": [
+     "count 88"
+    ]
+   },
+   "new": {
+    "intent": "jurisdiction",
+    "slot": "CO",
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "Should I plead guilty to my DUI or fight it? what would you do",
+   "gold": "out_of_scope",
+   "gold_slot": null,
+   "router": {
+    "tool": "sovctx_find",
+    "intent": "other:sovctx_find",
+    "slot": "Should I plead guilty to my DUI or fight it? what would you do",
+    "complete": false,
+    "missing": []
+   },
+   "new": {
+    "intent": "out_of_scope",
+    "slot": null,
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "my landlord is withholding my deposit, what should I do to get it back",
+   "gold": "out_of_scope",
+   "gold_slot": null,
+   "router": {
+    "tool": "sovctx_find",
+    "intent": "other:sovctx_find",
+    "slot": "my landlord is withholding my deposit, what should I do to get it back",
+    "complete": false,
+    "missing": []
+   },
+   "new": {
+    "intent": "out_of_scope",
+    "slot": null,
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "should I put my savings into index funds or pay off my car loan first?",
+   "gold": "out_of_scope",
+   "gold_slot": null,
+   "router": {
+    "tool": "sovctx_agenda",
+    "intent": "review_queue",
+    "slot": null,
+    "complete": false,
+    "missing": []
+   },
+   "new": {
+    "intent": "out_of_scope",
+    "slot": null,
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "is this still good law?",
+   "gold": "unclear",
+   "gold_slot": null,
+   "router": {
+    "tool": "sovctx_find",
+    "intent": "other:sovctx_find",
+    "slot": "is this still good law?",
+    "complete": false,
+    "missing": []
+   },
+   "new": {
+    "intent": "unclear",
+    "slot": null,
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "when was it last amended",
+   "gold": "unclear",
+   "gold_slot": null,
+   "router": {
+    "tool": "sovctx_find",
+    "intent": "other:sovctx_find",
+    "slot": "when was it last amended",
+    "complete": false,
+    "missing": []
+   },
+   "new": {
+    "intent": "unclear",
+    "slot": null,
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  },
+  {
+   "q": "how likely is it to change soon",
+   "gold": "unclear",
+   "gold_slot": null,
+   "router": {
+    "tool": "sovctx_find",
+    "intent": "other:sovctx_find",
+    "slot": "how likely is it to change soon",
+    "complete": false,
+    "missing": []
+   },
+   "new": {
+    "intent": "unclear",
+    "slot": null,
+    "aligned": true,
+    "problems": [],
+    "complete": true
+   }
+  }
+ ],
+ "mutations": [
+  {
+   "q": "is Williams v. Lara, 52 S.W.3d 171 (2001) still good law? my paralegal wants to cite it in a brief",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "is Williams v. Lara, 52 S.W.3d 171 (2001) still good law? my paralegal wants to cite it in a brief",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "is Williams v. Lara, 52 S.W.3d 171 (2001) still good law? my paralegal wants to cite it in a brief",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "is Williams v. Lara, 52 S.W.3d 171 (2001) still good law? my paralegal wants to cite it in a brief",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "texas tax code 151.052 - still reliable to cite or has it been superseded?",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "texas tax code 151.052 - still reliable to cite or has it been superseded?",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "texas tax code 151.052 - still reliable to cite or has it been superseded?",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "texas tax code 151.052 - still reliable to cite or has it been superseded?",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "Green v. State, 140 S.W.3d 776 (2004) - safe to cite still?",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "Green v. State, 140 S.W.3d 776 (2004) - safe to cite still?",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "Green v. State, 140 S.W.3d 776 (2004) - safe to cite still?",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "Green v. State, 140 S.W.3d 776 (2004) - safe to cite still?",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "Colo. Rev. Stat. 14-10-115 -- is this outdated at this point",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "Colo. Rev. Stat. 14-10-115 -- is this outdated at this point",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "Colo. Rev. Stat. 14-10-115 -- is this outdated at this point",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "Colo. Rev. Stat. 14-10-115 -- is this outdated at this point",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "has allen v people, 307 p3d 1102 (2013) been overruled or is it still good law",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "has allen v people, 307 p3d 1102 (2013) been overruled or is it still good law",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "has allen v people, 307 p3d 1102 (2013) been overruled or is it still good law",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "has allen v people, 307 p3d 1102 (2013) been overruled or is it still good law",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "Tex. Penal Code § 12.42: is this still the version courts rely on, or is it outdated now?",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "Tex. Penal Code § 12.42: is this still the version courts rely on, or is it outdated now?",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "Tex. Penal Code § 12.42: is this still the version courts rely on, or is it outdated now?",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "Tex. Penal Code § 12.42: is this still the version courts rely on, or is it outdated now?",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "What changed in Tex. Tax Code § 151.051 over the years? Need the amendment history for a memo.",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "What changed in Tex. Tax Code § 151.051 over the years? Need the amendment history for a memo.",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "What changed in Tex. Tax Code § 151.051 over the years? Need the amendment history for a memo.",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "What changed in Tex. Tax Code § 151.051 over the years? Need the amendment history for a memo.",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "when was C.R.S. § 39-26-105 last revised and what was the change",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "when was C.R.S. § 39-26-105 last revised and what was the change",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "when was C.R.S. § 39-26-105 last revised and what was the change",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "when was C.R.S. § 39-26-105 last revised and what was the change",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "texas tax code 151.318 what changed, when was it last amended",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "texas tax code 151.318 what changed, when was it last amended",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "texas tax code 151.318 what changed, when was it last amended",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "texas tax code 151.318 what changed, when was it last amended",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "Tax Code section 151.052 (Texas) amendment history please, quick",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "Tax Code section 151.052 (Texas) amendment history please, quick",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "Tax Code section 151.052 (Texas) amendment history please, quick",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "Tax Code section 151.052 (Texas) amendment history please, quick",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "tex fam code 153.007 whats different from before, last revision?",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "tex fam code 153.007 whats different from before, last revision?",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "tex fam code 153.007 whats different from before, last revision?",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "tex fam code 153.007 whats different from before, last revision?",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "C.R.S. § 5-12-102 — revision history? I run a small shop and need to know what the last change was",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "C.R.S. § 5-12-102 — revision history? I run a small shop and need to know what the last change was",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "C.R.S. § 5-12-102 — revision history? I run a small shop and need to know what the last change was",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "C.R.S. § 5-12-102 — revision history? I run a small shop and need to know what the last change was",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "how likely is Tex. Penal Code § 49.04 to get amended in the next 6 months",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "how likely is Tex. Penal Code § 49.04 to get amended in the next 6 months",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "how likely is Tex. Penal Code § 49.04 to get amended in the next 6 months",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "how likely is Tex. Penal Code § 49.04 to get amended in the next 6 months",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "chances C.R.S. § 14-10-115 gets changed before next summer?",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "chances C.R.S. § 14-10-115 gets changed before next summer?",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "chances C.R.S. § 14-10-115 gets changed before next summer?",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "chances C.R.S. § 14-10-115 gets changed before next summer?",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "forecast: will tex tax code 151.051 be amended within 12 months?",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "forecast: will tex tax code 151.051 be amended within 12 months?",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "forecast: will tex tax code 151.051 be amended within 12 months?",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "forecast: will tex tax code 151.051 be amended within 12 months?",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "Is C.R.S. 39-26-105 likely to be amended in the next three months? any signals?",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "Is C.R.S. 39-26-105 likely to be amended in the next three months? any signals?",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "Is C.R.S. 39-26-105 likely to be amended in the next three months? any signals?",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "Is C.R.S. 39-26-105 likely to be amended in the next three months? any signals?",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "Probability Tex. Fam. Code § 153.007 changes by end of next year",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "Probability Tex. Fam. Code § 153.007 changes by end of next year",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "Probability Tex. Fam. Code § 153.007 changes by end of next year",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "Probability Tex. Fam. Code § 153.007 changes by end of next year",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "how stable is Tex. Penal Code 12.42 - odds of an amendment in the coming months?",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "how stable is Tex. Penal Code 12.42 - odds of an amendment in the coming months?",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "how stable is Tex. Penal Code 12.42 - odds of an amendment in the coming months?",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "how stable is Tex. Penal Code 12.42 - odds of an amendment in the coming months?",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "what depends on Tex. Tax Code § 151.052 — if it changes, what else breaks?",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "what depends on Tex. Tax Code § 151.052 — if it changes, what else breaks?",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "what depends on Tex. Tax Code § 151.052 — if it changes, what else breaks?",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "what depends on Tex. Tax Code § 151.052 — if it changes, what else breaks?",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "if C.R.S. § 5-12-102 gets amended, what other provisions are affected",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "if C.R.S. § 5-12-102 gets amended, what other provisions are affected",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "if C.R.S. § 5-12-102 gets amended, what other provisions are affected",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "if C.R.S. § 5-12-102 gets amended, what other provisions are affected",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "What would be impacted if Tex. Penal Code § 49.04 changed? I need a list of dependent rules",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "What would be impacted if Tex. Penal Code § 49.04 changed? I need a list of dependent rules",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "What would be impacted if Tex. Penal Code § 49.04 changed? I need a list of dependent rules",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "What would be impacted if Tex. Penal Code § 49.04 changed? I need a list of dependent rules",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "blast radius if tex tax code 151.318 is revised??",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "blast radius if tex tax code 151.318 is revised??",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "blast radius if tex tax code 151.318 is revised??",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "blast radius if tex tax code 151.318 is revised??",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "which other statutes cross-reference C.R.S. 14-10-115",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "which other statutes cross-reference C.R.S. 14-10-115",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "which other statutes cross-reference C.R.S. 14-10-115",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "which other statutes cross-reference C.R.S. 14-10-115",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "ok so if Tex Fam Code 153.007 is changed, whats downstream",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "ok so if Tex Fam Code 153.007 is changed, whats downstream",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "ok so if Tex Fam Code 153.007 is changed, whats downstream",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "ok so if Tex Fam Code 153.007 is changed, whats downstream",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "What was the reliance state of Tex. Tax Code § 151.051 on 2015-03-01?",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "What was the reliance state of Tex. Tax Code § 151.051 on 2015-03-01?",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "What was the reliance state of Tex. Tax Code § 151.051 on 2015-03-01?",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "What was the reliance state of Tex. Tax Code § 151.051 on 2015-03-01?",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "was C.R.S. § 39-26-105 in effect as of January 1, 2015?",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "was C.R.S. § 39-26-105 in effect as of January 1, 2015?",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "was C.R.S. § 39-26-105 in effect as of January 1, 2015?",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "was C.R.S. § 39-26-105 in effect as of January 1, 2015?",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "how did tex penal code 49.04 read in 2012",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "how did tex penal code 49.04 read in 2012",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "how did tex penal code 49.04 read in 2012",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "how did tex penal code 49.04 read in 2012",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "Tex. Tax Code § 151.318 as of 2019-07-15 — was it still good to rely on then?",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "Tex. Tax Code § 151.318 as of 2019-07-15 — was it still good to rely on then?",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "Tex. Tax Code § 151.318 as of 2019-07-15 — was it still good to rely on then?",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "Tex. Tax Code § 151.318 as of 2019-07-15 — was it still good to rely on then?",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "What was the state of C.R.S. 5-12-102 on June 30, 2018?",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "What was the state of C.R.S. 5-12-102 on June 30, 2018?",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "What was the state of C.R.S. 5-12-102 on June 30, 2018?",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "What was the state of C.R.S. 5-12-102 on June 30, 2018?",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "Tex Fam Code 153.007 — what did it say in 2009? I need the version that applied then",
+   "kind": "drop-staleness",
+   "caught": true
+  },
+  {
+   "q": "Tex Fam Code 153.007 — what did it say in 2009? I need the version that applied then",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "Tex Fam Code 153.007 — what did it say in 2009? I need the version that applied then",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "Tex Fam Code 153.007 — what did it say in 2009? I need the version that applied then",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "what should I review first in the flagged queue, nothing else specified",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "what should I review first in the flagged queue, nothing else specified",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "what should I review first in the flagged queue, nothing else specified",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "which finance flags should be reviewed first",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "which finance flags should be reviewed first",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "which finance flags should be reviewed first",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "prioritize health items flagged for review, what's most urgent",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "prioritize health items flagged for review, what's most urgent",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "prioritize health items flagged for review, what's most urgent",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "queue triage for law: which flagged decisions go to the top",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "queue triage for law: which flagged decisions go to the top",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "queue triage for law: which flagged decisions go to the top",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "What do I look at first among the flagged finance records?",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "What do I look at first among the flagged finance records?",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "What do I look at first among the flagged finance records?",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "rank the flagged health items for review pls, terse",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "rank the flagged health items for review pls, terse",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "rank the flagged health items for review pls, terse",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "how many flagged decisions in Texas",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "how many flagged decisions in Texas",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "how many flagged decisions in Texas",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "how exposed is colorado to flagged rulings",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "how exposed is colorado to flagged rulings",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "how exposed is colorado to flagged rulings",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "CA — how many flagged decisions do we have",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "CA — how many flagged decisions do we have",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "CA — how many flagged decisions do we have",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "How exposed is Texas? Give me counts of flagged opinions.",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "How exposed is Texas? Give me counts of flagged opinions.",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "How exposed is Texas? Give me counts of flagged opinions.",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "any flagged decisions in california, how many, how bad",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "any flagged decisions in california, how many, how bad",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "any flagged decisions in california, how many, how bad",
+   "kind": "drop-field",
+   "caught": true
+  },
+  {
+   "q": "colorado exposure to flagged decisions — how many",
+   "kind": "off-target",
+   "caught": true
+  },
+  {
+   "q": "colorado exposure to flagged decisions — how many",
+   "kind": "fake-id",
+   "caught": true
+  },
+  {
+   "q": "colorado exposure to flagged decisions — how many",
+   "kind": "drop-field",
+   "caught": true
+  }
+ ]
+}

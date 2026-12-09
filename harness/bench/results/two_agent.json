@@ -1,0 +1,120 @@
+{
+ "goal": "Find flagged law decisions that rest on frequently amended statutes and record a finding for each statute nobody has covered yet.",
+ "baseline": {
+  "agent_a": {
+   "requests": 6,
+   "calls": 7,
+   "result_tokens": 1139,
+   "peak_context": 3092,
+   "cumulative_input": 14165,
+   "output_tokens": 585,
+   "published": {
+    "merged": 4,
+    "already_present": 0,
+    "leased": 3,
+    "collisions": []
+   },
+   "lease_held_on": "statute:Tex. Tax Code § 151.005",
+   "lease_granted": true
+  },
+  "agent_b": {
+   "requests": 5,
+   "calls": 7,
+   "result_tokens": 1151,
+   "peak_context": 3033,
+   "cumulative_input": 11223,
+   "output_tokens": 514,
+   "program_tokens_written": 126,
+   "queries_reused": 0,
+   "cache": null,
+   "skipped_before_work": {
+    "covered": 0,
+    "leased": 0
+   },
+   "published": {
+    "merged": 3,
+    "already_present": 0,
+    "leased": 3,
+    "collisions": [
+     {
+      "id": "statute:Tex. Tax Code § 151.005",
+      "collisions": [
+       {
+        "with": "lease:20261209T004817280805",
+        "agent": "agent-a",
+        "target": "statute:Tex. Tax Code § 151.005",
+        "relation": "same-node",
+        "hops": 0,
+        "their_kind": "review",
+        "blocking": true
+       }
+      ]
+     }
+    ]
+   },
+   "lease_refusals": 1,
+   "found_new": []
+  },
+  "shared": {
+   "duplicate_findings": 3,
+   "dup_nodes": [
+    "statute:C.R.S. § 39-29-109",
+    "statute:C.R.S. § 39-26-105",
+    "statute:Tex. Tax Code § 151.317"
+   ],
+   "queries": 1,
+   "findings": 6
+  }
+ },
+ "memory": {
+  "agent_a": {
+   "requests": 6,
+   "calls": 7,
+   "result_tokens": 1140,
+   "peak_context": 3093,
+   "cumulative_input": 14169,
+   "output_tokens": 585,
+   "published": {
+    "merged": 4,
+    "already_present": 0,
+    "leased": 3,
+    "collisions": []
+   },
+   "lease_held_on": "statute:Tex. Tax Code § 151.005",
+   "lease_granted": true
+  },
+  "agent_b": {
+   "requests": 5,
+   "calls": 6,
+   "result_tokens": 1286,
+   "peak_context": 3021,
+   "cumulative_input": 11637,
+   "output_tokens": 367,
+   "program_tokens_written": 0,
+   "queries_reused": 1,
+   "cache": "hit",
+   "skipped_before_work": {
+    "covered": 3,
+    "leased": 1
+   },
+   "published": {
+    "merged": 3,
+    "already_present": 0,
+    "leased": 3,
+    "collisions": []
+   },
+   "lease_refusals": 0,
+   "found_new": [
+    "statute:Tex. Tax Code § 151.328",
+    "statute:C.R.S. § 39-26-114",
+    "statute:Tex. Penal Code § 12.42"
+   ]
+  },
+  "shared": {
+   "duplicate_findings": 0,
+   "dup_nodes": [],
+   "queries": 1,
+   "findings": 6
+  }
+ }
+}

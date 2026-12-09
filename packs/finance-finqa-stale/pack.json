@@ -1,10 +1,10 @@
 {
  "id": "finance-finqa-stale",
- "version": "0.1.0",
+ "version": "0.2.0",
  "built": "2026-12-08",
  "domain": "finance",
  "criterion": "Creativity (10): the changed-support pattern applied to an AI benchmark; Relate and connected context (30): 3-hop Event->Filing<-QAItem->Benchmark; usefulness (20): eval hygiene for finance LLMs",
- "claim": "73 of 8,281 FinQA questions (9 company-years: AES, AMT, GIS, JPM, MKTX, PPG, CCI, JKHY) are cut from 10-Ks their issuers later declared non-reliable under 8-K Item 4.02. Their gold answers rest on a support that lost its footing; flagged for review, not asserted wrong.",
+ "claim": "73 of 8,281 FinQA questions rest on 10-Ks their issuers later declared non-reliable (8-K Item 4.02). 57 are OUTDATED after scope filters: 6 share-price/return questions dropped (prices are never restated), 10 dropped because the notice restated only other statements (JPM 2005: cash flows only). Flags are for review, not assertions that answers are wrong.",
  "sources": [
   {
    "name": "FinQA (Chen et al. 2021)",
@@ -38,16 +38,18 @@
  "evidence": {
   "route A": "FY-end date named in the 8-K Item 4.02 text, and the 8-K filed >60 days after that FY end",
   "route B": "hammerlabs label=1 for the company's 10-K with that period year",
-  "AB": "both agree (strength 0.95)"
+  "AB": "both agree (strength 0.95)",
+  "statement_scope": "Event.statements_restated parsed from the Item 4.02 text (cash_flow, balance_sheet, income, equity), minus statements the text says are unaffected; 'unknown/all' when not stated. QAItem.qa_kind classified from question + table head. OUTDATES kept when kinds match (strength x0.9) or scope unknown (x0.8)."
  },
  "sample_check": "Read 5 route-A 8-Ks by hand. Correct: MKTX FY2004, AES FY2003-05, JPM FY2005 (cash-flow statement only), CCI FY2002-03. Wrong and fixed: CCI 2005 8-K named Q1-Q3 2004, not the FY2004 10-K (added the 60-day rule). Uncertain: JKHY FY2014 date came from an internal-control sentence; restatement of revenue is real but statement scope unchecked.",
  "caveats": [
-  "statement-level scope not modeled: JPM 2005 restated cash flows only, so income-statement QA items there are over-flagged",
   "ticker->CIK uses current SEC tickers: 1,075 FinQA items (18 tickers) unmapped",
   "value change not verified (pre-XBRL years); OUTDATES carries review=true",
   "15 EDGAR searches returned HTTP 500 after one retry; those companies rely on route B only",
   "FinQA filename year treated as fiscal year",
-  "question relevance not filtered: market-data questions (share price, total return) are flagged too though no statement value restated"
+  "qa_kind is regex-classified; 37 items are 'other' and stay flagged unless the notice is cash-flow-only",
+  "statement scope found for 3 of 8 notices (MKTX income, PPG income, JPM cash_flow); others unknown/all",
+  "DocFinQA (MIT) reuses FinQA questions with full 10-K text and no ids: same filings, no new flags; not joined"
  ],
  "align": {
   "Benchmark": "schema:Dataset",
@@ -57,5 +59,5 @@
   "Event": "prov:Activity + time:Instant (start_d)"
  },
  "tool": "finance/tools/finqa_stale.py",
- "query": "MATCH (e:Event {kind:'nonreliance'})-[a:AMENDS]->(f:Filing)<-[:RESTS_ON]-(q:QAItem)-[:PART_OF]->(:Benchmark {name:'FinQA'}) MATCH (c:Company)-[:FILED]->(f) RETURN c.name AS company, f.fiscal_year AS fy, min(e.start_d) AS declared, collect(DISTINCT a.routes) AS routes, count(DISTINCT q) AS stale_answers, collect(DISTINCT q.question)[..2] AS examples ORDER BY stale_answers DESC"
+ "query": "MATCH (e:Event {kind:'nonreliance'})-[o:OUTDATES]->(q:QAItem)-[:RESTS_ON]->(f:Filing)<-[:FILED]-(c:Company) RETURN c.name AS company, f.fiscal_year AS fy, e.start_d AS declared, e.statements_restated AS scope, count(DISTINCT q) AS stale_answers, collect(DISTINCT q.qa_kind) AS kinds ORDER BY stale_answers DESC"
 }

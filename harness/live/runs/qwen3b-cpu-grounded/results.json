@@ -1,0 +1,354 @@
+{
+ "backend": "local",
+ "model": "qwen3b.gguf",
+ "summary": {
+  "grounded": {
+   "published_findings": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "values": [
+     0,
+     0,
+     0
+    ]
+   },
+   "distinct_filings_covered": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "values": [
+     0,
+     0,
+     0
+    ]
+   },
+   "duplicate_filings": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "values": [
+     0,
+     0,
+     0
+    ]
+   },
+   "accurate_findings": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "values": [
+     0,
+     0,
+     0
+    ]
+   },
+   "precision": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "values": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "finding_attempts": {
+    "mean": 5.67,
+    "sd": 3.06,
+    "values": [
+     3,
+     9,
+     5
+    ]
+   },
+   "findings_refused_ungrounded": {
+    "mean": 5.67,
+    "sd": 3.06,
+    "values": [
+     3,
+     9,
+     5
+    ]
+   },
+   "invented_number_rate": {
+    "mean": 0.67,
+    "sd": 0.58,
+    "values": [
+     1.0,
+     1.0,
+     0.0
+    ]
+   },
+   "published_invented_numbers": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "values": [
+     0,
+     0,
+     0
+    ]
+   },
+   "mean_grounding_score": {
+    "mean": 0.1,
+    "sd": 0.1,
+    "values": [
+     0.2,
+     0.089,
+     0.0
+    ]
+   },
+   "lease_refused": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "values": [
+     0,
+     0,
+     0
+    ]
+   },
+   "publish_refused": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "values": [
+     0,
+     0,
+     0
+    ]
+   },
+   "queries_saved": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "values": [
+     0,
+     0,
+     0
+    ]
+   },
+   "queries_reused": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "values": [
+     0,
+     0,
+     0
+    ]
+   },
+   "cypher_written": {
+    "mean": 18.0,
+    "sd": 7.55,
+    "values": [
+     25,
+     10,
+     19
+    ]
+   },
+   "cypher_errors": {
+    "mean": 14.67,
+    "sd": 10.02,
+    "values": [
+     25,
+     5,
+     14
+    ]
+   },
+   "findings_without_data": {
+    "mean": 5.67,
+    "sd": 3.06,
+    "values": [
+     3,
+     9,
+     5
+    ]
+   },
+   "turns": {
+    "mean": 31.33,
+    "sd": 1.15,
+    "values": [
+     32,
+     30,
+     32
+    ]
+   },
+   "invalid_actions": {
+    "mean": 0.0,
+    "sd": 0.0,
+    "values": [
+     0,
+     0,
+     0
+    ]
+   },
+   "tokens_in": {
+    "mean": 71610.33,
+    "sd": 9465.63,
+    "values": [
+     80188,
+     61455,
+     73188
+    ]
+   },
+   "tokens_out": {
+    "mean": 3078.33,
+    "sd": 468.65,
+    "values": [
+     3540,
+     2603,
+     3092
+    ]
+   },
+   "wall_s": {
+    "mean": 623.57,
+    "sd": 120.38,
+    "values": [
+     748.4,
+     508.2,
+     614.1
+    ]
+   }
+  }
+ },
+ "runs": [
+  {
+   "seed": 1,
+   "condition": "grounded",
+   "wall_s": 748.4,
+   "published_findings": 0,
+   "distinct_filings_covered": 0,
+   "duplicate_filings": 0,
+   "accurate_findings": 0,
+   "precision": 0.0,
+   "finding_attempts": 3,
+   "findings_refused_ungrounded": 3,
+   "invented_number_rate": 1.0,
+   "published_invented_numbers": 0,
+   "mean_grounding_score": 0.2,
+   "lease_refused": 0,
+   "publish_refused": 0,
+   "queries_saved": 0,
+   "queries_reused": 0,
+   "cypher_written": 25,
+   "findings_without_data": 3,
+   "cypher_errors": 25,
+   "turns": 32,
+   "invalid_actions": 0,
+   "tokens_in": 80188,
+   "tokens_out": 3540,
+   "per_agent": {
+    "agent-a": {
+     "in": 39525,
+     "out": 1699,
+     "turns": 16,
+     "invalid": 0,
+     "cypher_written": 11,
+     "cypher_chars": 2805,
+     "cypher_error": 11,
+     "finding_without_data": 2,
+     "finding_refused_ungrounded": 2
+    },
+    "agent-b": {
+     "in": 40663,
+     "out": 1841,
+     "turns": 16,
+     "invalid": 0,
+     "cypher_written": 14,
+     "cypher_chars": 3430,
+     "cypher_error": 14,
+     "finding_without_data": 1,
+     "finding_refused_ungrounded": 1
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "condition": "grounded",
+   "wall_s": 508.2,
+   "published_findings": 0,
+   "distinct_filings_covered": 0,
+   "duplicate_filings": 0,
+   "accurate_findings": 0,
+   "precision": 0.0,
+   "finding_attempts": 9,
+   "findings_refused_ungrounded": 9,
+   "invented_number_rate": 1.0,
+   "published_invented_numbers": 0,
+   "mean_grounding_score": 0.089,
+   "lease_refused": 0,
+   "publish_refused": 0,
+   "queries_saved": 0,
+   "queries_reused": 0,
+   "cypher_written": 10,
+   "findings_without_data": 9,
+   "cypher_errors": 5,
+   "turns": 30,
+   "invalid_actions": 0,
+   "tokens_in": 61455,
+   "tokens_out": 2603,
+   "per_agent": {
+    "agent-a": {
+     "in": 30571,
+     "out": 1156,
+     "turns": 14,
+     "invalid": 0,
+     "cypher_written": 5,
+     "cypher_chars": 1460,
+     "finding_without_data": 4,
+     "finding_refused_ungrounded": 4
+    },
+    "agent-b": {
+     "in": 30884,
+     "out": 1447,
+     "turns": 16,
+     "invalid": 0,
+     "cypher_written": 5,
+     "cypher_chars": 2322,
+     "cypher_error": 5,
+     "finding_without_data": 5,
+     "finding_refused_ungrounded": 5
+    }
+   }
+  },
+  {
+   "seed": 3,
+   "condition": "grounded",
+   "wall_s": 614.1,
+   "published_findings": 0,
+   "distinct_filings_covered": 0,
+   "duplicate_filings": 0,
+   "accurate_findings": 0,
+   "precision": 0.0,
+   "finding_attempts": 5,
+   "findings_refused_ungrounded": 5,
+   "invented_number_rate": 0.0,
+   "published_invented_numbers": 0,
+   "mean_grounding_score": 0.0,
+   "lease_refused": 0,
+   "publish_refused": 0,
+   "queries_saved": 0,
+   "queries_reused": 0,
+   "cypher_written": 19,
+   "findings_without_data": 5,
+   "cypher_errors": 14,
+   "turns": 32,
+   "invalid_actions": 0,
+   "tokens_in": 73188,
+   "tokens_out": 3092,
+   "per_agent": {
+    "agent-a": {
+     "in": 36509,
+     "out": 1021,
+     "turns": 16,
+     "invalid": 0,
+     "cypher_written": 5,
+     "cypher_chars": 1080,
+     "finding_without_data": 5,
+     "finding_refused_ungrounded": 5
+    },
+    "agent-b": {
+     "in": 36679,
+     "out": 2071,
+     "turns": 16,
+     "invalid": 0,
+     "cypher_written": 14,
+     "cypher_chars": 3612,
+     "cypher_error": 14
+    }
+   }
+  }
+ ]
+}

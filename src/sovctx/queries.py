@@ -6,6 +6,20 @@ import datetime as dt
 import re
 
 WRITE_RE = re.compile(r"\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|LOAD)\b", re.I)
+LABELS_SHARED = (
+    "Opinion",
+    "Statute",
+    "Event",
+    "Authority",
+    "Jurisdiction",
+    "Rule",
+    "Study",
+    "Recommendation",
+    "OrderSet",
+    "Claim",
+    "Decl",
+    "Disposition",
+)
 LABELS = [
     "Project",
     "Change",
@@ -247,13 +261,16 @@ def recall(conn, target, limit=50):
 
 
 def cypher(conn, stmt, params=None, write=False, limit=50):
-    if not write and WRITE_RE.search(re.sub(r"'[^']*'|\"[^\"]*\"", "", stmt)):
-        raise QueryError(
-            "statement contains a write clause",
-            "re-run with --write, or use a read-only MATCH/RETURN statement",
-            code=6,
-        )
-    return run(conn, stmt, params, limit)
+    """Run one statement. Refused before it runs when it writes (without `write`), calls APOC/GDS, or names a label,
+    relationship type or property that does not exist in the store (see cypher_guard)."""
+    from .cypher_guard import enforce, invalidate
+
+    enforce(conn, stmt, params, write)
+    try:
+        return run(conn, stmt, params, limit)
+    finally:
+        if write:
+            invalidate(conn)  # the statement may have created labels, types or properties
 
 
 SEARCHABLE = {
@@ -270,18 +287,64 @@ SEARCHABLE = {
 
 
 def search(conn, text, kind="claim", k=5):
-    """Vector nearest neighbours of `text` among nodes of one kind (offline lexical embedding, see embed.py)."""
+    """Vector nearest neighbors of `text` among nodes of one kind (offline lexical embedding, see embed.py)."""
     from .embed import split_ident
 
     if kind not in SEARCHABLE:
         raise QueryError(f"unknown kind {kind!r}", f"use one of {sorted(SEARCHABLE)}")
     label = SEARCHABLE[kind]
-    vec = _qvec(conn, split_ident(text) if kind == "decl" else text)
+    try:
+        vec = _qvec(conn, split_ident(text) if kind == "decl" else text)
+    except QueryError as e:
+        if "fastembed" not in e.args[0]:
+            raise
+        return _keyword_search(conn, text, label, k)
     return run(
         conn,
         f"MATCH (n:{label}) SEARCH n IN (VECTOR INDEX vec_{label.lower()} FOR $v LIMIT $k) SCORE AS score "
         "RETURN n.id AS id, round(score, 3) AS score, coalesce(n.text, n.title, n.name) AS text ORDER BY score DESC",
         {"v": vec, "k": k},
+        k,
+    )
+
+
+def _keyword_search(conn, text, label, k):
+    """Fallback when the store's embedding model is not installed: rank by how many query words the text contains."""
+    words = sorted({w.lower() for w in re.findall(r"[A-Za-z0-9]{3,}", text)})
+    if not words:
+        raise QueryError("nothing to search for", "give at least one word")
+    score = " + ".join(
+        f"CASE WHEN toLower(coalesce(n.text, n.name, '')) CONTAINS $w{i} THEN 1 ELSE 0 END" for i in range(len(words))
+    )
+    params = {f"w{i}": w for i, w in enumerate(words)}
+    params["k"] = k
+    out = run(
+        conn,
+        f"MATCH (n:{label}) WITH n, {score} AS score WHERE score > 0 "
+        "RETURN n.id AS id, score, coalesce(n.text, n.name) AS text ORDER BY score DESC, id LIMIT $k",
+        params,
+        k,
+    )
+    out["note"] = (
+        "keyword match (fastembed not installed, so no semantic ranking); pip install fastembed for vector search"
+    )
+    return out
+
+
+def find(conn, text, label="Opinion", k=8):
+    """Full-text search (no model, no extra install) joined to the graph in one statement: hits plus how many of their supports went stale."""
+    if label not in ("Opinion", "Statute"):
+        raise QueryError(f"no full-text index on {label!r}", "use Opinion or Statute")
+    words = re.findall(r"[A-Za-z0-9]{2,}", text)
+    if not words:
+        raise QueryError("nothing to search for", "give at least one word")
+    return run(
+        conn,
+        f"MATCH (node:{label}) SEARCH node IN (FULLTEXT INDEX {label.lower()}_t FOR $q LIMIT $k) SCORE AS score "
+        "OPTIONAL MATCH (node)-[r:RESTS_ON]->(s) "
+        "RETURN node.id AS id, round(score, 3) AS score, substring(coalesce(node.text, ''), 0, 120) AS text, "
+        "count(r) AS supports, count(CASE WHEN r.stale = true THEN 1 END) AS stale_supports ORDER BY score DESC LIMIT $k",
+        {"q": " ".join(words), "k": k},
         k,
     )
 
@@ -302,12 +365,12 @@ def hybrid(conn, text, k=3, limit=50):
 
 
 def explain(conn, claim_id, limit=50):
-    """Shortest USES/USES_AXIOM path from each proving decl of a claim to every axiom it rests on (native shortestPath)."""
+    """Shortest USES/USES_AXIOM path from each proving decl of a claim to every axiom it rests on (GQL ANY SHORTEST with a quantified path pattern)."""
     require(conn, claim_id)
     return run(
         conn,
-        "MATCH (:Claim {id: $i})-[:PROVEN_BY]->(d:Decl), (a:Axiom) "
-        "MATCH p = shortestPath((d)-[:USES|USES_AXIOM*1..13]->(a)) "
+        "MATCH (:Claim {id: $i})-[:PROVEN_BY]->(d:Decl) "
+        "MATCH p = ANY SHORTEST (d)-[:USES|USES_AXIOM]->{1,13}(a:Axiom) "
         "RETURN d.id AS from_decl, a.name AS axiom, length(p) AS hops, [n IN nodes(p) | n.id] AS path ORDER BY from_decl, axiom",
         {"i": claim_id},
         limit,
@@ -374,7 +437,7 @@ def neo4j_cypher(conn, path):
         limit=10**7,
     )["rows"]:
         lines.append(
-            f"MATCH (a:{r['la']} {{id: {_s(r['a'])}}}), (b:{r['lb']} {{id: {_s(r['b'])}}}) CREATE (a)-[:{r['t']} {_lit(r['p'])}]->(b);"
+            f"MATCH (a:{r['la']} {{id: {_s(r['a'])}}}) MATCH (b:{r['lb']} {{id: {_s(r['b'])}}}) CREATE (a)-[:{r['t']} {_lit(r['p'])}]->(b);"
         )
     lines += [t + ";" for t in TYPED_STATEMENTS]
     path.write_text("\n".join(lines) + "\n")
@@ -581,16 +644,10 @@ def as_of(conn, id_, on, limit=100):
 
 
 def nearby(conn, lat, lon, km=100.0, level="county", limit=50):
-    """Jurisdictions whose anchor point is within km of (lat, lon), using Relate point.distance."""
-    if level not in ("county", "state"):
-        raise QueryError(f"unknown level {level!r}", "level is county or state")
-    return run(
-        conn,
-        "MATCH (j:Jurisdiction {level: $l}) WITH j, point.distance(j.loc, point({latitude: $a, longitude: $o})) / 1000.0 AS km WHERE km <= $k "
-        "RETURN j.id AS id, j.text AS jurisdiction, j.geoid AS geoid, round(km * 10) / 10.0 AS km ORDER BY km",
-        {"l": level, "a": float(lat), "o": float(lon), "k": float(km)},
-        limit,
-    )
+    """Jurisdictions whose anchor point is within km of (lat, lon); the point-index-eligible form lives in geo.py."""
+    from . import geo
+
+    return geo.nearby(conn, lat, lon, km, level, limit)
 
 
 def geoid(conn, value, limit=50):
@@ -656,11 +713,22 @@ def resolve(conn, text):
 
     k = canon_key(text)
     if k is None:
-        return {
+        out = {
             "matched": False,
-            "reason": "unrecognised citation form",
+            "reason": "unrecognized citation form",
             "hint": "try 'Tex. Tax Code § 151.051', '26 USC 3402' or 'C.R.S. 39-26-105'",
         }
+        sec = re.search(r"(\d[\d.\-]*\d|\d)\s*(?:\([^)]*\))*\s*$", text.strip())
+        if sec:  # ambiguous or partial: offer the provisions that end in this section number, never guess one
+            cand = run(
+                conn,
+                "MATCH (s:Statute) WHERE s.id ENDS WITH $tail RETURN s.id AS id, s.text AS text ORDER BY s.id LIMIT 8",
+                {"tail": " " + sec.group(1)},
+                8,
+            )["rows"]
+            if cand:
+                out["candidates"] = cand
+        return out
     r = run(
         conn,
         "MATCH (s:Statute {canon: $k}) OPTIONAL MATCH (s)-[:ALIGNED_TO]->(a:Authority) OPTIONAL MATCH (e:Event)-[:AMENDS]->(s) OPTIONAL MATCH (o:Opinion)-[:RESTS_ON]->(s) "

@@ -28,6 +28,7 @@ sc:Regulation a rdfs:Class ; rdfs:label "Regulation" ; rdfs:subClassOf sc:Suppor
 sc:Opinion a rdfs:Class ; rdfs:label "Opinion" ; rdfs:subClassOf sc:Dependent ; skos:closeMatch schema:LegalDocument ; scm:layer "core" .
 sc:Form a rdfs:Class ; rdfs:label "Form" ; rdfs:subClassOf sc:Dependent ; skos:closeMatch schema:DigitalDocument ; scm:layer "law" .
 sc:Question a rdfs:Class ; rdfs:label "Question" ; rdfs:subClassOf sc:Dependent ; skos:closeMatch schema:Question ; scm:layer "law" .
+sc:Task a rdfs:Class ; rdfs:label "Task" ; rdfs:subClassOf sc:Anchor ; skos:closeMatch schema:HowTo ; scm:layer "law" .
 sc:Rule a rdfs:Class ; rdfs:label "Rule" ; rdfs:subClassOf sc:Dependent ; skos:closeMatch eli:LegalResource ; scm:layer "core" .
 sc:Computation a rdfs:Class ; rdfs:label "Computation" ; rdfs:subClassOf sc:Dependent ; skos:closeMatch prov:Activity ; scm:layer "core" .
 sc:Company a rdfs:Class ; rdfs:label "Company" ; rdfs:subClassOf sc:Anchor ; skos:closeMatch schema:Corporation ;  skos:closeMatch cmns-org:LegalPerson ; scm:layer "finance" .
@@ -35,10 +36,15 @@ sc:Filing a rdfs:Class ; rdfs:label "Filing" ; rdfs:subClassOf sc:Support ; skos
 sc:Fact a rdfs:Class ; rdfs:label "Fact" ; rdfs:subClassOf sc:Dependent ; rdfs:subClassOf sc:Support ; skos:closeMatch prov:Entity ; scm:layer "finance" .
 sc:Analysis a rdfs:Class ; rdfs:label "Analysis" ; rdfs:subClassOf sc:Dependent ; skos:closeMatch prov:Entity ; scm:layer "finance" .
 sc:QAItem a rdfs:Class ; rdfs:label "QAItem" ; rdfs:subClassOf sc:Dependent ; skos:closeMatch schema:Question ; scm:layer "finance" .
+sc:LegalEntity a rdfs:Class ; rdfs:label "LegalEntity" ; rdfs:subClassOf sc:Support ; rdfs:subClassOf sc:Anchor ; skos:closeMatch schema:Corporation ; scm:layer "finance" .
+sc:Contract a rdfs:Class ; rdfs:label "Contract" ; rdfs:subClassOf sc:Support ; skos:closeMatch prov:Entity ; scm:layer "finance" .
+sc:Subaward a rdfs:Class ; rdfs:label "Subaward" ; rdfs:subClassOf sc:Dependent ; skos:closeMatch prov:Entity ; scm:layer "finance" .
 sc:Benchmark a rdfs:Class ; rdfs:label "Benchmark" ; rdfs:subClassOf sc:Source ; skos:closeMatch schema:Dataset ; scm:layer "finance" .
 sc:Study a rdfs:Class ; rdfs:label "Study" ; rdfs:subClassOf sc:Support ; skos:closeMatch schema:ScholarlyArticle ;  skos:closeMatch schema:MedicalScholarlyArticle ; scm:layer "health" .
 sc:Recommendation a rdfs:Class ; rdfs:label "Recommendation" ; rdfs:subClassOf sc:Dependent ; skos:closeMatch schema:MedicalScholarlyArticle ; scm:layer "health" .
-sc:Publication a rdfs:Class ; rdfs:label "Publication" ; rdfs:subClassOf sc:Dependent ; skos:closeMatch schema:ScholarlyArticle ; scm:layer "health" .
+sc:SNP a rdfs:Class ; rdfs:label "SNP" ; rdfs:subClassOf sc:Dependent ; scm:layer "health" .
+sc:Submitter a rdfs:Class ; rdfs:label "Submitter" ; rdfs:subClassOf sc:Anchor ; skos:closeMatch schema:Organization ; scm:layer "health" .
+sc:Publication a rdfs:Class ; rdfs:label "Publication" ; rdfs:subClassOf sc:Dependent ; rdfs:subClassOf sc:Support ; skos:closeMatch schema:ScholarlyArticle ; scm:layer "health" .
 sc:Variant a rdfs:Class ; rdfs:label "Variant" ; rdfs:subClassOf sc:Dependent ; rdfs:subClassOf sc:Support ; skos:closeMatch sio:SIO_010035 ; scm:layer "health" .
 sc:Curation a rdfs:Class ; rdfs:label "Curation" ; rdfs:subClassOf sc:Support ; skos:closeMatch prov:Entity ; scm:layer "health" .
 sc:Guidance a rdfs:Class ; rdfs:label "Guidance" ; rdfs:subClassOf sc:Support ; skos:closeMatch schema:MedicalGuideline ; scm:layer "health" .
@@ -57,7 +63,7 @@ sc:SUPERSEDES a rdf:Property ; rdfs:label "SUPERSEDES" ; rdfs:domain sc:Dependen
 sc:RECLASSIFIES a rdf:Property ; rdfs:label "RECLASSIFIES" ; rdfs:domain sc:ChangeEvent ;rdfs:range sc:Support ; skos:closeMatch prov:wasInvalidatedBy ; skos:note "domain ['ChangeEvent'] range ['Support', 'Dependent']" .
 sc:IMPLEMENTS a rdf:Property ; rdfs:label "IMPLEMENTS" ; rdfs:domain sc:Support ;rdfs:range sc:Support ; skos:closeMatch prov:wasDerivedFrom ; skos:note "domain ['Support'] range ['Support']" .
 sc:IN_JURISDICTION a rdf:Property ; rdfs:label "IN_JURISDICTION" ; rdfs:domain sc:Dependent ;rdfs:range sc:Jurisdiction ; skos:closeMatch geo:sfWithin ; skos:note "domain ['Dependent', 'Support'] range ['Jurisdiction']" .
-sc:ABOUT a rdf:Property ; rdfs:label "ABOUT" ; rdfs:domain sc:ChangeEvent ;rdfs:range sc:Anchor ; skos:note "domain ['ChangeEvent', 'Support'] range ['Anchor', 'Support', 'Dependent']" .
+sc:ABOUT a rdf:Property ; rdfs:label "ABOUT" ; rdfs:domain sc:ChangeEvent ;rdfs:range sc:Anchor ; skos:note "domain ['ChangeEvent', 'Support', 'Dependent'] range ['Anchor', 'Support', 'Dependent', 'Jurisdiction']" .
 sc:FILED_BY a rdf:Property ; rdfs:label "FILED_BY" ; rdfs:domain sc:Support ;rdfs:range sc:Anchor ; skos:note "domain ['Support'] range ['Anchor']" .
 sc:FILED a rdf:Property ; rdfs:label "FILED" ; rdfs:domain sc:Anchor ;rdfs:range sc:Support ; skos:note "domain ['Anchor'] range ['Support']" .
 sc:REPORTED a rdf:Property ; rdfs:label "REPORTED" ; rdfs:domain sc:Anchor ;rdfs:range sc:ChangeEvent ; skos:note "domain ['Anchor'] range ['ChangeEvent']" .
@@ -72,4 +78,16 @@ sc:GO_VITAMIN a rdf:Property ; rdfs:label "GO_VITAMIN" ; rdfs:domain sc:Anchor ;
 sc:FORM_OF a rdf:Property ; rdfs:label "FORM_OF" ; rdfs:domain sc:Anchor ;rdfs:range sc:Anchor ; skos:note "domain ['Anchor'] range ['Anchor']" .
 sc:REVISES a rdf:Property ; rdfs:label "REVISES" ; rdfs:domain sc:Support ;rdfs:range sc:Support ; skos:closeMatch prov:wasRevisionOf ; skos:note "domain ['Support'] range ['Support']" .
 sc:ANTICIPATES a rdf:Property ; rdfs:label "ANTICIPATES" ; rdfs:domain sc:ChangeEvent ;rdfs:range sc:Dependent ; skos:note "domain ['ChangeEvent'] range ['Dependent']" .
-sc:CONCERNS a rdf:Property ; rdfs:label "CONCERNS" ; rdfs:domain sc:Support ;rdfs:range sc:Dependent ; skos:note "domain ['Support'] range ['Dependent', 'Support']" .
+sc:REPORTED_IN a rdf:Property ; rdfs:label "REPORTED_IN" ; rdfs:domain sc:Dependent ;rdfs:range sc:Dependent ; skos:note "domain ['Dependent'] range ['Dependent', 'Support']" .
+sc:CURATION_OF a rdf:Property ; rdfs:label "CURATION_OF" ; rdfs:domain sc:Support ;rdfs:range sc:Anchor ; skos:note "domain ['Support'] range ['Anchor']" .
+sc:ASSOCIATED_WITH a rdf:Property ; rdfs:label "ASSOCIATED_WITH" ; rdfs:domain sc:Dependent ;rdfs:range sc:Anchor ; skos:note "domain ['Dependent'] range ['Anchor']" .
+sc:DECIDED_BY a rdf:Property ; rdfs:label "DECIDED_BY" ; rdfs:domain sc:ChangeEvent ;rdfs:range sc:Anchor ; skos:closeMatch prov:wasAssociatedWith ; skos:note "domain ['ChangeEvent'] range ['Anchor']" .
+sc:NEAR_GENE a rdf:Property ; rdfs:label "NEAR_GENE" ; rdfs:domain sc:Dependent ;rdfs:range sc:Anchor ; skos:note "domain ['Dependent'] range ['Anchor']" .
+sc:SAME_AS a rdf:Property ; rdfs:label "SAME_AS" ; rdfs:domain sc:Dependent ;rdfs:range sc:Dependent ; skos:closeMatch skos:closeMatch ; skos:note "domain ['Dependent', 'Support', 'Anchor'] range ['Dependent', 'Support', 'Anchor']" .
+sc:RETRACTS a rdf:Property ; rdfs:label "RETRACTS" ; rdfs:domain sc:ChangeEvent ;rdfs:range sc:ChangeEvent ; skos:note "domain ['ChangeEvent'] range ['ChangeEvent']" .
+sc:USES_FORM a rdf:Property ; rdfs:label "USES_FORM" ; rdfs:domain sc:Anchor ;rdfs:range sc:Dependent ; skos:note "domain ['Anchor'] range ['Dependent']" .
+sc:HAS_SUBSIDIARY a rdf:Property ; rdfs:label "HAS_SUBSIDIARY" ; rdfs:domain sc:Anchor ;rdfs:range sc:Support ; skos:note "domain ['Anchor'] range ['Support', 'Anchor']" .
+sc:LISTED_IN a rdf:Property ; rdfs:label "LISTED_IN" ; rdfs:domain sc:Support ;rdfs:range sc:Support ; skos:note "domain ['Support', 'Anchor'] range ['Support']" .
+sc:DOMICILED_IN a rdf:Property ; rdfs:label "DOMICILED_IN" ; rdfs:domain sc:Support ;rdfs:range sc:Jurisdiction ; skos:note "domain ['Support', 'Anchor'] range ['Jurisdiction']" .
+sc:DROPPED_IN a rdf:Property ; rdfs:label "DROPPED_IN" ; rdfs:domain sc:Support ;rdfs:range sc:Support ; skos:note "domain ['Support', 'Anchor'] range ['Support']" .
+sc:CONCERNS a rdf:Property ; rdfs:label "CONCERNS" ; rdfs:domain sc:Support ;rdfs:range sc:Dependent ; skos:note "domain ['Support'] range ['Dependent', 'Support', 'Anchor']" .

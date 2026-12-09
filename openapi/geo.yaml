@@ -1,0 +1,46 @@
+openapi: 3.1.0
+info:
+  title: sovctx geo
+  version: 0.1.0
+  description: Location verbs over Jurisdiction nodes (Relate point type, WGS-84). One spec drives the MCP tools, the CLI arguments and the graph's own catalogue of operations.
+paths:
+  /nearby:
+    get:
+      operationId: nearby
+      summary: Jurisdictions whose anchor point is within km of a point (point.distance, index-eligible).
+      x-reads: Jurisdiction
+      parameters:
+        - {name: lat, in: query, required: true, schema: {type: number, minimum: -90, maximum: 90}}
+        - {name: lon, in: query, required: true, schema: {type: number, minimum: -180, maximum: 180}}
+        - {name: km, in: query, schema: {type: number, exclusiveMinimum: 0, maximum: 5000, default: 100}}
+        - {name: level, in: query, schema: {type: string, enum: [county, state], default: county}}
+        - {name: limit, in: query, schema: {type: integer, default: 50}}
+      responses: {"200": {$ref: "#/components/responses/Jurisdictions"}}
+  /bbox:
+    get:
+      operationId: bbox
+      summary: Jurisdictions whose anchor lies in a latitude/longitude box (point.withinBBox).
+      x-reads: Jurisdiction
+      parameters:
+        - {name: south, in: query, required: true, schema: {type: number, minimum: -90, maximum: 90}}
+        - {name: west, in: query, required: true, schema: {type: number, minimum: -180, maximum: 180}}
+        - {name: north, in: query, required: true, schema: {type: number, minimum: -90, maximum: 90}}
+        - {name: east, in: query, required: true, schema: {type: number, minimum: -180, maximum: 180}}
+        - {name: level, in: query, schema: {type: string, enum: [county, state], default: county}}
+        - {name: limit, in: query, schema: {type: integer, default: 200}}
+      responses: {"200": {$ref: "#/components/responses/Jurisdictions"}}
+  /stale_near:
+    get:
+      operationId: stale_near
+      summary: Decisions and rules near a point that rest on later-amended law (counties within km, then their state's stale RESTS_ON edges).
+      x-reads: Opinion
+      parameters:
+        - {name: lat, in: query, required: true, schema: {type: number, minimum: -90, maximum: 90}}
+        - {name: lon, in: query, required: true, schema: {type: number, minimum: -180, maximum: 180}}
+        - {name: km, in: query, schema: {type: number, exclusiveMinimum: 0, maximum: 5000, default: 150}}
+        - {name: limit, in: query, schema: {type: integer, default: 50}}
+      responses: {"200": {$ref: "#/components/responses/Jurisdictions"}}
+components:
+  responses:
+    Jurisdictions:
+      description: Rows with columns and a truncated flag; GeoJSON when format=geojson (RFC 7946, [longitude, latitude]).

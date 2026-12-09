@@ -1,13 +1,14 @@
 {
  "id": "health-clinvar-nutrigen",
- "version": "0.1.0",
- "built": "2026-12-08",
+ "version": "0.3.0",
+ "built": "2026-12-09",
  "disclaimer": "Public reference data. Associations with evidence level only. Not medical advice. No personal or individual-level genomic data.",
  "allowed_licenses": [
   "PD-NCBI",
   "CC0-1.0",
   "CC-BY-4.0",
-  "CC0-1.0"
+  "CC0-1.0",
+  "EMBL-EBI-terms"
  ],
  "external_ids_prefixes": [],
  "sources": {
@@ -16,35 +17,44 @@
   "uniprot": "https://rest.uniprot.org (CC BY 4.0)",
   "quickgo": "https://www.ebi.ac.uk/QuickGO (CC BY 4.0)",
   "clingen": "https://search.clinicalgenome.org/kb/gene-validity (CC0 1.0)",
-  "chebi": "https://www.ebi.ac.uk/chebi (CC BY 4.0)"
+  "chebi": "https://www.ebi.ac.uk/chebi (CC BY 4.0)",
+  "gwas": "https://www.ebi.ac.uk/gwas/rest/api/v2 (EMBL-EBI terms of use)",
+  "cpic": "https://api.cpicpgx.org/v1 guideline+publication ids; titles/dates from OpenAlex"
  },
  "counts": {
   "nodes": {
-   "Nutrient": 13,
-   "NutrientForm": 30,
-   "Variant": 1271,
-   "Gene": 178,
-   "Event": 1405,
-   "Publication": 680,
+   "Nutrient": 15,
+   "NutrientForm": 31,
+   "Variant": 2015,
+   "Gene": 182,
+   "Event": 2802,
+   "Submitter": 65,
+   "Publication": 1174,
    "Curation": 155,
    "Disease": 121,
-   "Guidance": 2
+   "Guidance": 6,
+   "SNP": 995
   },
   "edges": {
    "FORM_OF": 31,
-   "IN_GENE": 1271,
-   "RECLASSIFIES": 1405,
-   "NEXT": 152,
-   "RESTS_ON": 979,
-   "OUTDATES": 735,
-   "ABOUT": 155,
+   "IN_GENE": 2015,
+   "RECLASSIFIES": 2802,
+   "NEXT": 805,
+   "DECIDED_BY": 797,
+   "RESTS_ON": 2756,
+   "OUTDATES": 1392,
+   "CURATION_OF": 155,
    "FOR_DISEASE": 155,
-   "USES_COFACTOR": 132,
-   "GO_VITAMIN": 40,
+   "USES_COFACTOR": 136,
+   "GO_VITAMIN": 41,
    "ACTS_ON": 55,
-   "REVISES": 1,
-   "CONCERNS": 4
+   "REVISES": 3,
+   "CONCERNS": 8,
+   "SAME_AS": 2,
+   "REPORTED_IN": 1053,
+   "ASSOCIATED_WITH": 999,
+   "NEAR_GENE": 36
   },
-  "stale_rests_on": 343
+  "stale_rests_on": 439
  }
 }

@@ -1,0 +1,669 @@
+{
+ "version": 1,
+ "rubric": {
+  "one_primary_cta": true,
+  "max_sections": 3,
+  "every_section_has_verb": true,
+  "every_section_has_empty_state": true,
+  "fill_order": [
+   "deterministic: the verb",
+   "dynamic: same verb on a cached or shared store",
+   "ai: only where ai_fallback is true and the verb returned no rows; result is marked as AI-drafted and never written back"
+  ],
+  "args": "$name placeholders come from the page state; literals are defaults"
+ },
+ "templates": [
+  {
+   "id": "provenance",
+   "recipe": "tool-call-provenance",
+   "hero": {
+    "title": "Where did this come from?",
+    "subtitle": "The call that wrote it, who read it since, and what failed",
+    "cta": {
+     "label": "Show the call",
+     "verb": "lineage",
+     "args": {
+      "id": "$id"
+     }
+    }
+   },
+   "labels": [
+    {
+     "text": "committed",
+     "from": "calls[].status"
+    },
+    {
+     "text": "read",
+     "from": "calls[].status"
+    },
+    {
+     "text": "rolled back",
+     "from": "calls[].status"
+    }
+   ],
+   "sections": [
+    {
+     "id": "wrote",
+     "title": "Written by",
+     "verb": "lineage",
+     "args": {
+      "id": "$id"
+     },
+     "empty": "No traced call wrote this node (it came from the build, not an agent).",
+     "columns": [
+      "session",
+      "wrote",
+      "tool",
+      "ask"
+     ],
+     "ai_fallback": false
+    },
+    {
+     "id": "recent",
+     "title": "Recent calls",
+     "verb": "calls",
+     "args": {
+      "n": 10
+     },
+     "empty": "No calls in this session yet.",
+     "columns": [
+      "seq",
+      "tool",
+      "status",
+      "at",
+      "touched"
+     ],
+     "ai_fallback": false
+    },
+    {
+     "id": "failed",
+     "title": "Failed calls",
+     "verb": "calls",
+     "args": {
+      "n": 50
+     },
+     "empty": "Nothing failed; a failed call leaves no write behind.",
+     "columns": [
+      "seq",
+      "tool",
+      "status"
+     ],
+     "ai_fallback": false
+    }
+   ]
+  },
+  {
+   "id": "belief",
+   "recipe": "bitemporal-decisions",
+   "hero": {
+    "title": "What was believed on this date?",
+    "subtitle": "Latest verdict per agent as the log knew it then, and what it learned later",
+    "cta": {
+     "label": "Pick a date",
+     "verb": "believed",
+     "args": {
+      "id": "$id",
+      "date": "$date"
+     }
+    }
+   },
+   "labels": [
+    {
+     "text": "confirmed|dismissed|needs-info|no-verdict",
+     "from": "believed.state"
+    },
+    {
+     "text": "learned later",
+     "from": "believed.learned_later"
+    }
+   ],
+   "sections": [
+    {
+     "id": "then",
+     "title": "Believed then",
+     "verb": "believed",
+     "args": {
+      "id": "$id",
+      "date": "$date"
+     },
+     "empty": "No verdict existed on that date.",
+     "columns": [
+      "author",
+      "verdict",
+      "reason",
+      "at"
+     ],
+     "ai_fallback": false
+    },
+    {
+     "id": "now",
+     "title": "Believed now",
+     "verb": "believed",
+     "args": {
+      "id": "$id",
+      "date": "$today"
+     },
+     "empty": "No verdict yet; open the review queue.",
+     "columns": [
+      "author",
+      "verdict",
+      "reason",
+      "at"
+     ],
+     "ai_fallback": false
+    },
+    {
+     "id": "changed",
+     "title": "Learned since",
+     "verb": "believed",
+     "args": {
+      "id": "$id",
+      "date": "$date"
+     },
+     "empty": "Nothing changed since that date.",
+     "columns": [
+      "author",
+      "verdict",
+      "at"
+     ],
+     "ai_fallback": false
+    }
+   ]
+  },
+  {
+   "id": "trajectory",
+   "recipe": "agent-trajectory-timeline",
+   "hero": {
+    "title": "What has this agent already tried?",
+    "subtitle": "Newest steps first, with what each one touched",
+    "cta": {
+     "label": "Load earlier steps",
+     "verb": "calls",
+     "args": {
+      "n": "$n"
+     }
+    }
+   },
+   "labels": [
+    {
+     "text": "tool",
+     "from": "calls[].tool"
+    },
+    {
+     "text": "status",
+     "from": "calls[].status"
+    }
+   ],
+   "sections": [
+    {
+     "id": "steps",
+     "title": "Steps",
+     "verb": "calls",
+     "args": {
+      "n": 20
+     },
+     "empty": "No steps yet. Make a call and it appears here.",
+     "columns": [
+      "seq",
+      "tool",
+      "status",
+      "at",
+      "touched"
+     ],
+     "ai_fallback": false
+    }
+   ]
+  },
+  {
+   "id": "memory",
+   "recipe": "agent-memory",
+   "hero": {
+    "title": "Pick up where we left off",
+    "subtitle": "Open flags, settled flags, and notes from earlier sessions",
+    "cta": {
+     "label": "Review the top flag",
+     "verb": "why",
+     "args": {
+      "id": "$top"
+     }
+    }
+   },
+   "labels": [
+    {
+     "text": "open",
+     "from": "agenda.open"
+    },
+    {
+     "text": "settled",
+     "from": "agenda.settled"
+    }
+   ],
+   "sections": [
+    {
+     "id": "agenda",
+     "title": "Open flags",
+     "verb": "agenda",
+     "args": {
+      "limit": 10
+     },
+     "empty": "Nothing is open. Every flag has a verdict.",
+     "columns": [
+      "subject",
+      "strength",
+      "basis"
+     ],
+     "ai_fallback": false
+    },
+    {
+     "id": "notes",
+     "title": "Notes",
+     "verb": "recall",
+     "args": {
+      "id": "$id"
+     },
+     "empty": "No notes on this node.",
+     "columns": [
+      "author",
+      "at",
+      "text"
+     ],
+     "ai_fallback": false
+    }
+   ]
+  },
+  {
+   "id": "find",
+   "recipe": "hybrid-recall",
+   "hero": {
+    "title": "Find a decision, then what changed since",
+    "subtitle": "Meaning and words together; each hit shows the amendment after the decision",
+    "cta": {
+     "label": "Search decisions",
+     "verb": "decisions",
+     "args": {
+      "text": "$q"
+     }
+    }
+   },
+   "labels": [
+    {
+     "text": "amended after",
+     "from": "decisions[].amended_after"
+    },
+    {
+     "text": "no later change",
+     "from": "decisions[].amended_after is null"
+    }
+   ],
+   "sections": [
+    {
+     "id": "hits",
+     "title": "Matches",
+     "verb": "decisions",
+     "args": {
+      "text": "$q",
+      "k": 5
+     },
+     "empty": "No decision matches. Try fewer words.",
+     "columns": [
+      "id",
+      "rrf",
+      "text",
+      "decided",
+      "statutes",
+      "amended_effective"
+     ],
+     "ai_fallback": true
+    }
+   ]
+  },
+  {
+   "id": "docs",
+   "recipe": "query-the-relate-docs",
+   "hero": {
+    "title": "Start here",
+    "subtitle": "What is in this graph and how the classes map to standard vocabularies",
+    "cta": {
+     "label": "Show the schema",
+     "verb": "schema",
+     "args": {}
+    }
+   },
+   "labels": [
+    {
+     "text": "labels",
+     "from": "schema.nodes"
+    },
+    {
+     "text": "relationships",
+     "from": "schema.relationships"
+    }
+   ],
+   "sections": [
+    {
+     "id": "schema",
+     "title": "Labels and relationships",
+     "verb": "schema",
+     "args": {},
+     "empty": "The store is empty.",
+     "columns": [
+      "label",
+      "n"
+     ],
+     "ai_fallback": false
+    },
+    {
+     "id": "onto",
+     "title": "Ontology crosswalk",
+     "verb": "ontology",
+     "args": {
+      "term": "$term"
+     },
+     "empty": "No mapping for that class.",
+     "columns": [
+      "term",
+      "maps_to"
+     ],
+     "ai_fallback": false
+    }
+   ]
+  },
+  {
+   "id": "load-check",
+   "recipe": "migration-rehearsal",
+   "hero": {
+    "title": "Is this pack load safe?",
+    "subtitle": "Every existing edge must survive; new labels and types must be declared",
+    "cta": {
+     "label": "Run the check",
+     "verb": "rehearse",
+     "args": {
+      "before": "$fp"
+     }
+    }
+   },
+   "labels": [
+    {
+     "text": "PASS|FAIL",
+     "from": "compare.verdict"
+    }
+   ],
+   "sections": [
+    {
+     "id": "verdict",
+     "title": "Verdict",
+     "verb": "rehearse",
+     "args": {
+      "before": "$fp"
+     },
+     "empty": "No fingerprint taken. Take one before loading.",
+     "columns": [
+      "verdict",
+      "lost_edges",
+      "gained_edges"
+     ],
+     "ai_fallback": false
+    },
+    {
+     "id": "lost",
+     "title": "Lost links",
+     "verb": "rehearse",
+     "args": {
+      "before": "$fp"
+     },
+     "empty": "No links lost.",
+     "columns": [
+      "lost_sample"
+     ],
+     "ai_fallback": false
+    }
+   ],
+   "note": "rehearse is a build step (cookbookapi.rehearse_check), not an MCP read tool: it needs the fingerprint taken before the load."
+  },
+  {
+   "id": "resolve",
+   "recipe": "entity-resolution",
+   "hero": {
+    "title": "Which provision is this?",
+    "subtitle": "Any spelling; doubtful matches go to a person, never merged",
+    "cta": {
+     "label": "Resolve",
+     "verb": "resolve",
+     "args": {
+      "text": "$q"
+     }
+    }
+   },
+   "labels": [
+    {
+     "text": "match",
+     "from": "fuzzy[].band"
+    },
+    {
+     "text": "review",
+     "from": "fuzzy[].band"
+    }
+   ],
+   "sections": [
+    {
+     "id": "match",
+     "title": "Match",
+     "verb": "resolve",
+     "args": {
+      "text": "$q"
+     },
+     "empty": "No exact match; see candidates.",
+     "columns": [
+      "id",
+      "authority",
+      "events",
+      "decisions"
+     ],
+     "ai_fallback": false
+    },
+    {
+     "id": "cands",
+     "title": "Candidates to review",
+     "verb": "resolve",
+     "args": {
+      "text": "$q"
+     },
+     "empty": "No close candidate. Check the section number.",
+     "columns": [
+      "id",
+      "dice",
+      "band"
+     ],
+     "ai_fallback": true
+    }
+   ]
+  },
+  {
+   "id": "rests-on",
+   "recipe": "codebase-context-graph",
+   "hero": {
+    "title": "What rests on this?",
+    "subtitle": "Short links, not the matching paragraph",
+    "cta": {
+     "label": "Show dependents",
+     "verb": "dependents",
+     "args": {
+      "id": "$id"
+     }
+    }
+   },
+   "labels": [
+    {
+     "text": "domain",
+     "from": "rows[].domain"
+    },
+    {
+     "text": "hops",
+     "from": "rows[].hops"
+    }
+   ],
+   "sections": [
+    {
+     "id": "deps",
+     "title": "Depends on this",
+     "verb": "dependents",
+     "args": {
+      "id": "$id"
+     },
+     "empty": "Nothing rests on this node.",
+     "columns": [
+      "domain",
+      "label",
+      "id",
+      "hops"
+     ],
+     "ai_fallback": false
+    },
+    {
+     "id": "support",
+     "title": "This rests on",
+     "verb": "rests_on",
+     "args": {
+      "id": "$id"
+     },
+     "empty": "This node has no support recorded.",
+     "columns": [
+      "label",
+      "id",
+      "hops"
+     ],
+     "ai_fallback": false
+    },
+    {
+     "id": "chains",
+     "title": "Stale through fresh links",
+     "verb": "stale_chains",
+     "args": {},
+     "empty": "No chain reaches a stale link.",
+     "columns": [
+      "domain",
+      "kind"
+     ],
+     "ai_fallback": false
+    }
+   ]
+  },
+  {
+   "id": "blast",
+   "recipe": "dependency-blast-radius",
+   "hero": {
+    "title": "What breaks if this changes?",
+    "subtitle": "Chance of another amendment and how many dependents flip",
+    "cta": {
+     "label": "Forecast",
+     "verb": "forecast",
+     "args": {
+      "id": "$id",
+      "months": 12
+     }
+    }
+   },
+   "labels": [
+    {
+     "text": "flips to stale",
+     "from": "forecast.dependents"
+    },
+    {
+     "text": "lease collision",
+     "from": "forecast.collisions"
+    }
+   ],
+   "sections": [
+    {
+     "id": "forecast",
+     "title": "Forecast",
+     "verb": "forecast",
+     "args": {
+      "id": "$id",
+      "months": 12
+     },
+     "empty": "No amendment history for this provision.",
+     "columns": [
+      "chance",
+      "dependents"
+     ],
+     "ai_fallback": false
+    },
+    {
+     "id": "reach",
+     "title": "Reach in 4 hops",
+     "verb": "qpp",
+     "args": {
+      "id": "$id",
+      "hops": 4
+     },
+     "empty": "Nothing within four hops.",
+     "columns": [
+      "domain",
+      "kind",
+      "hops"
+     ],
+     "ai_fallback": false
+    }
+   ]
+  },
+  {
+   "id": "nearby",
+   "recipe": "nearby-places",
+   "hero": {
+    "title": "What law changed near here?",
+    "subtitle": "Counties within a radius, then flagged decisions there",
+    "cta": {
+     "label": "Search near me",
+     "verb": "nearby",
+     "args": {
+      "lat": "$lat",
+      "lon": "$lon",
+      "km": 60
+     }
+    }
+   },
+   "labels": [
+    {
+     "text": "km",
+     "from": "rows[].km"
+    }
+   ],
+   "sections": [
+    {
+     "id": "near",
+     "title": "Nearby jurisdictions",
+     "verb": "nearby",
+     "args": {
+      "lat": "$lat",
+      "lon": "$lon",
+      "km": 60
+     },
+     "empty": "No jurisdiction within that radius. Widen it.",
+     "columns": [
+      "jurisdiction",
+      "geoid",
+      "km"
+     ],
+     "ai_fallback": false
+    },
+    {
+     "id": "stale",
+     "title": "Stale law nearby",
+     "verb": "stale_near",
+     "args": {
+      "lat": "$lat",
+      "lon": "$lon",
+      "km": 150
+     },
+     "empty": "No flagged decisions nearby.",
+     "columns": [
+      "id",
+      "text"
+     ],
+     "ai_fallback": false
+    }
+   ]
+  }
+ ]
+}

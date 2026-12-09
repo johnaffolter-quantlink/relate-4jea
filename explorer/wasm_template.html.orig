@@ -1,0 +1,879 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231A1814%27/%3E%3Cpath d=%27M9 22l7-12 7 12M12 18h8%27 stroke=%27%23ECE8E0%27 stroke-width=%272.4%27 fill=%27none%27/%3E%3C/svg%3E"><title>sovctx: context graph running in Relate WASM</title>
+<style>
+:root{--paper:#F7F6F2;--raised:#FFFFFF;--sunken:#EFEDE7;--ink:#1A1814;--ink2:#45403A;--mute:#68625A;--line:#DDD8CD;--hair:#ECE9E1;--blue:#2F4A6B;--card:#FFFFFF;--red:#8E2A1E;--seal:#236E4A;--teal:#236E4A;--amber:#7a5a12;--violet:#5b4a8a;--wash:#E4DFD5;--r:4px;--serif:"Source Serif 4 Variable","Source Serif 4",Georgia,"Times New Roman",serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ui:"Inter Variable",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 var(--ui);-webkit-font-smoothing:antialiased}
+header{padding:22px 32px 0;max-width:1240px;margin:0 auto}
+.brand{display:flex;gap:10px;align-items:center;font:400 13px var(--serif);font-variant:all-small-caps;letter-spacing:.14em;color:var(--mute)}.brand i{width:8px;height:8px;background:var(--seal);border-radius:50%;display:inline-block}
+h1{font:400 28px/1.15 var(--serif);margin:6px 0 4px;letter-spacing:-.01em}
+h2{font:500 20px/1.25 var(--serif);margin:0 0 4px}
+.lede{color:var(--mute);max-width:70ch;margin:0}details.how{margin:8px 0 0;color:var(--mute);max-width:70ch}details.how summary{cursor:pointer;color:var(--blue);font-size:13px}details.how p{margin:6px 0}
+nav{max-width:1240px;margin:12px auto 0;padding:0 32px;position:sticky;top:0;z-index:20;background:var(--paper)}
+p.headline .stat{display:block;font:400 13px/1.4 var(--ui);margin-top:4px}p.headline{font:500 19px/1.35 var(--serif);margin:10px 0 14px;max-width:70ch}body.compact .lede,body.compact details.how{display:none}body.compact h1{font-size:22px}body.compact header{padding-top:14px}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--line)}
+.ctl input[type=text],#ch-q,#ch-n{padding:8px 11px;border:1px solid var(--line);border-radius:var(--r);background:var(--raised);color:var(--ink);font:15px var(--ui)}
+.tabs,.subtabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.tabs>*,.subtabs>*{flex:none;white-space:nowrap}
+.rp-l{font:600 14px var(--ui);fill:var(--ink)}.rp-t{font:11.5px var(--ui);fill:var(--mute)}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}.ov-grid h3{margin:0 0 4px;font:600 17px var(--serif)}
+.cy{margin:6px 0;padding:8px 10px;background:var(--sunken);border:1px solid var(--hair);border-radius:var(--r);font:12.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.tab{padding:8px 0 10px;border:0;border-bottom:2px solid transparent;background:none;font:500 15px var(--ui);cursor:pointer;color:var(--mute);margin-bottom:-1px}
+.tab:hover{color:var(--ink)}.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 0}
+.sub{padding:5px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--raised);font:13px var(--ui);cursor:pointer;color:var(--ink2)}
+.sub:hover{border-color:var(--ink2)}.sub[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--raised)}
+main{max-width:1240px;margin:0 auto;padding:20px 32px 56px}
+#qa{display:grid;grid-template-columns:330px 1fr;gap:24px}
+.qs{display:grid;gap:6px;align-content:start}
+.qs button{text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);font:inherit;cursor:pointer;color:var(--ink)}
+.qs button:hover{border-color:var(--ink2)}.qs button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+.qs .why{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.note{font-size:12.5px;color:var(--mute);margin-top:8px}.note b{color:var(--red)}
+.pane{min-width:0}
+textarea{width:100%;height:132px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--raised);color:var(--ink);resize:vertical}
+.bar{display:flex;align-items:center;gap:12px;margin:8px 0 12px}
+.run{padding:8px 16px;border-radius:var(--r);border:1px solid var(--ink);background:var(--ink);color:var(--paper);font:inherit;cursor:pointer}
+.run:hover{background:var(--ink2);border-color:var(--ink2)}
+textarea:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.stat{color:var(--mute);font-size:12.5px}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card);max-height:56vh}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:7px 10px;text-align:left;border-bottom:1px solid #eef1f6;vertical-align:top}
+th{position:sticky;top:0;background:var(--sunken);font-weight:600;color:var(--mute);font-size:12px}
+td.n,th.n{font-variant-numeric:tabular-nums;text-align:right}
+.err{padding:12px;color:var(--red);background:#F1E4C4;border:1px solid var(--line);border-radius:var(--r);white-space:pre-wrap}
+#boot{padding:18px;color:var(--mute)}
+/* applications */
+#app{display:none}
+.apphead p{color:var(--mute);margin:0 0 12px;max-width:80ch}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0 12px}
+.ctl label{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:13px;max-width:100%;flex-wrap:wrap}.ctl select,.ctl input{max-width:100%;min-width:0}
+select,input[type=text],input[type=search]{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--raised);color:var(--ink);max-width:100%}
+input[type=range]{accent-color:var(--blue)}
+output{font-variant-numeric:tabular-nums;color:var(--ink);min-width:6.5em}
+.panel{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:18px 20px;box-shadow:0 1px 2px rgba(26,24,20,.04),0 6px 20px rgba(26,24,20,.04)}:root[data-theme=dark] .panel{box-shadow:none;border-color:var(--line)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+.sum{font-size:15px;margin:2px 0 10px}.sum b{font-weight:600}
+svg text{font:11px ui-sans-serif,system-ui,sans-serif;fill:var(--mute)}
+.chip{display:inline-block;padding:5px 11px;border:1px solid var(--line);border-radius:var(--r);background:var(--raised);cursor:pointer;margin:0 6px 6px 0;font-size:12.5px;color:var(--ink)}
+.chip:hover{border-color:var(--ink2)}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--raised)}.chip:focus-visible,circle:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;font-size:13px}.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;background:var(--wash);color:var(--ink);margin-right:4px}
+.tag.red{background:#fde8dc;color:var(--red)}:root[data-theme=dark] .tag.red{background:#4a2520;color:#f2b3a8}:root[data-theme=dark] .tag.teal{background:#1d3a35;color:#9fdcc6}:root[data-theme=dark] .tag.amber{background:#46361a;color:#ecc77a}.tag.teal{background:#d8f1ee;color:var(--teal)}.tag.amber{background:#fbeccf;color:var(--amber)}
+a.node{color:var(--blue);cursor:pointer;text-decoration:none}a.node:hover{text-decoration:underline}
+.bars div{display:grid;grid-template-columns:70px 1fr 90px;gap:8px;align-items:center;margin:4px 0;font-size:12.5px}
+.bars i{display:block;height:10px;border-radius:5px;background:var(--wash);position:relative;overflow:hidden}.bars i b{position:absolute;left:0;top:0;bottom:0;background:var(--teal)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:6px 0}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:var(--c);vertical-align:-1px}
+.legend span.sq::before{border-radius:2px}
+.map path.st{stroke:#fff;stroke-width:.6}.map path.st.has{cursor:pointer}.map path.st.has:hover{stroke:var(--ink);stroke-width:1.2}
+.map circle{cursor:pointer}
+
+:root[data-theme=dark]{--paper:#141311;--raised:#1D1B18;--sunken:#0E0D0C;--ink:#EFEBE3;--ink2:#C9C3B8;--mute:#958E83;--line:#38342E;--hair:#2A2723;--blue:#A9BED8;--card:#1D1B18;--red:#E39A8E;--seal:#7BA892;--teal:#7BA892;--amber:#EED9A0;--violet:#B7A9E0;--wash:#26231F;color-scheme:dark}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--raised);padding:8px 12px;border-radius:var(--r);z-index:20}.skip:focus{left:8px}
+.theme{position:absolute;right:18px;top:14px;min-height:32px}
+@media (pointer:coarse){.chip,.tab,.sub,button{min-height:44px}}
+.tbl:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+@media (max-width:900px){#qa,.grid2{grid-template-columns:1fr}header,main,nav{padding-left:18px;padding-right:18px}}
+@media (prefers-reduced-motion:no-preference){.tab,.sub,.chip{transition:background .12s,border-color .12s,color .12s}}
+details.opt{margin:2px 0 10px}details.opt summary{cursor:pointer;color:var(--blue);font-size:13px;margin-bottom:6px}.panel{background:var(--raised);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+
+.cv{position:relative;height:calc(100vh - 190px);min-height:560px;border:1px solid var(--hair);border-radius:12px;background-color:var(--raised);background-image:radial-gradient(circle,var(--line) 1px,transparent 1.2px);background-size:20px 20px;overflow:hidden;touch-action:none;outline:none;cursor:grab;box-shadow:0 1px 2px rgba(26,24,20,.04),0 6px 20px rgba(26,24,20,.04)}
+.cv:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.cv-world{position:absolute;left:0;top:0;transform-origin:0 0}.cv-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.cv-card{position:absolute;left:0;top:0;cursor:pointer;user-select:none;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--dc,var(--blue));border-radius:10px;box-shadow:0 1px 2px rgba(26,24,20,.05)}
+.cv-card.node,.cv-card.agent{width:192px;height:64px;padding:7px 10px;overflow:hidden}.cv-card.answer{width:300px;padding:12px 14px;cursor:grab;border-left:1px solid var(--line)}.cv-card.agent{border-left-color:var(--ink)}
+.cv-ct{font:500 12.5px/1.3 var(--ui);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cv-cm{font-size:11px;color:var(--mute);margin-top:2px}
+.cv-card.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}.cv-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.cv-card.h0,.cv-card.h1,.cv-card.h2,.cv-card.h3{box-shadow:0 0 0 2px var(--red)}.cv-card.h1{animation:cvp 1.4s ease-in-out infinite}.cv-card.h2{animation:cvp 1.4s .35s ease-in-out infinite}.cv-card.h3{animation:cvp 1.4s .7s ease-in-out infinite}
+@keyframes cvp{50%{box-shadow:0 0 0 5px rgba(142,42,30,.25)}}.cv-flow{stroke-dasharray:6 4;animation:cvd 1s linear infinite}@keyframes cvd{to{stroke-dashoffset:-20}}
+@media (prefers-reduced-motion:reduce){.cv-card.h1,.cv-card.h2,.cv-card.h3,.cv-flow{animation:none}}
+.cv-grp{position:absolute;border:1.5px dashed var(--line);border-radius:14px;pointer-events:none}.cv-grp span{position:absolute;left:12px;top:-9px;background:var(--raised);padding:0 6px;font-size:12px;color:var(--mute)}
+.cv-gl{position:absolute;background:var(--blue);opacity:.7}.cv-gl.v{top:-4000px;width:1px;height:8000px}.cv-gl.h{left:-4000px;height:1px;width:8000px}
+.cv-marq{position:absolute;border:1px solid var(--blue);background:rgba(47,74,107,.08);pointer-events:none}
+.cv-top{position:absolute;left:14px;top:12px;width:min(380px,calc(100% - 28px));z-index:5}.cv-in{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:14px var(--ui);background:var(--card);color:var(--ink)}
+.cv-pop{margin-top:6px;background:var(--card);border:1px solid var(--hair);border-radius:10px;box-shadow:0 8px 24px rgba(26,24,20,.12);max-height:300px;overflow:auto}.cv-opt{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;cursor:pointer;color:var(--ink);font:13px var(--ui)}.cv-opt:hover,.cv-opt:focus-visible{background:var(--sunken)}.cv-opt b{display:block;font-weight:500}.cv-opt span{font-size:12px;color:var(--mute)}
+.cv-insp{position:absolute;right:12px;top:12px;max-height:calc(100% - 84px);width:290px;overflow:auto;background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:14px;box-shadow:0 8px 24px rgba(26,24,20,.08);z-index:4;cursor:default}
+.cv-ih{font:500 16px/1.3 var(--serif);margin:0 0 4px}.cv-is{font-size:12.5px;color:var(--mute);margin:4px 0 8px}.cv-hint{font-size:13px;color:var(--mute);padding-left:18px;margin:4px 0}.cv-pre{font-size:11.5px;background:var(--sunken);border-radius:8px;padding:8px;overflow:auto;max-height:260px}
+.cv-bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px);background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:6px 8px;box-shadow:0 8px 24px rgba(26,24,20,.1);z-index:6;cursor:default}
+.cv-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:4px 10px;font:13px var(--ui);cursor:pointer;margin:2px 4px 2px 0}.cv-btn:disabled{opacity:.45;cursor:default}.cv-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.cv-bar .cv-btn{margin:0}.cv-sv{font-size:12px;color:var(--mute);padding:0 6px}
+.cv-menu{position:absolute;z-index:8;background:var(--card);border:1px solid var(--hair);border-radius:10px;box-shadow:0 8px 24px rgba(26,24,20,.15);padding:6px;display:flex;flex-direction:column;gap:2px}.cv-menu .cv-btn{text-align:left;margin:0;border-color:transparent}
+.cv-title{font:500 16px var(--serif);margin:0 0 6px}.cv-text{font-size:13px;margin:0 0 6px}.cv-kpis{display:flex;gap:16px;margin:4px 0 8px}.cv-kpis b{font:500 24px var(--serif);display:block}.cv-kpis span{font-size:12px;color:var(--mute)}
+.cv-badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;background:var(--sunken);color:var(--ink2)}.cv-badge.red{background:#fde8dc;color:var(--red)}:root[data-theme=dark] .cv-badge.red{background:#4a2520;color:#f2b3a8}
+.cv-note{border-left:3px solid var(--line);padding:6px 10px;background:var(--sunken);margin:8px 0;font-size:12.5px}.cv-note.red{border-left-color:var(--red)}.cv-chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px}.cv-step{background:var(--sunken);border-radius:6px;padding:2px 8px}.cv-arrow{color:var(--mute)}
+.cv-table{border-collapse:collapse;width:100%;font-size:12.5px}.cv-table th,.cv-table td{padding:4px 6px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top;word-break:break-word}.cv-table th{color:var(--mute);font-weight:500;position:static;background:none}.cv-table td.n{text-align:right}.cv-props th{white-space:nowrap;padding-right:12px;width:1%}
+@media (max-width:700px){.cv{height:calc(100vh - 150px)}.cv-insp{top:auto;left:12px;right:12px;width:auto;height:38%;bottom:76px}}
+.hero{display:grid;grid-template-columns:1fr auto;gap:10px 24px;align-items:end;margin:6px 0 14px;padding:16px 18px;background:var(--card);border:1px solid var(--hair);border-radius:12px;box-shadow:0 1px 2px rgba(26,24,20,.04),0 6px 20px rgba(26,24,20,.04)}
+.hero-k{margin:0;font-size:12px;color:var(--mute)}.hero-h{font:500 21px/1.25 var(--serif);margin:2px 0 0;max-width:34ch}.hero-m{grid-column:1;display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.hm{display:flex;flex-direction:column;min-width:120px;max-width:200px}.hm b{font:500 26px/1.1 var(--serif)}.hu{font-size:12px;color:var(--ink2)}.hl{font-size:12.5px;color:var(--mute)}.src{font-size:11px;color:var(--mute);border-top:1px dotted var(--line);margin-top:4px;padding-top:2px;cursor:help;width:max-content}
+.cta{grid-column:2;grid-row:1/span 2;align-self:center;background:var(--ink);color:var(--paper);border:0;border-radius:9px;padding:10px 18px;font:500 14px var(--ui);cursor:pointer}.cta:hover{filter:brightness(1.15)}.cta:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.lnk{background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;font:13px var(--ui);padding:0}
+@media (max-width:700px){.hero{grid-template-columns:1fr}.hero-m{grid-column:1}.cta{grid-column:1;grid-row:auto;width:100%}}
+.disc{margin:0 0 14px;padding:10px 14px;border:1px solid #E7D3A0;border-left:4px solid #B7862B;border-radius:10px;background:#FBF5E4;color:#4A3A12;font-size:13px}.disc p{margin:0 0 4px;max-width:90ch}.disc-v{margin:2px 0 0!important}.disc .lnk{color:#6B4E0E;font-weight:500}.disc .stat{color:#4A3A12}
+:root[data-theme=dark] .disc{background:#2B2414;border-color:#5C4A1E;border-left-color:#B7862B;color:#E8D9B0}:root[data-theme=dark] .disc .lnk,:root[data-theme=dark] .disc .stat{color:#E8D9B0}
+.cv-disc{position:absolute;left:14px;bottom:14px;max-width:min(300px,28%);font-size:11.5px;line-height:1.35;color:var(--mute);z-index:3}.cv-disc span{display:block}@media(max-width:900px){.cv-disc{display:none}}
+.cv-ai{display:block;font-size:11px;color:#8E2A1E;margin-top:2px}.foot{font-size:12px;color:var(--mute);max-width:90ch;margin:18px 0 0;border-top:1px solid var(--hair);padding-top:10px}
+.firstrun{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;max-width:min(640px,calc(100% - 24px));display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:8px}.firstrun .disc{margin:0;box-shadow:0 8px 24px rgba(26,24,20,.2)}
+.gr{margin:0 0 14px;padding:8px 12px;border:1px solid var(--hair);border-left:4px solid #2F7D4F;border-radius:10px;background:var(--card);font-size:13px}.gr summary{cursor:pointer}.gr p,.gr ul{margin:6px 0 0}.gr-part{border-left-color:#B7862B}.gr-agg{border-left-color:#4A6FA5}.gr-low,.gr-none{border-left-color:#8E2A1E}.gr code{font-size:12px}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header style="position:relative"><button class="chip theme" id="theme" aria-pressed="false">Dark</button><div class="brand"><i></i>sovctx · runs on this device</div><h1>What has lost its footing?</h1><p class="lede">Decisions, rules and recommendations, linked to what they rest on, with the changes that moved the ground under them.</p><details class="how"><summary>How this page works</summary><p>A context graph of court decisions and the statutes they rest on, tax rules, and a synthetic clinical-guideline set, with amendment events, Census jurisdictions and authority-aligned citations. Every number on this page is a Cypher query run by Relate compiled to WebAssembly, in this tab. Nothing is sent anywhere.</p></details></header>
+<nav id="nav" aria-label="Views"></nav>
+<main id="main">
+ <div id="qa"><div class="qs" id="qs"><div id="boot">Loading Relate and the graph…</div></div>
+  <div class="pane"><div id="ask-hero"></div><div id="out"></div>
+   <details class="how" id="ask-q"><summary>Show the query</summary><textarea id="cy" spellcheck="false" aria-label="Cypher query"></textarea>
+   <div class="bar"><button class="run" id="run">Run query</button><span class="stat" id="stat"></span></div></details></div></div>
+ <div id="app"></div>
+ <p class="foot" id="foot"></p>
+</main>
+<script type="text/plain" id="relatejs">__RELATE_JS__</script>
+<script type="text/plain" id="wasmb64">__WASM_B64__</script>
+<script type="application/json" id="graph">__GRAPH__</script>
+<script type="application/json" id="geo">__GEO__</script>
+<script type="application/json" id="align">__ALIGN__</script>
+<script type="application/json" id="typed">__TYPED__</script>
+<script type="module">
+const G=JSON.parse(document.getElementById('graph').textContent),GEO=JSON.parse(document.getElementById('geo').textContent),ALIGN=JSON.parse(document.getElementById('align').textContent),TYPED=JSON.parse(document.getElementById('typed').textContent);
+const TODAY='2026-11-20';
+const DOM={
+law:{name:'Law',note:'Public-domain case law (CAP, CC0) and statutes. "Amended later" is the source\'s own signal: the statute text changed after the decision, so the decision may not describe the current text. It is not a finding that the decision is bad law. Not legal advice.',qs:[
+ ['Decisions resting on a statute that was amended later','The oldest decisions with the biggest gap first.',`MATCH (o:Opinion)-[r:RESTS_ON {stale:true}]->(s:Statute)\nRETURN o.text AS decision, o.year AS decided, s.text AS statute, s.amended_latest AS amended, s.amended_latest - o.year AS gap_years\nORDER BY gap_years DESC LIMIT 15`],
+ ['Which statutes carry the most decisions?','Where an amendment would reach furthest.',`MATCH (o:Opinion)-[:RESTS_ON]->(s:Statute)\nRETURN s.text AS statute, count(o) AS decisions, max(s.amended_latest) AS last_amended\nORDER BY decisions DESC LIMIT 12`],
+ ['How common is it?','Share of the sample whose statute changed after the decision.',`MATCH (o:Opinion)\nOPTIONAL MATCH (o)-[r:RESTS_ON {stale:true}]->(:Statute)\nWITH o, count(r) AS k\nRETURN count(o) AS decisions, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS rest_on_amended_statute`],
+ ['Other decisions on the same statutes as one case','Schultz v. State (2014): its statutes, and who else rests on them.',`MATCH (:Opinion {id:'opinion:cap:6876516'})-[:RESTS_ON]->(s:Statute)<-[:RESTS_ON]-(o:Opinion)\nRETURN o.text AS decision, o.year AS year, collect(s.text) AS shared_statutes\nORDER BY size(shared_statutes) DESC LIMIT 12`]]},
+finance:{name:'Finance',note:'State sales-tax rates and filing rules from public statutes, and the IRS Publication 15-T withholding source. Rules and computations are linked to the same statute nodes the court decisions rest on.',qs:[
+ ['What rests on Texas Tax Code § 151.051?','Rules, computations and court decisions, any domain.',`MATCH p = (x)-[:RESTS_ON*1..4]->(t:Statute {id:'statute:Tex. Tax Code § 151.051'})\nRETURN x.domain AS domain, labels(x)[0] AS kind, x.text AS what, min(length(p)) AS hops\nORDER BY hops, domain LIMIT 20`],
+ ['Which rule rests on which statute?','The sales-tax rate and filing rules with their citations.',`MATCH (r:Rule)-[e:RESTS_ON]->(s:Statute)\nRETURN r.text AS rule, s.text AS statute, e.prov AS source\nORDER BY statute`],
+ ['Court decisions touching tax-rule statutes','Finance and law meet on shared statute nodes.',`MATCH (o:Opinion)-[:RESTS_ON]->(s:Statute)<-[:RESTS_ON]-(r:Rule)\nRETURN s.text AS statute, count(DISTINCT o) AS decisions, collect(DISTINCT r.text)[0] AS rule\nORDER BY decisions DESC`]]},
+health:{name:'Health (synthetic)',note:'<b>Synthetic data.</b> Invented guidelines, studies and order sets; no patient data and no real clinical claims. Only the ICD-10-CM category codes are real identifiers.',qs:[
+ ['Order sets that rest on retracted evidence','Two hops: order set, recommendation, retracted study.',`MATCH p = (o:OrderSet)-[:RESTS_ON]->(rec:Recommendation)-[:RESTS_ON {stale:true}]->(st:Study)\nRETURN o.text AS order_set, rec.id AS recommendation, st.text AS evidence, length(p) AS hops\nORDER BY order_set`],
+ ['Withdrawn or superseded recommendations still in use','Order sets that rest on a recommendation that is no longer active.',`MATCH (o:OrderSet)-[r:RESTS_ON {stale:true}]->(rec:Recommendation)\nRETURN o.text AS order_set, rec.id AS recommendation, rec.status AS status\nORDER BY status, order_set`],
+ ['Guidelines by condition','Guideline to ICD-10-CM category.',`MATCH (g:Guideline)-[:ABOUT]->(c:IcdCode)\nOPTIONAL MATCH (r:Recommendation)-[:PART_OF]->(g)\nRETURN c.text AS condition, g.text AS guideline, count(r) AS recommendations\nORDER BY condition`]]},
+assurance:{name:'Proofs and specs',note:'The author\'s own projects: specs, Lean theorems, paper claims. The first domain; the same questions apply.',qs:[
+ ['What breaks if ProofDemo.total_split changes?','Dependent theorems and the claims they prove.',`MATCH p = (x:Decl)-[:USES*1..6]->(t:Decl {id:'decl:ProofDemo.total_split'})\nOPTIONAL MATCH (c:Claim)-[:PROVEN_BY]->(x)\nRETURN x.name AS theorem, min(length(p)) AS depth, collect(DISTINCT c.text) AS claims\nORDER BY depth, theorem`],
+ ['Claims that are not proved, and why','Status and the blocker.',`MATCH (c:Claim) WHERE c.status <> 'proved'\nRETURN c.id AS claim, c.status AS status, c.blocker AS blocker ORDER BY status, claim`],
+ ['Theorems carrying the most weight','Transitive dependents.',`MATCH (d:Decl)\nOPTIONAL MATCH (x:Decl)-[:USES*1..8]->(d)\nWITH d, count(DISTINCT x) AS dependents WHERE dependents > 0\nRETURN d.name AS theorem, dependents ORDER BY dependents DESC LIMIT 10`]]}
+,lab:{name:'Query lab',note:'Quantified path patterns, typed dates and durations, and point distance run in the same engine. Edit any query and press Ctrl+Enter.',qs:[
+ ['Reach of a statute in up to 4 hops','One quantified path pattern: every dependent in any domain with its hop count.',`MATCH (d) (()-[r:RESTS_ON]->()){1,4} (t:Statute {id:'statute:Tex. Tax Code § 151.051'})\nRETURN d.domain AS domain, labels(d)[0] AS kind, count(DISTINCT d) AS nodes, min(size(r)) AS min_hops\nORDER BY min_hops, domain`],
+ ['Stale through fresh links','Zero to three current RESTS_ON steps, then a stale one. Inline predicate inside the pattern.',`MATCH (x) (()-[r:RESTS_ON WHERE r.stale IS NULL]->()){0,3} ()-[s:RESTS_ON {stale: true}]->(z)\nRETURN x.domain AS domain, labels(x)[0] AS kind, size(r) AS fresh_hops, count(DISTINCT x) AS nodes\nORDER BY domain, fresh_hops`],
+ ['Amendment chains','Events on one provision linked by NEXT; reach two to four amendments ahead.',`MATCH (a:Event {statute: 'statute:C.R.S. § 39-26-105'}) ((x)-[:NEXT]->(y)){2,4} (z:Event)\nRETURN a.at AS from_event, z.at AS reached, size(x) AS steps\nORDER BY from_event, steps LIMIT 20`],
+ ['Recent amendments, typed dates','Date values and duration arithmetic: amendments in the 24 months before the corpus snapshot.',`MATCH (e:Event {precision: 'day'})-[:AMENDS]->(s:Statute)\nWHERE e.start_d >= date('${TODAY}') - duration('P24M')\nRETURN s.text AS statute, e.at AS effective, duration.inDays(e.start_d, date('${TODAY}')).days AS days_before_snapshot\nORDER BY effective DESC LIMIT 12`],
+ ['Counties within 120 km of Austin','Relate point values and point.distance. Anchors are boundary centroids.',`MATCH (j:Jurisdiction {level: 'county'})\nWITH j, point.distance(j.loc, point({latitude: 30.2672, longitude: -97.7431})) / 1000 AS km\nWHERE km < 120\nRETURN j.text AS county, j.geoid AS geoid, round(km) AS km ORDER BY km`],
+ ['Decisions in scope on 2015-01-01','Bitemporal view: only what was decided by the date, and which amendments had taken effect by then.',`MATCH (s:Statute {id: 'statute:Tex. Tax Code § 151.051'})\nMATCH (o:Opinion)-[:RESTS_ON]->(s) WHERE o.decided_d <= date('2015-01-01')\nOPTIONAL MATCH (e:Event)-[:AMENDS]->(s) WHERE e.end_d <= date('2015-01-01') AND e.start_d > o.decided_d\nRETURN o.text AS decision, o.decided AS decided, count(e) AS amendments_since\nORDER BY amendments_since DESC, decided`],
+ ['GEOID prefix rule','A county GEOID starts with its state GEOID: check it for every county in the graph.',`MATCH (c:Jurisdiction {level: 'county'})-[:PART_OF]->(s:Jurisdiction)\nRETURN s.usps AS state, s.geoid AS state_geoid, count(c) AS counties, sum(CASE WHEN c.geoid STARTS WITH s.geoid THEN 1 ELSE 0 END) AS consistent`]]}};
+const $=id=>document.getElementById(id);let db=null,cur='law',qi=0;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function Q(cy,p){const r=JSON.parse(db.execute(cy,p==null?null:JSON.stringify(p)));if(r.error)throw new Error(r.error);return r.rows}
+const D=v=>v==null?null:String(v).slice(0,10);const T=iso=>Date.parse(iso+'T00:00:00Z');
+const PALETTE={law:'var(--blue)',finance:'#0f766e',health:'#b45309',assurance:'#6d28d9',geo:'#5d6b85'};
+async function boot(){
+ const src=$('relatejs').textContent;const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+ const mod=await import(url);const b64=$('wasmb64').textContent.trim();const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+ await mod.default({module_or_path:bin});db=new mod.RelateDb();
+ const t0=performance.now();
+ for(const lab of Object.keys(G.nodes)){db.execute(`CREATE INDEX FOR (n:${lab}) ON (n.id)`,null);
+  for(let i=0;i<G.nodes[lab].length;i+=400){const r=JSON.parse(db.execute(`UNWIND $rows AS r CREATE (n:${lab}) SET n = r`,JSON.stringify({rows:G.nodes[lab].slice(i,i+400)})));if(r.error)throw new Error(r.error)}}
+ for(const key of Object.keys(G.rels)){const [rel,sl,dl]=key.split('|');for(let i=0;i<G.rels[key].length;i+=400){const r=JSON.parse(db.execute(`UNWIND $rows AS r MATCH (a:${sl} {id: r.s}) MATCH (b:${dl} {id: r.d}) CREATE (a)-[e:${rel}]->(b) SET e = r.p`,JSON.stringify({rows:G.rels[key].slice(i,i+400)})));if(r.error)throw new Error(r.error)}}
+ for(const [l,k] of [['Event','statute'],['Event','domain'],['Jurisdiction','level'],['Jurisdiction','geoid']]){const r=JSON.parse(db.execute(`CREATE INDEX FOR (n:${l}) ON (n.${k})`,null));if(r.error)throw new Error(r.error)}
+ for(const s of TYPED){const r=JSON.parse(db.execute(s,null));if(r.error)throw new Error(r.error)}
+ const c=Q('MATCH (n) RETURN count(n) AS n')[0].n;
+ $('stat').textContent=`Loaded ${c} nodes into Relate WASM in ${Math.round(performance.now()-t0)} ms`;
+}
+/* ---- navigation ---- */
+const APPS={canvas:{name:'Canvas',render:renderCanvas},schema:{name:'Model',render:renderSchema},replay:{name:'Replay',render:renderReplay},overview:{name:'Overview',render:renderOverview},chat:{name:'Chat',render:renderChat},timeline:{name:'Timeline',render:renderTimeline},spacetime:{name:'Spacetime',render:renderSpace},why:{name:'Why',render:renderWhy},map:{name:'Map',render:renderMap},align:{name:'Alignment',render:renderAlign},paths:{name:'Paths',render:renderPaths},graph:{name:'Explorer',render:renderGraph}};
+const GROUPS=[['canvas','Canvas',['canvas']],['overview','Overview',['overview']],['ask','Ask',['law','finance','health','assurance']],['review','Review',['why']],['chat','Chat',['chat']],['explore','Explore',['spacetime','map','timeline','align','paths','graph','schema','replay']],['lab','Query lab',['lab']]].filter(g=>g[0]!=='chat'||location.protocol!=='file:');
+const SUBNAME={canvas:'Canvas',schema:'Model',law:'Law',finance:'Finance',health:'Health (synthetic)',assurance:'Proofs and specs',spacetime:'Space and time',map:'Map',timeline:'Timeline',align:'Alignment',paths:'Paths',graph:'Graph',replay:'Agent replay'};
+const lastIn={};
+function renderNav(){const n=$('nav');const g=GROUPS.find(x=>x[2].includes(cur))||GROUPS[0];lastIn[g[0]]=cur;
+ n.innerHTML='<div class="tabs" role="tablist" aria-label="Views"></div>';const t=n.firstChild;
+ for(const x of GROUPS){const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.setAttribute('aria-selected',x===g);b.textContent=x[1];b.onclick=()=>go(lastIn[x[0]]||x[2][0]);t.append(b)}
+ if(g[2].length>1){const r=document.createElement('div');r.className='subtabs';r.setAttribute('role','tablist');r.setAttribute('aria-label',g[1]+' views');
+  for(const k of g[2]){const b=document.createElement('button');b.className='sub';b.setAttribute('role','tab');b.setAttribute('aria-selected',k===cur);b.textContent=SUBNAME[k]||k;b.onclick=()=>go(k);r.append(b)}n.append(r)}}
+function go(k,arg){cur=k;qi=0;document.body.classList.toggle('compact',k!=='overview');document.body.classList.toggle('cvmode',k==='canvas');renderNav();const isApp=!!APPS[k];$('qa').style.display=isApp?'none':'grid';$('app').style.display=isApp?'block':'none';
+ if(isApp){$('app').innerHTML='';try{APPS[k].render($('app'),arg)}catch(e){$('app').innerHTML=`<div class="err">${esc(e.message||e)}</div>`}}else{renderQs();pick(0)}
+ history.replaceState(null,'','#'+k);{const dm={law:['law'],finance:['finance'],health:['health'],why:['law','finance','health'],overview:['law','finance','health']}[k];if(dm)setTimeout(()=>needDisc(isApp?$('app'):$('qa'),dm),400)}}
+function renderQs(){const d=DOM[cur];$('qs').innerHTML='';d.qs.forEach((q,i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed',i===qi);b.innerHTML=`${esc(q[0])}<span class="why">${esc(q[1])}</span>`;b.onclick=()=>{pick(i);if(matchMedia('(max-width:900px)').matches)$('out').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};$('qs').append(b)});
+ const n=document.createElement('div');n.className='note';n.innerHTML=d.note;$('qs').append(n)}
+function pick(i){qi=i;renderQs();$('cy').value=DOM[cur].qs[i][2];run()}
+let tblN=0;function table(cols,rows){return `<div class="tbl" tabindex="0" role="region" aria-label="Results table ${++tblN}"><table><thead><tr>${cols.map(c=>`<th class="${rows.length&&rows.every(r=>typeof r[c]==='number')?'n':''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${cols.map(c=>{const v=row[c];const t=Array.isArray(v)?v.join('; '):v;return `<td class="${typeof v==='number'?'n':''}">${esc(t)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+function run(){if(!db)return;const q=$('cy').value;const t0=performance.now();let r;
+ try{r=JSON.parse(db.execute(q,null))}catch(e){$('out').innerHTML=`<div class="err">${esc(e.message||e)}</div>`;return}
+ const ms=(performance.now()-t0).toFixed(1);
+ if(r.error){$('out').innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
+ $('stat').textContent=`${r.rows.length} row${r.rows.length==1?'':'s'} in ${ms} ms, run in this tab by Relate WASM`;
+ $('out').innerHTML=table(r.columns,r.rows);askHero(r,ms)}
+function askHero(r,ms){const d=DOM[cur];if(!d)return;const q=d.qs[qi]||[''];const first=r.rows[0]||{};const k=r.columns.find(c=>typeof first[c]==='string')||r.columns[0];
+ $('ask-hero').innerHTML=heroHtml({kicker:SUBNAME[cur]||cur,title:q[0],metrics:[{value:r.rows.length,unit:r.rows.length==1?'row':'rows',label:'returned by the query behind this question'},{value:String(first[k]??'none').slice(0,38),unit:'top row',label:k||'no columns'},{value:ms,unit:'ms',label:'run in this tab by Relate WASM'}],cta:{id:'ask-cta',label:'Open the query'}})+groundHtml(grounding(r))+discHtml([cur]);bindDisc($('ask-hero'));
+ $('ask-cta').onclick=()=>{const dd=$('ask-q');dd.open=!dd.open;if(dd.open)$('cy').focus()}}
+$('run').onclick=run;$('cy').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')run()});
+
+
+/* ---------- Grounding: every answer shows how much of it traces to graph nodes ---------- */
+let _IDS=null;function nodeIds(){if(_IDS)return _IDS;_IDS=new Map();for(const lab of Object.keys(G.nodes))for(const n of G.nodes[lab])if(n.id!=null)_IDS.set(String(n.id),lab);return _IDS}
+function grounding(r){const ids=nodeIds();const refs=[];let hit=0;for(const row of r.rows){let found=null;for(const c of r.columns){const v=row[c];const vs=Array.isArray(v)?v:[v];for(const x of vs){if(typeof x==='string'&&ids.has(x)){found=x;break}}if(found)break}if(found){hit++;if(refs.length<6)refs.push(found)}}
+ const total=r.rows.length;const score=total?hit/total:0;const state=!total?'none':hit===0?'agg':score>=0.8?'high':score>=0.4?'part':'low';return{hit,total,score,refs,state}}
+function groundHtml(g){const ids=nodeIds();const lbl={high:'Grounded',part:'Partly grounded',low:'Weakly grounded',agg:'Computed from the graph',none:'Ungrounded'}[g.state];
+ const msg=g.state==='none'?'No graph evidence was found, so nothing is claimed. Rephrase or open the query.':g.state==='agg'?'These rows are counts or groups computed by the query, so no single node is cited. Open the query to check the logic.':g.hit+' of '+g.total+' rows trace to graph nodes. '+(g.state==='high'?'':'Check the rest by hand.');
+ return '<details class="gr gr-'+g.state+'"><summary><b>'+lbl+'</b> <span>'+(g.state==='agg'?'aggregate':Math.round(g.score*100)+'/100')+'</span> <span class="stat">Why trust this</span></summary><p>'+esc(msg)+'</p>'+(g.refs.length?'<ul>'+g.refs.map(x=>'<li><code>'+esc(x)+'</code> '+esc(ids.get(x)||'')+'</li>').join('')+'</ul>':'')+'<p class="stat">Score is the share of returned rows whose id exists in the graph. Source: this store, as of '+esc(ASOF)+'. Numbers come from the query, never from a model.</p></details>'}
+
+/* ---------- Required disclaimers (legal, finance, health): visible on every page and card that shows that domain ---------- */
+const ASOF='__ASOF__';
+const DISC={
+ law:{t:'Legal information, not legal advice.',x:'No attorney-client relationship is formed. Court and statute data may be incomplete or out of date. Check official sources and talk to a licensed attorney before relying on anything here.'},
+ finance:{t:'Not investment, tax or accounting advice.',x:'This is a reliance and risk signal only, not a prediction of returns. Data comes from public filings and may be incomplete or out of date.'},
+ health:{t:'Not medical advice, diagnosis or treatment.',x:'Variant classifications change over time. The health lens here is synthetic or educational and not for clinical decisions. Talk to a clinician or genetic counselor.'}};
+const VERIFY='1. Open the official source for the item. 2. Compare its date with the as-of date shown. 3. If it affects a decision, ask a licensed professional.';
+function discHtml(doms){const ds=[...new Set(doms)].filter(d=>DISC[d]);if(!ds.length)return '';
+ return '<aside class="disc" role="note" data-disc="'+ds.join(',')+'" aria-label="Disclaimer">'+ds.map(d=>'<p><b>'+esc(DISC[d].t)+'</b> '+esc(DISC[d].x)+'</p>').join('')+'<p class="disc-v"><button type="button" class="lnk" data-verify>Verify before relying</button><span class="stat" hidden> '+esc(VERIFY)+' As of '+esc(ASOF)+'.</span></p></aside>'}
+function bindDisc(root){root.querySelectorAll('[data-verify]').forEach(b=>b.onclick=()=>{const t=b.nextElementSibling;t.hidden=!t.hidden;b.setAttribute('aria-expanded',!t.hidden)})}
+function needDisc(root,doms){const need=doms.filter(d=>DISC[d]);if(need.length&&!root.querySelector('.disc')){const e=document.createElement('div');e.className='err';e.textContent='Missing required disclaimer for: '+need.join(', ');root.prepend(e);console.error('missing disclaimer',need)}}
+
+/* ---------- Shared page hero: kicker, title, three sourced numbers, one primary action ---------- */
+const SRC={graph:'from the graph',rules:'from rules',model:'drafted by a model, check it'};
+function heroHtml(h){return '<header class="hero"><div class="hero-t"><p class="hero-k">'+esc(h.kicker)+'</p><h2 class="hero-h">'+esc(h.title)+'</h2></div><div class="hero-m">'
+ +h.metrics.map(m=>'<div class="hm"><b'+(String(m.value).length>9?' style="font-size:16px;line-height:1.3"':'')+'>'+esc(m.value)+'</b><span class="hu">'+esc(m.unit||'')+'</span><span class="hl">'+esc(m.label)+'</span><span class="src" title="'+esc(m.query||SRC[m.src||'graph'])+'">'+esc(SRC[m.src||'graph'])+' \u00b7 as of '+esc(ASOF)+'</span></div>').join('')
+ +'</div>'+(h.cta?'<button type="button" class="cta" id="'+h.cta.id+'">'+esc(h.cta.label)+'</button>':'')+'</header>'}
+const nodeLink=(id,text)=>`<a class="node" data-id="${esc(id)}">${esc(text??id)}</a>`;
+function bindNodeLinks(root){root.querySelectorAll('a.node').forEach(a=>a.onclick=()=>go('graph',a.dataset.id))}
+/* ---------- Timeline: event knowledge graph, as-of reasoning ---------- */
+function renderTimeline(root){
+ root.innerHTML=`<div class="apphead"><h2>Amendments over time</h2><p>Each amendment is an event with an ISO date and a precision (day, or year when the source gives only the session year). Slide the date to see the graph as it stood then: decisions not yet decided are hollow, decisions already outdated by an amendment are red. The as-of count is a Cypher query on typed dates.</p></div>
+ <div class="ctl"><label>Provision <select id="tl-s" aria-label="Provision"></select></label><label>As of <input type="range" id="tl-d" min="0" max="1" step="1" aria-label="As-of date"><output id="tl-o"></output></label><button class="chip" id="tl-now">Today (${TODAY})</button></div>
+ <div class="sum" id="tl-sum" aria-live="polite"></div><div class="panel"><svg id="tl-svg" viewBox="0 0 1100 250" width="100%" role="group" aria-label="Timeline of amendments and decisions"></svg>
+ <div class="legend"><span style="--c:var(--blue)">amendment (solid once in force)</span><span style="--c:var(--ink)">decision, still current</span><span style="--c:var(--red)">decision, outdated by an amendment</span><span style="--c:var(--line)">not yet decided</span></div></div>
+ <div id="tl-tbl" style="margin-top:12px"></div>`;
+ const list=Q(`MATCH (e:Event)-[:AMENDS]->(s:Statute) WITH s, count(DISTINCT e) AS ev OPTIONAL MATCH (o:Opinion)-[:RESTS_ON]->(s) WITH s, ev, count(DISTINCT o) AS dec WHERE dec > 1 RETURN s.id AS id, s.text AS text, ev, dec ORDER BY ev DESC, dec DESC LIMIT 90`);
+ const sel=$('tl-s');sel.innerHTML=list.map(r=>`<option value="${esc(r.id)}">${esc(r.text)}  (${r.ev} amendments, ${r.dec} decisions)</option>`).join('');
+ const pre=list.find(r=>r.id==='statute:C.R.S. § 14-10-115')||list[0];if(pre)sel.value=pre.id;
+ let st=null;
+ function load(){const id=sel.value;
+  const ev=Q(`MATCH (e:Event)-[:AMENDS]->(:Statute {id: $i}) RETURN e.at AS at, e.precision AS prec, e.start_d AS s, e.end_d AS en, e.source AS src, e.evidence AS evd ORDER BY e.start_d`,{i:id}).map(e=>({...e,s:D(e.s),en:D(e.en)}));
+  const dec=Q(`MATCH (o:Opinion)-[:RESTS_ON]->(:Statute {id: $i}) RETURN o.id AS id, o.text AS text, o.decided AS d, o.court AS court ORDER BY o.decided`,{i:id}).map(o=>({...o,d:D(o.d)}));
+  const all=[...ev.map(e=>T(e.s)),...dec.map(o=>T(o.d)),T(TODAY)];const lo=Math.min(...all)-86400000*200,hi=T(TODAY)+86400000*60;
+  st={id,ev,dec,lo,hi};const sl=$('tl-d');sl.min=Math.round(lo/86400000);sl.max=Math.round(hi/86400000);const ds=dec.map(o=>T(o.d)).sort((a,b)=>a-b);sl.value=Math.round((ds.length?ds[Math.floor(ds.length*0.55)]:T(TODAY))/86400000);draw()}
+ function asof(){return new Date(+$('tl-d').value*86400000).toISOString().slice(0,10)}
+ function draw(){if(!st)return;const on=asof();$('tl-o').textContent=on;
+  const res=Q(`MATCH (s:Statute {id: $i}) MATCH (o:Opinion)-[:RESTS_ON]->(s) WHERE o.decided_d <= date($d)
+   OPTIONAL MATCH (e:Event)-[:AMENDS]->(s) WHERE e.end_d <= date($d) AND e.start_d > o.decided_d
+   WITH o, count(e) AS since, max(e.at) AS latest RETURN o.id AS id, o.text AS decision, o.decided AS decided, since AS amendments_since, latest AS latest_amendment ORDER BY since DESC, decided`,{i:st.id,d:on});
+  const pend=Q(`MATCH (e:Event)-[:AMENDS]->(:Statute {id: $i}) WHERE e.end_d > date($d) RETURN count(e) AS n`,{i:st.id,d:on})[0].n;
+  const since=new Map(res.map(r=>[r.id,r.amendments_since]));const out=res.filter(r=>r.amendments_since>0).length;
+  $('tl-sum').innerHTML=`As of <b>${on}</b>: <b>${res.length}</b> decision${res.length==1?'':'s'} rest on this provision, <b style="color:var(--red)">${out}</b> already outdated by an amendment, <b>${pend}</b> amendment${pend==1?'':'s'} not yet in force.`;
+  const X0=40,X1=1060,x=t=>X0+(t-st.lo)/(st.hi-st.lo)*(X1-X0);let s='';
+  const y0=new Date(st.lo).getUTCFullYear(),y1=new Date(st.hi).getUTCFullYear(),step=(y1-y0)>60?10:5;
+  for(let y=Math.ceil(y0/step)*step;y<=y1;y+=step){const px=x(Date.UTC(y,0,1));if(px<X0+12)continue;s+=`<line x1="${px}" x2="${px}" y1="30" y2="226" stroke="var(--hair)"/><text x="${px}" y="242" text-anchor="middle">${y}</text>`}
+  s+=`<text x="${X0}" y="20">amendments (valid time)</text><text x="${X0}" y="118">decisions</text>`;
+  let prev=null;st.ev.forEach(e=>{const a=x(T(e.s)),b=Math.max(x(T(e.en)),a+3),inforce=T(e.en)<=T(on);
+   if(e.prec==='year')s+=`<rect x="${a}" y="40" width="${b-a}" height="22" rx="3" fill="${inforce?'var(--blue)':'#fff'}" fill-opacity="${inforce?.28:1}" stroke="var(--blue)"><title>${esc(e.at)} (year precision) ${esc(e.src)}: ${esc(e.evd)}</title></rect>`;
+   else s+=`<line x1="${a}" x2="${a}" y1="38" y2="66" stroke="var(--blue)" stroke-width="${inforce?2.4:1.4}" stroke-dasharray="${inforce?'':'3 2'}"><title>${esc(e.at)} ${esc(e.src)}: ${esc(e.evd)}</title></line>`;
+   if(prev!=null)s+=`<line x1="${prev}" x2="${a}" y1="52" y2="52" stroke="var(--blue)" stroke-opacity=".25"/>`;prev=(a+b)/2});
+  st.dec.forEach((o,i)=>{const cx=x(T(o.d)),cy=134+(i%7)*13,known=since.has(o.id),bad=known&&since.get(o.id)>0;
+   s+=`<circle cx="${cx}" cy="${cy}" r="4.2" fill="${!known?'#fff':bad?'var(--red)':'var(--ink)'}" stroke="${!known?'var(--line)':bad?'var(--red)':'var(--ink)'}"><title>${esc(o.d)}  ${esc(o.text)}${bad?`  (outdated by ${since.get(o.id)} amendment${since.get(o.id)>1?'s':''})`:''}</title></circle>`});
+  const ax=x(T(on));s+=`<line x1="${ax}" x2="${ax}" y1="26" y2="228" stroke="var(--ink)" stroke-width="1.4"/><text x="${ax>900?ax-5:ax+5}" y="34" text-anchor="${ax>900?'end':'start'}" style="fill:var(--ink)">${on}</text>`;
+  $('tl-svg').innerHTML=s;
+  $('tl-tbl').innerHTML=table(['decision','decided','amendments_since','latest_amendment'],res.slice(0,60))}
+ sel.onchange=load;$('tl-d').oninput=draw;$('tl-now').onclick=()=>{$('tl-d').value=Math.round(T(TODAY)/86400000);draw()};load()}
+
+/* ---------- Map: GEOID jurisdictions, choropleth, point distance ---------- */
+function renderMap(root){
+ root.innerHTML=`<div class="apphead"><h2>Jurisdictions on a map</h2><p>States carry a Census GEOID and a Relate point; counties of Texas, Colorado and California carry a 5-digit GEOID (state code plus county code). Pick a measure for the shading, click a county to find its neighbors with <code>point.distance</code>, or click a state for what rests there. Anchors are boundary centroids, not legal seats.</p></div>
+ <div class="ctl"><label>Shade by <select id="mp-m"><option value="decisions">decisions in the sample</option><option value="share">share flagged as amended later</option><option value="statutes">statutes</option></select></label>
+ <button class="chip" id="mp-z" type="button" >Whole US</button> <label>Radius <input type="range" id="mp-r" min="25" max="400" step="5" value="120"><output id="mp-ro">120 km</output></label></div>
+ <div class="grid2"><div class="panel"><svg id="mp-svg" class="map" viewBox="0 0 975 610" width="100%" role="group" aria-label="Map of US states with county points"></svg><div class="legend" id="mp-leg"></div></div>
+ <div class="panel" id="mp-card"><p class="stat">Click a state or a county.</p></div></div>`;
+ const stats=new Map(Q(`MATCH (j:Jurisdiction {level: 'state'}) OPTIONAL MATCH (o:Opinion)-[:IN_JURISDICTION]->(j) OPTIONAL MATCH (o)-[r:RESTS_ON {stale: true}]->(:Statute) WITH j, o, count(r) AS k WITH j, count(o) AS decisions, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS flagged OPTIONAL MATCH (s:Statute)-[:IN_JURISDICTION]->(j) RETURN j.id AS id, j.geoid AS geoid, j.usps AS usps, j.name AS name, decisions, flagged, count(s) AS statutes`).map(r=>[r.geoid,r]));
+ const counties=Q(`MATCH (j:Jurisdiction {level: 'county'}) RETURN j.id AS id, j.geoid AS geoid, j.text AS text, j.px AS px, j.py AS py`);
+ let hit=new Map(),sel=null;const stateOf=new Map([...stats.values()].map(r=>[r.geoid,r.usps]));
+ const col=(t,a,b)=>{const p=(h,i)=>parseInt(h.slice(1+i*2,3+i*2),16);return '#'+[0,1,2].map(i=>Math.round(p(a,i)+(p(b,i)-p(a,i))*t).toString(16).padStart(2,'0')).join('')};
+ let zoomed=true;
+ function fit(){const sv=$('mp-svg');if(zoomed&&counties.length){const xs=counties.map(c=>c.px),ys=counties.map(c=>c.py);let x0=Math.min(...xs)-45,x1=Math.max(...xs)+45,y0=Math.min(...ys)-45,y1=Math.max(...ys)+45;const w=Math.max(x1-x0,(y1-y0)*975/610);const h=w*610/975;const cx=(x0+x1)/2,cy=(y0+y1)/2;sv.setAttribute('viewBox',`${(cx-w/2).toFixed(0)} ${(cy-h/2).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}`)}else sv.setAttribute('viewBox','0 0 975 610');$('mp-z').textContent=zoomed?'Whole US':'Zoom to TX, CO, CA'}
+ function draw(){const m=$('mp-m').value;const val=g=>{const s=stats.get(g);if(!s)return null;return m==='share'?(s.decisions?s.flagged/s.decisions:null):m==='decisions'?s.decisions:s.statutes};
+  const vals=[...stats.keys()].map(val).filter(v=>v!=null&&v>0),mx=Math.max(1,...vals);
+  let s='';for(const [gid,d] of Object.entries(GEO)){const v=val(gid),has=stats.has(gid)&&(stats.get(gid).decisions>0||stats.get(gid).statutes>0);
+   const fill=(v==null||v===0)&&!has?'var(--sunken)':m==='share'?col((v||0)/mx,'#fdeee3','#8E2A1E'):col(Math.sqrt((v||0)/mx),'#eaf0fb','#5B7BA6');
+   s+=`<path class="st ${has?'has':''}" data-g="${gid}" d="${d}" fill="${fill}"><title>${esc(stats.get(gid)?.name||gid)}${has?`: ${stats.get(gid).decisions} decisions, ${stats.get(gid).flagged} flagged, ${stats.get(gid).statutes} statutes`:''}</title></path>`}
+  for(const c of counties){const h=hit.has(c.id),isel=sel===c.id;s+=`<circle data-id="${esc(c.id)}" cx="${c.px}" cy="${c.py}" r="${isel?6:h?4.2:2}" fill="${isel?'var(--ink)':h?'var(--red)':'var(--ink)'}" fill-opacity="${h||isel?.95:.42}" stroke="#fff" stroke-width=".5"><title>${esc(c.text)} ${esc(c.geoid)}${h?`: ${hit.get(c.id)} km`:''}</title></circle>`}
+  $('mp-svg').innerHTML=s;
+  fit();
+  $('mp-leg').innerHTML=m==='share'?'<span style="--c:var(--red)" class="sq">higher share flagged</span><span style="--c:var(--sunken)" class="sq">no data</span>':'<span style="--c:var(--blue)" class="sq">more</span><span style="--c:#eaf0fb" class="sq">fewer</span><span style="--c:var(--sunken)" class="sq">no data</span><span style="--c:var(--ink)">county anchor</span><span style="--c:var(--red)">within radius</span>';
+  $('mp-svg').querySelectorAll('path.has').forEach(p=>p.onclick=()=>state(p.dataset.g));$('mp-svg').querySelectorAll('circle').forEach(c=>c.onclick=()=>county(c.dataset.id))}
+ function state(g){const s=stats.get(g);const top=Q(`MATCH (s:Statute)-[:IN_JURISDICTION]->(:Jurisdiction {id: $j}) OPTIONAL MATCH (o:Opinion)-[:RESTS_ON]->(s) WITH s, count(o) AS n ORDER BY n DESC LIMIT 6 OPTIONAL MATCH (e:Event)-[:AMENDS]->(s) RETURN s.id AS id, s.text AS statute, n AS decisions, count(e) AS amendments, max(e.at) AS last`,{j:s.id});
+  $('mp-card').innerHTML=`<h2>${esc(s.name)}</h2><dl class="kv"><dt>GEOID</dt><dd>${s.geoid} (state)</dd><dt>USPS</dt><dd>${s.usps}</dd><dt>Decisions</dt><dd>${s.decisions}, ${s.flagged} flagged as amended later${s.decisions&&!s.flagged?' (the source carries no amendment signal for this state)':''}</dd><dt>Statutes</dt><dd>${s.statutes}</dd></dl>
+  <p class="stat" style="margin:10px 0 4px">Most relied-on provisions</p>${top.map(t=>`<div>${nodeLink(t.id,t.statute)} <span class="stat">${t.decisions} decisions, ${t.amendments} amendments${t.last?', last '+esc(t.last):''}</span></div>`).join('')}`;bindNodeLinks($('mp-card'))}
+ function county(id){sel=id;const c=Q(`MATCH (j:Jurisdiction {id: $i}) RETURN j.text AS text, j.geoid AS geoid, j.lat AS lat, j.lon AS lon`,{i:id})[0];const km=+$('mp-r').value;
+  /* the distance test is the ONLY WHERE predicate so a point index can serve it; level is filtered on the rows (Relate geospatial guide) */
+  const rows=Q(`MATCH (j:Jurisdiction) WHERE point.distance(j.loc, point({latitude: $a, longitude: $o})) < $m RETURN j.id AS id, j.level AS level, j.text AS name, j.geoid AS geoid, j.px AS px, j.py AS py, round(point.distance(j.loc, point({latitude: $a, longitude: $o})) / 100.0) / 10.0 AS km ORDER BY km`,{a:c.lat,o:c.lon,m:km*1000});
+  const near=rows.filter(r=>r.level==='county');hit=new Map(near.map(n=>[n.id,n.km]));
+  const me=near.find(n=>n.id===id)||{px:0,py:0},ratios=near.filter(n=>n.km>5).map(n=>Math.hypot(n.px-me.px,n.py-me.py)/n.km).sort((x,y)=>x-y),pxkm=ratios.length?ratios[ratios.length>>1]:0;
+  const sj=[...new Set(near.map(n=>'jur:US-'+(stateOf.get(n.geoid.slice(0,2))||'')))].filter(x=>x!=='jur:US-');
+  const yrs=sj.length?Q(`MATCH (e:Event)-[:AMENDS]->(:Statute)-[:IN_JURISDICTION]->(j:Jurisdiction) WHERE j.id IN $js RETURN e.start_d.year AS y, count(e) AS n ORDER BY y`,{js:sj}):[];
+  const reach=sj.length?Q(`MATCH (o:Opinion)-[:IN_JURISDICTION]->(j:Jurisdiction) WHERE j.id IN $js OPTIONAL MATCH (o)-[x:RESTS_ON {stale: true}]->(:Statute) WITH j, o, count(x) AS k RETURN j.id AS id, count(o) AS decisions, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS flagged ORDER BY id`,{js:sj}):[];
+  draw();
+  if(pxkm){$('mp-svg').insertAdjacentHTML('beforeend',`<circle class="ring" cx="${me.px}" cy="${me.py}" r="${(pxkm*km).toFixed(1)}" fill="var(--red)" fill-opacity=".06" stroke="var(--red)" stroke-dasharray="5 4" pointer-events="none"/>`)}
+  const mx=Math.max(1,...yrs.map(y=>y.n)),W=Math.max(1,yrs.length),bars=yrs.map((y,i)=>`<rect x="${(i*300/W).toFixed(1)}" y="${(54-54*y.n/mx).toFixed(1)}" width="${Math.max(2,300/W-2).toFixed(1)}" height="${(54*y.n/mx).toFixed(1)}" fill="var(--blue)"><title>${y.y}: ${y.n} amendments</title></rect>`).join('');
+  $('mp-card').innerHTML=`<h2>${esc(c.text)}</h2><dl class="kv"><dt>GEOID</dt><dd>${c.geoid} = state ${c.geoid.slice(0,2)} + county ${c.geoid.slice(2)}</dd><dt>Anchor</dt><dd>${c.lat}, ${c.lon}</dd><dt>Within ${km} km</dt><dd>${near.length-1} other counties in ${sj.length} state${sj.length===1?'':'s'}</dd></dl>
+  <p class="stat" style="margin:10px 0 4px">Law that changed in these states, amendments per year</p><svg viewBox="0 0 300 58" width="100%" role="img" aria-label="Amendments per year in the states within range">${bars}</svg><div class="stat">${yrs.length?`${yrs[0].y} to ${yrs[yrs.length-1].y}, peak ${mx} in ${(yrs.find(y=>y.n===mx)||{}).y}`:'no amendment events'}</div>
+  <p class="stat" style="margin:10px 0 4px">Decisions resting on later-amended law (flagged is a lower bound; see the source note)</p>${reach.map(r=>`<div class="stat">${esc(r.id.slice(-2))}: ${r.flagged} of ${r.decisions} decisions flagged</div>`).join('')}
+  <div class="tbl" tabindex="0" role="region" aria-label="Table" style="margin-top:10px;max-height:240px"><table><thead><tr><th>County</th><th>GEOID</th><th>km</th></tr></thead><tbody>${near.slice(0,40).map(n=>`<tr><td>${esc(n.name)}</td><td>${n.geoid}</td><td class="n">${n.km}</td></tr>`).join('')}</tbody></table></div>`}
+ $('mp-z').onclick=()=>{zoomed=!zoomed;fit()};$('mp-m').onchange=draw;$('mp-r').oninput=()=>{$('mp-ro').textContent=$('mp-r').value+' km';if(sel)county(sel)};draw();county('geo:48453')}
+/* ---------- Spacetime: the 2D timeline overlaid on a 4D view (x, y, time as height, and the as-of plane) ---------- */
+function renderSpace(root){
+ const LENS={law:{name:'Law',ev:'Statute amendment',dep:'court decision',deps:'court decisions',q:'law'},finance:{name:'Finance',ev:'Tax-law amendment',dep:'tax rule',deps:'tax rules',q:'finance'},health:{name:'Health (synthetic)',ev:'Study retraction',dep:'recommendation',deps:'recommendations',q:'health'}};
+ let lens=(location.hash.split('/')[1]||'law');if(!LENS[lens])lens='law';let playing=null;
+ root.innerHTML=`<div class="apphead"><h2>Space and time together</h2><p id="sp-intro"></p></div>
+ <div class="ctl" role="group" aria-label="Domain lens">${Object.entries(LENS).map(([k,v])=>`<button class="chip" data-lens="${k}" aria-pressed="${k==='law'}">${v.name}</button>`).join('')}<span class="stat" id="sp-lensnote"></span></div>
+ <div class="ctl" id="sp-c3"><label>As of <input type="range" id="sp-d" min="0" max="1" aria-label="As-of date"><output id="sp-o"></output></label>
+ <button class="chip" id="sp-play" aria-label="Play through time">Play</button><span id="sp-jumps"></span></div>
+ <details class="opt"><summary>View options</summary><div class="ctl"><label>Tilt <input type="range" id="sp-t" min="0" max="90" value="62" aria-label="Tilt"><output id="sp-to">62°</output></label><label>Spin <input type="range" id="sp-r" min="-180" max="180" value="-28" aria-label="Spin"><output id="sp-ro">-28°</output></label>
+ <label><input type="checkbox" id="sp-ev" checked> changes</label><label><input type="checkbox" id="sp-dc" checked> dependents</label><button class="chip" id="sp-reset">Reset view</button></div></details>
+ <div class="sum" id="sp-sum" aria-live="polite"></div>
+ <div class="grid2"><div class="panel"><svg id="sp-svg" viewBox="0 0 1100 600" width="100%" role="group" aria-label="Space-time view" style="touch-action:none;cursor:grab"></svg>
+ <svg id="sp-strip" viewBox="0 0 1100 120" width="100%" role="group" aria-label="Timeline strip"></svg><div class="legend" id="sp-leg"></div></div>
+ <div class="panel" id="sp-card" aria-live="polite"></div></div>`;
+ const $$=s=>root.querySelectorAll(s);
+ let evs=[],decs=[],lo=0,hi=T(TODAY),H=330,sel=null,selDec=new Set(),cx0=487,cy0=305,SC=0.62,data=null;
+ const tz=t=>(t-lo)/(hi-lo)*H;
+ const hash=str=>{let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)/4294967296},jit=(id,r)=>[(hash(id+'x')-.5)*2*r,(hash(id+'y')-.5)*2*r];
+ function proj(x,y,z){const th=+$('sp-r').value*Math.PI/180,ph=+$('sp-t').value*Math.PI/180,u=x-cx0,v=y-cy0;const X=u*Math.cos(th)-v*Math.sin(th),Yp=(u*Math.sin(th)+v*Math.cos(th))*Math.sin(ph)-z*Math.cos(ph);return [550+X*SC,330+Yp*SC]}
+ function load(){
+  sel=null;selDec=new Set();
+  const L=LENS[lens];$('sp-lensnote').textContent='';
+  $('sp-intro').innerHTML=lens==='health'?'Same question, different domain: which recommendations rest on evidence that was later retracted? Each row is a recommendation; dots are the studies under it by publication year. Synthetic data; no real patients or studies.':`A <b>${L.ev.toLowerCase()}</b> is a stem standing on its state at the height of its effective date. Each <b>${L.dep}</b> is a dot at the height it was decided. The flat plate is the map, the blue plate is the as-of date, and the strip underneath is the 2D timeline of the same events. <b>Click a stem</b> to see the ${L.deps} that rest on it. Drag to rotate; tilt 0° is a pure timeline, 90° is the map.`;
+  $('sp-c3').classList.toggle('health',lens==='health');
+  $$('[data-lens]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lens===lens));
+  if(lens==='health')return loadHealth();
+  evs=Q(`MATCH (e:Event {domain: $dom})-[:AMENDS]->(s:Statute)-[:IN_JURISDICTION]->(j:Jurisdiction {level: 'state'}) OPTIONAL MATCH (e)-[o:OUTDATES]->(:Opinion) WITH e, s, j, count(o) AS reach RETURN e.id AS id, e.at AS at, e.precision AS prec, e.start_d AS s, e.end_d AS en, e.evidence AS evidence, s.id AS sid, s.text AS statute, j.usps AS st, j.text AS state, j.px AS px, j.py AS py, reach`,{dom:L.q}).map(e=>({...e,s:D(e.s),en:D(e.en)}));
+  decs=lens==='law'?Q(`MATCH (o:Opinion)-[:IN_JURISDICTION]->(j:Jurisdiction {level: 'state'}) OPTIONAL MATCH (e:Event)-[:OUTDATES]->(o) WITH o, j, min(e.start_d) AS first RETURN o.id AS id, o.text AS text, o.decided AS d, j.px AS px, j.py AS py, j.usps AS st, first`).map(o=>({...o,d:D(o.d),first:D(o.first)}))
+   :Q(`MATCH (r:Rule)-[:IN_JURISDICTION]->(j:Jurisdiction {level: 'state'}) OPTIONAL MATCH (r)-[:RESTS_ON]->(:Statute)<-[:AMENDS]-(e:Event) WHERE e.start_d >= date('2024-11-20') WITH r, j, min(e.start_d) AS first RETURN r.id AS id, r.text AS text, r.review_reason AS why, j.px AS px, j.py AS py, j.usps AS st, first`).map(o=>({...o,d:TODAY,first:D(o.first)}));
+  if(lens==='finance')$('sp-lensnote').textContent='Rules are dated at the 2026-11-20 snapshot; red means an amendment in the 24 months before it.';
+  const all=[...evs.map(e=>T(e.s)),...decs.map(o=>T(o.d))].filter(Number.isFinite);lo=Math.min(...all);hi=T(TODAY);
+  const sl=$('sp-d');sl.min=Math.round(lo/86400000);sl.max=Math.round(hi/86400000);if(!sl.value||+sl.value>+sl.max||playing===null)sl.value=sl.max;
+  $('sp-jumps').innerHTML=[1990,2000,2010,2020].filter(y=>Date.UTC(y,0,1)>lo).map(y=>`<button class="chip" data-j="${y}">${y}</button>`).join('')+'<button class="chip" data-j="now">Today</button>';
+  $$('[data-j]').forEach(b=>b.onclick=()=>{$('sp-d').value=b.dataset.j==='now'?sl.max:Math.round(Date.UTC(+b.dataset.j,0,1)/86400000);draw()});
+  $('sp-leg').innerHTML=`<span style="--c:var(--blue)">${L.ev.toLowerCase()}, in force</span><span style="--c:#9db0c8">pending, or only year known</span><span style="--c:var(--ink)">${L.dep}, current</span><span style="--c:var(--red)">${L.dep}, lost footing</span><span style="--c:var(--line)">not yet ${lens==='law'?'decided':'written'}</span>`;
+  card();draw()}
+ function card(){const L=LENS[lens];if(lens==='health')return;
+  $('sp-card').innerHTML=sel?'':`<h2>How to read this</h2><p class="stat">Pick a stem for its story. Slide “As of” back to see what was on the books then. Counts above the chart are Cypher queries on the as-of date.</p><dl class="kv"><dt>Height</dt><dd>time (effective date for changes, decision date for dependents)</dd><dt>Position</dt><dd>state anchor, spread so nothing hides</dd><dt>Red</dt><dd>a dependent that predates a change to what it rests on</dd></dl><p class="stat" style="margin-top:10px">Same pattern in all three domains: use the Law, Finance and Health buttons.</p>`}
+ function explain(id){sel=sel===id?null:id;selDec=new Set();if(!sel){card();return draw()}
+  const e=evs.find(x=>x.id===id);
+  const rows=lens==='law'?Q(`MATCH (e:Event {id: $i})-[:OUTDATES]->(o:Opinion) RETURN o.id AS id, o.text AS text, o.decided AS d ORDER BY o.decided`,{i:id})
+   :Q(`MATCH (e:Event {id: $i})-[:AMENDS]->(:Statute)<-[:RESTS_ON]-(r:Rule) RETURN r.id AS id, r.text AS text, '' AS d`,{i:id});
+  selDec=new Set(rows.map(r=>r.id));const L=LENS[lens];
+  $('sp-card').innerHTML=`<h2>${esc(e.statute).slice(0,120)}</h2><dl class="kv"><dt>State</dt><dd>${esc(e.state)} (${esc(e.st)})</dd><dt>Effective</dt><dd>${esc(e.at)} <span class="stat">(${esc(e.prec)} precision)</span></dd><dt>Evidence</dt><dd>${esc(e.evidence||'corpus history')}</dd><dt>${esc(L.deps)}</dt><dd>${rows.length} ${rows.length?'rest on this provision':'found'}</dd></dl>
+  <p class="stat" style="margin:10px 0 4px">${lens==='law'?'Decided before the change, so they may describe superseded text':'Rules that rest on this provision'}</p><div class="tbl" tabindex="0" role="region" aria-label="Table" style="max-height:230px"><table><tbody>${rows.slice(0,40).map(r=>`<tr><td>${esc(String(r.text).slice(0,90))}</td><td class="n">${esc(D(r.d)||'')}</td></tr>`).join('')}</tbody></table></div>
+  <p style="margin-top:8px"><a href="#paths" id="sp-topaths">open its neighbors in the explorer</a></p>`;bindNodeLinks($('sp-card'));
+  $('sp-topaths').onclick=ev=>{ev.preventDefault();go('graph',e.sid)} ;draw()}
+ function draw(){if(lens==='health')return drawHealth();
+  const on=new Date(+$('sp-d').value*86400000).toISOString().slice(0,10);$('sp-o').textContent=on;$('sp-to').textContent=$('sp-t').value+'°';$('sp-ro').textContent=$('sp-r').value+'°';
+  const L=LENS[lens];let sum;
+  const inf=Q(`MATCH (e:Event {domain: $dom}) WHERE e.end_d <= date($d) RETURN count(e) AS n`,{d:on,dom:L.q})[0].n;
+  if(lens==='law'){const r=Q(`MATCH (o:Opinion) WHERE o.decided_d <= date($d) OPTIONAL MATCH (e:Event)-[:OUTDATES]->(o) WHERE e.end_d <= date($d) WITH o, count(e) AS k RETURN count(o) AS decided, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS outdated`,{d:on})[0];
+   sum=`As of <b>${on}</b>: <b>${inf}</b> amendments in force, <b>${r.decided}</b> decisions on the books, <b style="color:var(--red)">${r.outdated}</b> already outdated.`}
+  else{const bad=decs.filter(o=>o.first&&T(o.first)<=T(on)).length;sum=`As of <b>${on}</b>: <b>${inf}</b> tax-law amendments in force, <b>${decs.length}</b> state rules tracked, <b style="color:var(--red)">${bad}</b> with a recent amendment underneath.`}
+  $('sp-sum').innerHTML=sum;
+  const th=+$('sp-r').value*Math.PI/180,ph=+$('sp-t').value*Math.PI/180,sn=Math.sin(ph),c=Math.cos(th),sT=Math.sin(th);
+  const mat=z=>{const [e,f]=proj(0,0,z),[a1,b1]=proj(1,0,z),[c1,d1]=proj(0,1,z);return `matrix(${a1-e} ${b1-f} ${c1-e} ${d1-f} ${e} ${f})`};
+  let s='';const plate=(z,op,fill)=>`<g transform="${mat(z)}" opacity="${op}"><rect x="0" y="0" width="975" height="610" fill="${fill}" fill-opacity=".5"/>${Object.values(GEO).map(d=>`<path d="${d}" fill="var(--sunken)" stroke="#fff" stroke-width=".6"/>`).join('')}</g>`;
+  if(sn>.12)s+=plate(0,1,'var(--raised)');
+  const az=tz(T(on)),items=[];
+  if($('sp-ev').checked)for(const e of evs){const t0=T(e.s);if(!Number.isFinite(t0))continue;const inforce=T(e.en)<=T(on);const [jx,jy]=jit(e.sid,26);items.push({k:'e',z:tz(t0),x:e.px+jx,y:e.py+jy,inforce,e})}
+  if($('sp-dc').checked)for(const o of decs){const t0=T(o.d);if(!Number.isFinite(t0))continue;const known=t0<=T(on),bad=known&&o.first&&T(o.first)<=T(on);const [jx,jy]=jit(o.id,lens==='law'?30:14);items.push({k:'d',z:tz(t0),x:o.px+jx,y:o.py+jy,known,bad,o})}
+  for(const it of items){const [px,py]=proj(it.x,it.y,it.z);it.px=px;it.py=py;it.depth=(it.x-cx0)*sT+(it.y-cy0)*c}
+  items.sort((a,b)=>a.depth-b.depth);
+  const lab=new Map();for(const it of items)lab.set(it.k==='e'?it.e.st:it.o.st,[it.k==='e'?it.e.px:it.o.px,it.k==='e'?it.e.py:it.o.py]);
+  for(const [st,[x,y]] of lab){const [lx,ly]=proj(x,y+34,0);s+=`<text x="${lx}" y="${ly}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${esc(st)}</text>`}
+  for(const it of items){if(it.k==='e'){const [bx,by]=proj(it.x,it.y,0);const col=it.inforce?'var(--blue)':'#9db0c8',on_=sel===it.e.id;s+=`<line x1="${bx}" y1="${by}" x2="${it.px}" y2="${it.py}" stroke="${col}" stroke-opacity="${it.inforce?.5:.28}" stroke-width="${it.e.prec==='day'?1.1:.6}"/><circle data-ev="${esc(it.e.id)}" tabindex="0" role="button" aria-label="${esc(it.e.at+' '+it.e.statute)}" style="cursor:pointer" cx="${it.px}" cy="${it.py}" r="${on_?5:it.e.prec==='day'?2.8:2.2}" fill="${it.e.prec==='day'?col:'#fff'}" stroke="${on_?'var(--red)':col}" stroke-width="${on_?2:1}"><title>${esc(it.e.at)} ${esc(it.e.statute)} (${it.e.reach} outdated decisions)</title></circle>`}
+   else{const col=!it.known?'var(--line)':it.bad?'var(--red)':'var(--ink)';s+=`<circle cx="${it.px}" cy="${it.py}" r="${lens==='law'?2.8:5}" fill="${col}" fill-opacity="${it.known?.85:.35}"><title>${esc(String(it.o.text).slice(0,120))}${it.o.d?' '+esc(it.o.d):''}</title></circle>`}}
+  const pos=new Map(items.filter(i=>i.k==='d').map(i=>[i.o.id,i]));
+  if(sel){const se=items.find(i=>i.k==='e'&&i.e.id===sel);if(se){for(const d of selDec){const t=pos.get(d);if(t)s+=`<line x1="${se.px}" y1="${se.py}" x2="${t.px}" y2="${t.py}" stroke="var(--red)" stroke-opacity=".55" stroke-width="1"/>`}
+   const [b0x,b0y]=proj(se.x,se.y,se.z),[t1x,t1y]=proj(se.x-90,se.y,az),[t2x,t2y]=proj(se.x+90,se.y,az);s+=`<path d="M${b0x},${b0y} L${t1x},${t1y} L${t2x},${t2y} Z" fill="var(--red)" fill-opacity=".10" stroke="var(--red)" stroke-opacity=".4" stroke-dasharray="3 3"/>`}}
+  s+=plate(az,1,'var(--blue)').replace('opacity="1"','opacity=".16"');
+  const [lx,ly]=proj(975,0,az);s+=`<text x="${lx+6}" y="${ly}" style="fill:var(--ink)">${on}</text>`;
+  for(const y of [1980,1990,2000,2010,2020]){const t0=Date.UTC(y,0,1);if(t0<lo)continue;const z=tz(t0);const [ax,ay]=proj(0,610,z),[bx,by]=proj(975,610,z);s+=`<text x="${ax-6}" y="${ay+3}" text-anchor="end">${y}</text><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="var(--hair)" stroke-dasharray="2 3"/>`}
+  $('sp-svg').innerHTML=s;
+  $('sp-svg').querySelectorAll('circle[data-ev]').forEach(c=>{c.onclick=ev=>{ev.stopPropagation();explain(c.dataset.ev)};c.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();explain(c.dataset.ev)}}});
+  const y0=new Date(lo).getUTCFullYear(),y1=new Date(hi).getUTCFullYear(),n=y1-y0+1,W=1000,X0=50,bw=W/n;const ev=new Array(n).fill(0),dc=new Array(n).fill(0);
+  for(const e of evs){const y=+String(e.s).slice(0,4);if(y>=y0)ev[y-y0]++}for(const o of decs){const y=+String(o.d).slice(0,4);if(y>=y0)dc[y-y0]++}
+  const mx=Math.max(...ev,...dc,1);let t='';const oy=+on.slice(0,4);
+  for(let i=0;i<n;i++){const x=X0+i*bw,fade=(y0+i)>oy?.25:1;t+=`<rect x="${x}" y="${55-ev[i]/mx*50}" width="${bw*0.42}" height="${ev[i]/mx*50}" fill="var(--blue)" fill-opacity="${fade}"><title>${y0+i}: ${ev[i]} changes</title></rect><rect x="${x+bw*0.46}" y="${55-dc[i]/mx*50}" width="${bw*0.42}" height="${dc[i]/mx*50}" fill="var(--ink)" fill-opacity="${fade*.8}"><title>${y0+i}: ${dc[i]} ${L.deps}</title></rect>`;if((y0+i)%5===0)t+=`<text x="${x}" y="72">${y0+i}</text>`}
+  const cxp=X0+((oy-y0)+(T(on)-Date.UTC(oy,0,1))/31557600000)*bw;t+=`<line x1="${cxp}" x2="${cxp}" y1="0" y2="58" stroke="var(--red)" stroke-width="1.5"/><text x="${X0}" y="96">per year: blue changes, dark ${L.deps}; red line is the as-of date</text>`;
+  $('sp-strip').innerHTML=t}
+ let HE=[];
+ function loadHealth(){
+  HE=Q(`MATCH (r:Recommendation)-[x:RESTS_ON]->(s:Study) RETURN r.id AS rid, r.text AS rtext, s.id AS sid, s.text AS stext, x.stale AS stale, x.stale_reason AS why ORDER BY r.id, s.id`);
+  const by=new Map();for(const h of HE){const y=+((h.stext.match(/\((\d{4})\)/)||[])[1]);h.y=y;if(!by.has(h.rid))by.set(h.rid,{id:h.rid,text:h.rtext,st:[]});by.get(h.rid).st.push(h)}
+  data=[...by.values()];const ys=HE.map(h=>h.y).filter(Boolean);lo=Date.UTC(Math.min(...ys),0,1);hi=Date.UTC(Math.max(...ys)+1,0,1);
+  const sl=$('sp-d');sl.min=Math.round(lo/86400000);sl.max=Math.round(hi/86400000);sl.value=sl.max;
+  $('sp-jumps').innerHTML='';$('sp-leg').innerHTML='<span style="--c:var(--ink)">study, sound</span><span style="--c:var(--red)">study, retracted</span><span style="--c:var(--line)">not yet published</span>';
+  $('sp-card').innerHTML=`<h2>How to read this</h2><p class="stat">One row per recommendation. Slide “As of” back to see which evidence existed then. A row turns red when any study under it is retracted. Retraction dates are not in the synthetic data, so retraction is shown for the whole timeline.</p><dl class="kv"><dt>Same graph</dt><dd>Recommendation -RESTS_ON-> Study, with stale edges, exactly like decision -> statute in Law.</dd></dl>`;
+  $('sp-strip').innerHTML='';drawHealth()}
+ function drawHealth(){
+  const on=new Date(+$('sp-d').value*86400000).toISOString().slice(0,10);$('sp-o').textContent=on;const yr=+on.slice(0,4);
+  const y0=new Date(lo).getUTCFullYear(),y1=new Date(hi).getUTCFullYear(),X0=190,X1=1060,rh=22,x=y=>X0+(y-y0)/(y1-y0)*(X1-X0);
+  let bad=0,s='';
+  data.forEach((r,i)=>{const yy=30+i*rh;const lost=r.st.some(h=>h.stale);if(lost)bad++;
+   s+=`<text x="10" y="${yy+4}" style="fill:${lost?'var(--red)':'var(--ink)'};font-weight:${lost?600:400}">${esc(r.id.replace('rec:SYNTH-',''))}</text><line x1="${X0}" x2="${X1}" y1="${yy}" y2="${yy}" stroke="var(--hair)"/>`;
+   for(const h of r.st){const known=h.y<=yr;s+=`<circle cx="${x(h.y)}" cy="${yy}" r="5" fill="${!known?'var(--line)':h.stale?'var(--red)':'var(--ink)'}" fill-opacity="${known?.9:.4}"><title>${esc(h.stext)}${h.stale?' — '+esc(h.why):''}</title></circle>`}});
+  for(let y=Math.ceil(y0/5)*5;y<=y1;y+=5)s+=`<text x="${x(y)}" y="${30+data.length*rh+8}" text-anchor="middle">${y}</text>`;
+  s+=`<line x1="${x(yr)}" x2="${x(yr)}" y1="16" y2="${30+data.length*rh-6}" stroke="var(--blue)" stroke-width="2"/>`;
+  $('sp-svg').setAttribute('viewBox',`0 0 1100 ${48+data.length*rh+30}`);$('sp-svg').innerHTML=s;
+  $('sp-sum').innerHTML=`As of <b>${on}</b>: <b>${data.length}</b> recommendations, <b style="color:var(--red)">${bad}</b> rest on a retracted study (synthetic data).`}
+ let drag=null;const svg=$('sp-svg');svg.onpointerdown=e=>{if(lens==='health')return;drag={x:e.clientX,r:+$('sp-r').value};svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing'};svg.onpointermove=e=>{if(drag){let v=drag.r+(e.clientX-drag.x)*0.4;v=((v+540)%360)-180;$('sp-r').value=v;draw()}};svg.onpointerup=()=>{drag=null;svg.style.cursor='grab'};
+ $('sp-reset').onclick=()=>{$('sp-t').value=62;$('sp-r').value=-28;draw()};
+ $('sp-play').onclick=()=>{const b=$('sp-play');if(playing){clearInterval(playing);playing=0;b.textContent='Play';return}
+  const sl=$('sp-d');if(+sl.value>=+sl.max)sl.value=sl.min;b.textContent='Pause';const step=Math.max(30,Math.round((sl.max-sl.min)/200));
+  playing=setInterval(()=>{sl.value=Math.min(+sl.max,+sl.value+step);draw();if(+sl.value>=+sl.max){clearInterval(playing);playing=0;b.textContent='Play'}},60)};
+ $$('[data-lens]').forEach(b=>b.onclick=()=>{lens=b.dataset.lens;if(playing){clearInterval(playing);playing=null;$('sp-play').textContent='Play'}$('sp-svg').setAttribute('viewBox','0 0 1100 600');$('sp-strip').innerHTML='';playing=null;load()});
+ ['sp-d','sp-t','sp-r','sp-ev','sp-dc'].forEach(i=>$(i).oninput=()=>draw());load()}
+
+/* ---------- Why: reasoner agenda with proofs (same rules as src/sovctx/reason.py, defaults) ---------- */
+function renderWhy(root){
+ const P={wc:1.0,wd:.6,wr:.5,old:3650,of:.8,dec:.7};
+ root.innerHTML=`<div id="wy-hero"></div><div class="apphead"><h2>Why was this flagged, and how sure are we?</h2><p>Start with the root causes: one change often explains many flags. Open a flag to see its proof, then record a verdict.</p><details class="how"><summary>How strength works</summary><p><b>Strong</b>: an amendment parsed from public statute history took effect after the decision. <b>Weaker</b>: only the decision's own metadata says the law changed. Inherited flags fade with each hop. Verdicts are the agents' shared memory (CLI <code>sovctx review</code>, MCP <code>sovctx_review</code>, or the buttons here when the local server runs).</p></details></div>
+ <div class="ctl"><label>Domain <select id="wy-d"><option value="">all</option><option>law</option><option>finance</option><option>health</option><option>assurance</option></select></label><label>Minimum strength <input type="range" id="wy-s" min="0" max="100" value="0"><output id="wy-so">0.00</output></label></div>
+ <div class="ctl"><button class="chip" data-v="roots" aria-pressed="true">By root cause</button><button class="chip" data-v="flags" aria-pressed="false">All flags</button><button class="chip" id="wy-csv">Download CSV</button><button class="chip" id="wy-jr">Copy json-render</button><span class="stat" id="wy-srv">read-only: run <code>python3 -m sovctx.serve</code> to record verdicts</span></div>
+ <div class="sum" id="wy-sum" aria-live="polite"></div><div class="grid2"><div class="panel"><div id="wy-list"></div></div><div class="panel" id="wy-card"></div></div>`;
+ const rows=Q(`MATCH (a)-[r:RESTS_ON {stale: true}]->(b) OPTIONAL MATCH (e:Event)-[:AMENDS]->(b) OPTIONAL MATCH (e)-[x:OUTDATES]->(a) WITH a, b, r, collect({src: e.source, lag: x.lag_days, ev: e.id}) AS evs RETURN a.id AS id, a.domain AS domain, labels(a)[0] AS label, coalesce(a.text, a.id) AS text, b.id AS support, r.stale_reason AS why, evs`);
+ const rv=Q(`MATCH (a)-[r:RESTS_ON {review: true}]->(b) RETURN a.id AS id, a.domain AS domain, labels(a)[0] AS label, coalesce(a.text, a.id) AS text, b.id AS support, r.review_reason AS why`);
+ const out=new Map();
+ for(const r of rows){const evs=r.evs.filter(e=>e.ev&&e.lag!=null);const best=evs.find(e=>e.src==='corpus-history')||evs[0]||{};const basis=best.src||'recorded-flag';const lag=evs.length?Math.min(...evs.map(e=>e.lag)):null;
+  let st=(basis==='corpus-history'?P.wc:P.wd)*(lag!=null&&lag>P.old?P.of:1);out.set('R1:'+r.id+':'+r.support,{id:r.id,rule:'R1 stale support',support:r.support,domain:r.domain,label:r.label,text:r.text,st:+st.toFixed(2),basis,lag,hops:0,prem:[`${r.id} rests on ${r.support}`,`stale: ${r.why}`,...evs.slice(0,3).map(e=>`event ${e.ev} (${e.src}, ${e.lag} days after the decision)`)]})}
+ for(const r of rv)out.set('R3:'+r.id,{id:r.id,rule:'R3 review window',support:r.support,domain:r.domain,label:r.label,text:r.text,st:P.wr,basis:'amendment-window',lag:null,hops:0,prem:[`${r.id} rests on ${r.support}`,`review: ${r.why}`]});
+ const seeds=[...out.values()];const inh=seeds.length?Q(`MATCH (x) (()-[r:RESTS_ON]->()){1,4} (z) WHERE z.id IN $z AND x.id <> z.id RETURN x.id AS id, x.domain AS domain, labels(x)[0] AS label, coalesce(x.text, x.id) AS text, z.id AS via, min(size(r)) AS hops`,{z:seeds.map(x=>x.id)}):[];
+ for(const r of inh){const b=seeds.find(x=>x.id===r.via);out.set('R2:'+r.id+':'+r.via,{id:r.id,rule:'R2 inherited',support:b.support,domain:r.domain,label:r.label,text:r.text,st:+(b.st*P.dec**r.hops).toFixed(2),basis:b.basis,lag:b.lag,hops:r.hops,prem:[`${r.id} rests on ${r.via} through ${r.hops} step(s)`,`${r.via} lost footing (${b.rule})`]})}
+ const all=[...out.values()];(()=>{const roots=new Set(all.map(x=>x.support||x.id)).size,strong=all.filter(x=>x.st>=.9).length;$('wy-hero').innerHTML=heroHtml({kicker:'Review',title:'Which fix clears the most flags?',metrics:[{value:roots,unit:'root causes',label:'changes or retractions that explain the flags',src:'rules'},{value:all.length,unit:'derived flags',label:'rules R1 stale, R2 inherited, R3 review window',src:'rules'},{value:strong,unit:'strong flags',label:'amendment parsed from public history after the decision',src:'rules'}],cta:{id:'wy-cta',label:'Review the top root cause'}})+discHtml(['law','finance','health']);bindDisc($('wy-hero'));$('wy-cta').onclick=()=>{view='roots';cur=null;focus=null;draw();document.getElementById('wy-card').scrollIntoView({block:'nearest'})}})();let cur=null,view='roots',srv=false,focus=null,groups=new Map();
+ fetch('/api/ping').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.writable){srv=true;$('wy-srv').textContent='connected: verdicts are saved to the store';card()}}).catch(()=>{});
+ function draw(){const d=$('wy-d').value,m=+$('wy-s').value/100;$('wy-so').textContent=m.toFixed(2);const L=all.filter(x=>(!d||x.domain===d)&&x.st>=m).sort((a,b)=>b.st-a.st||(a.lag??1e9)-(b.lag??1e9));
+  const strong=L.filter(x=>x.st>=.9).length;$('wy-sum').innerHTML=`<b>${L.length}</b> flags shown, <b>${strong}</b> strongly evidenced, <b>${L.filter(x=>x.basis==='decision-data').length}</b> resting on decision metadata only.`;
+  if(view==='roots'){const g=new Map();for(const x of L){const k=x.support||x.id;const e=g.get(k)||{k,n:0,sum:0,doms:new Set()};e.n++;e.sum+=x.st;e.doms.add(x.domain);g.set(k,e)}
+   const R_=[...g.values()].map(e=>({...e,pri:(e.sum/e.n)*Math.log2(1+e.n)})).sort((a,b)=>b.pri-a.pri);
+   $('wy-list').innerHTML=`<div class="tbl" tabindex="0" role="region" aria-label="Table" style="max-height:520px"><table><thead><tr><th>Priority</th><th>Root cause</th><th>Flags</th><th>Domains</th></tr></thead><tbody>${R_.slice(0,100).map(e=>`<tr data-k="${esc(e.k)}" style="cursor:pointer"><td class="n">${e.pri.toFixed(2)}</td><td>${esc(e.k.replace(/^statute:|^study:/,'').slice(0,60))}</td><td class="n">${e.n}</td><td>${[...e.doms].join(', ')}</td></tr>`).join('')}</tbody></table></div>`;groups=new Map(R_.map(e=>[e.k,e]));$('wy-list').querySelectorAll('tr[data-k]').forEach(tr=>tr.onclick=()=>{focus=tr.dataset.k;cur=null;showRoot()});if(!focus&&R_.length&&!cur)focus=R_[0].k;if(focus&&groups.has(focus)&&!cur)showRoot();else if(!cur)$('wy-card').innerHTML='<h2>One fix, many flags</h2><p class="stat">Pick a row to see what to do and which flags it clears. Rows are ranked by mean strength times log of reach.</p>';else card();return}
+ function showRoot(){const e=groups.get(focus);if(!e)return;const L=all.filter(x=>x.support===focus).sort((a,b)=>b.st-a.st);const name=focus.replace(/^statute:|^study:/,'');const kind=focus.startsWith('study:')?'study':'provision';
+  const act=kind==='study'?`This study is retracted. Check the ${e.n} recommendation(s) that rest on it: withdraw any with no sound study left, downgrade the rest.`:`Read the current text of ${name}. Re-verify the ${L.filter(x=>x.label==='Opinion').length} decision(s) before citing them${L.some(x=>x.label==='Rule')?' and re-check the tax rule(s) that rest on it':''}.`;
+  $('wy-card').innerHTML=`<h2>${esc(name)}</h2><p class="stat">${e.n} flags, mean strength ${(e.sum/e.n).toFixed(2)}, ${[...e.doms].join(' and ')}</p><p><b>Next step.</b> ${esc(act)}</p><p class="stat" style="margin:10px 0 4px">Flags it explains</p><div class="tbl" tabindex="0" role="region" aria-label="Table" style="max-height:260px"><table><tbody>${L.slice(0,40).map((x,i)=>`<tr data-f="${i}" style="cursor:pointer"><td class="n">${x.st.toFixed(2)}</td><td>${esc(String(x.text).slice(0,64))}</td><td>${esc(x.basis)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:8px">${nodeLink(focus,'Open the provision in the graph')}</p>`;
+  bindNodeLinks($('wy-card'));$('wy-card').querySelectorAll('tr[data-f]').forEach(tr=>tr.onclick=()=>{cur=L[+tr.dataset.f];card()})}
+  $('wy-list').innerHTML=`<div class="tbl" tabindex="0" role="region" aria-label="Table" style="max-height:520px"><table><thead><tr><th>Strength</th><th>What</th><th>Domain</th><th>Basis</th></tr></thead><tbody>${L.slice(0,200).map((x,i)=>`<tr data-i="${i}" style="cursor:pointer"><td class="n">${x.st.toFixed(2)}</td><td>${esc(String(x.text).slice(0,70))}</td><td>${esc(x.domain)}</td><td>${esc(x.basis)}</td></tr>`).join('')}</tbody></table></div>`;
+  $('wy-list').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=()=>{cur=L[+tr.dataset.i];card()});if(!cur&&L[0]){cur=L[0]}card()}
+ function card(){if(!cur){$('wy-card').innerHTML='';return}const c=cur;const back=focus&&view==='roots'?'<p><a href="#" id="wy-back">Back to the root cause</a></p>':'';const mp=(ALIGN.terms||ALIGN).find?.(t=>t.term===c.label);
+  $('wy-card').innerHTML=`${back}<h2>${esc(String(c.text).slice(0,110))}</h2><dl class="kv"><dt>Rule</dt><dd>${esc(c.rule)}</dd><dt>Strength</dt><dd>${c.st.toFixed(2)} (${esc(c.basis)}${c.lag!=null?', '+c.lag+' days after decision':''})</dd><dt>Hops</dt><dd>${c.hops}</dd></dl>
+  <p class="stat" style="margin:10px 0 4px">Premises</p><ol style="margin:0;padding-left:18px">${c.prem.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  ${mp?`<p class="stat" style="margin:10px 0 4px">Ontology classes for ${esc(c.label)}</p>${mp.matches.map(m=>`<span class="tag">${esc(m.rel)} ${esc(m.target)}</span>`).join(' ')}`:''}
+  <p style="margin-top:10px">${nodeLink(c.id,'Open in the explorer')}</p>${srv?`<div class="ctl"><input id="wy-r" placeholder="Reason (required)" style="flex:1;min-width:12em"><button class="chip" data-vd="confirmed">Confirm</button><button class="chip" data-vd="dismissed">Dismiss</button><button class="chip" data-vd="needs-info">Needs info</button></div><div class="stat" id="wy-m"></div>`:''}<p class="stat">CLI: <code>sovctx why ${esc(c.id)}</code></p>`;bindNodeLinks($('wy-card'));const bk=$('wy-back');if(bk)bk.onclick=ev=>{ev.preventDefault();cur=null;showRoot()};$('wy-card').querySelectorAll('[data-vd]').forEach(b=>b.onclick=async()=>{const reason=$('wy-r').value.trim();if(!reason){$('wy-m').textContent='A reason is required.';return}const r=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:c.id,verdict:b.dataset.vd,reason,author:'web-user'})});const j=await r.json();$('wy-m').textContent=r.ok?`Saved ${b.dataset.vd} (${j.created}).`:`${j.error}: ${j.hint}`})}
+ root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;cur=view==='flags'&&focus?cur:null;root.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+ $('wy-csv').onclick=()=>{const L=[...all].sort((a,b)=>b.st-a.st);const c=['strength','rule','domain','basis','lag_days','id','text'];const q_=v=>'"'+String(v??'').split('"').join('""')+'"';const blob=new Blob([c.join(',')+'\n'+L.map(x=>[x.st,x.rule,x.domain,x.basis,x.lag,x.id,x.text].map(q_).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='flags.csv';a.click()};
+ $('wy-jr').onclick=async()=>{let t=null;try{t=JSON.stringify(await (await fetch('/api/render?kind=brief')).json(),null,1)}catch(e){}if(!t){$('wy-srv').textContent='json-render needs the server: python3 -m sovctx.serve';return}await navigator.clipboard.writeText(t);$('wy-srv').textContent='json-render spec copied'};
+ $('wy-d').onchange=()=>{cur=null;focus=null;draw()};$('wy-s').oninput=draw;draw()}
+/* ---------- Alignment: entity resolution, authority ids, ontology mapping ---------- */
+const normCite=s=>s.toLowerCase().replace(/\(.*$/,'').replace(/[§.,]/g,' ').replace(/\b(sections?|sec|articles?|art)\b/g,' ').replace(/\s+/g,' ').trim();
+function renderAlign(root){
+ root.innerHTML=`<div class="apphead"><h2>One provision, many spellings, one authority</h2><p>Citations are keyed by a canonical form that matches the public statute corpus id, so “26 USC 3402”, “IRC § 3402” and “26 U.S.C. § 3402(a)” land on the same node. Where the provision exists in the corpus the node is aligned to an authority record; where it does not, the page says so.</p></div>
+ <div class="grid2"><div><div class="panel"><div class="ctl" style="margin-top:0"><label style="flex:1">Citation <input type="search" id="al-q" style="flex:1;min-width:16em" placeholder="Tex. Tax Code sec. 151.051(b)" aria-label="Citation"></label></div>
+  <div id="al-chips"></div><div id="al-out" style="margin-top:8px"></div></div>
+  <div class="panel" style="margin-top:14px"><h2>Ontology alignment</h2><p class="stat" style="margin:0 0 8px">Each sovctx term mapped to published vocabularies with SKOS match properties (ontology/alignment.ttl). Exact and close matches are claims about use, not logical identity.</p><div id="al-onto"></div></div></div>
+ <div class="panel"><h2>Coverage</h2><p class="stat" style="margin:0 0 8px">Statutes aligned to a public authority record, by jurisdiction.</p><div class="bars" id="al-cov"></div><h2 style="margin-top:16px">Where events come from</h2><div id="al-ev"></div></div></div>`;
+ const idx=new Map();for(const s of G.nodes.Statute||[])for(const a of s.aliases||[]){const k=normCite(a);if(!idx.has(k))idx.set(k,new Set());idx.get(k).add(s.id)}
+ const samples=['Texas Tax Code sec. 151.051(b)','26 USC 3402','IRC § 3402','Colorado Revised Statutes § 39-26-105','C.R.S. 39-26-105(1)(b)','Cal. Penal Code § 1192.7','Tex. R. Evid. 702','Tex. Tax Code § 999.999'];
+ $('al-chips').innerHTML=samples.map(s=>`<span class="chip">${esc(s)}</span>`).join('');
+ function resolve(){const q=$('al-q').value.trim();if(!q){$('al-out').innerHTML='<p class="stat">Type or pick a citation.</p>';return}
+  const hits=[...(idx.get(normCite(q))||[])];
+  if(!hits.length){$('al-out').innerHTML=`<div class="err" style="color:var(--ink);background:var(--raised);border-color:var(--line)">No statute in this graph matches <b>${esc(q)}</b> (normalized: <code>${esc(normCite(q))}</code>). The page does not guess; a well-formed citation outside the sample simply is not here.</div>`;return}
+  const r=Q(`MATCH (s:Statute {id: $i}) OPTIONAL MATCH (s)-[:ALIGNED_TO]->(a:Authority) OPTIONAL MATCH (e:Event)-[:AMENDS]->(s) OPTIONAL MATCH (o:Opinion)-[:RESTS_ON]->(s) RETURN s.id AS id, s.text AS text, s.canon AS canon, s.jur AS jur, s.aliases AS aliases, a.corpus_id AS authority, a.status AS status, a.retrieved AS retrieved, count(DISTINCT e) AS events, count(DISTINCT o) AS decisions`,{i:hits[0]})[0];
+  $('al-out').innerHTML=`<dl class="kv"><dt>Resolved to</dt><dd>${nodeLink(r.id,r.text)} <span class="tag">${esc(r.jur||'other')}</span> <span class="tag">method: alias index, canonical key</span></dd><dt>Canonical key</dt><dd><code>${esc(r.canon||'none: citation form not recognized')}</code></dd>
+   <dt>Authority</dt><dd>${r.authority?`<code>${esc(r.authority)}</code> <span class="tag teal">aligned</span> ${esc(r.status)}, read ${esc(r.retrieved)}`:'<span class="tag amber">not aligned</span> the provision is outside the public statute corpus'}</dd>
+   <dt>Used by</dt><dd>${r.decisions} decisions, ${r.events} amendment events</dd><dt>Known spellings</dt><dd>${(r.aliases||[]).map(a=>`<span class="tag">${esc(a)}</span>`).join('')}</dd></dl>`;bindNodeLinks($('al-out'))}
+ $('al-chips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('al-q').value=c.textContent;resolve()});$('al-q').oninput=resolve;$('al-q').value=samples[1];resolve();
+ const cov=Q(`MATCH (s:Statute) RETURN coalesce(s.jur, 'other') AS jur, count(*) AS n, sum(CASE WHEN s.aligned THEN 1 ELSE 0 END) AS a ORDER BY n DESC`);
+ $('al-cov').innerHTML=cov.map(c=>`<div><span>${esc(c.jur)}</span><i><b style="width:${100*c.a/c.n}%"></b></i><span>${c.a} of ${c.n}</span></div>`).join('');
+ const ev=Q(`MATCH (e:Event) RETURN e.source AS source, e.precision AS precision, count(*) AS events ORDER BY events DESC`);
+ $('al-ev').innerHTML=table(['source','precision','events'],ev)+`<p class="stat" style="margin-top:8px">corpus-history: effective dates parsed from the legislature's own history notes, each event keeps its evidence text. decision-data: year-level amendment signal shipped with the case-law data.</p>`;
+ const groups={exactMatch:'exact',closeMatch:'close',broadMatch:'broader',narrowMatch:'narrower'};
+ $('al-onto').innerHTML=`<div class="tbl" tabindex="0" role="region" aria-label="Table" style="max-height:340px"><table><thead><tr><th>sovctx</th><th>maps to</th></tr></thead><tbody>${ALIGN.map(t=>`<tr><td><b>${esc(t.term)}</b><br><span class="stat">${esc(t.kind)}</span></td><td>${t.matches.map(m=>`<span class="tag ${m.rel==='exactMatch'?'teal':''}">${esc(groups[m.rel]||m.rel)}</span>${esc(m.target)}`).join('<br>')}${t.note?`<div class="stat">${esc(t.note)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+
+/* ---------- Paths: quantified path patterns drawn as layers ---------- */
+function renderPaths(root){
+ root.innerHTML=`<div class="apphead"><h2>Paths of reliance</h2><p>One quantified path pattern, <code>(d) (()-[r:RESTS_ON]->()){1,N} (t)</code>, returns every chain of up to N hops. Columns are hop counts from the chosen node; red links are stale. Click a node to open it in the explorer.</p></div>
+ <div class="ctl"><label>Start <select id="pt-s" aria-label="Start node"></select></label><label>Show <select id="pt-dir"><option value="in">what rests on it</option><option value="out">what it rests on</option></select></label><label>Hops <input type="range" id="pt-h" min="1" max="6" value="3"><output id="pt-ho">3</output></label></div>
+ <div class="panel"><svg id="pt-svg" viewBox="0 0 1100 480" width="100%" role="group" aria-label="Layered dependency paths"></svg><div class="legend"><span style="--c:var(--blue)">law</span><span style="--c:#0f766e">finance</span><span style="--c:#b45309">health (synthetic)</span><span style="--c:#6d28d9">proofs and specs</span><span style="--c:var(--red)" class="sq">stale link</span></div></div>
+ <h2 style="margin-top:18px">Stale through fresh links</h2><p class="stat">Nodes that reach a stale link only through current ones: zero to three fresh RESTS_ON steps, then a stale one, in a single pattern.</p><div id="pt-st"></div>`;
+ const opt=(label,rows)=>rows.length?`<optgroup label="${label}">${rows.map(r=>`<option value="${esc(r.id)}">${esc(String(r.text).slice(0,80))}</option>`).join('')}</optgroup>`:'';
+ const tax=Q(`MATCH (r:Rule)-[:RESTS_ON]->(s:Statute) OPTIONAL MATCH (o:Opinion)-[:RESTS_ON]->(s) WITH s, count(DISTINCT o) AS n RETURN s.id AS id, s.text + '  (' + toString(n) + ' decisions, tax rule)' AS text ORDER BY n DESC`);
+ const stat=Q(`MATCH (o:Opinion)-[:RESTS_ON]->(s:Statute) WITH s, count(o) AS n ORDER BY n DESC LIMIT 10 RETURN s.id AS id, s.text + '  (' + toString(n) + ' decisions)' AS text`);
+ const stud=Q(`MATCH (s:Study {retracted: true}) RETURN s.id AS id, s.text AS text LIMIT 5`);
+ const ord=Q(`MATCH (o:OrderSet) RETURN o.id AS id, o.text AS text LIMIT 6`);
+ const cl=Q(`MATCH (c:Claim {status: 'proved'}) RETURN c.id AS id, c.text AS text LIMIT 5`);
+ const hot=Q(`MATCH (o:Opinion)-[r:RESTS_ON {stale: true}]->(s:Statute) WITH s, count(r) AS n ORDER BY n DESC, s.id LIMIT 3 RETURN s.id AS id, s.text + '  (' + toString(n) + ' stale links)' AS text`);
+ $('pt-s').innerHTML=opt('Start here: most stale links',hot)+opt('Statutes under tax rules',tax)+opt('Most relied-on statutes',stat)+opt('Retracted studies, synthetic',stud)+opt('Order sets, synthetic (what they rest on)',ord)+opt('Proof claims (what they rest on)',cl);
+ const draw=()=>{const id=$('pt-s').value,hops=+$('pt-h').value,dirIn=$('pt-dir').value==='in';$('pt-ho').textContent=hops;
+  const rows=Q(dirIn?`MATCH p = (d) (()-[r:RESTS_ON]->()){1,${hops}} (t {id: $i}) RETURN [n IN nodes(p) | n.id] AS ids, [n IN nodes(p) | labels(n)[0]] AS labs, [n IN nodes(p) | coalesce(n.text, n.id)] AS texts, [n IN nodes(p) | coalesce(n.domain, 'law')] AS doms, [x IN r | coalesce(x.stale, false)] AS stales LIMIT 700`
+   :`MATCH p = (t {id: $i}) (()-[r:RESTS_ON]->()){1,${hops}} (d) RETURN [n IN nodes(p) | n.id] AS ids, [n IN nodes(p) | labels(n)[0]] AS labs, [n IN nodes(p) | coalesce(n.text, n.id)] AS texts, [n IN nodes(p) | coalesce(n.domain, 'law')] AS doms, [x IN r | coalesce(x.stale, false)] AS stales LIMIT 700`,{i:id});
+  const nodes=new Map(),edges=new Map();
+  for(const r of rows){const L=r.ids.length;r.ids.forEach((nid,i)=>{const layer=dirIn?L-1-i:i;const n=nodes.get(nid)||{id:nid,layer,lab:r.labs[i],text:r.texts[i],dom:r.doms[i],bad:0};n.layer=Math.min(n.layer,layer);nodes.set(nid,n)});
+   for(let i=0;i<L-1;i++){const k=r.ids[i]+'>'+r.ids[i+1];if(!edges.has(k))edges.set(k,{a:r.ids[i],b:r.ids[i+1],stale:r.stales[i]});if(r.stales[i]){nodes.get(r.ids[i]).bad++;nodes.get(r.ids[i+1]).bad++}}}
+  const layers=[];for(const n of nodes.values())(layers[n.layer]=layers[n.layer]||[]).push(n);
+  const W=1100,H=480,L=layers.length,cw=(W-130-340)/Math.max(1,L-1),show=new Set(),pos=new Map();let s='<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L8,4L0,8z" fill="#8a96ab"/></marker><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L8,4L0,8z" fill="var(--red)"/></marker></defs>';
+  const more=[];layers.forEach((col,li)=>{if(!col)return;col.sort((a,b)=>b.bad-a.bad||String(a.text).localeCompare(String(b.text)));const keep=col.slice(0,14);if(col.length>14)more.push([li,col.length-14]);
+   keep.forEach((n,i)=>{show.add(n.id);pos.set(n.id,[130+li*cw,40+(i+.5)*((H-80)/Math.max(keep.length,1))])})});
+  for(const e of edges.values()){if(!show.has(e.a)||!show.has(e.b))continue;const [x1,y1]=pos.get(e.a),[x2,y2]=pos.get(e.b);const mx=(x1+x2)/2;
+   s+=`<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${e.stale?'var(--red)':'#b9c2d3'}" stroke-width="${e.stale?1.8:1}" marker-end="url(#${e.stale?'arr':'ar'})"/>`}
+  for(const n of nodes.values()){if(!show.has(n.id))continue;const [x,y]=pos.get(n.id),c=PALETTE[n.dom]||'var(--ink)';
+   s+=`<g class="pn" data-id="${esc(n.id)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${n.layer===0?7:5}" fill="${c}" stroke="${n.bad?'var(--red)':'#fff'}" stroke-width="${n.bad?2:1}"/><text x="${x+10}" y="${y+4}" style="fill:var(--ink)">${esc(String(n.text).replace(/^SYNTH-/,'').slice(0,38))}</text><title>${esc(n.lab)}: ${esc(n.text)}</title></g>`}
+  more.forEach(([li,n])=>{s+=`<text x="${130+li*cw}" y="${H-12}">+${n} more in this column</text>`});
+  s+=layers.map((c,li)=>c?`<text x="${130+li*cw}" y="20" text-anchor="start">${li===0?'start':li+' hop'+(li>1?'s':'')}</text>`:'').join('');
+  $('pt-svg').innerHTML=s;$('pt-svg').querySelectorAll('g.pn').forEach(g=>g.onclick=()=>go('graph',g.dataset.id))};
+ $('pt-s').onchange=draw;$('pt-dir').onchange=draw;$('pt-h').oninput=draw;draw();
+ const sc=Q(`MATCH (x) (()-[r:RESTS_ON WHERE r.stale IS NULL]->()){0,3} ()-[s:RESTS_ON {stale: true}]->(z) RETURN x.domain AS domain, labels(x)[0] AS kind, size(r) AS fresh_hops, count(DISTINCT x) AS nodes, collect(DISTINCT s.stale_reason)[0] AS example_reason ORDER BY domain, fresh_hops`);
+ $('pt-st').innerHTML=table(['domain','kind','fresh_hops','nodes','example_reason'],sc)}
+
+/* ---------- Explorer: entity detail and neighborhood ---------- */
+function renderGraph(root,arg){
+ root.innerHTML=`<div class="apphead"><h2>Entity explorer</h2><p>Search any node, read its properties, and follow its relationships. Edge color: red is a stale link, blue an amendment or time link, gray structural.</p></div>
+ <div class="ctl"><label style="flex:1">Search <input type="search" id="gx-q" style="flex:1;min-width:18em" placeholder="151.051, Schultz, retracted, ap_split" aria-label="Search nodes"></label></div><div id="gx-res" style="margin-bottom:10px"></div>
+ <div class="grid2"><div class="panel" id="gx-detail"></div><div class="panel"><svg id="gx-svg" viewBox="0 0 520 460" width="100%" role="group" aria-label="Neighborhood of the selected node"></svg><div class="legend" id="gx-leg"></div></div></div>`;
+ const hist=[];
+ function search(){const q=$('gx-q').value.trim();if(q.length<2){$('gx-res').innerHTML='';return}
+  const r=Q(`MATCH (n) WHERE NOT n:Meta AND (toLower(coalesce(n.text, '')) CONTAINS toLower($q) OR n.id CONTAINS $q) RETURN n.id AS id, labels(n)[0] AS l, coalesce(n.text, n.id) AS text LIMIT 12`,{q});
+  $('gx-res').innerHTML=r.map(x=>`<span class="chip" data-id="${esc(x.id)}"><b>${esc(x.l)}</b> ${esc(String(x.text).slice(0,60))}</span>`).join('')||'<span class="stat">No match.</span>';
+  $('gx-res').querySelectorAll('.chip').forEach(c=>c.onclick=()=>show(c.dataset.id))}
+ function show(id){const n=Q(`MATCH (n {id: $i}) RETURN properties(n) AS p, labels(n)[0] AS l`,{i:id})[0];if(!n){$('gx-detail').innerHTML='<p class="stat">No such node.</p>';return}
+  const rels=Q(`MATCH (n {id: $i})-[r]-(m) RETURN type(r) AS t, startNode(r).id = n.id AS out, m.id AS id, labels(m)[0] AS l, coalesce(m.text, m.id) AS text, coalesce(m.domain, 'law') AS dom, r.stale AS stale, r.review AS review, r.lag_days AS lag LIMIT 400`,{i:id});
+  const lab=r=>r.l==='Event'?String(r.text).replace(/^.*?amended /,'amended '):String(r.text);const p=n.p,skip=new Set(['id','vec','aliases','text']);const keys=Object.keys(p).filter(k=>!skip.has(k)).sort();
+  const grp={};rels.forEach(r=>{const k=(r.out?'':'← ')+r.t;(grp[k]=grp[k]||[]).push(r)});
+  $('gx-detail').innerHTML=`<h2 style="margin-bottom:2px">${esc(String(p.text||p.id).slice(0,140))}</h2><div class="stat" style="margin-bottom:8px"><span class="tag">${esc(n.l)}</span>${p.domain?`<span class="tag">${esc(p.domain)}</span>`:''}${p.synthetic?'<span class="tag amber">synthetic</span>':''}<code>${esc(id)}</code></div>
+   <dl class="kv">${keys.map(k=>`<dt>${esc(k)}</dt><dd>${esc(String(p[k]).slice(0,200))}</dd>`).join('')}${p.aliases?`<dt>aliases</dt><dd>${p.aliases.length} spellings</dd>`:''}</dl>
+   <h2 style="margin:14px 0 4px;font-size:16px">Relationships (${rels.length})</h2>${Object.entries(grp).map(([k,v])=>`<div style="margin:6px 0"><span class="tag ${/stale|RESTS/.test(k)&&v.some(x=>x.stale)?'red':''}">${esc(k)} ${v.length}</span> ${v.slice(0,6).map(x=>nodeLink(x.id,lab(x).slice(0,44))+(x.stale?' <span class="tag red">stale</span>':'')+(x.review?' <span class="tag amber">review</span>':'')).join(' · ')}${v.length>6?` <span class="stat">+${v.length-6} more</span>`:''}</div>`).join('')}`;
+  bindNodeLinks($('gx-detail'));
+  const nb=[];const seen=new Set();for(const r of rels){if(seen.has(r.id)||nb.length>=22)continue;seen.add(r.id);nb.push(r)}
+  let s='';const cx=260,cy=230,R=170;nb.forEach((r,i)=>{const a=-Math.PI/2+i*2*Math.PI/Math.max(nb.length,1),x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);r.x=x;r.y=y;
+   const c=r.stale?'var(--red)':/AMENDS|NEXT|OUTDATES/.test(r.t)?'var(--blue)':'#b9c2d3';s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${c}" stroke-width="${r.stale?2:1}"><title>${esc(r.t)}${r.lag?` lag ${r.lag} days`:''}</title></line>`});
+  nb.forEach(r=>{s+=`<g class="pn" data-id="${esc(r.id)}" style="cursor:pointer"><circle cx="${r.x}" cy="${r.y}" r="6" fill="${PALETTE[r.dom]||'var(--ink)'}" stroke="#fff"/><text x="${r.x}" y="${r.y+(r.y>cy?18:-10)}" text-anchor="middle">${esc(lab(r).replace(/^SYNTH-/,'').slice(0,18))}</text><title>${esc(r.l)}: ${esc(r.text)}</title></g>`});
+  s+=`<circle cx="${cx}" cy="${cy}" r="10" fill="${PALETTE[p.domain]||'var(--ink)'}"/><text x="${cx}" y="${cy+26}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${esc(String(p.text||p.id).slice(0,30))}</text>`;
+  $('gx-svg').innerHTML=s;$('gx-svg').querySelectorAll('g.pn').forEach(g=>g.onclick=()=>show(g.dataset.id));
+  $('gx-leg').innerHTML=`<span style="--c:var(--red)">stale</span><span style="--c:var(--blue)">time link</span><span style="--c:#b9c2d3">other</span>${rels.length>nb.length?`<span style="--c:#fff">${rels.length-nb.length} more not drawn</span>`:''}`}
+ $('gx-q').oninput=search;show(arg&&typeof arg==='string'?arg:'statute:Tex. Tax Code § 151.051')}
+
+/* ---------- Chat: ask in words, see the query (needs `python3 -m sovctx.serve`; a model is optional) ---------- */
+function renderChat(root){
+ const ACT={paths:['Paths: what is within 4 hops','sovctx_qpp',{hops:4}],blast:['Blast radius: what rests on it','sovctx_dependents',{}],rests:['What it rests on','sovctx_rests_on',{}],asof:['State as of a date','sovctx_as_of',{}],tl:['Amendment timeline','sovctx_timeline',{}],fc:['Forecast next 12 months','sovctx_forecast',{months:12}],sim:['Similar by meaning, then graph','sovctx_hybrid',{}]};
+ const EX=['What is at risk in law?','Which finance rules should I review first?','Tex. Tax Code § 151.051 as of 2015-01-01','Which health recommendations rest on a changed study?','Which finance facts rest on a filing declared non-reliable?'];
+ let dom='',hist=[];
+ root.innerHTML=`<div class="apphead"><h2>Ask in words, see the query</h2><p>Each answer comes from the graph tools and shows the Cypher behind it. It works without a model. A local model, if you run one, only phrases the answer.</p></div>
+ <div class="ctl" id="ch-st" aria-live="polite"></div>
+ <div class="ctl" role="group" aria-label="Domain">${[['','All'],['law','Law'],['finance','Finance'],['health','Health'],['meta','Meta layer']].map(([k,v])=>`<button class="chip" data-d="${k}" aria-pressed="${k===''}">${v}</button>`).join('')}</div>
+ <form id="ch-f" class="ctl" autocomplete="off"><input id="ch-q" aria-label="Question" placeholder="Ask about what rests on what" style="flex:1;min-width:14em"><button class="run" id="ch-ask">Ask</button></form>
+ <div class="ctl" id="ch-ex">${EX.map(x=>`<button class="chip" type="button">${esc(x)}</button>`).join('')}</div>
+ <details class="how"><summary>Guided graph actions</summary><div class="ctl"><label>Action <select id="ch-a">${Object.entries(ACT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></label><label>Node id or citation <input id="ch-n" placeholder="statute:Tex. Tax Code § 151.051" style="min-width:18em"></label><label>Date <input type="date" id="ch-t"></label><button class="chip" id="ch-go" type="button">Run action</button></div><div class="ctl" role="group" aria-label="Run a demo">${['law','finance','health','geo','agents'].map(l=>`<button class="chip" data-demo="${l}">Demo: ${l}</button>`).join('')}</div><div class="ctl"><button class="chip" id="ch-agents" type="button">Show: two agents, one graph</button><span class="stat">Saved run of the memory demo. Rerun it with <code>make demo-agents</code>.</span></div></details>
+ <div id="ch-log" aria-live="polite"></div>`;
+ const log=$('ch-log');let online=false;
+ const cell=v=>v&&typeof v==='object'?JSON.stringify(v):v;
+ function tbl(rows){if(!rows.length)return '<p class="stat">No rows.</p>';if(typeof rows[0]!=='object'||rows[0]===null)rows=rows.map(x=>({value:x}));const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))].slice(0,8);return table(cols,rows.map(r=>Object.fromEntries(cols.map(c=>[c,cell(r[c])]))))}
+ function show(q,j,ok){const d=document.createElement('section');d.className='panel';d.style.margin='10px 0';
+  if(!ok){d.innerHTML=`<p><b>${esc(q)}</b></p><div class="err">${esc(j.error||'failed')}${j.hint?` <span class="stat">${esc(j.hint)}</span>`:''}</div>`}
+  else{const tag=j.mode==='model'?`model ${esc(j.model)}`:j.mode==='action'?'guided action':'rules, no model';
+   d.innerHTML=`<p><b>${esc(q)}</b></p><p>${esc(j.answer)}</p><p class="stat"><span class="tag">${tag}</span>${j.note?` ${esc(j.note)}`:''}</p>
+   <details open><summary>Behind this answer (${j.steps.length} step${j.steps.length==1?'':'s'})</summary>${j.steps.map(s=>`<div style="margin:10px 0"><div><code>${esc(s.tool)}(${esc(JSON.stringify(s.args))})</code> ${s.why?`<span class="stat">${esc(s.why)}</span>`:''}</div>${(s.cypher||[]).map(c=>`<pre class="cy" tabindex="0">${esc(c.cypher)}${Object.keys(c.params).length?'\n// params '+esc(JSON.stringify(c.params)):''}</pre>`).join('')}<div class="stat">${s.row_count} row${s.row_count==1?'':'s'}${s.row_count>s.rows.length?`, first ${s.rows.length}`:''}</div>${tbl(s.rows)}</div>`).join('')}</details>`}
+  log.prepend(d)}
+ async function send(body,label){if(!online)return;$('ch-ask').disabled=true;
+  try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,history:hist})});const j=await r.json();show(label,j,r.ok);if(r.ok&&body.text){hist.push({role:'user',content:body.text},{role:'assistant',content:j.answer});hist=hist.slice(-6)}}
+  catch(e){show(label,{error:String(e.message||e)},false)}finally{$('ch-ask').disabled=false}}
+ $('ch-f').onsubmit=e=>{e.preventDefault();const t=$('ch-q').value.trim();if(!t)return;const q=dom&&!new RegExp('\\b'+dom+'\\b','i').test(t)?`${t} (${dom})`:t;send({text:q},t);$('ch-q').value=''};
+ $('ch-ex').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('ch-q').value=b.textContent;$('ch-f').requestSubmit()});
+ root.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dom=b.dataset.d;root.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ root.querySelectorAll('[data-demo]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await fetch('/api/demo?lens='+b.dataset.demo);const j=await r.json();const d=document.createElement('section');d.className='panel';d.style.margin='10px 0';
+  d.innerHTML=r.ok?`<p><b>Demo: ${esc(j.lens)}</b> <span class="stat">${j.cases.filter(c=>c.ok).length} of ${j.cases.length} checks pass</span></p>${j.cases.map(c=>`<div style="margin:8px 0"><span class="tag ${c.ok?'teal':'red'}">${c.ok?'ok':'fail'}</span> ${esc(c.question)}<div class="stat"><code>${esc(c.command)}</code></div><div class="stat">${esc(String(c.answer||c.why||'').slice(0,240))}</div></div>`).join('')||'<p class="stat">No cases for this lens in the committed store. Try <code>make app-union</code>.</p>'}`:`<div class="err">${esc(j.error)} <span class="stat">${esc(j.hint||'')}</span></div>`;log.prepend(d)}catch(e){show('Demo',{error:String(e.message||e)},false)}finally{b.disabled=false}});
+ $('ch-agents').onclick=async()=>{const r=await fetch('/api/demo/agents');const j=await r.json();const d=document.createElement('section');d.className='panel';d.style.margin='10px 0';
+  d.innerHTML=r.ok?`<p><b>Two agents, one graph</b></p><p class="stat">Agent A saves a query and records findings. Agent B starts blank, once with no memory and once with query memory and context. Measured, not live.</p><pre class="cy" tabindex="0">${esc(j.markdown)}</pre><p class="stat">Source: ${esc(j.source)}</p>`:`<div class="err">${esc(j.error)} <span class="stat">${esc(j.hint||'')}</span></div>`;log.prepend(d)};
+ $('ch-go').onclick=()=>{const a=ACT[$('ch-a').value],n=$('ch-n').value.trim(),t=$('ch-t').value;const args={...a[2]};
+  if(a[1]==='sovctx_hybrid')args.text=n;else if(n)args.id=n;if(a[1]==='sovctx_as_of')args.date=t;
+  if(a[1]==='sovctx_hybrid'?!n:(!n||(a[1]==='sovctx_as_of'&&!t))){show(a[0],{error:'Missing input',hint:a[1]==='sovctx_as_of'?'Give a node or citation and a date.':'Give a node id or a citation.'},false);return}
+  send({tool:a[1],args},`${a[0]}: ${n}`)};
+ fetch('/api/chat/status').then(r=>r.ok?r.json():Promise.reject()).then(j=>{online=true;$('ch-st').innerHTML=(j.mode==='model'?`<span class="tag">model ${esc(j.model)} on ${esc(j.endpoint)}</span> <span class="stat">Answers are phrased by a local model that calls read-only tools.</span>`:'<span class="tag">rules, no model</span> <span class="stat">Questions are matched to graph tools by rules. Run a local model to get free-form answers: set SOVCTX_LLM_URL (Ollama or llama-server).</span>');$('ch-st').innerHTML+=j.store?`<span class="stat">Store: ${j.store.nodes.toLocaleString()} nodes; ${Object.entries(j.store.domains).map(([k,v])=>k+' '+v.toLocaleString()).join(', ')}. The page itself holds the base store only; packs load by serving a union store (see README).</span>`:''})
+  .catch(()=>{$('ch-st').innerHTML='<span class="tag red">offline page</span> <span class="stat">Chat needs the local server: <code>python3 -m sovctx.serve</code>, then open http://127.0.0.1:8765. Every other view works here without it.</span>';root.querySelectorAll('input,button,select').forEach(x=>{if(!x.dataset.d)x.disabled=true})})}
+
+/* ---------- Overview: one theme, four lenses, linked end to end ---------- */
+const AGENTS=__AGENTS__;
+function renderOverview(root){
+ const n=Object.fromEntries(Q(`MATCH (n) WHERE n.domain IS NOT NULL RETURN n.domain AS d, count(*) AS n`).map(r=>[r.d,r.n]));
+ const f=Object.fromEntries(Q(`MATCH (a)-[r:RESTS_ON]->() WHERE r.stale = true OR r.review = true RETURN a.domain AS d, count(DISTINCT a) AS n`).map(r=>[r.d,r.n]));
+ const sh=Q(`MATCH (a)-[:RESTS_ON]->(s:Statute)<-[:RESTS_ON]-(b) WHERE a.domain = 'law' AND b.domain = 'finance' RETURN s.id AS statute, count(DISTINCT a) AS law_decisions, count(DISTINCT b) AS finance_rules ORDER BY law_decisions DESC LIMIT 5`);
+ const L=[['law','Law','Court decisions rest on statutes. A later amendment flags them.','law'],['finance','Finance','Tax rules rest on the same statutes. Filings and facts in the data packs.','finance'],['health','Health (synthetic)','Order sets rest on guidelines, guidelines on studies. A retraction flags them.','health'],['assurance','Agents and code','Claims rest on declarations. Agents lease nodes and leave verdicts.','assurance']];
+ const hd=(()=>{try{const r=Q(`MATCH (o:Opinion) OPTIONAL MATCH (o)-[x:RESTS_ON {stale: true}]->(:Statute) WITH o, count(x) AS k RETURN count(o) AS total, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS flagged`)[0];return `<b>${r.flagged}</b> of <b>${r.total}</b> court decisions rest on a statute amended after they were decided.`}catch(e){return ''}})();
+ const ov=(()=>{try{const a=Q(`MATCH (o:Opinion) OPTIONAL MATCH (o)-[x:RESTS_ON {stale: true}]->(:Statute) WITH o, count(x) AS k RETURN count(o) AS total, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS flagged`)[0],b=Q(`MATCH ()-[r:RESTS_ON {stale: true}]->() RETURN count(r) AS n`)[0];return {fl:a.flagged,tot:a.total,st:b.n}}catch(e){return {fl:0,tot:0,st:0}}})();
+ root.innerHTML=heroHtml({kicker:'Overview',title:'What has lost its footing?',metrics:[{value:ov.fl,unit:'of '+ov.tot+' decisions',label:'rest on a statute amended after the decision'},{value:ov.st,unit:'stale links',label:'RESTS_ON edges flagged stale (the Model tab counts these)'},{value:sh.length,unit:'statutes shown',label:'carry both a decision and a tax rule'}],cta:{id:'ov-cta',label:'Open the canvas'}})+discHtml(['law','finance','health'])+`<details class="how" id="ov-halluc"><summary>How we prevent hallucinations</summary><ol><li>Numbers come from queries on the graph, never from a model.</li><li>Every answer shows a grounding score: the share of rows whose id exists in the graph.</li><li>No rows means no claim. The page says Ungrounded.</li><li>Model-drafted text is labeled and never fills a number.</li><li>Every value shows its source and as-of date; click Why trust this to see the nodes.</li></ol></details><div class="apphead"><h2>One pattern, four lenses</h2><p>Everything here is a dependent resting on a support. When a dated change moves the support, the dependents lose their footing. Each lens stands alone; they share one store.</p></div>
+ <div class="panel" style="text-align:center;margin:10px 0"><span class="tag">dependent</span> <b>&rarr; RESTS_ON &rarr;</b> <span class="tag">support</span> <b>&larr; AMENDS &larr;</b> <span class="tag blue">dated change</span></div>
+ <div class="ov-grid">${L.map(([k,t,d,go_])=>`<section class="panel"><h3>${esc(t)}</h3><p class="stat">${esc(d)}</p><p><b>${(n[k]||0).toLocaleString()}</b> nodes, <b class="${f[k]?'red':''}">${(f[k]||0).toLocaleString()}</b> to check</p><button class="lnk" data-go="${go_}" aria-label="Open the ${esc(t)} lens">Open ${esc(t.split(' ')[0].toLowerCase())} questions</button></section>`).join('')}</div>
+ <h3 style="margin:18px 0 4px">Linked end to end</h3>
+ <p class="stat">A statute can carry decisions and rules from different lenses at once, so one amendment flags both. Live query:</p>
+ ${table(['statute','law_decisions','finance_rules'],sh)}
+ <h3 style="margin:18px 0 4px">Agents share the graph as memory</h3>
+ ${AGENTS.length?`<p class="stat">Measured: agent B starts blank, with and without the memory of agent A (query reuse, findings, leases).</p>${table(['measure','no memory','with memory'],AGENTS.map(r=>({measure:r[0],'no memory':r[1],'with memory':r[2]})))}<p class="stat">Rerun: <code>make demo-agents</code>. Leases alone cut duplicate root causes from 10.9 of 24 to 0 (<code>bench/COORD.md</code>).</p>`:'<p class="stat">Run <code>make demo-agents</code> to produce the table.</p>'}`;
+ root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));$('ov-cta').onclick=()=>go('canvas');bindDisc(root)}
+
+
+/* ---------- Schema: labels, slots, references, relationships, shapes, constraints (live counts + declared model) ---------- */
+const SCHEMA=__SCHEMA__;
+function renderSchema(root){
+ const parseType=t=>{const L=new Map(),E=[];for(const m of t.matchAll(/\(:`(\w+)` =>(?: \{([^}]*)\})?\)(?!-)/g)){const slots=[...(m[2]||'').matchAll(/`(\w+)` :: (\w+)([^,\n]*)/g)].map(x=>({name:x[1],type:x[2],key:/IS KEY/.test(x[3]),req:/NOT NULL/.test(x[3])}));L.set(m[1],slots)}
+  for(const m of t.matchAll(/\(:`(\w+)` =>\)-\[:`(\w+)` =>(?: \{([^}]*)\})?\]->\(:`(\w+)` =>\)/g))E.push({a:m[1],t:m[2],b:m[4],props:[...(m[3]||'').matchAll(/`(\w+)` :: (\w+)/g)].map(x=>x[1]+': '+x[2])});return {L,E}};
+ const DEC=parseType(SCHEMA.type);
+ const SHP=new Map();for(const line of SCHEMA.shapes.split('\n')){const m=line.match(/^sc:(\w+)Shape .*sh:targetClass sc:(\w+)/);if(!m)continue;SHP.set(m[2],[...line.matchAll(/sh:path sc:(\w+)((?: ; sh:\w+ [^;\]]+)*)/g)].map(x=>({p:x[1],min:(x[2].match(/minCount (\d+)/)||[])[1],max:(x[2].match(/maxCount (\d+)/)||[])[1]})))}
+ const labels=Q(`MATCH (n) RETURN labels(n)[0] AS l, count(n) AS n ORDER BY n DESC, l`);
+ const rels=Q(`MATCH (a)-[r]->(b) RETURN labels(a)[0] AS a, type(r) AS t, labels(b)[0] AS b, count(r) AS n, count(DISTINCT a) AS da, count(DISTINCT b) AS db ORDER BY n DESC, t, a, b`);
+ const card=r=>r.da===r.n&&r.db===r.n?'one to one':r.da===r.n?'many to one':r.db===r.n?'one to many':'many to many';
+ const one=q=>{try{return Q(q)[0]||{}}catch(e){return {}}};
+ const st={stale:one(`MATCH ()-[r:RESTS_ON {stale: true}]->() RETURN count(r) AS n`).n,all:one(`MATCH ()-[r:RESTS_ON]->() RETURN count(r) AS n`).n,review:one(`MATCH ()-[r:RESTS_ON {review: true}]->() RETURN count(r) AS n`).n,pend:one(`MATCH (e:Event) WHERE e.kind = 'pending' RETURN count(e) AS n`).n};
+ let sel=labels.some(x=>x.l==='Opinion')?'Opinion':labels[0].l;
+ root.innerHTML=heroHtml({kicker:'Model',title:'What is in the graph, and how is it shaped?',metrics:[{value:labels.length,unit:'labels',label:'node kinds in this store'},{value:new Set(rels.map(r=>r.t)).size,unit:'relationship types',label:rels.length+' typed patterns with direction and cardinality'},{value:st.stale??0,unit:'stale links',label:'of '+(st.all??0)+' RESTS_ON edges'}],cta:{id:'sc-cta',label:'Put this label on the canvas'}})+`<div class="apphead"><h2>Labels, slots, references and shapes</h2><p>Units: counts here are nodes and edges (stale means a RESTS_ON edge flagged stale); the Overview counts decisions with at least one stale edge. Counts and relationship cardinality are read live from this store. Slot types, keys, SHACL shapes, indexes and constraints come from the declared model in <code>ontology/</code>. Pick a label to see its slots, what it points to, what points to it, and real examples.</p></div>
+ <div class="sum" id="sc-sum"></div>
+ <div class="grid2" style="align-items:start"><div class="panel"><h3 style="margin:0 0 8px;font:500 15px var(--serif)">Labels</h3><div id="sc-lab" role="group" aria-label="Node labels"></div></div><div class="panel" id="sc-det"></div></div>
+ <div class="panel" style="margin-top:14px"><h3 style="margin:0 0 8px;font:500 15px var(--serif)">Relationships, with direction and cardinality</h3><div id="sc-rel"></div></div>
+ <div class="panel" style="margin-top:14px"><h3 style="margin:0 0 8px;font:500 15px var(--serif)">Indexes and constraints</h3><details open><summary>Indexes</summary><pre class="cy" tabindex="0">${esc(SCHEMA.indexes.trim())}</pre></details><details><summary>Edge provenance constraints</summary><pre class="cy" tabindex="0">${esc(SCHEMA.constraints.trim())}</pre></details><details><summary>Graph type</summary><pre class="cy" tabindex="0">${esc(SCHEMA.type.trim())}</pre></details></div>`;
+ $('sc-sum').innerHTML=`<b>${labels.length}</b> labels, <b>${new Set(rels.map(r=>r.t)).size}</b> relationship types, <b>${rels.length}</b> typed patterns. State on RESTS_ON: <span class="tag red">${st.stale??0} stale</span> <span class="tag amber">${st.review??0} needs review</span> of ${st.all??0}; ${st.pend??0} pending changes.`;
+ const typed=l=>DEC.L.has(l);
+ function relTable(filter){const rows=rels.filter(r=>!filter||r.a===filter||r.b===filter).map(r=>({pattern:`(:${r.a})-[:${r.t}]->(:${r.b})`,count:r.n,cardinality:card(r),a:r.a,b:r.b,t:r.t}));return rows}
+ function drawRel(){const rows=relTable(null);$('sc-rel').innerHTML=table(['pattern','count','cardinality'],rows)}
+ function drawLabels(){$('sc-lab').innerHTML=labels.map(x=>`<button class="chip" data-l="${esc(x.l)}" aria-pressed="${x.l===sel}">${esc(x.l)} <span style="opacity:.8">${x.n}</span></button>`).join('');$('sc-lab').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{sel=b.dataset.l;drawLabels();drawDet()})}
+ function drawDet(){const slots=DEC.L.get(sel)||[],shape=SHP.get(sel)||[];const cnt=(labels.find(x=>x.l===sel)||{}).n||0;
+  let cov={};if(slots.length){try{const r=Q(`MATCH (n:\`${sel}\`) RETURN ${slots.slice(0,40).map((x,i)=>`count(n.\`${x.name}\`) AS c${i}`).join(', ')}`)[0];slots.slice(0,40).forEach((x,i)=>cov[x.name]=r['c'+i])}catch(e){}}
+  const sh=new Map(shape.map(x=>[x.p,x]));
+  const rows=slots.map(x=>({slot:x.name,type:x.type,constraint:[x.key?'key':'',x.req?'required':'',sh.get(x.name)?.min==='1'?'shape: min 1':'',sh.get(x.name)?.max==='1'?'shape: max 1':''].filter(Boolean).join(', ')||'-',filled:cov[x.name]==null?'-':(cnt?Math.round(100*cov[x.name]/cnt)+'%':'-')}));
+  const out=rels.filter(r=>r.a===sel),inn=rels.filter(r=>r.b===sel);
+  const rl=(rs,dir)=>rs.length?`<ul class="stat" style="margin:4px 0 10px;padding-left:18px">${rs.map(r=>dir==='out'?`<li>(:${esc(r.a)})-[:<b>${esc(r.t)}</b>]->(:<a href="#" style="color:var(--blue);text-decoration:underline" data-l="${esc(r.b)}">${esc(r.b)}</a>) &middot; ${r.n}, ${card(r)}</li>`:`<li>(:<a href="#" style="color:var(--blue);text-decoration:underline" data-l="${esc(r.a)}">${esc(r.a)}</a>)-[:<b>${esc(r.t)}</b>]->(:${esc(r.b)}) &middot; ${r.n}, ${card(r)}</li>`).join('')}</ul>`:'<p class="stat" style="margin:4px 0 10px">None.</p>';
+  let ex=[];try{ex=Q(`MATCH (n:\`${sel}\`) RETURN n.id AS id, n.text AS text ORDER BY n.id LIMIT 5`)}catch(e){}
+  const decE=DEC.E.filter(e=>e.a===sel&&e.props.length);
+  $('sc-det').innerHTML=`<h3 style="margin:0 0 4px;font:500 18px var(--serif)">${esc(sel)} <span class="stat">${cnt} nodes${typed(sel)?'':', not in the declared graph type'}</span></h3>
+  ${rows.length?table(['slot','type','constraint','filled'],rows):'<p class="stat">No declared slots for this label.</p>'}
+  <p class="stat" style="margin:12px 0 0"><b>Points to</b> (references out)</p>${rl(out,'out')}<p class="stat" style="margin:0"><b>Pointed to by</b> (references in)</p>${rl(inn,'in')}
+  ${decE.length?`<p class="stat" style="margin:0"><b>Edge slots</b>: ${decE.map(e=>esc(e.t)+' {'+esc(e.props.join(', '))+'}').join('; ')}</p>`:''}
+  <p class="stat" style="margin:10px 0 4px"><b>Live examples</b></p>${ex.length?table(['id','text'],ex.map(r=>({id:r.id,text:String(r.text??'').slice(0,90)}))):'<p class="stat">None.</p>'}`;
+  $('sc-det').querySelectorAll('a[data-l]').forEach(a=>a.onclick=e=>{e.preventDefault();sel=a.dataset.l;drawLabels();drawDet()})}
+ drawLabels();drawDet();drawRel();$('sc-cta').onclick=()=>{let id=null;try{id=Q('MATCH (n:`'+sel+'`) RETURN n.id AS id ORDER BY n.id LIMIT 1')[0].id}catch(e){}if(id)window.__cvAdd=id;go('canvas')}}
+
+
+/* ---------- Canvas: cards on a dotted surface, one catalog, local save (single file, offline) ---------- */
+const UI_CATALOG=['Disclaimer','Stack','Text','Kpis','Table','Badge','Callout','Chain','Chart','NodeRef','Button'];
+const UI_ACTIONS=['expand_in','expand_out','changes','ripple','add_node'];
+function uiEl(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function uiRender(n,ctx){
+ if(!n||UI_CATALOG.indexOf(n.type)<0){const u=uiEl('div','cv-note','Unsupported component: '+(n&&n.type));return u}
+ const p=n.props||{};let e;
+ if(n.type==='Stack'){e=uiEl('div','cv-stack');(n.children||[]).forEach(c=>e.appendChild(uiRender(c,ctx)))}
+ else if(n.type==='Disclaimer'){const d=document.createElement('div');d.innerHTML=discHtml([p.domain]);e=d.firstChild||uiEl('div','cv-note','Unknown domain');bindDisc(d)}
+ else if(n.type==='Text'){e=uiEl('p',p.size==='title'?'cv-title':'cv-text',p.text)}
+ else if(n.type==='Kpis'){e=uiEl('div','cv-kpis');(p.items||[]).forEach(i=>{const d=uiEl('div');d.appendChild(uiEl('b',null,i.value));d.appendChild(uiEl('span',null,i.label));e.appendChild(d)})}
+ else if(n.type==='Badge'){e=uiEl('span','cv-badge '+(p.tone||''),p.text)}
+ else if(n.type==='Callout'){e=uiEl('div','cv-note '+(p.tone||''),p.text)}
+ else if(n.type==='Chain'){e=uiEl('div','cv-chain');(p.steps||[]).forEach((s,i)=>{if(i)e.appendChild(uiEl('span','cv-arrow','→'));e.appendChild(uiEl('span','cv-step',s))})}
+ else if(n.type==='Table'){e=uiEl('table','cv-table');const th=uiEl('tr');(p.columns||[]).forEach(c=>th.appendChild(uiEl('th',null,c)));e.appendChild(th);(p.rows||[]).forEach(r=>{const tr=uiEl('tr');r.forEach(v=>tr.appendChild(uiEl('td',typeof v==='number'?'n':null,v)));e.appendChild(tr)})}
+ else if(n.type==='Chart'){const d=p.data||[],mx=Math.max(1,...d.map(x=>x.value)),W=250,bh=Math.max(10,Math.min(18,150/Math.max(1,d.length)));
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 '+W+' '+(d.length*(bh+6)+4));s.setAttribute('width','100%');s.setAttribute('role','img');s.setAttribute('aria-label',p.title||'Bar chart');
+  d.forEach((x,i)=>{const r=document.createElementNS(s.namespaceURI,'rect');r.setAttribute('x',70);r.setAttribute('y',2+i*(bh+6));r.setAttribute('height',bh);r.setAttribute('width',Math.max(2,(W-110)*x.value/mx));r.setAttribute('fill','#5B7BA6');s.appendChild(r);
+   const t=document.createElementNS(s.namespaceURI,'text');t.setAttribute('x',66);t.setAttribute('y',2+i*(bh+6)+bh-2);t.setAttribute('text-anchor','end');t.setAttribute('font-size','10');t.setAttribute('fill','currentColor');t.textContent=x.label;s.appendChild(t);
+   const v=document.createElementNS(s.namespaceURI,'text');v.setAttribute('x',74+(W-110)*x.value/mx);v.setAttribute('y',2+i*(bh+6)+bh-2);v.setAttribute('font-size','10');v.setAttribute('fill','currentColor');v.textContent=x.value;s.appendChild(v)});
+  e=uiEl('div');e.appendChild(s)}
+ else if(n.type==='NodeRef'){e=uiEl('button','cv-btn',p.label||p.id);e.type='button';e.onclick=()=>ctx&&ctx.act&&ctx.act('add_node',p)}
+ else if(n.type==='Button'){e=uiEl('button','cv-btn',p.label);e.type='button';if(UI_ACTIONS.indexOf(p.action)<0){e.disabled=true;e.title='Action not allowed'}else e.onclick=()=>ctx&&ctx.act&&ctx.act(p.action,p)}
+ if(n.fill==='model'){const w=uiEl('div');w.appendChild(e);w.appendChild(uiEl('span','cv-ai','Drafted by a model. It may be wrong; check it.'));return w}
+ return e}
+
+function renderCanvas(root){
+ const GRID=20,NW=192,NH=64,AW=300,KEY='sovctx-canvas-v2';
+ const DOMC={law:'#2F4A6B',finance:'#236E65',health:'#9A5A12',proofs:'#5B43A6',agents:'#1A1814'};
+ let S={cards:{},links:[],groups:[],vp:{x:60,y:60,k:1}},sel=new Set(),hist=[],fut=[],hop={},mode='',guides=[];
+ const els={};let gid=0,aid=0,raf=0,saveT=0,drag=null;
+ root.innerHTML='<div class="cv" id="cv" tabindex="0" aria-label="Canvas. Drag cards, double-click to expand, scroll to zoom.">'
+  +'<div class="cv-world" id="cv-w"><svg class="cv-svg" id="cv-e" width="1" height="1" aria-hidden="true"></svg><div id="cv-g"></div><div id="cv-c"></div><div id="cv-gd"></div></div>'
+  +'<div class="cv-marq" id="cv-m" hidden></div>'
+  +'<div class="cv-top"><input id="cv-q" class="cv-in" type="search" placeholder="Ask or add: statute, decision, company, agent" aria-label="Ask or add anything" autocomplete="off"><div class="cv-pop" id="cv-p" hidden></div></div>'
+  +'<aside class="cv-insp" id="cv-i" aria-label="Inspector"></aside><div class="cv-disc" id="cv-d"></div>'
+  +'<div class="cv-bar" id="cv-b" role="toolbar" aria-label="Canvas toolbar"></div></div>';
+ const cv=$('cv'),W=$('cv-w');
+ const snap=()=>JSON.stringify({c:S.cards,l:S.links,g:S.groups,a:aid,n:gid});
+ const load=j=>{const o=JSON.parse(j);S.cards=o.c;S.links=o.l;S.groups=o.g;aid=o.a||0;gid=o.n||0};
+ const commit=()=>{hist.push(snap());if(hist.length>60)hist.shift();fut=[];persist();draw()};
+ const persist=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({s:snap(),vp:S.vp}));$('cv-sv')&&($('cv-sv').textContent='Saved in this browser')}catch(e){$('cv-sv')&&($('cv-sv').textContent='Not saved (storage blocked)')}},250)};
+ const undo=()=>{if(hist.length<2)return;fut.push(hist.pop());load(hist[hist.length-1]);sel=new Set([...sel].filter(i=>S.cards[i]));persist();draw()};
+ const redo=()=>{if(!fut.length)return;const j=fut.pop();hist.push(j);load(j);persist();draw()};
+ const size=c=>({w:c.kind==='answer'?AW:NW,h:c.kind==='answer'&&els[c.id]?els[c.id].offsetHeight:NH});
+ const rect=c=>{const s=size(c);return {x:c.x,y:c.y,w:s.w,h:s.h}};
+ const free=(x,y)=>{while(Object.values(S.cards).some(c=>Math.abs(c.x-x)<NW-10&&Math.abs(c.y-y)<NH-6))y+=NH+20;return [x,y]};
+ const row=r=>({id:r.id,kind:'node',label:r.label,text:String(r.text??r.id),dom:r.dom||'law'});
+ const fetchNode=id=>{try{const r=Q("MATCH (n {id: $i}) RETURN n.id AS id, labels(n)[0] AS label, coalesce(n.text, n.name, n.id) AS text, coalesce(n.domain, 'law') AS dom LIMIT 1",{i:id})[0];return r?row(r):null}catch(e){return null}};
+ const stat=(id,dir)=>{try{const q=dir==='out'?"MATCH (n {id: $i})-[r:RESTS_ON]->() RETURN count(r) AS c, sum(CASE WHEN r.stale = true THEN 1 ELSE 0 END) AS s":"MATCH ()-[r:RESTS_ON]->(n {id: $i}) RETURN count(r) AS c, sum(CASE WHEN r.stale = true THEN 1 ELSE 0 END) AS s";const r=Q(q,{i:id})[0]||{};return {c:r.c||0,s:r.s||0}}catch(e){return {c:0,s:0}}};
+ function addCard(c,x,y){if(S.cards[c.id])return S.cards[c.id];const p=free(x,y);c.x=Math.round(p[0]/GRID)*GRID;c.y=Math.round(p[1]/GRID)*GRID;S.cards[c.id]=c;return c}
+ function wire(ids){ // typed edges among cards, read live
+  ids.forEach(id=>{if(S.cards[id]&&S.cards[id].kind!=='node')return;try{
+   Q("MATCH (a {id: $i})-[r]->(b) RETURN a.id AS a, b.id AS b, type(r) AS t, coalesce(r.stale, false) AS s LIMIT 300",{i:id}).concat(Q("MATCH (a)-[r]->(b {id: $i}) RETURN a.id AS a, b.id AS b, type(r) AS t, coalesce(r.stale, false) AS s LIMIT 300",{i:id})).forEach(r=>{
+    if(!S.cards[r.a]||!S.cards[r.b])return;if(S.links.some(l=>l.a===r.a&&l.b===r.b&&l.t===r.t))return;S.links.push({a:r.a,b:r.b,t:r.t,stale:!!r.s})})}catch(e){}})}
+ const SQL={in:"MATCH (d)-[r:RESTS_ON]->(t {id: $i}) RETURN d.id AS id, labels(d)[0] AS label, coalesce(d.text, d.name, d.id) AS text, coalesce(d.domain, 'law') AS dom ORDER BY CASE WHEN coalesce(r.stale, false) THEN 0 ELSE 1 END, d.id LIMIT 8",
+  out:"MATCH (t {id: $i})-[r:RESTS_ON]->(d) RETURN d.id AS id, labels(d)[0] AS label, coalesce(d.text, d.name, d.id) AS text, coalesce(d.domain, 'law') AS dom ORDER BY CASE WHEN coalesce(r.stale, false) THEN 0 ELSE 1 END, d.id LIMIT 8",
+  chg:"MATCH (e:Event)-[:AMENDS]->(t {id: $i}) RETURN e.id AS id, 'Event' AS label, coalesce(e.text, e.id) AS text, coalesce(e.domain, 'law') AS dom ORDER BY e.at DESC, e.id LIMIT 6"};
+ function expand(id,kind){const c=S.cards[id];if(!c)return 0;let rows=[];try{rows=Q(SQL[kind],{i:id})}catch(e){}
+  const dx=kind==='in'?NW+70:kind==='out'?-(NW+70):0,added=[];let y0=c.y-((rows.length-1)*(NH+16))/2;
+  rows.forEach((r,i)=>{if(S.cards[r.id])return;const n=row(r);const x=kind==='chg'?c.x+(i%3)*(NW+20):c.x+dx,y=kind==='chg'?c.y-NH-60-Math.floor(i/3)*(NH+16):y0+i*(NH+16);addCard(n,x,y);added.push(n.id)});
+  wire([id].concat(added));commit();return added.length}
+ function act(a,p){const id=p.id||[...sel][0];if(a==='add_node'){let c=S.cards[id]||fetchNode(id);if(!c)return;if(!S.cards[id])addCard(c,40,40);sel=new Set([id]);wire([id]);commit();fit();return}
+  if(!id||!S.cards[id])return;if(a==='expand_in')expand(id,'in');else if(a==='expand_out')expand(id,'out');else if(a==='changes')expand(id,'chg');else if(a==='ripple')ripple(id)}
+ function ripple(id){hop={};hop[id]=0;let front=[id],lab={},total=0,added=0;
+  for(let h=1;h<=3;h++){const nx=[];front.forEach(f=>{let rows=[];try{rows=Q("MATCH (d)-[:RESTS_ON]->(t {id: $i}) RETURN d.id AS id, labels(d)[0] AS label, coalesce(d.text, d.name, d.id) AS text, coalesce(d.domain, 'law') AS dom LIMIT 40",{i:f})}catch(e){}
+    rows.forEach(r=>{if(hop[r.id]!=null)return;hop[r.id]=h;nx.push(r.id);lab[r.label]=(lab[r.label]||0)+1;total++;if(!S.cards[r.id]&&added<10){added++;const c=S.cards[f];addCard(row(r),(c?c.x:0)+(NW+70)*1,(c?c.y:0)+(nx.length-1)*(NH+16)-40)}})});front=nx;if(!front.length)break}
+  wire(Object.keys(hop));S.ripple={id:id,total:total,lab:lab};if(added)layout();else commit();setTimeout(()=>{hop={};delete S.ripple;draw()},9000)}
+ function layout(){const ids=Object.keys(S.cards),d={};ids.forEach(i=>d[i]=0);
+  for(let it=0;it<12;it++)S.links.forEach(l=>{if(!S.cards[l.a]||!S.cards[l.b])return;if(l.t==='AGENT'){d[l.b]=Math.max(d[l.b],d[l.a]+1)}else if(l.t==='AMENDS'){d[l.a]=Math.min(d[l.a],d[l.b]-1)}else d[l.a]=Math.max(d[l.a],d[l.b]+1)});
+  const mn=Math.min(0,...Object.values(d)),cols={};ids.forEach(i=>{(cols[d[i]-mn]=cols[d[i]-mn]||[]).push(i)});
+  let cx=0;Object.keys(cols).sort((a,b)=>a-b).forEach(k=>{const L=cols[k].sort(),per=8,sub=Math.ceil(L.length/per);L.forEach((i,j)=>{const sc=Math.floor(j/per),r=j%per,rows=Math.min(per,L.length-sc*per);S.cards[i].x=cx+sc*(NW+30);S.cards[i].y=r*(NH+20)-(rows*(NH+20))/2});cx+=sub*(NW+30)+60});commit();fit()}
+ function bbox(ids){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ids.forEach(i=>{const r=rect(S.cards[i]);x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)});return {x0,y0,x1,y1}}
+ function fit(){const ids=Object.keys(S.cards);if(!ids.length){S.vp={x:60,y:60,k:1};draw();return}const b=bbox(ids),R=cv.getBoundingClientRect(),rw=R.width>700?R.width-340:R.width-40,k=Math.max(.25,Math.min(1.2,Math.min((rw-40)/(b.x1-b.x0),(R.height-200)/(b.y1-b.y0))));S.vp={k:k,x:(rw-(b.x1-b.x0)*k)/2+(R.width>700?20:0)-b.x0*k,y:70-b.y0*k+Math.max(0,(R.height-200-(b.y1-b.y0)*k)/2)};draw();persist()}
+ const toW=(cx,cy)=>{const R=cv.getBoundingClientRect();return {x:(cx-R.left-S.vp.x)/S.vp.k,y:(cy-R.top-S.vp.y)/S.vp.k}};
+ /* ----- drawing ----- */
+ function cardEl(c){let e=els[c.id];if(e)return e;e=uiEl('div','cv-card '+c.kind);e.dataset.id=c.id;e.tabIndex=0;e.setAttribute('role','button');
+  if(c.kind==='answer'){const body=uiEl('div','cv-body');body.appendChild(uiRender(c.spec,{act:(a,p)=>act(a,Object.assign({id:[...sel][0]},p))}));e.appendChild(body)}
+  else{e.style.setProperty('--dc',DOMC[c.dom]||DOMC.law);const t=uiEl('div','cv-ct',c.text);const m=uiEl('div','cv-cm',c.label+(c.kind==='agent'?'':' · '+(c.dom||'law')));e.appendChild(t);e.appendChild(m);e.title=c.text}
+  if(c.kind==='answer')e.setAttribute('aria-label','Answer card');$('cv-c').appendChild(e);els[c.id]=e;return e}
+ function side(c,t){const a=rect(c),b=rect(t),right=(b.x+b.w/2)>(a.x+a.w/2);return {x:right?a.x+a.w:a.x,y:a.y+a.h/2,r:right}}
+ function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paint()})}
+ function paint(){const ids=Object.keys(S.cards);Object.keys(els).forEach(i=>{if(!S.cards[i]){els[i].remove();delete els[i]}});
+  ids.forEach(i=>{const c=S.cards[i],e=cardEl(c);e.style.transform='translate('+c.x+'px,'+c.y+'px)';e.classList.toggle('sel',sel.has(i));e.setAttribute('aria-pressed',sel.has(i));e.classList.toggle('h0',hop[i]===0);e.classList.toggle('h1',hop[i]===1);e.classList.toggle('h2',hop[i]===2);e.classList.toggle('h3',hop[i]===3)});
+  W.style.transform='translate('+S.vp.x+'px,'+S.vp.y+'px) scale('+S.vp.k+')';const sp=GRID*S.vp.k;cv.style.backgroundSize=sp+'px '+sp+'px';cv.style.backgroundPosition=S.vp.x+'px '+S.vp.y+'px';
+  let sv='';S.links.forEach(l=>{const a=S.cards[l.a],b=S.cards[l.b];if(!a||!b)return;const p=side(a,b),q=side(b,a),dx=Math.max(40,Math.abs(q.x-p.x)/2)*(p.r?1:-1),qx=q.x,col=l.t==='AGENT'?(/^#[0-9a-fA-F]{3,8}$/.test(l.col||'')?l.col:'#9aa3b2'):l.stale?'#8E2A1E':'#9aa3b2';
+   sv+='<path d="M'+p.x+' '+p.y+' C'+(p.x+dx)+' '+p.y+' '+(qx-dx)+' '+q.y+' '+qx+' '+q.y+'" fill="none" stroke="'+col+'" stroke-width="'+(l.stale?2.2:1.4)+'"'+(l.t==='NOTE'?' stroke-dasharray="5 4"':'')+(hop[l.a]!=null&&hop[l.b]!=null?' class="cv-flow"':'')+'/>'});
+  $('cv-e').innerHTML=sv;$('cv-e').style.overflow='visible';
+  $('cv-g').innerHTML=S.groups.map(g=>{const m=g.ids.filter(i=>S.cards[i]);if(!m.length)return'';const b=bbox(m);return '<div class="cv-grp" style="left:'+(b.x0-16)+'px;top:'+(b.y0-30)+'px;width:'+(b.x1-b.x0+32)+'px;height:'+(b.y1-b.y0+46)+'px"><span>'+esc(g.name)+'</span></div>'}).join('');
+  $('cv-gd').innerHTML=guides.map(g=>g.v?'<i class="cv-gl v" style="left:'+g.p+'px"></i>':'<i class="cv-gl h" style="top:'+g.p+'px"></i>').join('');
+  bar();insp()}
+ /* ----- toolbar and popovers ----- */
+ const B=[['add','+ Add'],['undo','Undo'],['redo','Redo'],['zo','−'],['z','100%'],['zi','+'],['fit','Fit'],['ex','Examples'],['al','Align'],['grp','Group'],['more','More']];
+ $('cv-b').innerHTML=B.map(b=>'<button type="button" class="cv-btn" data-b="'+b[0]+'" id="cv-b-'+b[0]+'">'+b[1]+'</button>').join('')+'<span class="cv-sv" id="cv-sv" aria-live="polite">Saved in this browser</span><input type="file" id="cv-f" accept="application/json" hidden>';
+ function bar(){$('cv-b-z').textContent=Math.round(S.vp.k*100)+'%';$('cv-b-undo').disabled=hist.length<2;$('cv-b-redo').disabled=!fut.length;$('cv-b-al').disabled=sel.size<2;$('cv-b-grp').disabled=sel.size<2;}
+ function menu(anchor,items){const p=uiEl('div','cv-menu');p.setAttribute('role','menu');items.forEach(it=>{const b=uiEl('button','cv-btn',it[0]);b.type='button';b.setAttribute('role','menuitem');b.onclick=()=>{p.remove();it[1]()};p.appendChild(b)});const r=anchor.getBoundingClientRect(),c=cv.getBoundingClientRect();p.style.left=(r.left-c.left)+'px';p.style.bottom=(c.bottom-r.top+6)+'px';cv.appendChild(p);const off=e=>{if(!p.contains(e.target)){p.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true),0);p.querySelector('button').focus()}
+ function align(k){const ids=[...sel].filter(i=>S.cards[i]);if(ids.length<2)return;const rs=ids.map(i=>rect(S.cards[i]));
+  if(k==='left'){const m=Math.min(...rs.map(r=>r.x));ids.forEach(i=>S.cards[i].x=m)}
+  else if(k==='top'){const m=Math.min(...rs.map(r=>r.y));ids.forEach(i=>S.cards[i].y=m)}
+  else if(k==='mid'){const m=rs.reduce((s,r)=>s+r.y+r.h/2,0)/rs.length;ids.forEach(i=>S.cards[i].y=Math.round((m-rect(S.cards[i]).h/2)/GRID)*GRID)}
+  else if(k==='even'){const o=ids.slice().sort((a,b)=>S.cards[a].y-S.cards[b].y),t=S.cards[o[0]].y,e=S.cards[o[o.length-1]].y,st=(e-t)/(o.length-1);o.forEach((i,j)=>S.cards[i].y=Math.round((t+st*j)/GRID)*GRID)}
+  commit()}
+ function examples(k){S.cards={};S.links=[];S.groups=[];sel=new Set();hop={};els&&Object.keys(els).forEach(i=>{els[i].remove();delete els[i]});
+  const hot=()=>{try{return Q("MATCH (o:Opinion)-[r:RESTS_ON {stale: true}]->(s:Statute) WITH s, count(r) AS n ORDER BY n DESC, s.id LIMIT 1 RETURN s.id AS id")[0].id}catch(e){return 'statute:Tex. Tax Code § 151.051'}};
+  if(k==='law'){const id=hot();addCard(fetchNode(id),0,0);expand(id,'in');expand(id,'chg')}
+  else if(k==='finance'){['statute:Tex. Tax Code § 151.051','statute:C.R.S. § 39-26-105'].forEach((id,i)=>{const n=fetchNode(id);if(n)addCard(n,0,i*340)});Object.keys(S.cards).forEach(i=>expand(i,'in'))}
+  else if(k==='health'){let id=null;try{id=Q("MATCH (s:Study {retracted: true}) RETURN s.id AS id ORDER BY s.id LIMIT 1")[0].id}catch(e){}if(id){addCard(fetchNode(id),0,0);expand(id,'in');Object.keys(S.cards).forEach(i=>{if(S.cards[i].label==='Recommendation')expand(i,'in')})}}
+  else if(k==='agents'){addCard({id:'agent:A',kind:'agent',label:'Agent',text:'Agent A',dom:'agents'},0,0);addCard({id:'agent:B',kind:'agent',label:'Agent',text:'Agent B (with memory)',dom:'agents'},0,420);
+   const COLK={found:'#2F4A6B',lease:'#9A6A12',dup:'#8E2A1E',refused:'#8E2A1E',new:'#236E4A',skip:'#9a948a'};
+   (REPLAY.memory||[]).forEach(s=>s.ev.forEach(e=>{const who=e[0],node=e[1],kind=e[2];if(!S.cards[node]){const n=fetchNode(node);if(!n)return;addCard(n,300,Object.keys(S.cards).length*40-60)}S.links.push({a:'agent:'+who,b:node,t:'AGENT',col:COLK[kind]||'#9aa3b2'})}));wire(Object.keys(S.cards));S.groups.push({id:'g'+(++gid),name:'Shared graph',ids:Object.keys(S.cards).filter(i=>S.cards[i].kind==='node')})}
+  commit();layout()}
+ function answer(kind){let spec;
+  if(kind==='headline'){const r=Q("MATCH (o:Opinion) OPTIONAL MATCH (o)-[x:RESTS_ON {stale: true}]->(:Statute) WITH o, count(x) AS k RETURN count(o) AS total, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS flagged")[0];
+   spec={type:'Stack',children:[{type:'Text',props:{text:'Which decisions lost their footing?',size:'title'}},{type:'Kpis',props:{items:[{label:'decisions on later-amended statutes',value:String(r.flagged)},{label:'decisions in the sample',value:String(r.total)}]}},{type:'Badge',props:{text:'stale',tone:'red'}},{type:'Callout',props:{text:'Flagged means amended after the decision; it is a lower bound and a re-check queue, not a legal conclusion.'}},{type:'Disclaimer',props:{domain:'law'}}]}}
+  else if(kind==='states'){const rows=Q("MATCH (j:Jurisdiction {level: 'state'}) OPTIONAL MATCH (o:Opinion)-[:IN_JURISDICTION]->(j) OPTIONAL MATCH (o)-[r:RESTS_ON {stale: true}]->(:Statute) WITH j, o, count(r) AS k WITH j, count(o) AS d, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS f WHERE d > 0 RETURN j.name AS state, d AS decisions, f AS flagged ORDER BY f DESC, state LIMIT 5");
+   spec={type:'Stack',children:[{type:'Text',props:{text:'States with the most flagged decisions',size:'title'}},{type:'Table',props:{columns:['state','decisions','flagged'],rows:rows.map(r=>[r.state,r.decisions,r.flagged])}},{type:'Disclaimer',props:{domain:'law'}}]}}
+  else if(kind==='years'){const id=[...sel][0];if(!id)return;const rows=Q("MATCH (e:Event)-[:AMENDS]->(s {id: $i}) RETURN substring(e.at, 0, 4) AS y, count(e) AS n ORDER BY y",{i:id});
+   spec={type:'Stack',children:[{type:'Text',props:{text:'Amendments per year',size:'title'}},{type:'Chart',props:{title:'Amendments per year',data:rows.map(r=>({label:r.y,value:r.n}))}},{type:'NodeRef',props:{id:id,label:S.cards[id].text.slice(0,40)}},{type:'Disclaimer',props:{domain:S.cards[id].dom}}]}}
+  const ex=Object.keys(S.cards),bb=ex.length?bbox(ex):{x0:0,y0:0,x1:0,y1:0};const c={id:'ans:'+(++aid),kind:'answer',spec:spec,x:Math.round((bb.x1+80)/GRID)*GRID,y:Math.round(bb.y0/GRID)*GRID};S.cards[c.id]=c;sel=new Set([c.id]);commit();paint();fit()}
+ function addMenu(){const q=$('cv-q').value.trim().toLowerCase(),pop=$('cv-p');pop.innerHTML='';pop.hidden=false;
+  const add=(t,sub,fn)=>{const b=uiEl('button','cv-opt');b.type='button';b.appendChild(uiEl('b',null,t));b.appendChild(uiEl('span',null,sub));b.onclick=()=>{pop.hidden=true;$('cv-q').value='';fn()};pop.appendChild(b)};
+  if(q.length>=2){let rows=[];try{rows=Q("MATCH (n) WHERE toLower(coalesce(n.text, n.name, n.id)) CONTAINS $q RETURN n.id AS id, labels(n)[0] AS label, coalesce(n.text, n.name, n.id) AS text, coalesce(n.domain, 'law') AS dom LIMIT 8",{q:q})}catch(e){}
+   rows.forEach(r=>add(String(r.text).slice(0,70),r.label+' · '+r.dom,()=>act('add_node',{id:r.id})));if(!rows.length)add('No match','Try a statute, decision or company name',()=>{})}
+  else{add('Answer: decisions on amended law','Headline card',()=>answer('headline'));add('Answer: states with most flagged decisions','Table card',()=>answer('states'));add('Add amendments per year','Chart for the selected statute',()=>answer('years'));add('Agents A and B','Claims, leases, collisions',()=>examples('agents'))}}
+ $('cv-d').innerHTML='<span>Information only, not legal, investment, tax or medical advice. Verify before relying. As of '+esc(ASOF)+'.</span>';$('cv-q').oninput=addMenu;$('cv-q').onfocus=addMenu;$('cv-q').onkeydown=e=>{if(e.key==='Escape'){$('cv-p').hidden=true;e.target.blur()}if(e.key==='Enter'){const f=$('cv-p').querySelector('.cv-opt');if(f)f.click()}};
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest||!$('cv-p'))return;if(!e.target.closest('.cv-top'))$('cv-p').hidden=true});
+ $('cv-b').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.dataset.b;
+  if(k==='add')$('cv-q').focus();else if(k==='undo')undo();else if(k==='redo')redo();else if(k==='zo'||k==='zi'){const f=k==='zi'?1.2:1/1.2,R=cv.getBoundingClientRect(),cx=R.width/2,cy=R.height/2;zoomAt(cx,cy,f)}else if(k==='z'){S.vp.k=1;draw();persist()}else if(k==='fit')fit();
+  else if(k==='ex')menu(b,[['Law: stale chain',()=>examples('law')],['Finance: tax rules on shared statutes',()=>examples('finance')],['Health: retracted study',()=>examples('health')],['Agents A and B',()=>examples('agents')]]);
+  else if(k==='al')menu(b,[['Align left',()=>align('left')],['Align top',()=>align('top')],['Center vertically',()=>align('mid')],['Even spacing',()=>align('even')]]);
+  else if(k==='more')menu(b,[['Auto layout',()=>layout()],['Export layout (JSON file)',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([snap()],{type:'application/json'}));a.download='sovctx-canvas.json';a.click()}],['Import layout',()=>$('cv-f').click()],['Reset to the starting view',()=>examples('law')]]);else if(k==='grp'){S.groups.push({id:'g'+(++gid),name:'Group '+gid,ids:[...sel]});commit()}};
+ $('cv-f').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{load(t);Object.keys(els).forEach(i=>{els[i].remove();delete els[i]});sel=new Set();commit();fit()}catch(x){$('cv-sv').textContent='Import failed: not a canvas file'}})};
+ function zoomAt(cx,cy,f){const k=Math.max(.2,Math.min(2.5,S.vp.k*f)),r=k/S.vp.k;S.vp.x=cx-(cx-S.vp.x)*r;S.vp.y=cy-(cy-S.vp.y)*r;S.vp.k=k;draw();persist()}
+ cv.addEventListener('wheel',e=>{e.preventDefault();const R=cv.getBoundingClientRect();zoomAt(e.clientX-R.left,e.clientY-R.top,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)))},{passive:false});
+ /* ----- pointer: drag, pan, marquee ----- */
+ cv.addEventListener('pointerdown',e=>{if(e.target.closest('.cv-bar,.cv-top,.cv-insp,.cv-menu'))return;if(e.target.closest('.cv-btn,input,select,textarea'))return;const ce=e.target.closest('.cv-card');cv.focus({preventScroll:true});
+  if(ce){const id=ce.dataset.id;if(e.shiftKey){sel.has(id)?sel.delete(id):sel.add(id)}else if(!sel.has(id))sel=new Set([id]);
+   const w=toW(e.clientX,e.clientY);drag={t:'move',w0:w,st:[...sel].map(i=>[i,S.cards[i].x,S.cards[i].y]),moved:false}}
+  else if(e.shiftKey){const w=toW(e.clientX,e.clientY);drag={t:'marq',w0:w,x0:e.clientX,y0:e.clientY}}
+  else{drag={t:'pan',x0:e.clientX,y0:e.clientY,vx:S.vp.x,vy:S.vp.y};if(sel.size){sel=new Set()}}
+  cv.setPointerCapture(e.pointerId);draw()});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;
+  if(drag.t==='pan'){S.vp.x=drag.vx+e.clientX-drag.x0;S.vp.y=drag.vy+e.clientY-drag.y0;draw();return}
+  if(drag.t==='marq'){const R=cv.getBoundingClientRect(),m=$('cv-m');m.hidden=false;const x=Math.min(drag.x0,e.clientX)-R.left,y=Math.min(drag.y0,e.clientY)-R.top;m.style.cssText='left:'+x+'px;top:'+y+'px;width:'+Math.abs(e.clientX-drag.x0)+'px;height:'+Math.abs(e.clientY-drag.y0)+'px';return}
+  const w=toW(e.clientX,e.clientY);let dx=w.x-drag.w0.x,dy=w.y-drag.w0.y;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;if(!drag.moved)return;
+  const moving=new Set(drag.st.map(s=>s[0]));let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;drag.st.forEach(s=>{const r=rect(S.cards[s[0]]);bx0=Math.min(bx0,s[1]);by0=Math.min(by0,s[2]);bx1=Math.max(bx1,s[1]+r.w);by1=Math.max(by1,s[2]+r.h)});
+  let nx=bx0+dx,ny=by0+dy;const bw=bx1-bx0,bh=by1-by0;guides=[];let sx=null,sy=null;const T=6/S.vp.k;
+  if(!e.altKey){Object.keys(S.cards).forEach(i=>{if(moving.has(i))return;const r=rect(S.cards[i]);
+    [[r.x,0],[r.x+r.w/2,bw/2],[r.x+r.w,bw]].forEach(c=>{[0,bw/2,bw].forEach(o=>{const d=c[0]-(nx+o);if(Math.abs(d)<T&&(sx==null||Math.abs(d)<Math.abs(sx.d)))sx={d:d,p:c[0]}})});
+    [[r.y,0],[r.y+r.h/2,bh/2],[r.y+r.h,bh]].forEach(c=>{[0,bh/2,bh].forEach(o=>{const d=c[0]-(ny+o);if(Math.abs(d)<T&&(sy==null||Math.abs(d)<Math.abs(sy.d)))sy={d:d,p:c[0]}})})});
+   if(sx){nx+=sx.d;guides.push({v:1,p:sx.p})}else nx=Math.round(nx/GRID)*GRID;if(sy){ny+=sy.d;guides.push({v:0,p:sy.p})}else ny=Math.round(ny/GRID)*GRID}
+  const ox=nx-bx0,oy=ny-by0;drag.st.forEach(s=>{S.cards[s[0]].x=s[1]+ox;S.cards[s[0]].y=s[2]+oy});draw()});
+ const end=e=>{if(!drag)return;if(drag.t==='marq'){const w=toW(e.clientX,e.clientY),x0=Math.min(drag.w0.x,w.x),x1=Math.max(drag.w0.x,w.x),y0=Math.min(drag.w0.y,w.y),y1=Math.max(drag.w0.y,w.y);Object.keys(S.cards).forEach(i=>{const r=rect(S.cards[i]);if(r.x<x1&&r.x+r.w>x0&&r.y<y1&&r.y+r.h>y0)sel.add(i)});$('cv-m').hidden=true}
+  const mv=drag.t==='move'&&drag.moved;drag=null;guides=[];if(mv)commit();else{persist();draw()}};
+ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ cv.addEventListener('dblclick',e=>{const ce=e.target.closest('.cv-card');if(!ce||ce.classList.contains('answer'))return;expand(ce.dataset.id,e.shiftKey?'out':'in')});
+ cv.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;const k=e.key,m=e.metaKey||e.ctrlKey;
+  if(m&&k==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(m&&k==='y'){e.preventDefault();redo()}else if(m&&k==='a'){e.preventDefault();sel=new Set(Object.keys(S.cards));draw()}
+  else if(k==='Delete'||k==='Backspace'){if(sel.size){sel.forEach(i=>delete S.cards[i]);S.links=S.links.filter(l=>S.cards[l.a]&&S.cards[l.b]);sel=new Set();commit()}}
+  else if(k==='Escape'){sel=new Set();draw()}
+  else if(k.indexOf('Arrow')===0&&sel.size){e.preventDefault();const d=e.shiftKey?GRID*5:GRID;sel.forEach(i=>{const c=S.cards[i];if(k==='ArrowLeft')c.x-=d;if(k==='ArrowRight')c.x+=d;if(k==='ArrowUp')c.y-=d;if(k==='ArrowDown')c.y+=d});commit()}
+  else if((k==='Enter'||k===' ')&&e.target.classList&&e.target.classList.contains('cv-card')){e.preventDefault();sel=new Set([e.target.dataset.id]);draw()}});
+ /* ----- inspector ----- */
+ let inspKey='';
+ function insp(){const el=$('cv-i'),ids=[...sel].filter(i=>S.cards[i]),key=ids.join('|')+'|'+(S.ripple?S.ripple.total:'');if(key===inspKey&&el.childElementCount)return;inspKey=key;el.textContent='';
+  const H=(t,s)=>{el.appendChild(uiEl('h2','cv-ih',t));if(s)el.appendChild(uiEl('p','cv-is',s))};const btn=(t,fn)=>{const b=uiEl('button','cv-btn',t);b.type='button';b.onclick=fn;el.appendChild(b)};
+  if(!ids.length){H('Start here','Four moves:');const ul=uiEl('ul','cv-hint');['Drag a card to move it. It snaps to the grid and to other cards.','Click a card to inspect it here.','Double-click to add what rests on it. Shift double-click adds what it rests on.','Scroll to zoom, drag the background to pan, Shift-drag to select several.'].forEach(t=>ul.appendChild(uiEl('li',null,t)));el.appendChild(ul);
+   if(S.ripple){const r=S.ripple;el.appendChild(uiEl('p','cv-is','Last simulation: '+r.total+' items rest on the changed node ('+Object.keys(r.lab).map(k=>r.lab[k]+' '+k).join(', ')+').'))}return}
+  if(ids.length>1){H(ids.length+' cards selected','Align, group or link them.');btn('Align left',()=>align('left'));btn('Even spacing',()=>align('even'));btn('Group',()=>{S.groups.push({id:'g'+(++gid),name:'Group '+gid,ids:ids});commit()});
+   if(ids.length===2)btn('Link with a note',()=>{S.links.push({a:ids[0],b:ids[1],t:'NOTE'});commit()});btn('Remove from canvas',()=>{ids.forEach(i=>delete S.cards[i]);S.links=S.links.filter(l=>S.cards[l.a]&&S.cards[l.b]);sel=new Set();commit()});return}
+  const c=S.cards[ids[0]];
+  if(c.kind==='answer'){H('Answer card','Drawn from a typed spec. Only catalog components render; buttons run read-only actions.');const pre=uiEl('pre','cv-pre',JSON.stringify(c.spec,null,1));el.appendChild(pre);btn('Remove',()=>{delete S.cards[c.id];sel=new Set();commit()});return}
+  if(c.kind==='agent'){H(c.text,'Agent lane. Colored links show what it did: found, lease, refused, duplicate or skipped.');btn('Remove',()=>{delete S.cards[c.id];S.links=S.links.filter(l=>S.cards[l.a]&&S.cards[l.b]);sel=new Set();commit()});return}
+  H(c.text,c.label+' · '+c.dom);
+  if(DISC[c.dom]){const d=document.createElement('div');d.innerHTML=discHtml([c.dom]);el.appendChild(d.firstChild);bindDisc(el)}
+  const up=stat(c.id,'out'),dn=stat(c.id,'in'),bw=uiEl('p','cv-is');
+  const bd=(t,tone)=>{const s=uiEl('span','cv-badge '+(tone||''),t);bw.appendChild(s);bw.appendChild(document.createTextNode(' '))};
+  if(up.c)bd('rests on '+up.c+(up.s?', '+up.s+' stale':''),up.s?'red':'');if(dn.c)bd(dn.c+' rest on it'+(dn.s?', '+dn.s+' stale':''),dn.s?'red':'');if(!up.c&&!dn.c)bd('no RESTS_ON links','');el.appendChild(bw);
+  btn('Add what rests on it',()=>expand(c.id,'in'));btn('Add what it rests on',()=>expand(c.id,'out'));btn('Add dated changes',()=>expand(c.id,'chg'));btn('Simulate change',()=>ripple(c.id));if(c.label==='Statute')btn('Add amendments per year',()=>answer('years'));
+  let p={};try{p=Q("MATCH (n {id: $i}) RETURN properties(n) AS p",{i:c.id})[0].p||{}}catch(e){}
+  const ks=Object.keys(p).sort();if(ks.length){el.appendChild(uiEl('p','cv-is','Properties'));const t=uiEl('table','cv-table cv-props');ks.forEach(k=>{const tr=uiEl('tr');tr.appendChild(uiEl('th',null,k));tr.appendChild(uiEl('td',null,typeof p[k]==='object'?JSON.stringify(p[k]):String(p[k])));t.appendChild(tr)});el.appendChild(t)}
+  btn('Remove from canvas',()=>{delete S.cards[c.id];S.links=S.links.filter(l=>S.cards[l.a]&&S.cards[l.b]);sel=new Set();commit()})}
+ /* ----- start ----- */
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(saved&&saved.s){try{load(saved.s);S.vp=saved.vp||S.vp;hist=[snap()];draw()}catch(e){saved=null}}
+ if(!saved||!Object.keys(S.cards).length){examples('law')}
+ requestAnimationFrame(()=>{if(!(saved&&saved.vp))fit();if(window.__cvAdd){const id=window.__cvAdd;window.__cvAdd=null;act('add_node',{id:id})}});
+}
+
+/* ---------- Replay: two agents, one graph (from the saved harness run; static and offline) ---------- */
+const REPLAY=__REPLAY__;
+function renderReplay(root){
+ if(!REPLAY.baseline){root.innerHTML='<div class="apphead"><h2>Two agents, one graph</h2><p class="stat">Run <code>make demo-agents</code> and rebuild the page to see the replay.</p></div>';return}
+ let mode='memory',step=0,timer=null;
+ root.innerHTML=`<div class="apphead"><h2>Two agents, one graph</h2><p>Agent A works first. Agent B starts blank. Scrub through the run, once without memory and once with it. Built from the saved result of <code>make demo-agents</code>.</p></div>
+ <div class="ctl" role="group" aria-label="Agent B">${[['baseline','B without memory'],['memory','B with memory']].map(([k,v])=>`<button class="chip" data-m="${k}" aria-pressed="${k==='memory'}">${v}</button>`).join('')}<button class="chip" id="rp-play">Play</button><label>Step <input type="range" id="rp-s" min="0" value="0" aria-label="Step"></label><output id="rp-o" class="stat"></output></div>
+ <div class="panel"><svg id="rp-svg" viewBox="0 0 1100 330" width="100%" role="img" aria-label="Agents A and B and the statutes they touch"></svg><p id="rp-cap" aria-live="polite" style="margin:6px 0 0;font-weight:600"></p><div class="legend"><span style="--c:#2F4A6B">finding</span><span style="--c:#7a5a12">lease</span><span style="--c:#8E2A1E">duplicate or refused</span><span style="--c:#236E4A">new work</span><span style="--c:#9a948a">skipped (already covered)</span></div></div>`;
+ const COL={found:'#2F4A6B',lease:'#7a5a12',dup:'#8E2A1E',refused:'#8E2A1E',new:'#236E4A',skip:'#9a948a'};
+ function draw(){if(!$('rp-svg')){stop();return}const steps=REPLAY[mode],nodes=REPLAY.nodes[mode],n=nodes.length,W=1100,xs=nodes.map((_,i)=>80+i*(W-160)/Math.max(n-1,1));
+  const st={},edges=[];steps.slice(0,step).forEach((s,i)=>s.ev.forEach(([who,node,kind])=>{st[node]={kind,who};edges.push({who,node,kind,cur:i===step-1})}));
+  const ay=34,by=300,ny=130;let o=`<text x="20" y="${ay+5}" class="rp-l">Agent A</text><text x="20" y="${by+5}" class="rp-l">Agent B</text><line x1="100" x2="${W-20}" y1="${ay}" y2="${ay}" stroke="var(--line)"/><line x1="100" x2="${W-20}" y1="${by}" y2="${by}" stroke="var(--line)"/>`;
+  edges.forEach(e=>{const x=xs[nodes.indexOf(e.node)],y=e.who==='A'?ay:by;o+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${e.who==='A'?ny-16:ny+66}" stroke="${COL[e.kind]}" stroke-width="${e.cur?3:1.4}" stroke-dasharray="${e.kind==='skip'||e.kind==='refused'?'4 3':''}" opacity="${e.cur?1:.5}"/>`});
+  nodes.forEach((nd,i)=>{const c=st[nd]?COL[st[nd].kind]:'var(--sunken)';o+=`<circle cx="${xs[i]}" cy="${ny}" r="16" fill="${c}" stroke="var(--ink)" stroke-width="${st[nd]?0:1}"/><text x="${xs[i]}" y="${ny+36}" text-anchor="middle" class="rp-t">${(l=>`<tspan x="${xs[i]}">${esc(l[0])}</tspan><tspan x="${xs[i]}" dy="14">${esc(l[1])}</tspan>`)(REPLAY.short[nd].split(/\s(?=§)/).length>1?[REPLAY.short[nd].split(/\s(?=§)/)[0]+' §',REPLAY.short[nd].split('§')[1].trim()]:[REPLAY.short[nd],''])}</text>`});
+  const cur=steps[step-1];o+=cur?`<circle cx="90" cy="${cur.who==='A'?ay:by}" r="6" fill="var(--ink)"/>`:'';
+  $('rp-svg').innerHTML=o;const dups=edges.filter(e=>e.kind==='dup').length,leases=edges.filter(e=>e.kind==='lease'||e.kind==='refused').length;$('rp-cap').textContent=(cur?cur.t:'Press Play or move the slider.')+`  [duplicates ${dups}, lease conflicts ${leases}]`;$('rp-o').textContent=`${step} of ${steps.length}`;$('rp-s').max=steps.length;$('rp-s').value=step;
+  root.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))}
+ root.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;step=0;stop();draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('rp-play').click()});
+ $('rp-s').oninput=e=>{step=+e.target.value;stop();draw()};
+ function stop(){if(timer){clearInterval(timer);timer=null;$('rp-play').textContent='Play'}}
+ $('rp-play').onclick=()=>{if(timer){stop();return}if(step>=REPLAY[mode].length)step=0;$('rp-play').textContent='Pause';timer=setInterval(()=>{if(step>=REPLAY[mode].length){stop();return}step++;draw()},matchMedia('(prefers-reduced-motion:reduce)').matches?1600:1100);step=Math.max(step,0);draw()};
+ draw();if(!window.__rpAuto&&!matchMedia('(prefers-reduced-motion:reduce)').matches){window.__rpAuto=1;$('rp-play').click()}}
+
+addEventListener('hashchange',()=>{const k=location.hash.slice(1).split(/[-\/]/)[0];if(APPS[k]&&k!==cur)go(k)});
+if($('foot'))$('foot').textContent='Information only, not legal, investment, tax or medical advice. Data is public and may be incomplete or out of date. As of '+ASOF+'. Verify before relying.';
+(function(){let seen=false;try{seen=localStorage.getItem('sovctx-notice-v1')==='1'}catch(e){}if(seen)return;const d=document.createElement('div');d.className='firstrun';d.setAttribute('role','dialog');d.setAttribute('aria-label','Read before using');
+ d.innerHTML=discHtml(['law','finance','health']).replace('<aside','<aside style="margin:0"')+'<button type="button" class="cta" id="fr-ok">Got it</button>';document.body.appendChild(d);bindDisc(d);
+ $('fr-ok').onclick=()=>{d.remove();try{localStorage.setItem('sovctx-notice-v1','1')}catch(e){}}})();
+renderNav();
+try{await boot();const h=location.hash.slice(1).split(/[-\/]/);const k=(DOM[h[0]]||APPS[h[0]])?h[0]:'canvas';go(k);if(DOM[k]&&+h[1])pick(+h[1])}catch(e){$('qs').innerHTML=`<div class="err">Could not start Relate WASM: ${esc(e.message||e)}</div>`}
+
+/* ---------- UX: theme, tab keys, small screens ---------- */
+(function(){const root=document.documentElement,b=$('theme');
+ function setTheme(t){root.dataset.theme=t;b.textContent=t==='dark'?'Light':'Dark';b.setAttribute('aria-pressed',t==='dark');try{localStorage.setItem('sovctx-theme',t)}catch(e){}}
+ let t='light';try{t=localStorage.getItem('sovctx-theme')||'light'}catch(e){}setTheme(t);b.onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark');
+ $('nav').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'&&e.key!=='Home'&&e.key!=='End')return;
+  const list=[...e.target.closest('[role=tablist]').querySelectorAll('[role=tab]')],i=list.indexOf(e.target);if(i<0)return;e.preventDefault();
+  const n=e.key==='Home'?0:e.key==='End'?list.length-1:(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;list[n].click();
+  requestAnimationFrame(()=>{const sel=$('nav').querySelectorAll('[role=tab]');for(const x of (list[0].classList.contains('tab')?$('nav').querySelectorAll('.tab'):$('nav').querySelectorAll('.sub')))if(x.textContent===list[n].textContent){x.focus();break}})});
+})();
+</script></body></html>

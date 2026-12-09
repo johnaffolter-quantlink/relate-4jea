@@ -9,11 +9,11 @@ import relate
 
 
 @contextmanager
-def open_store(path, attempts=40, delay=0.05):
+def open_store(path, attempts=40, delay=0.05, read_only=False):
     conn = None
     for i in range(attempts):
         try:
-            conn = relate.connect(str(path))
+            conn = relate.connect(str(path), read_only=True) if read_only else relate.connect(str(path))
             break
         except relate.Error as e:
             if "locked" not in str(e).lower() or i == attempts - 1:

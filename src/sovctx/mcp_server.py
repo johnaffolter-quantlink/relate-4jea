@@ -12,13 +12,16 @@ import os
 import sys
 from pathlib import Path
 
+from . import cookbookapi as cb_
 from . import coord
 from . import decide as dc_
+from . import geo as geo_
 from . import queries as q
 from . import reason as rs_
 from . import render as rd_
 from . import sim as sim_
 from .db import open_store
+from .fork import working_db
 
 DEFAULT_DB = Path(__file__).resolve().parents[2] / "store" / "sovctx.rl"
 S = {"type": "string"}
@@ -28,7 +31,7 @@ TOOLS = {
     "sovctx_proof": ("Proof trace for a claim (claim:...): decls, support, axioms.", {"id": S}, ["id"]),
     "sovctx_stale": ("Dangling claims, unproved claims, open tasks, unreached theorems, odd axioms.", {}, []),
     "sovctx_explain": (
-        "Shortest path from a claim's proving decls to each axiom (native shortestPath).",
+        "Shortest path from a claim's proving decls to each axiom (GQL ANY SHORTEST).",
         {"id": S},
         ["id"],
     ),
@@ -46,10 +49,15 @@ TOOLS = {
     ),
     "sovctx_rests_on": ("What a node rests on, transitively.", {"id": S}, ["id"]),
     "sovctx_rights": ("Datasets and whether they may leave the machine.", {}, []),
-    "sovctx_neighbors": ("1-hop neighbours of any node id.", {"id": S}, ["id"]),
+    "sovctx_neighbors": ("1-hop neighbors of any node id.", {"id": S}, ["id"]),
     "sovctx_search": (
         "Vector search over node text. kind: claim|requirement|task|change|decl.",
         {"text": S, "kind": S},
+        ["text"],
+    ),
+    "sovctx_find": (
+        "Full-text search over decisions or statutes (works without a model), joined to the graph: how many supports each hit has and how many are stale. label: Opinion|Statute.",
+        {"text": S, "label": S},
         ["text"],
     ),
     "sovctx_hybrid": (
@@ -113,7 +121,7 @@ TOOLS = {
     ),
     "sovctx_review": (
         "Record a verdict (confirmed|dismissed|needs-info) with a reason on a flagged node. Shared memory: later agendas skip settled items.",
-        {"id": S, "verdict": S, "reason": S, "author": S},
+        {"id": S, "verdict": S, "reason": S, "author": S, "ask": S},
         ["id", "verdict", "reason"],
     ),
     "sovctx_derive": (
@@ -191,6 +199,9 @@ TOOLS = {
 }
 
 
+TOOLS.update(cb_.MCP_TOOLS)  # cookbook verbs: same names and arguments as the CLI; listed with SOVCTX_TOOLS=all
+TOOLS.update(geo_.MCP_TOOLS)  # geo verbs bbox and stale_near (nearby is above)
+
 CORE = (
     "sovctx_schema",
     "sovctx_agenda",
@@ -225,6 +236,7 @@ def call(conn, name, a):
         "sovctx_neighbors": lambda: q.neighbors(conn, a["id"]),
         "sovctx_recall": lambda: q.recall(conn, a["id"]),
         "sovctx_search": lambda: q.search(conn, a["text"], a.get("kind", "claim")),
+        "sovctx_find": lambda: q.find(conn, a["text"], a.get("label", "Opinion")),
         "sovctx_hybrid": lambda: q.hybrid(conn, a["text"]),
         "sovctx_why": lambda: rs_.explain(conn, a["id"]),
         "sovctx_agenda": lambda: rs_.agenda(conn, a.get("domain"), int(a.get("limit", 20))),
@@ -264,50 +276,21 @@ def call(conn, name, a):
         "sovctx_schema": lambda: q.summary(conn),
         "sovctx_ontology": lambda: rs_.ontology(a.get("term")),
         "sovctx_remember": lambda: q.remember(conn, a["id"], a["text"], a.get("author", "mcp-agent")),
-        "sovctx_qpp": (
-            "Everything that rests on a node within N hops, by one quantified path pattern (domain, kind, min/max hops).",
-            {"id": S, "hops": {"type": "integer"}},
-            ["id"],
-        ),
-        "sovctx_stale_chains": (
-            "Nodes that reach a stale link through fresh RESTS_ON steps (quantified path pattern with inline predicate). domain optional.",
-            {"domain": S},
-            [],
-        ),
-        "sovctx_timeline": (
-            "Amendment events on a provision in time order with decisions outdated; accepts a statute id or a citation in any spelling.",
-            {"id": S},
-            ["id"],
-        ),
-        "sovctx_as_of": (
-            "State of reliance on a statute as of an ISO date: decisions in scope, outdated by then, amendments still pending.",
-            {"id": S, "date": S},
-            ["id", "date"],
-        ),
-        "sovctx_nearby": (
-            "Counties or states whose anchor point is within km of lat/lon (Relate point.distance).",
-            {"lat": {"type": "number"}, "lon": {"type": "number"}, "km": {"type": "number"}, "level": S},
-            ["lat", "lon"],
-        ),
-        "sovctx_geoid": (
-            "Parse a Census GEOID (state 2, county 5, tract 11 digits...) and walk its ancestors and children.",
-            {"value": S},
-            ["value"],
-        ),
-        "sovctx_resolve": (
-            "Resolve a citation in any spelling to the statute node, its authority id, aliases and event count.",
-            {"text": S},
-            ["text"],
-        ),
-        "sovctx_align_report": ("How many statutes are aligned to a public authority id, by jurisdiction.", {}, []),
-        "sovctx_events": (
-            "Amendments effective between two ISO dates, with decisions outdated.",
-            {"start": S, "end": S},
-            ["start", "end"],
-        ),
-        "sovctx_jurisdictions": ("Per state: decisions, flagged decisions, statutes.", {}, []),
+        "sovctx_qpp": lambda: q.qpp(conn, a["id"], int(a.get("hops", 4))),
+        "sovctx_stale_chains": lambda: q.stale_chains(conn, a.get("domain")),
+        "sovctx_timeline": lambda: q.timeline(conn, a["id"]),
+        "sovctx_as_of": lambda: q.as_of(conn, a["id"], a["date"]),
+        "sovctx_nearby": lambda: q.nearby(conn, a["lat"], a["lon"], a.get("km", 100.0), a.get("level", "county")),
+        "sovctx_geoid": lambda: q.geoid(conn, a["value"]),
+        "sovctx_bbox": lambda: geo_.bbox(conn, a["south"], a["west"], a["north"], a["east"], a.get("level", "county")),
+        "sovctx_stale_near": lambda: geo_.stale_near(conn, a["lat"], a["lon"], a.get("km", 150.0)),
+        "sovctx_resolve": lambda: q.resolve(conn, a["text"]),
+        "sovctx_align_report": lambda: q.align_report(conn),
+        "sovctx_events": lambda: q.event_feed(conn, a["start"], a["end"]),
+        "sovctx_jurisdictions": lambda: q.jurisdictions(conn),
         "sovctx_cypher": lambda: q.cypher(conn, a["statement"]),
     }.get(name)
+    f = cb_.lookup(conn, name, a) or f  # the registry wins: traced review/remember, resolve with fuzzy fallback
     if f is None:
         raise q.QueryError(f"unknown tool {name}", f"one of {sorted(TOOLS)}")
     return f()
@@ -331,7 +314,7 @@ def handle(msg, db):
                     "annotations": {
                         "readOnlyHint": n not in WRITES,
                         "destructiveHint": False,
-                        "idempotentHint": True,
+                        "idempotentHint": n not in WRITES,  # a write appends a new node each call: not idempotent
                         "openWorldHint": n == "sovctx_decide",
                     },
                 }
@@ -342,7 +325,10 @@ def handle(msg, db):
     if m == "tools/call":
         p = msg["params"]
         try:
-            with open_store(db) as conn:
+            with open_store(
+                working_db(db, os.environ.get("SOVCTX_AGENT", "mcp"), p["name"] in WRITES),
+                read_only=p["name"] == "sovctx_cypher",  # the engine refuses writes; no keyword list to bypass
+            ) as conn:
                 out = call(conn, p["name"], p.get("arguments") or {})
             return {"content": [{"type": "text", "text": json.dumps(out, default=str)}]}
         except q.QueryError as e:

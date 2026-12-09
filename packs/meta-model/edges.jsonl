@@ -12,6 +12,8 @@
 {"src": "meta:label:Question", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
 {"src": "meta:label:Question", "type": "HAS_PROP", "dst": "meta:prop:Question.as_of", "prov": "model.yaml"}
 {"src": "meta:label:Question", "type": "MAPS_TO", "dst": "meta:map:Question>schema:Question", "prov": "model.yaml"}
+{"src": "meta:label:Task", "type": "SPECIALIZES", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:label:Task", "type": "MAPS_TO", "dst": "meta:map:Task>schema:HowTo", "prov": "model.yaml"}
 {"src": "meta:label:Rule", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
 {"src": "meta:label:Rule", "type": "MAPS_TO", "dst": "meta:map:Rule>eli:LegalResource", "prov": "model.yaml"}
 {"src": "meta:label:Computation", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
@@ -34,6 +36,14 @@
 {"src": "meta:label:Analysis", "type": "MAPS_TO", "dst": "meta:map:Analysis>prov:Entity", "prov": "model.yaml"}
 {"src": "meta:label:QAItem", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
 {"src": "meta:label:QAItem", "type": "MAPS_TO", "dst": "meta:map:QAItem>schema:Question", "prov": "model.yaml"}
+{"src": "meta:label:LegalEntity", "type": "SPECIALIZES", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:label:LegalEntity", "type": "SPECIALIZES", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:label:LegalEntity", "type": "MAPS_TO", "dst": "meta:map:LegalEntity>schema:Corporation", "prov": "model.yaml"}
+{"src": "meta:label:Contract", "type": "SPECIALIZES", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:label:Contract", "type": "MAPS_TO", "dst": "meta:map:Contract>prov:Entity", "prov": "model.yaml"}
+{"src": "meta:label:Subaward", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:label:Subaward", "type": "HAS_PROP", "dst": "meta:prop:Subaward.start_d", "prov": "model.yaml"}
+{"src": "meta:label:Subaward", "type": "MAPS_TO", "dst": "meta:map:Subaward>prov:Entity", "prov": "model.yaml"}
 {"src": "meta:label:Benchmark", "type": "SPECIALIZES", "dst": "meta:upper:Source", "prov": "model.yaml"}
 {"src": "meta:label:Benchmark", "type": "MAPS_TO", "dst": "meta:map:Benchmark>schema:Dataset", "prov": "model.yaml"}
 {"src": "meta:label:Study", "type": "SPECIALIZES", "dst": "meta:upper:Support", "prov": "model.yaml"}
@@ -44,7 +54,11 @@
 {"src": "meta:label:Recommendation", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
 {"src": "meta:label:Recommendation", "type": "HAS_PROP", "dst": "meta:prop:Recommendation.pub_date", "prov": "model.yaml"}
 {"src": "meta:label:Recommendation", "type": "MAPS_TO", "dst": "meta:map:Recommendation>schema:MedicalScholarlyArticle", "prov": "model.yaml"}
+{"src": "meta:label:SNP", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:label:Submitter", "type": "SPECIALIZES", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:label:Submitter", "type": "MAPS_TO", "dst": "meta:map:Submitter>schema:Organization", "prov": "model.yaml"}
 {"src": "meta:label:Publication", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:label:Publication", "type": "SPECIALIZES", "dst": "meta:upper:Support", "prov": "model.yaml"}
 {"src": "meta:label:Publication", "type": "HAS_PROP", "dst": "meta:prop:Publication.pub_date", "prov": "model.yaml"}
 {"src": "meta:label:Publication", "type": "MAPS_TO", "dst": "meta:map:Publication>schema:ScholarlyArticle", "prov": "model.yaml"}
 {"src": "meta:label:Variant", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
@@ -97,9 +111,11 @@
 {"src": "meta:rel:IN_JURISDICTION", "type": "RANGE", "dst": "meta:upper:Jurisdiction", "prov": "model.yaml"}
 {"src": "meta:rel:ABOUT", "type": "DOMAIN", "dst": "meta:upper:ChangeEvent", "prov": "model.yaml"}
 {"src": "meta:rel:ABOUT", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:ABOUT", "type": "DOMAIN", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
 {"src": "meta:rel:ABOUT", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
 {"src": "meta:rel:ABOUT", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
 {"src": "meta:rel:ABOUT", "type": "RANGE", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:ABOUT", "type": "RANGE", "dst": "meta:upper:Jurisdiction", "prov": "model.yaml"}
 {"src": "meta:rel:FILED_BY", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
 {"src": "meta:rel:FILED_BY", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
 {"src": "meta:rel:FILED", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
@@ -129,22 +145,66 @@
 {"src": "meta:rel:REVISES", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
 {"src": "meta:rel:ANTICIPATES", "type": "DOMAIN", "dst": "meta:upper:ChangeEvent", "prov": "model.yaml"}
 {"src": "meta:rel:ANTICIPATES", "type": "RANGE", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:REPORTED_IN", "type": "DOMAIN", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:REPORTED_IN", "type": "RANGE", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:REPORTED_IN", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:CURATION_OF", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:CURATION_OF", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:ASSOCIATED_WITH", "type": "DOMAIN", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:ASSOCIATED_WITH", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:DECIDED_BY", "type": "DOMAIN", "dst": "meta:upper:ChangeEvent", "prov": "model.yaml"}
+{"src": "meta:rel:DECIDED_BY", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:NEAR_GENE", "type": "DOMAIN", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:NEAR_GENE", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:SAME_AS", "type": "DOMAIN", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:SAME_AS", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:SAME_AS", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:SAME_AS", "type": "RANGE", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:SAME_AS", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:SAME_AS", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:RETRACTS", "type": "DOMAIN", "dst": "meta:upper:ChangeEvent", "prov": "model.yaml"}
+{"src": "meta:rel:RETRACTS", "type": "RANGE", "dst": "meta:upper:ChangeEvent", "prov": "model.yaml"}
+{"src": "meta:rel:USES_FORM", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:USES_FORM", "type": "RANGE", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:HAS_SUBSIDIARY", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:HAS_SUBSIDIARY", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:HAS_SUBSIDIARY", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:LISTED_IN", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:LISTED_IN", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:LISTED_IN", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:DOMICILED_IN", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:DOMICILED_IN", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:DOMICILED_IN", "type": "RANGE", "dst": "meta:upper:Jurisdiction", "prov": "model.yaml"}
+{"src": "meta:rel:DROPPED_IN", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:DROPPED_IN", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:DROPPED_IN", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
 {"src": "meta:rel:CONCERNS", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
 {"src": "meta:rel:CONCERNS", "type": "RANGE", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
 {"src": "meta:rel:CONCERNS", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:CONCERNS", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
 {"src": "meta:pack:health-clinvar-nutrigen", "type": "FROM_SOURCE", "dst": "meta:source:clinvar", "prov": "pack.json"}
 {"src": "meta:pack:health-clinvar-nutrigen", "type": "FROM_SOURCE", "dst": "meta:source:openalex", "prov": "pack.json"}
 {"src": "meta:pack:health-clinvar-nutrigen", "type": "FROM_SOURCE", "dst": "meta:source:uniprot", "prov": "pack.json"}
 {"src": "meta:pack:health-clinvar-nutrigen", "type": "FROM_SOURCE", "dst": "meta:source:quickgo", "prov": "pack.json"}
 {"src": "meta:pack:health-clinvar-nutrigen", "type": "FROM_SOURCE", "dst": "meta:source:clingen", "prov": "pack.json"}
 {"src": "meta:pack:health-clinvar-nutrigen", "type": "FROM_SOURCE", "dst": "meta:source:chebi", "prov": "pack.json"}
+{"src": "meta:pack:health-clinvar-nutrigen", "type": "FROM_SOURCE", "dst": "meta:source:gwas", "prov": "pack.json"}
+{"src": "meta:pack:health-clinvar-nutrigen", "type": "FROM_SOURCE", "dst": "meta:source:cpic", "prov": "pack.json"}
 {"src": "meta:pack:health-clinvar-nutrigen", "type": "LICENSED_UNDER", "dst": "meta:license:PD-NCBI", "prov": "pack.json"}
 {"src": "meta:pack:health-clinvar-nutrigen", "type": "LICENSED_UNDER", "dst": "meta:license:CC0-1.0", "prov": "pack.json"}
 {"src": "meta:pack:health-clinvar-nutrigen", "type": "LICENSED_UNDER", "dst": "meta:license:CC-BY-4.0", "prov": "pack.json"}
 {"src": "meta:pack:health-clinvar-nutrigen", "type": "LICENSED_UNDER", "dst": "meta:license:CC0-1.0", "prov": "pack.json"}
+{"src": "meta:pack:health-clinvar-nutrigen", "type": "LICENSED_UNDER", "dst": "meta:license:EMBL-EBI-terms", "prov": "pack.json"}
 {"src": "meta:pack:finance-cfr-events", "type": "FROM_SOURCE", "dst": "meta:source:eCFR versioner API", "prov": "pack.json"}
 {"src": "meta:pack:finance-cfr-events", "type": "FROM_SOURCE", "dst": "meta:source:Federal Register API", "prov": "pack.json"}
 {"src": "meta:pack:finance-cfr-events", "type": "LICENSED_UNDER", "dst": "meta:license:US-gov public domain", "prov": "pack.json"}
+{"src": "meta:pack:finance-exhibit21-subsidiaries", "type": "FROM_SOURCE", "dst": "meta:source:EDGAR filing indexes + EX-21 documents", "prov": "pack.json"}
+{"src": "meta:pack:finance-exhibit21-subsidiaries", "type": "FROM_SOURCE", "dst": "meta:source:data.sec.gov submissions", "prov": "pack.json"}
+{"src": "meta:pack:finance-exhibit21-subsidiaries", "type": "FROM_SOURCE", "dst": "meta:source:SEC company_tickers.json", "prov": "pack.json"}
+{"src": "meta:pack:finance-exhibit21-subsidiaries", "type": "FROM_SOURCE", "dst": "meta:source:GAO-09-157 jurisdiction list", "prov": "pack.json"}
+{"src": "meta:pack:finance-exhibit21-subsidiaries", "type": "FROM_SOURCE", "dst": "meta:source:GLEIF LEI API (validation only, not stored)", "prov": "pack.json"}
+{"src": "meta:pack:finance-exhibit21-subsidiaries", "type": "LICENSED_UNDER", "dst": "meta:license:US public record (EDGAR); facts only", "prov": "pack.json"}
+{"src": "meta:pack:finance-exhibit21-subsidiaries", "type": "LICENSED_UNDER", "dst": "meta:license:ISO 3166 codes (facts); USPS codes public", "prov": "pack.json"}
 {"src": "meta:pack:finance-finqa-stale", "type": "FROM_SOURCE", "dst": "meta:source:FinQA (Chen et al. 2021)", "prov": "pack.json"}
 {"src": "meta:pack:finance-finqa-stale", "type": "FROM_SOURCE", "dst": "meta:source:hammerlabs/sec-restatement-8k-402", "prov": "pack.json"}
 {"src": "meta:pack:finance-finqa-stale", "type": "FROM_SOURCE", "dst": "meta:source:EDGAR full-text search + 8-K documents", "prov": "pack.json"}
@@ -155,6 +215,8 @@
 {"src": "meta:pack:finance-sec-nonreliance", "type": "FROM_SOURCE", "dst": "meta:source:SEC XBRL companyfacts API", "prov": "pack.json"}
 {"src": "meta:pack:finance-sec-nonreliance", "type": "FROM_SOURCE", "dst": "meta:source:8-K primary documents (scope parse only, no text stored)", "prov": "pack.json"}
 {"src": "meta:pack:finance-sec-nonreliance", "type": "LICENSED_UNDER", "dst": "meta:license:US public record (EDGAR); facts only", "prov": "pack.json"}
+{"src": "meta:pack:finance-usaspending-defaults", "type": "FROM_SOURCE", "dst": "meta:source:USAspending API v2 (spending_by_transaction, subawards)", "prov": "pack.json"}
+{"src": "meta:pack:finance-usaspending-defaults", "type": "LICENSED_UNDER", "dst": "meta:license:US-gov public domain", "prov": "pack.json"}
 {"src": "meta:pack:health-retractions", "type": "FROM_SOURCE", "dst": "meta:source:OpenAlex", "prov": "pack.json"}
 {"src": "meta:pack:health-retractions", "type": "FROM_SOURCE", "dst": "meta:source:Crossref REST (retraction notices via update-to)", "prov": "pack.json"}
 {"src": "meta:pack:health-retractions", "type": "LICENSED_UNDER", "dst": "meta:license:CC0-1.0", "prov": "pack.json"}

@@ -1,0 +1,195 @@
+{
+ "tokenizer": "cl100k_base",
+ "tool_defs_tokens": {
+  "tool_mode_12": 1327,
+  "code_profile_7": 1346,
+  "default_19": 2671
+ },
+ "tasks": [
+  {
+   "task": "T1 single lookup",
+   "question": "How many decisions rest on Tex. Tax Code 151.052 and when was it last amended?",
+   "answers_equal": true,
+   "tool": {
+    "requests": 2,
+    "calls": 2,
+    "result_tokens": 449,
+    "peak_context": 1844,
+    "cumulative_input": 3191,
+    "output_tokens": 66,
+    "ms": 210
+   },
+   "code": {
+    "requests": 3,
+    "calls": 2,
+    "result_tokens": 284,
+    "peak_context": 1722,
+    "cumulative_input": 4695,
+    "output_tokens": 90,
+    "ms": 214
+   },
+   "saving_cumulative_input": -0.471
+  },
+  {
+   "task": "T2 agenda then forecast x5",
+   "question": "For the 5 provisions behind the strongest law flags, how likely is each to be amended in 12 months?",
+   "answers_equal": true,
+   "tool": {
+    "requests": 3,
+    "calls": 6,
+    "result_tokens": 7372,
+    "peak_context": 8944,
+    "cumulative_input": 18352,
+    "output_tokens": 371,
+    "ms": 923
+   },
+   "code": {
+    "requests": 3,
+    "calls": 2,
+    "result_tokens": 299,
+    "peak_context": 1771,
+    "cumulative_input": 4633,
+    "output_tokens": 252,
+    "ms": 388
+   },
+   "saving_cumulative_input": 0.748
+  },
+  {
+   "task": "T3 filter one big result",
+   "question": "Which of the 20 strongest law flags rest on statute history with lag under a year?",
+   "answers_equal": true,
+   "tool": {
+    "requests": 2,
+    "calls": 1,
+    "result_tokens": 6684,
+    "peak_context": 8053,
+    "cumulative_input": 9398,
+    "output_tokens": 74,
+    "ms": 182
+   },
+   "code": {
+    "requests": 3,
+    "calls": 2,
+    "result_tokens": 158,
+    "peak_context": 1593,
+    "cumulative_input": 4403,
+    "output_tokens": 121,
+    "ms": 326
+   },
+   "saving_cumulative_input": 0.531
+  },
+  {
+   "task": "T4 resolve x8 then dependents x8",
+   "question": "Of these 8 citations, which have flagged decisions resting on them, and how many?",
+   "answers_equal": true,
+   "tool": {
+    "requests": 3,
+    "calls": 17,
+    "result_tokens": 9959,
+    "peak_context": 11807,
+    "cumulative_input": 20464,
+    "output_tokens": 665,
+    "ms": 1799
+   },
+   "code": {
+    "requests": 3,
+    "calls": 2,
+    "result_tokens": 429,
+    "peak_context": 2025,
+    "cumulative_input": 4995,
+    "output_tokens": 394,
+    "ms": 903
+   },
+   "saving_cumulative_input": 0.756
+  },
+  {
+   "task": "T5 as_of 3 statutes x 2 dates",
+   "question": "How many decisions on each of these 3 statutes were outdated as of 2010 and as of 2020?",
+   "answers_equal": true,
+   "tool": {
+    "requests": 2,
+    "calls": 6,
+    "result_tokens": 4729,
+    "peak_context": 6348,
+    "cumulative_input": 7699,
+    "output_tokens": 543,
+    "ms": 702
+   },
+   "code": {
+    "requests": 3,
+    "calls": 2,
+    "result_tokens": 389,
+    "peak_context": 1916,
+    "cumulative_input": 4731,
+    "output_tokens": 432,
+    "ms": 304
+   },
+   "saving_cumulative_input": 0.386
+  },
+  {
+   "task": "T6 agenda then timeline per support",
+   "question": "Which of the top 30 law flags rest on a statute amended 3 or more times?",
+   "answers_equal": true,
+   "tool": {
+    "requests": 3,
+    "calls": 28,
+    "result_tokens": 31253,
+    "peak_context": 33504,
+    "cumulative_input": 46217,
+    "output_tokens": 1192,
+    "ms": 3492
+   },
+   "code": {
+    "requests": 3,
+    "calls": 2,
+    "result_tokens": 432,
+    "peak_context": 1900,
+    "cumulative_input": 4750,
+    "output_tokens": 390,
+    "ms": 1090
+   },
+   "saving_cumulative_input": 0.897
+  },
+  {
+   "task": "T7 dependents then why each",
+   "question": "What rests on Tex. Tax Code 151.051, by domain, and which of those lost footing?",
+   "answers_equal": true,
+   "tool": {
+    "requests": 3,
+    "calls": 13,
+    "result_tokens": 5466,
+    "peak_context": 7152,
+    "cumulative_input": 10621,
+    "output_tokens": 457,
+    "ms": 2601
+   },
+   "code": {
+    "requests": 3,
+    "calls": 2,
+    "result_tokens": 348,
+    "peak_context": 1847,
+    "cumulative_input": 4785,
+    "output_tokens": 251,
+    "ms": 1243
+   },
+   "saving_cumulative_input": 0.549
+  }
+ ],
+ "totals": {
+  "tool": {
+   "requests": 18,
+   "calls": 73,
+   "result_tokens": 65912,
+   "cumulative_input": 115942,
+   "output_tokens": 3368
+  },
+  "code": {
+   "requests": 21,
+   "calls": 14,
+   "result_tokens": 2339,
+   "cumulative_input": 32992,
+   "output_tokens": 1930
+  }
+ },
+ "all_equal": true
+}

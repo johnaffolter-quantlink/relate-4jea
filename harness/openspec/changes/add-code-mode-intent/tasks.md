@@ -1,0 +1,6 @@
+- [x] 1 Spec + ontology mapping (intents -> sovctx classes)
+- [x] 2 graphapi + codemode runner + tests
+- [x] 3 MCP: sovctx_api, sovctx_run, sovctx_ask, structuredContent, resources, prompt
+- [x] 4 intent catalogue, planner, verifier + tests
+- [x] 5 benches: code mode vs tool calls; intent planner vs router
+- [ ] 6 build thread merges into src/sovctx and README

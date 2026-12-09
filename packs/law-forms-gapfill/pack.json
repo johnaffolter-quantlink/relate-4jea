@@ -5,7 +5,7 @@
  "domain": "law",
  "extends": "law-forms-intent",
  "criterion": "functionality (25) and Relate and connected context (30): closes the two limits law-forms-intent lists (undated TX/CO forms, CO statute history stopping at the 2024 edition)",
- "claim": "Dates 49 of 49 undated Texas forms and 50 undated Colorado forms by an evidence ladder (printed date > Misc. Docket order year > official file name > PDF ModDate > HTTP Last-Modified), each with basis and precision. Adds 26 post-2024 Colorado amendment Events from the 2024b-2026a session laws for statutes the forms cite (e.g. HB25-1168 amending C.R.S. 13-40-104/-108/-110, eff. 2025-05-22). Recomputes 215 RESTS_ON edges: 63 are stale (TX 30, CO 33) across 33 forms, 6 pending; 28 amendments that took effect within 90 days after a form's revision are labelled ANTICIPATES (form prepared for the change), not stale.",
+ "claim": "Dates 49 of 49 undated Texas forms and 50 undated Colorado forms by an evidence ladder (printed date > Misc. Docket order year > official file name > PDF ModDate > HTTP Last-Modified), each with basis and precision. Adds 26 post-2024 Colorado amendment Events from the 2024b-2026a session laws for statutes the forms cite (e.g. HB25-1168 amending C.R.S. 13-40-104/-108/-110, eff. 2025-05-22). Recomputes 215 RESTS_ON edges: 63 are stale (TX 30, CO 33) across 33 forms, 6 pending; 28 amendments that took effect within 90 days after a form's revision are labeled ANTICIPATES (form prepared for the change), not stale.",
  "sources": [
   {
    "name": "Texas courts forms (PDF text, metadata, file names)",

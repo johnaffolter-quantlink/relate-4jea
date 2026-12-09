@@ -1,0 +1,1919 @@
+schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
+id: sovctx-unified
+version: '2'
+description: 'Unified sovctx model: what rests on what, across law, finance and health. Upper classes Dependent, Support, ChangeEvent, Source,
+  Anchor, Jurisdiction are named in each label description (inheritance is a preview feature and is not used). Types come from observed data.
+  Relationship types that join several label pairs are undeclared by design: ABOUT, ALIGNED_TO, AMENDS, CONCERNS, GOVERNED_BY, IN_JURISDICTION,
+  OUTDATES, PART_OF, RESTS_ON, SUPERSEDES.'
+nodes:
+  Analysis:
+    label: Analysis
+    description: 'Analysis. Upper class: Dependent. Layer: finance. Observed nodes: 3749.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      company:
+        type: STRING
+      domain:
+        type: STRING
+      jurisdiction:
+        type: STRING
+      license:
+        type: STRING
+      metric:
+        type: STRING
+      n_entities:
+        type: INTEGER
+      period:
+        type: STRING
+      prov:
+        type: STRING
+      source_id:
+        type: STRING
+      text:
+        type: STRING
+      val:
+        type: FLOAT
+  Authority:
+    label: Authority
+    description: 'Authority. Upper class: none. Layer: core. Observed nodes: 118.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      chars:
+        type: INTEGER
+      corpus_id:
+        type: STRING
+      domain:
+        type: STRING
+      retrieved:
+        type: STRING
+      source:
+        type: STRING
+      status:
+        type: STRING
+      text:
+        type: STRING
+  Axiom:
+    label: Axiom
+    description: 'Axiom. Upper class: none. Layer: core. Observed nodes: 1.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      domain:
+        type: STRING
+      name:
+        type: STRING
+      standard:
+        type: BOOLEAN
+  Benchmark:
+    label: Benchmark
+    description: 'Benchmark. Upper class: Source. Layer: finance. Observed nodes: 1.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      license:
+        type: STRING
+      name:
+        type: STRING
+      paper:
+        type: STRING
+      prov:
+        type: STRING
+      source:
+        type: STRING
+      source_id:
+        type: STRING
+  Bill:
+    label: Bill
+    description: 'Bill. Upper class: none. Layer: core. Observed nodes: 474.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      approved_d:
+        type: DATE
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      chapter:
+        type: STRING
+      chaptered_d:
+        type: DATE
+      enrolled_d:
+        type: DATE
+      final_vote_assembly:
+        type: STRING
+      final_vote_senate:
+        type: STRING
+      introduced_d:
+        type: DATE
+      jurisdiction:
+        type: STRING
+      license:
+        type: STRING
+      measure:
+        type: STRING
+      prov:
+        type: STRING
+      schema_type:
+        type: STRING
+      session:
+        type: STRING
+      source_id:
+        type: STRING
+      status:
+        type: STRING
+      title:
+        type: STRING
+      urgency:
+        type: BOOLEAN
+      url:
+        type: STRING
+      versions:
+        type: INTEGER
+  Claim:
+    label: Claim
+    description: 'Claim. Upper class: none. Layer: core. Observed nodes: 7.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      blocker:
+        type: STRING
+      cid:
+        type: STRING
+      dangling:
+        type: BOOLEAN
+      domain:
+        type: STRING
+      project:
+        type: STRING
+      status:
+        type: STRING
+      text:
+        type: STRING
+      topic:
+        type: STRING
+  Company:
+    label: Company
+    description: 'Company. Upper class: Anchor. Layer: finance. Observed nodes: 382.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      align:
+        type: STRING
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      cik:
+        type: STRING
+      domain:
+        type: STRING
+      fiscal_year_end:
+        type: STRING
+      license:
+        type: STRING
+      name:
+        type: STRING
+      prov:
+        type: STRING
+      role:
+        type: STRING
+      sic:
+        type: STRING
+      source:
+        type: STRING
+      source_id:
+        type: STRING
+      state_inc:
+        type: STRING
+      ticker:
+        type: STRING
+  Computation:
+    label: Computation
+    description: 'Computation. Upper class: Dependent. Layer: core. Observed nodes: 3.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      domain:
+        type: STRING
+      state:
+        type: STRING
+      text:
+        type: STRING
+  Contract:
+    label: Contract
+    description: 'Contract. Upper class: Support. Layer: finance. Observed nodes: 767.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      agency:
+        type: STRING
+      align:
+        type: STRING
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      award_id:
+        type: STRING
+      domain:
+        type: STRING
+      license:
+        type: STRING
+      prov:
+        type: STRING
+      recipient:
+        type: STRING
+      source:
+        type: STRING
+      source_id:
+        type: STRING
+  Curation:
+    label: Curation
+    description: 'Curation. Upper class: Support. Layer: health. Observed nodes: 155.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      classification:
+        type: STRING
+        must_exist: true
+      disease:
+        type: STRING
+      domain:
+        type: STRING
+      gcep:
+        type: STRING
+      gene:
+        type: STRING
+        must_exist: true
+      license:
+        type: STRING
+      moi:
+        type: STRING
+      mondo:
+        type: STRING
+      prov:
+        type: STRING
+      sop:
+        type: STRING
+      source_id:
+        type: STRING
+      start_d:
+        type: DATE
+      support:
+        type: FLOAT
+      synthetic:
+        type: BOOLEAN
+      url:
+        type: STRING
+  Dataset:
+    label: Dataset
+    description: 'Dataset. Upper class: none. Layer: core. Observed nodes: 1.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      data_class:
+        type: STRING
+      domain:
+        type: STRING
+      legal_basis:
+        type: STRING
+      name:
+        type: STRING
+      notes:
+        type: STRING
+      permitted_uses:
+        type: STRING
+      third_party_personal_data:
+        type: STRING
+  Decl:
+    label: Decl
+    description: 'Decl. Upper class: none. Layer: core. Observed nodes: 14.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      domain:
+        type: STRING
+      kind:
+        type: STRING
+      name:
+        type: STRING
+      project:
+        type: STRING
+  Disease:
+    label: Disease
+    description: 'Disease. Upper class: Anchor. Layer: health. Observed nodes: 121.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      domain:
+        type: STRING
+      license:
+        type: STRING
+      mondo:
+        type: STRING
+      name:
+        type: STRING
+        must_exist: true
+      prov:
+        type: STRING
+      source_id:
+        type: STRING
+      synthetic:
+        type: BOOLEAN
+  Event:
+    label: Event
+    description: 'Event. Upper class: ChangeEvent. Layer: all. Observed nodes: 16372.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      accession:
+        type: STRING
+      act:
+        type: STRING
+      akn_event:
+        type: STRING
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      at:
+        type: STRING
+      at_end:
+        type: STRING
+      at_start:
+        type: STRING
+      ayes:
+        type: INTEGER
+      bill:
+        type: STRING
+      caveat:
+        type: STRING
+      contested:
+        type: BOOLEAN
+      deobligated:
+        type: FLOAT
+      domain:
+        type: STRING
+      effective_d:
+        type: DATE
+      eli_type:
+        type: STRING
+      end_d:
+        type: DATE
+      evidence:
+        type: STRING
+      from_class:
+        type: STRING
+      from_firm:
+        type: STRING
+      from_tier:
+        type: STRING
+      issue_date:
+        type: STRING
+      item:
+        type: STRING
+      kind:
+        type: STRING
+      last_evaluated_hint:
+        type: STRING
+      license:
+        type: STRING
+      major:
+        type: BOOLEAN
+      mod:
+        type: STRING
+      near_match:
+        type: STRING
+      noes:
+        type: INTEGER
+      operative_d:
+        type: DATE
+      partial:
+        type: BOOLEAN
+      pending:
+        type: BOOLEAN
+      precision:
+        type: STRING
+      prov:
+        type: STRING
+      recorded:
+        type: STRING
+      recorded_d:
+        type: DATE
+      retracted:
+        type: BOOLEAN
+      source:
+        type: STRING
+      source_id:
+        type: STRING
+      start_d:
+        type: DATE
+      start_d_basis:
+        type: STRING
+      statements_restated:
+        type: STRING
+      statute:
+        type: STRING
+      substantive:
+        type: BOOLEAN
+      suspect_parse:
+        type: BOOLEAN
+      synthetic:
+        type: BOOLEAN
+      text:
+        type: STRING
+      title:
+        type: STRING
+      to_class:
+        type: STRING
+      to_tier:
+        type: STRING
+      window_end:
+        type: STRING
+      window_start:
+        type: STRING
+  Fact:
+    label: Fact
+    description: 'Fact. Upper class: Dependent, Support. Layer: finance. Observed nodes: 5893.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      accn:
+        type: STRING
+      align:
+        type: STRING
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      concept:
+        type: STRING
+      delta:
+        type: FLOAT
+      domain:
+        type: STRING
+      end_d:
+        type: DATE
+      filed_d:
+        type: DATE
+      form:
+        type: STRING
+      license:
+        type: STRING
+      period:
+        type: STRING
+      prov:
+        type: STRING
+      reported_in:
+        type: STRING
+      restated:
+        type: BOOLEAN
+      source:
+        type: STRING
+      source_id:
+        type: STRING
+      text:
+        type: STRING
+      unit:
+        type: STRING
+      val:
+        type: FLOAT
+  Filing:
+    label: Filing
+    description: 'Filing. Upper class: Support. Layer: finance. Observed nodes: 1162.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      accession:
+        type: STRING
+      accn:
+        type: STRING
+      align:
+        type: STRING
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      domain:
+        type: STRING
+      ex21_url:
+        type: STRING
+      filed:
+        type: STRING
+      filed_d:
+        type: DATE
+      fiscal_year:
+        type: STRING
+      form:
+        type: STRING
+      fp:
+        type: STRING
+      fy:
+        type: INTEGER
+      license:
+        type: STRING
+      period:
+        type: STRING
+      period_end:
+        type: STRING
+      precision:
+        type: STRING
+      prov:
+        type: STRING
+      source:
+        type: STRING
+      source_id:
+        type: STRING
+      start_d:
+        type: DATE
+  Form:
+    label: Form
+    description: 'Form. Upper class: Dependent. Layer: law. Observed nodes: 763.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      category:
+        type: STRING
+      form_number:
+        type: STRING
+      jurisdiction:
+        type: STRING
+      license:
+        type: STRING
+      prov:
+        type: STRING
+      publisher:
+        type: STRING
+      retrieved:
+        type: STRING
+      revised:
+        type: STRING
+      revised_basis:
+        type: STRING
+      revised_evidence:
+        type: STRING
+      revised_precision:
+        type: STRING
+      schema_type:
+        type: STRING
+      sha256:
+        type: STRING
+      source:
+        type: STRING
+      source_id:
+        type: STRING
+      title:
+        type: STRING
+      title_basis:
+        type: STRING
+      title_prev:
+        type: STRING
+      title_source:
+        type: STRING
+  Gene:
+    label: Gene
+    description: 'Gene. Upper class: Anchor. Layer: health. Observed nodes: 182.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      domain:
+        type: STRING
+      license:
+        type: STRING
+      prov:
+        type: STRING
+      source_id:
+        type: STRING
+      symbol:
+        type: STRING
+        must_exist: true
+      synthetic:
+        type: BOOLEAN
+  Guidance:
+    label: Guidance
+    description: 'Guidance. Upper class: Support. Layer: health. Observed nodes: 6.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      doi:
+        type: STRING
+      domain:
+        type: STRING
+      guideline:
+        type: STRING
+      issuer:
+        type: STRING
+      license:
+        type: STRING
+      pmid:
+        type: STRING
+      prov:
+        type: STRING
+      source_id:
+        type: STRING
+      start_d:
+        type: DATE
+      synthetic:
+        type: BOOLEAN
+      title:
+        type: STRING
+        must_exist: true
+      url:
+        type: STRING
+  Guideline:
+    label: Guideline
+    description: 'Guideline. Upper class: none. Layer: core. Observed nodes: 6.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      domain:
+        type: STRING
+      synthetic:
+        type: BOOLEAN
+      text:
+        type: STRING
+      version:
+        type: INTEGER
+  IcdCode:
+    label: IcdCode
+    description: 'IcdCode. Upper class: none. Layer: core. Observed nodes: 6.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      domain:
+        type: STRING
+      synthetic:
+        type: BOOLEAN
+      text:
+        type: STRING
+  Issue:
+    label: Issue
+    description: 'Issue. Upper class: Anchor. Layer: law. Observed nodes: 124.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      domain:
+        type: STRING
+      keyword:
+        type: STRING
+      license:
+        type: STRING
+      life_event:
+        type: STRING
+      lsc_problem_code:
+        type: STRING
+      prov:
+        type: STRING
+      situation:
+        type: STRING
+      source_id:
+        type: STRING
+      stub:
+        type: BOOLEAN
+  IssueCategory:
+    label: IssueCategory
+    description: 'IssueCategory. Upper class: Anchor. Layer: law. Observed nodes: 123.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      code:
+        type: STRING
+      license:
+        type: STRING
+      prov:
+        type: STRING
+      scheme:
+        type: STRING
+      source_id:
+        type: STRING
+  Jurisdiction:
+    label: Jurisdiction
+    description: 'Jurisdiction. Upper class: Jurisdiction. Layer: core. Observed nodes: 3780.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      ansicode:
+        type: STRING
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      code:
+        type: STRING
+      domain:
+        type: STRING
+      gao_09_157_listed:
+        type: BOOLEAN
+      geoid:
+        type: STRING
+      int_lat:
+        type: FLOAT
+      int_lon:
+        type: FLOAT
+      land_sqmi:
+        type: FLOAT
+      lat:
+        type: FLOAT
+      level:
+        type: STRING
+      license:
+        type: STRING
+      lon:
+        type: FLOAT
+      name:
+        type: STRING
+      prov:
+        type: STRING
+      px:
+        type: FLOAT
+      py:
+        type: FLOAT
+      source_id:
+        type: STRING
+      text:
+        type: STRING
+      usps:
+        type: STRING
+      water_sqmi:
+        type: FLOAT
+  LeanFile:
+    label: LeanFile
+    description: 'LeanFile. Upper class: none. Layer: core. Observed nodes: 4.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      domain:
+        type: STRING
+      path:
+        type: STRING
+      project:
+        type: STRING
+  LegalEntity:
+    label: LegalEntity
+    description: 'LegalEntity. Upper class: Support, Anchor. Layer: finance. Observed nodes: 27205.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      align:
+        type: STRING
+      available_at:
+        type: STRING
+      available_at_kind:
+        type: STRING
+      domain:
+        type: STRING
+      domicile:
+        type: STRING
+      domicile_text:
+        type: STRING
+      license:
+        type: STRING
+      name:
+        type: STRING
+      norm:
+        type: STRING
+      parent_cik:
+        type: STRING
+      parse_method:
+        type: STRING
+      prov:
+        type: STRING
+      source:
+        type: STRING
+      source_id:
+        type: STRING
+  Legislator:
+    label: Legislator
+    description: 'Legislator. Upper class: none. Layer: core. Observed nodes: 184.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      house:
+        type: STRING
+      jurisdiction:
+        type: STRING
+      license:
+        type: STRING
+      name:
+        type: STRING
+      prov:
+        type: STRING
+      role:
+        type: STRING
+      source_id:
+        type: STRING
+  MetaClass:
+    label: MetaClass
+    description: 'MetaClass. Upper class: none. Layer: core. Observed nodes: 41.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      doc:
+        type: STRING
+      layer:
+        type: STRING
+      level:
+        type: STRING
+      license:
+        type: STRING
+      name:
+        type: STRING
+      prov:
+        type: STRING
+  MetaLicense:
+    label: MetaLicense
+    description: 'MetaLicense. Upper class: none. Layer: core. Observed nodes: 14.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      klass:
+        type: STRING
+      license:
+        type: STRING
+      name:
+        type: STRING
+      prov:
+        type: STRING
+  MetaMapping:
+    label: MetaMapping
+    description: 'MetaMapping. Upper class: none. Layer: core. Observed nodes: 40.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      license:
+        type: STRING
+      name:
+        type: STRING
+      predicate:
+        type: STRING
+      prov:
+        type: STRING
+  MetaPack:
+    label: MetaPack
+    description: 'MetaPack. Upper class: none. Layer: core. Observed nodes: 18.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      built:
+        type: STRING
+      claim:
+        type: STRING
+      criterion:
+        type: STRING
+      domain:
+        type: STRING
+      license:
+        type: STRING
+      name:
+        type: STRING
+      prov:
+        type: STRING
+      status:
+        type: STRING
+      version:
+        type: STRING
+  MetaProp:
+    label: MetaProp
+    description: 'MetaProp. Upper class: none. Layer: core. Observed nodes: 19.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      datatype:
+        type: STRING
+      license:
+        type: STRING
+      name:
+        type: STRING
+      prov:
+        type: STRING
+      time_format:
+        type: STRING
+      unit:
+        type: STRING
+  MetaRel:
+    label: MetaRel
+    description: 'MetaRel. Upper class: none. Layer: core. Observed nodes: 40.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      license:
+        type: STRING
+      name:
+        type: STRING
+      prov:
+        type: STRING
+  MetaSource:
+    label: MetaSource
+    description: 'MetaSource. Upper class: none. Layer: core. Observed nodes: 48.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      license:
+        type: STRING
+      name:
+        type: STRING
+      prov:
+        type: STRING
+      source_license:
+        type: STRING
+      url:
+        type: STRING
+  Nutrient:
+    label: Nutrient
+    description: 'Nutrient. Upper class: Anchor. Layer: health. Observed nodes: 15.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      chebi:
+        type: STRING
+        must_exist: true
+      domain:
+        type: STRING
+      license:
+        type: STRING
+      name:
+        type: STRING
+        must_exist: true
+      prov:
+        type: STRING
+      source_id:
+        type: STRING
+      synthetic:
+        type: BOOLEAN
+  NutrientForm:
+    label: NutrientForm
+    description: 'NutrientForm. Upper class: Anchor. Layer: health. Observed nodes: 31.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      chebi:
+        type: STRING
+        must_exist: true
+      domain:
+        type: STRING
+      license:
+        type: STRING
+      name:
+        type: STRING
+        must_exist: true
+      prov:
+        type: STRING
+      source_id:
+        type: STRING
+      supplement_form:
+        type: BOOLEAN
+      synthetic:
+        type: BOOLEAN
+  Opinion:
+    label: Opinion
+    description: 'Opinion. Upper class: Dependent. Layer: core. Observed nodes: 654.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      category:
+        type: STRING
+      court:
+        type: STRING
+      decided:
+        type: STRING
+      decided_d:
+        type: DATE
+      domain:
+        type: STRING
+      holding:
+        type: STRING
+      jurisdiction:
+        type: STRING
+      license:
+        type: STRING
+      text:
+        type: STRING
+      url:
+        type: STRING
+      year:
+        type: INTEGER
+  OrderSet:
+    label: OrderSet
+    description: 'OrderSet. Upper class: none. Layer: core. Observed nodes: 14.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      domain:
+        type: STRING
+      synthetic:
+        type: BOOLEAN
+      text:
+        type: STRING
+  Project:
+    label: Project
+    description: 'Project. Upper class: none. Layer: core. Observed nodes: 3.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      domain:
+        type: STRING
+      external:
+        type: BOOLEAN
+      name:
+        type: STRING
+  Publication:
+    label: Publication
+    description: 'Publication. Upper class: Dependent, Support. Layer: health. Observed nodes: 1214.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      citation_text_omitted:
+        type: BOOLEAN
+      cited_by:
+        type: INTEGER
+      doi:
+        type: STRING
+      domain:
+        type: STRING
+      gwas_accession:
+        type: STRING
+      kind:
+        type: STRING
+      license:
+        type: STRING
+      pmid:
+        type: STRING
+      prov:
+        type: STRING
+      pub_date:
+        type: STRING
+      retracted:
+        type: BOOLEAN
+      risk_level:
+        type: STRING
+      source_id:
+        type: STRING
+      synthetic:
+        type: BOOLEAN
+      title:
+        type: STRING
+  QAItem:
+    label: QAItem
+    description: 'QAItem. Upper class: Dependent. Layer: finance. Observed nodes: 73.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      license:
+        type: STRING
+      program:
+        type: STRING
+      prov:
+        type: STRING
+      qa_kind:
+        type: STRING
+      question:
+        type: STRING
+      source_id:
+        type: STRING
+      source_page:
+        type: STRING
+      split:
+        type: STRING
+  Question:
+    label: Question
+    description: 'Question. Upper class: Dependent. Layer: law. Observed nodes: 501.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      answer:
+        type: STRING
+      as_of:
+        type: STRING
+      as_of_precision:
+        type: STRING
+      jurisdiction:
+        type: STRING
+      license:
+        type: STRING
+      original_question:
+        type: STRING
+      prov:
+        type: STRING
+      question:
+        type: STRING
+      question_group:
+        type: INTEGER
+      schema_type:
+        type: STRING
+      source:
+        type: STRING
+      source_id:
+        type: STRING
+  Recommendation:
+    label: Recommendation
+    description: 'Recommendation. Upper class: Dependent. Layer: health. Observed nodes: 258.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      doi:
+        type: STRING
+      domain:
+        type: STRING
+      kind:
+        type: STRING
+      license:
+        type: STRING
+      prov:
+        type: STRING
+      pub_date:
+        type: STRING
+      source_id:
+        type: STRING
+      status:
+        type: STRING
+      strength:
+        type: STRING
+      synthetic:
+        type: BOOLEAN
+      text:
+        type: STRING
+      title:
+        type: STRING
+  Regulation:
+    label: Regulation
+    description: 'Regulation. Upper class: Support. Layer: finance. Observed nodes: 153.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      citation:
+        type: STRING
+      domain:
+        type: STRING
+      license:
+        type: STRING
+      prov:
+        type: STRING
+      removed:
+        type: BOOLEAN
+      source:
+        type: STRING
+      source_id:
+        type: STRING
+      title:
+        type: STRING
+  Rule:
+    label: Rule
+    description: 'Rule. Upper class: Dependent. Layer: core. Observed nodes: 6.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      domain:
+        type: STRING
+      kind:
+        type: STRING
+      rate_pct:
+        type: FLOAT
+      state:
+        type: STRING
+      text:
+        type: STRING
+  SNP:
+    label: SNP
+    description: 'SNP. Upper class: Dependent. Layer: health. Observed nodes: 995.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      domain:
+        type: STRING
+      license:
+        type: STRING
+      prov:
+        type: STRING
+      risk_level:
+        type: STRING
+      rs:
+        type: STRING
+        must_exist: true
+      source_id:
+        type: STRING
+      synthetic:
+        type: BOOLEAN
+      url:
+        type: STRING
+  Source:
+    label: Source
+    description: 'Source. Upper class: Source. Layer: finance. Observed nodes: 272.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      built:
+        type: STRING
+      domain:
+        type: STRING
+      effective_on:
+        type: STRING
+      license:
+        type: STRING
+      prov:
+        type: STRING
+      pub_date:
+        type: STRING
+      scope:
+        type: STRING
+      source_id:
+        type: STRING
+      text:
+        type: STRING
+      title:
+        type: STRING
+      type:
+        type: STRING
+      url:
+        type: STRING
+  Statute:
+    label: Statute
+    description: 'Statute. Upper class: Support. Layer: law. Observed nodes: 2872.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      aligned:
+        type: BOOLEAN
+      amended_latest:
+        type: INTEGER
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      canon:
+        type: STRING
+      canon_key:
+        type: STRING
+      citation:
+        type: STRING
+      corpus_id:
+        type: STRING
+      domain:
+        type: STRING
+      eli_type:
+        type: STRING
+      found:
+        type: BOOLEAN
+      history_source:
+        type: STRING
+      in_current_code:
+        type: BOOLEAN
+      jur:
+        type: STRING
+      jurisdiction:
+        type: STRING
+      last_seen_snapshot:
+        type: STRING
+      license:
+        type: STRING
+      prov:
+        type: STRING
+      repeal_note:
+        type: STRING
+      repealed_d:
+        type: DATE
+      source:
+        type: STRING
+      source_id:
+        type: STRING
+      text:
+        type: STRING
+      versions_known:
+        type: INTEGER
+  Study:
+    label: Study
+    description: 'Study. Upper class: Support. Layer: health. Observed nodes: 87.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      cited_by:
+        type: INTEGER
+      doi:
+        type: STRING
+      domain:
+        type: STRING
+      license:
+        type: STRING
+      prov:
+        type: STRING
+      pub_date:
+        type: STRING
+      retracted:
+        type: BOOLEAN
+      retraction_date:
+        type: STRING
+      retraction_notice_doi:
+        type: STRING
+      source_id:
+        type: STRING
+      synthetic:
+        type: BOOLEAN
+      text:
+        type: STRING
+      title:
+        type: STRING
+      topic:
+        type: STRING
+      year:
+        type: INTEGER
+  Subaward:
+    label: Subaward
+    description: 'Subaward. Upper class: Dependent. Layer: finance. Observed nodes: 758.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      align:
+        type: STRING
+      amount:
+        type: FLOAT
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      domain:
+        type: STRING
+      license:
+        type: STRING
+      number:
+        type: STRING
+      prov:
+        type: STRING
+      recipient:
+        type: STRING
+      source:
+        type: STRING
+      source_id:
+        type: STRING
+      start_d:
+        type: DATE
+      text:
+        type: STRING
+  Submitter:
+    label: Submitter
+    description: 'Submitter. Upper class: Anchor. Layer: health. Observed nodes: 65.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      domain:
+        type: STRING
+      license:
+        type: STRING
+      name:
+        type: STRING
+        must_exist: true
+      prov:
+        type: STRING
+      source_id:
+        type: STRING
+      synthetic:
+        type: BOOLEAN
+  Task:
+    label: Task
+    description: 'Task. Upper class: Anchor. Layer: law. Observed nodes: 472.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      jurisdiction:
+        type: STRING
+      license:
+        type: STRING
+      prov:
+        type: STRING
+      schema_type:
+        type: STRING
+      source_id:
+        type: STRING
+      title:
+        type: STRING
+      topic:
+        type: STRING
+      url:
+        type: STRING
+  Trial:
+    label: Trial
+    description: 'Trial. Upper class: Support. Layer: health. Observed nodes: 287.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      completion:
+        type: STRING
+      domain:
+        type: STRING
+      enrollment:
+        type: INTEGER
+      license:
+        type: STRING
+      nct:
+        type: STRING
+      prov:
+        type: STRING
+      source:
+        type: STRING
+      source_id:
+        type: STRING
+      start:
+        type: STRING
+      status:
+        type: STRING
+      title:
+        type: STRING
+      why_stopped:
+        type: STRING
+  Variant:
+    label: Variant
+    description: 'Variant. Upper class: Dependent, Support. Layer: health. Observed nodes: 2015.'
+    properties:
+      id:
+        type: STRING
+        key: true
+      as_of:
+        type: STRING
+      as_of_kind:
+        type: STRING
+      classification_now:
+        type: STRING
+      domain:
+        type: STRING
+      gene:
+        type: STRING
+      last_evaluated:
+        type: STRING
+      license:
+        type: STRING
+      name:
+        type: STRING
+        must_exist: true
+      phenotypes:
+        type: STRING
+      prov:
+        type: STRING
+      review_status:
+        type: STRING
+      risk_level:
+        type: STRING
+      rs:
+        type: STRING
+      source_id:
+        type: STRING
+      synthetic:
+        type: BOOLEAN
+      tier_now:
+        type: STRING
+      url:
+        type: STRING
+      variation_id:
+        type: STRING
+        must_exist: true
+relationships:
+  ACTS_ON:
+    type: ACTS_ON
+    description: 'ACTS_ON. Observed edges: 55.'
+    from:
+      node: Gene
+    to:
+      node: NutrientForm
+  ANTICIPATES:
+    type: ANTICIPATES
+    description: 'amendment took effect within 90 days after the dependent''s revision: expected, not stale'
+    from:
+      node: Event
+    to:
+      node: Form
+    properties:
+      available_at:
+        type: DATE
+      license:
+        type: STRING
+      source_id:
+        type: STRING
+  ASSOCIATED_WITH:
+    type: ASSOCIATED_WITH
+    description: cited association with evidence level, never advice
+    from:
+      node: SNP
+    to:
+      node: Nutrient
+  AUTHORED_BY:
+    type: AUTHORED_BY
+    description: 'AUTHORED_BY. Observed edges: 440.'
+    from:
+      node: Bill
+    to:
+      node: Legislator
+  CURATION_OF:
+    type: CURATION_OF
+    description: curation about a gene (renamed from ABOUT to avoid sovctx ABOUT)
+    from:
+      node: Curation
+    to:
+      node: Gene
+  DECIDED_BY:
+    type: DECIDED_BY
+    description: 'DECIDED_BY. Observed edges: 797.'
+    from:
+      node: Event
+    to:
+      node: Submitter
+  DEFINED_IN:
+    type: DEFINED_IN
+    description: 'DEFINED_IN. Observed edges: 14.'
+    from:
+      node: Decl
+    to:
+      node: LeanFile
+    properties:
+      prov:
+        type: STRING
+  DOCUMENTED_BY:
+    type: DOCUMENTED_BY
+    description: 'DOCUMENTED_BY. Observed edges: 38.'
+    from:
+      node: Event
+    to:
+      node: Source
+  DOMICILED_IN:
+    type: DOMICILED_IN
+    description: 'DOMICILED_IN. Observed edges: 24204.'
+    from:
+      node: LegalEntity
+    to:
+      node: Jurisdiction
+  DROPPED_IN:
+    type: DROPPED_IN
+    description: 'DROPPED_IN. Observed edges: 2487.'
+    from:
+      node: LegalEntity
+    to:
+      node: Filing
+  ENACTED_BY:
+    type: ENACTED_BY
+    description: 'ENACTED_BY. Observed edges: 905.'
+    from:
+      node: Event
+    to:
+      node: Bill
+  EXPOSED_TO:
+    type: EXPOSED_TO
+    description: presence in a jurisdiction (Exhibit 21 share); exposure, never dependency
+    from:
+      node: Company
+    to:
+      node: Jurisdiction
+  FILED:
+    type: FILED
+    description: 'FILED. Observed edges: 9.'
+    from:
+      node: Company
+    to:
+      node: Filing
+  FILED_BY:
+    type: FILED_BY
+    description: 'FILED_BY. Observed edges: 1006.'
+    from:
+      node: Filing
+    to:
+      node: Company
+  FORM_OF:
+    type: FORM_OF
+    description: 'FORM_OF. Observed edges: 31.'
+    from:
+      node: NutrientForm
+    to:
+      node: Nutrient
+  FOR_DISEASE:
+    type: FOR_DISEASE
+    description: 'FOR_DISEASE. Observed edges: 155.'
+    from:
+      node: Curation
+    to:
+      node: Disease
+  GO_VITAMIN:
+    type: GO_VITAMIN
+    description: 'GO_VITAMIN. Observed edges: 41.'
+    from:
+      node: Gene
+    to:
+      node: Nutrient
+  HAS_CLAIM:
+    type: HAS_CLAIM
+    description: 'HAS_CLAIM. Observed edges: 7.'
+    from:
+      node: Project
+    to:
+      node: Claim
+    properties:
+      prov:
+        type: STRING
+  HAS_DATASET:
+    type: HAS_DATASET
+    description: 'HAS_DATASET. Observed edges: 1.'
+    from:
+      node: Project
+    to:
+      node: Dataset
+    properties:
+      prov:
+        type: STRING
+  HAS_SUBSIDIARY:
+    type: HAS_SUBSIDIARY
+    description: Exhibit 21 listing; available_at is an upper bound (filing date)
+    from:
+      node: Company
+    to:
+      node: LegalEntity
+  IMPORTS:
+    type: IMPORTS
+    description: 'IMPORTS. Observed edges: 2.'
+    from:
+      node: LeanFile
+    to:
+      node: LeanFile
+    properties:
+      prov:
+        type: STRING
+  IN_GENE:
+    type: IN_GENE
+    description: 'IN_GENE. Observed edges: 2015.'
+    from:
+      node: Variant
+    to:
+      node: Gene
+  LISTED_IN:
+    type: LISTED_IN
+    description: 'LISTED_IN. Observed edges: 46737.'
+    from:
+      node: LegalEntity
+    to:
+      node: Filing
+  NEAR_GENE:
+    type: NEAR_GENE
+    description: 'NEAR_GENE. Observed edges: 36.'
+    from:
+      node: SNP
+    to:
+      node: Gene
+  NEXT:
+    type: NEXT
+    description: 'NEXT. Observed edges: 1427.'
+    from:
+      node: Event
+    to:
+      node: Event
+    properties:
+      prov:
+        type: STRING
+  PROVEN_BY:
+    type: PROVEN_BY
+    description: 'PROVEN_BY. Observed edges: 8.'
+    from:
+      node: Claim
+    to:
+      node: Decl
+    properties:
+      prov:
+        type: STRING
+  RECLASSIFIES:
+    type: RECLASSIFIES
+    description: 'RECLASSIFIES. Observed edges: 2802.'
+    from:
+      node: Event
+    to:
+      node: Variant
+    properties:
+      available_at:
+        type: DATE
+      license:
+        type: STRING
+      source_id:
+        type: STRING
+  REPORTED:
+    type: REPORTED
+    description: 'REPORTED. Observed edges: 8.'
+    from:
+      node: Company
+    to:
+      node: Event
+  REPORTED_IN:
+    type: REPORTED_IN
+    description: 'REPORTED_IN. Observed edges: 1053.'
+    from:
+      node: SNP
+    to:
+      node: Publication
+  RETRACTS:
+    type: RETRACTS
+    description: a later notice withdraws an earlier non-reliance notice
+    from:
+      node: Event
+    to:
+      node: Event
+    properties:
+      available_at:
+        type: DATE
+      license:
+        type: STRING
+      source_id:
+        type: STRING
+  REVISES:
+    type: REVISES
+    description: 'REVISES. Observed edges: 3.'
+    from:
+      node: Guidance
+    to:
+      node: Guidance
+  SAME_AS:
+    type: SAME_AS
+    description: 'SAME_AS. Observed edges: 2.'
+    from:
+      node: SNP
+    to:
+      node: Variant
+    properties:
+      available_at:
+        type: DATE
+      license:
+        type: STRING
+      source_id:
+        type: STRING
+  SERVED_BY:
+    type: SERVED_BY
+    description: 'SERVED_BY. Observed edges: 316.'
+    from:
+      node: Issue
+    to:
+      node: Form
+  STEP_OF:
+    type: STEP_OF
+    description: 'STEP_OF. Observed edges: 2844.'
+    from:
+      node: Event
+    to:
+      node: Bill
+  TESTS:
+    type: TESTS
+    description: trial intervention matches a nutrient name; candidate link
+    from:
+      node: Trial
+    to:
+      node: Nutrient
+  USES:
+    type: USES
+    description: 'USES. Observed edges: 11.'
+    from:
+      node: Decl
+    to:
+      node: Decl
+    properties:
+      prov:
+        type: STRING
+  USES_AXIOM:
+    type: USES_AXIOM
+    description: 'USES_AXIOM. Observed edges: 6.'
+    from:
+      node: Decl
+    to:
+      node: Axiom
+    properties:
+      prov:
+        type: STRING
+  USES_COFACTOR:
+    type: USES_COFACTOR
+    description: 'USES_COFACTOR. Observed edges: 136.'
+    from:
+      node: Gene
+    to:
+      node: NutrientForm
+  USES_FORM:
+    type: USES_FORM
+    description: 'USES_FORM. Observed edges: 1528.'
+    from:
+      node: Task
+    to:
+      node: Form

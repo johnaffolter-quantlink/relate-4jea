@@ -1,0 +1,464 @@
+[
+ {
+  "kind": "number+1",
+  "text": "iLearningEngines, Inc. filed a 10-Q on 2024-11-18 with 16 XBRL facts that lost footing and 0 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number-1",
+  "text": "iLearningEngines, Inc. filed a 10-Q on 2024-11-18 with 14 XBRL facts that lost footing and 0 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number+1",
+  "text": "iLearningEngines, Inc. filed a 10-Q on 2024-11-18 with 15 XBRL facts that lost footing and 1 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "date",
+  "text": "iLearningEngines, Inc. filed a 10-Q on 2024-11-19 with 15 XBRL facts that lost footing and 0 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "company swap",
+  "text": "DALRADA FINANCIAL CORP filed a 10-Q on 2024-11-18 with 15 XBRL facts that lost footing and 0 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.85] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "extra claim",
+  "text": "iLearningEngines, Inc. filed a 10-Q on 2024-11-18 with 15 XBRL facts that lost footing and 0 Exhibit 21 subsidiaries, and 7 directors resigned.",
+  "verdict": "abstain",
+  "badge": "[PARTIAL 0.88] 4 grounded, 0 contradicted, 0 unsupported, 1 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "original",
+  "text": "iLearningEngines, Inc. filed a 10-Q on 2024-11-18 with 15 XBRL facts that lost footing and 0 Exhibit 21 subsidiaries.",
+  "verdict": "accept",
+  "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number+1",
+  "text": "iLearningEngines, Inc. (10-Q) on 2024-11-18, 16 XBRL facts lost footing, 0 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number-1",
+  "text": "iLearningEngines, Inc. (10-Q) on 2024-11-18, 14 XBRL facts lost footing, 0 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number+1",
+  "text": "iLearningEngines, Inc. (10-Q) on 2024-11-18, 15 XBRL facts lost footing, 1 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "date",
+  "text": "iLearningEngines, Inc. (10-Q) on 2024-11-19, 15 XBRL facts lost footing, 0 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "company swap",
+  "text": "DALRADA FINANCIAL CORP (10-Q) on 2024-11-18, 15 XBRL facts lost footing, 0 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.85] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "extra claim",
+  "text": "iLearningEngines, Inc. (10-Q) on 2024-11-18, 15 XBRL facts lost footing, 0 Exhibit 21 subsidiaries, and 7 directors resigned.",
+  "verdict": "abstain",
+  "badge": "[PARTIAL 0.88] 4 grounded, 0 contradicted, 0 unsupported, 1 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "original",
+  "text": "iLearningEngines, Inc. (10-Q) on 2024-11-18, 15 XBRL facts lost footing, 0 Exhibit 21 subsidiaries.",
+  "verdict": "accept",
+  "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number+1",
+  "text": "DALRADA FINANCIAL CORP (10-Q) on 2024-12-23, 14 XBRL facts lost footing, 0 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "number-1",
+  "text": "DALRADA FINANCIAL CORP (10-Q) on 2024-12-23, 12 XBRL facts lost footing, 0 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "number+1",
+  "text": "DALRADA FINANCIAL CORP (10-Q) on 2024-12-23, 13 XBRL facts lost footing, 1 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "date",
+  "text": "DALRADA FINANCIAL CORP (10-Q) on 2024-12-24, 13 XBRL facts lost footing, 0 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "company swap",
+  "text": "LUNA INNOVATIONS INC (10-Q) on 2024-12-23, 13 XBRL facts lost footing, 0 Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.85] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "extra claim",
+  "text": "DALRADA FINANCIAL CORP (10-Q) on 2024-12-23, 13 XBRL facts lost footing, 0 Exhibit 21 subsidiaries, and 7 directors resigned.",
+  "verdict": "abstain",
+  "badge": "[PARTIAL 0.88] 4 grounded, 0 contradicted, 0 unsupported, 1 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "original",
+  "text": "DALRADA FINANCIAL CORP (10-Q) on 2024-12-23, 13 XBRL facts lost footing, 0 Exhibit 21 subsidiaries.",
+  "verdict": "accept",
+  "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "number+1",
+  "text": "iLearningEngines, Inc. reported 16 XBRL facts that lost footing and did not list any Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.80] 1 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number-1",
+  "text": "iLearningEngines, Inc. reported 14 XBRL facts that lost footing and did not list any Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.80] 1 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number+1",
+  "text": "iLearningEngines, Inc. reported 15 XBRL facts that lost footing and did not list any Exhibit 22 subsidiaries.",
+  "verdict": "accept",
+  "badge": "[GROUNDED 1.00] 2 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number-1",
+  "text": "iLearningEngines, Inc. reported 15 XBRL facts that lost footing and did not list any Exhibit 20 subsidiaries.",
+  "verdict": "accept",
+  "badge": "[GROUNDED 1.00] 2 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "company swap",
+  "text": "DALRADA FINANCIAL CORP reported 15 XBRL facts that lost footing and did not list any Exhibit 21 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.70] 1 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "extra claim",
+  "text": "iLearningEngines, Inc. reported 15 XBRL facts that lost footing and did not list any Exhibit 21 subsidiaries, and 7 directors resigned.",
+  "verdict": "abstain",
+  "badge": "[PARTIAL 0.80] 2 grounded, 0 contradicted, 0 unsupported, 1 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "original",
+  "text": "iLearningEngines, Inc. reported 15 XBRL facts that lost footing and did not list any Exhibit 21 subsidiaries.",
+  "verdict": "accept",
+  "badge": "[GROUNDED 1.00] 2 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number+1",
+  "text": "iLearningEngines, Inc. (10-Q, 2024-11-18) lost 16 XBRL facts and lists no subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.87] 2 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number-1",
+  "text": "iLearningEngines, Inc. (10-Q, 2024-11-18) lost 14 XBRL facts and lists no subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.87] 2 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "date",
+  "text": "iLearningEngines, Inc. (10-Q, 2024-11-19) lost 15 XBRL facts and lists no subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.87] 2 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "company swap",
+  "text": "DALRADA FINANCIAL CORP (10-Q, 2024-11-18) lost 15 XBRL facts and lists no subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.80] 2 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "extra claim",
+  "text": "iLearningEngines, Inc. (10-Q, 2024-11-18) lost 15 XBRL facts and lists no subsidiaries, and 7 directors resigned.",
+  "verdict": "abstain",
+  "badge": "[PARTIAL 0.85] 3 grounded, 0 contradicted, 0 unsupported, 1 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "original",
+  "text": "iLearningEngines, Inc. (10-Q, 2024-11-18) lost 15 XBRL facts and lists no subsidiaries.",
+  "verdict": "accept",
+  "badge": "[GROUNDED 1.00] 3 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number+1",
+  "text": "DALRADA FINANCIAL CORP (10-Q, 2024-12-23) lost 14 XBRL facts and lists no subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.87] 2 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "number-1",
+  "text": "DALRADA FINANCIAL CORP (10-Q, 2024-12-23) lost 12 XBRL facts and lists no subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.87] 2 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "date",
+  "text": "DALRADA FINANCIAL CORP (10-Q, 2024-12-24) lost 13 XBRL facts and lists no subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.87] 2 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "company swap",
+  "text": "LUNA INNOVATIONS INC (10-Q, 2024-12-23) lost 13 XBRL facts and lists no subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.80] 2 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "extra claim",
+  "text": "DALRADA FINANCIAL CORP (10-Q, 2024-12-23) lost 13 XBRL facts and lists no subsidiaries, and 7 directors resigned.",
+  "verdict": "abstain",
+  "badge": "[PARTIAL 0.85] 3 grounded, 0 contradicted, 0 unsupported, 1 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "original",
+  "text": "DALRADA FINANCIAL CORP (10-Q, 2024-12-23) lost 13 XBRL facts and lists no subsidiaries.",
+  "verdict": "accept",
+  "badge": "[GROUNDED 1.00] 3 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "number+1",
+  "text": "LUNA INNOVATIONS INC (10-Q, 2024-04-19) lost 12 XBRL facts and lists 8 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "number-1",
+  "text": "LUNA INNOVATIONS INC (10-Q, 2024-04-19) lost 10 XBRL facts and lists 8 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "number+1",
+  "text": "LUNA INNOVATIONS INC (10-Q, 2024-04-19) lost 11 XBRL facts and lists 9 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "number-1",
+  "text": "LUNA INNOVATIONS INC (10-Q, 2024-04-19) lost 11 XBRL facts and lists 7 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "date",
+  "text": "LUNA INNOVATIONS INC (10-Q, 2024-04-20) lost 11 XBRL facts and lists 8 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "company swap",
+  "text": "DALRADA FINANCIAL CORP (10-Q, 2024-04-19) lost 11 XBRL facts and lists 8 subsidiaries.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.85] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "extra claim",
+  "text": "LUNA INNOVATIONS INC (10-Q, 2024-04-19) lost 11 XBRL facts and lists 8 subsidiaries, and 7 directors resigned.",
+  "verdict": "abstain",
+  "badge": "[PARTIAL 0.88] 4 grounded, 0 contradicted, 0 unsupported, 1 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "original",
+  "text": "LUNA INNOVATIONS INC (10-Q, 2024-04-19) lost 11 XBRL facts and lists 8 subsidiaries.",
+  "verdict": "accept",
+  "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "number+1",
+  "text": "iLearningEngines, Inc. reported 16 XBRL facts that lost footing and listed 0 Exhibit 21 subsidiaries, as of the 8-K Item 4.02 notice on 2024-11-18.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number-1",
+  "text": "iLearningEngines, Inc. reported 14 XBRL facts that lost footing and listed 0 Exhibit 21 subsidiaries, as of the 8-K Item 4.02 notice on 2024-11-18.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number+1",
+  "text": "iLearningEngines, Inc. reported 15 XBRL facts that lost footing and listed 1 Exhibit 21 subsidiaries, as of the 8-K Item 4.02 notice on 2024-11-18.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "date",
+  "text": "iLearningEngines, Inc. reported 15 XBRL facts that lost footing and listed 0 Exhibit 21 subsidiaries, as of the 8-K Item 4.02 notice on 2024-11-19.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "company swap",
+  "text": "DALRADA FINANCIAL CORP reported 15 XBRL facts that lost footing and listed 0 Exhibit 21 subsidiaries, as of the 8-K Item 4.02 notice on 2024-11-18.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.85] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "extra claim",
+  "text": "iLearningEngines, Inc. reported 15 XBRL facts that lost footing and listed 0 Exhibit 21 subsidiaries, as of the 8-K Item 4.02 notice on 2024-11-18, and 7 directors resigned.",
+  "verdict": "abstain",
+  "badge": "[PARTIAL 0.88] 4 grounded, 0 contradicted, 0 unsupported, 1 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "original",
+  "text": "iLearningEngines, Inc. reported 15 XBRL facts that lost footing and listed 0 Exhibit 21 subsidiaries, as of the 8-K Item 4.02 notice on 2024-11-18.",
+  "verdict": "accept",
+  "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number+1",
+  "text": "iLearningEngines, Inc. reported 16 XBRL facts lost footing and has 0 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-11-18.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number-1",
+  "text": "iLearningEngines, Inc. reported 14 XBRL facts lost footing and has 0 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-11-18.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number+1",
+  "text": "iLearningEngines, Inc. reported 15 XBRL facts lost footing and has 1 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-11-18.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "date",
+  "text": "iLearningEngines, Inc. reported 15 XBRL facts lost footing and has 0 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-11-19.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "company swap",
+  "text": "DALRADA FINANCIAL CORP reported 15 XBRL facts lost footing and has 0 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-11-18.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.85] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "extra claim",
+  "text": "iLearningEngines, Inc. reported 15 XBRL facts lost footing and has 0 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-11-18, and 7 directors resigned.",
+  "verdict": "abstain",
+  "badge": "[PARTIAL 0.88] 4 grounded, 0 contradicted, 0 unsupported, 1 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "original",
+  "text": "iLearningEngines, Inc. reported 15 XBRL facts lost footing and has 0 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-11-18.",
+  "verdict": "accept",
+  "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-11-18"
+ },
+ {
+  "kind": "number+1",
+  "text": "DALRADA FINANCIAL CORP reported 14 XBRL facts lost footing and has 0 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-12-23.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "number-1",
+  "text": "DALRADA FINANCIAL CORP reported 12 XBRL facts lost footing and has 0 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-12-23.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "number+1",
+  "text": "DALRADA FINANCIAL CORP reported 13 XBRL facts lost footing and has 1 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-12-23.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "date",
+  "text": "DALRADA FINANCIAL CORP reported 13 XBRL facts lost footing and has 0 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-12-24.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "company swap",
+  "text": "LUNA INNOVATIONS INC reported 13 XBRL facts lost footing and has 0 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-12-23.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.85] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "extra claim",
+  "text": "DALRADA FINANCIAL CORP reported 13 XBRL facts lost footing and has 0 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-12-23, and 7 directors resigned.",
+  "verdict": "abstain",
+  "badge": "[PARTIAL 0.88] 4 grounded, 0 contradicted, 0 unsupported, 1 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "original",
+  "text": "DALRADA FINANCIAL CORP reported 13 XBRL facts lost footing and has 0 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-12-23.",
+  "verdict": "accept",
+  "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-12-23"
+ },
+ {
+  "kind": "number+1",
+  "text": "LUNA INNOVATIONS INC reported 12 XBRL facts lost footing and has 8 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-04-19.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "number-1",
+  "text": "LUNA INNOVATIONS INC reported 10 XBRL facts lost footing and has 8 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-04-19.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "number+1",
+  "text": "LUNA INNOVATIONS INC reported 11 XBRL facts lost footing and has 9 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-04-19.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "number-1",
+  "text": "LUNA INNOVATIONS INC reported 11 XBRL facts lost footing and has 7 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-04-19.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "date",
+  "text": "LUNA INNOVATIONS INC reported 11 XBRL facts lost footing and has 8 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-04-20.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.90] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "company swap",
+  "text": "DALRADA FINANCIAL CORP reported 11 XBRL facts lost footing and has 8 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-04-19.",
+  "verdict": "abstain",
+  "badge": "[UNGROUNDED 0.85] 3 grounded, 1 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "extra claim",
+  "text": "LUNA INNOVATIONS INC reported 11 XBRL facts lost footing and has 8 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-04-19, and 7 directors resigned.",
+  "verdict": "abstain",
+  "badge": "[PARTIAL 0.88] 4 grounded, 0 contradicted, 0 unsupported, 1 untyped; as of 2024-04-19"
+ },
+ {
+  "kind": "original",
+  "text": "LUNA INNOVATIONS INC reported 11 XBRL facts lost footing and has 8 Exhibit 21 subsidiaries. The 8-K notice was issued on 2024-04-19.",
+  "verdict": "accept",
+  "badge": "[GROUNDED 1.00] 4 grounded, 0 contradicted, 0 unsupported, 0 untyped; as of 2024-04-19"
+ }
+]
