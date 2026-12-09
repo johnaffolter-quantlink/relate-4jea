@@ -1,0 +1,32 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "trace",
+ "kind": "view",
+ "title": "Trace",
+ "icon": "why",
+ "summary": "Shows how one answer was reached, step by step, and which checks it passed.",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "trace",
+  "spec": "sovctx_trace with view=true (json-render spec: Gates table, Kind of question scores, Trust badge rubric, Steps table)"
+ },
+ "needs": {
+  "packs": ["law-core"],
+  "ui": ["Text", "Table", "Kpis", "Chart", "Badge", "Callout", "Disclaimer"]
+ },
+ "domains": ["law", "finance", "health"],
+ "disclaimer": ["law", "finance", "health"],
+ "walkthrough": [
+  {"say": "Ask a question.", "why": "Each answer gets one trace."},
+  {"say": "Read the gates.", "why": "An answer needs all seven to pass; the first one that does not pass says what to do."},
+  {"say": "Open Kind of question.", "why": "Scores show how close the call was. They are a guide, not proof."},
+  {"say": "Open Trust badge rubric.", "why": "Each criterion shows its points and the pass mark."}
+ ],
+ "runs": ["web", "extension", "pwa"],
+ "parts": [
+  {"id": "tr-gates", "type": "component", "label": "Gates", "what": "Seven checks with pass or not and why."},
+  {"id": "tr-route", "type": "component", "label": "Kind of question", "what": "A score for each candidate and the rule that chose."},
+  {"id": "tr-rubric", "type": "component", "label": "Trust badge rubric", "what": "Support, ontology, reproduced, fresh: points and pass mark."},
+  {"id": "tr-steps", "type": "component", "label": "Steps", "what": "Question, route, plan, evidence, covers, badge, receipt, alignment, verdict."}
+ ]
+}

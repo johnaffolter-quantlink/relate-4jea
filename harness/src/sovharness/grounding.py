@@ -55,6 +55,7 @@ class Predicate:
     subject_align: str  # expected alignment class on the subject node ('' = not checked)
     path: tuple  # ((src, TYPE, dst), ...) that must exist in the schema signature
     cypher: str  # canonical, parameterized by $id; returns v (and for entities: id, align, source)
+    params: tuple = ()  # extra query parameters the claim depends on (e.g. date for "as of"); passed to ground(params=...)
 
 
 FINANCE = (
@@ -101,6 +102,19 @@ FINANCE = (
 )
 LAW = (
     Predicate(
+        "outdated_by_date",
+        "count",
+        r"as of|by then|by that date|had been passed",
+        ("outdated_by_then",),
+        "Statute",
+        "",
+        (("Opinion", "RESTS_ON", "Statute"), ("Event", "AMENDS", "Statute")),
+        "MATCH (s:Statute {id: $id}) MATCH (o:Opinion)-[:RESTS_ON]->(s) WHERE o.decided_d <= date($date) "
+        "OPTIONAL MATCH (e:Event)-[:AMENDS]->(s) WHERE e.end_d <= date($date) AND e.start_d > o.decided_d "
+        "WITH o, count(e) AS k RETURN sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS v",  # same rule as queries.as_of
+        ("date",),
+    ),
+    Predicate(
         "amended_dates",
         "date",
         r"amend|chang|revis|effective|enact",
@@ -129,6 +143,67 @@ LAW = (
         "",
         (("Opinion", "RESTS_ON", "Statute"),),
         "MATCH (o:Opinion)-[:RESTS_ON]->(s:Statute {id: $id}) RETURN count(DISTINCT o) AS v",
+    ),
+    Predicate(
+        "amendment_count",
+        "count",
+        r"chang|amend|revis|times",
+        ("changes", "amendment_count", "amendments"),
+        "Statute",
+        "",
+        (("Event", "AMENDS", "Statute"),),
+        "MATCH (e:Event)-[:AMENDS]->(s:Statute {id: $id}) RETURN count(DISTINCT e.at) AS v",
+    ),
+    Predicate(
+        "dependents_total",
+        "count",
+        r"rest|depend|affect|items|reach",
+        ("dependents_total",),
+        "Statute",
+        "",
+        (("Opinion", "RESTS_ON", "Statute"),),
+        "MATCH (x)-[:RESTS_ON*1..8]->(s:Statute {id: $id}) RETURN count(DISTINCT x) AS v",  # same reach as queries.dependents
+    ),
+    Predicate(
+        "supports_total",
+        "count",
+        r"rests? on|laws?|supports?",
+        ("supports_total",),
+        "Opinion",
+        "",
+        (("Opinion", "RESTS_ON", "Statute"),),
+        "MATCH (o:Opinion {id: $id})-[:RESTS_ON]->(s) RETURN count(DISTINCT s) AS v",
+    ),
+    Predicate(
+        "stale_supports",
+        "count",
+        r"amended after|since the decision|lost footing|stale",
+        ("stale_supports",),
+        "Opinion",
+        "",
+        (("Opinion", "RESTS_ON", "Statute"),),
+        "MATCH (o:Opinion {id: $id})-[:RESTS_ON {stale: true}]->(s) RETURN count(DISTINCT s) AS v",
+    ),
+    Predicate(
+        "state_flagged",
+        "count",
+        r"flag",
+        ("flagged",),
+        "Jurisdiction",
+        "",
+        (("Opinion", "IN_JURISDICTION", "Jurisdiction"), ("Opinion", "RESTS_ON", "Statute")),
+        "MATCH (j:Jurisdiction {id: $id}) MATCH (o:Opinion)-[:IN_JURISDICTION]->(j) "
+        "WHERE EXISTS { (o)-[:RESTS_ON {stale: true}]->(:Statute) } RETURN count(DISTINCT o) AS v",  # same rule as queries.jurisdictions
+    ),
+    Predicate(
+        "state_decisions",
+        "count",
+        r"decisions?|cases?|opinions?",
+        ("decisions",),
+        "Jurisdiction",
+        "",
+        (("Opinion", "IN_JURISDICTION", "Jurisdiction"),),
+        "MATCH (j:Jurisdiction {id: $id}) MATCH (o:Opinion)-[:IN_JURISDICTION]->(j) RETURN count(DISTINCT o) AS v",
     ),
 )
 PREDICATES = FINANCE + LAW
@@ -310,10 +385,13 @@ def schema_signature(conn, key=None):
     return sig
 
 
-def _canon(conn, p: Predicate, subject):
+def _canon(conn, p: Predicate, subject, params=None):
     from sovctx import queries as q
 
-    rows = q.run(conn, p.cypher, {"id": subject}, 5)["rows"]
+    extra = {k: (params or {}).get(k) for k in p.params}
+    if any(v is None for v in extra.values()):
+        return None, {"missing": [k for k, v in extra.items() if v is None]}
+    rows = q.run(conn, p.cypher, {"id": subject, **extra}, 5)["rows"]
     if not rows:
         return None, {}
     r = rows[0]
@@ -354,7 +432,9 @@ def _cell_matches(kind, said, v):
         return False
 
 
-def ground(conn, text: str, subject: str | None, ledger: Ledger, pack=None, facts_version=None, checks=None) -> dict:
+def ground(
+    conn, text: str, subject: str | None, ledger: Ledger, pack=None, facts_version=None, checks=None, params=None
+) -> dict:
     """Score `text` about `subject` (a node id) against the ledger, the graph and the schema signature.
     `checks`: domain verifiers (default: geo, health from verifiers.py when present; pass () to skip)."""
     from . import qmem, verifiers
@@ -393,6 +473,21 @@ def ground(conn, text: str, subject: str | None, ledger: Ledger, pack=None, fact
                 cited=any(c["said"] in json.dumps(e["rows"], default=str, ensure_ascii=False) for e in ledger.entries),
             )
             r["reproduced"] = bool(n)
+            if r[
+                "cited"
+            ]:  # the id came back in a result this session: that row is its evidence, as for any other claim
+                e = next(
+                    e for e in ledger.entries if c["said"] in json.dumps(e["rows"], default=str, ensure_ascii=False)
+                )
+                r["evidence"] = {
+                    "ledger": e["i"],
+                    "tool": e["tool"],
+                    "query": e["query"],
+                    "params": e["params"],
+                    "column": "id",
+                    "value": c["said"],
+                }
+                r["fresh"] = e["facts_version"] in (None, fv_now)
             r["status"] = "grounded" if n and r["cited"] else "contradicted" if not n else "unsupported"
             r["graph"] = {"node": c["said"], "label": n and n["label"]}
             out.append(r)
@@ -405,7 +500,7 @@ def ground(conn, text: str, subject: str | None, ledger: Ledger, pack=None, fact
         path_ok = all(t in sig for t in p.path)
         type_ok = subj["label"] == p.subject_label and (not p.subject_align or subj.get("align") == p.subject_align)
         r["schema_ok"] = path_ok and type_ok
-        canon, row = _canon(conn, p, subject)
+        canon, row = _canon(conn, p, subject, params)
         r["graph"] = {
             "path": " ".join(f"(:{s})-[:{t}]->(:{d})" for s, t, d in p.path),
             "subject": subject,

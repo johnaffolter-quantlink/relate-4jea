@@ -15,7 +15,8 @@
   "lens.finance",
   "lens.health",
   "lens.clinical",
-  "lens.agents"
+  "lens.agents",
+  "trace"
  ],
  "app": "../explorer/standalone.html"
 }

@@ -16,3 +16,22 @@ jobs:
         run: |
           ruff check clinical && ruff format --check clinical
           cd clinical && PYTHONPATH=. pytest -q
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -e ".[dev]"
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Build the page, then UX checks, design audit and guides on WASM
+        run: |
+          python3 tools/gen_intents.py --check
+          python3 -m sovctx.export wasm
+          node tools/ui_check.js
+          node tools/ui_audit.js
+          node tools/guides_check.js

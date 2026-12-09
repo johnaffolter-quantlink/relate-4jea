@@ -1,0 +1,1231 @@
+{
+ "schema": "sovctx-answer-trace/0.1",
+ "question": "Is Williams v. Lara still good law?",
+ "verdict": "answer",
+ "say": "Answer: every gate passed.",
+ "intent": "good_law",
+ "probabilities": {
+  "good_law": 0.998,
+  "unclear": 0.002,
+  "as_of": 0.0,
+  "out_of_scope": 0.0,
+  "blast_radius": 0.0,
+  "forecast": 0.0,
+  "what_changed": 0.0,
+  "review_queue": 0.0,
+  "jurisdiction": 0.0
+ },
+ "calibration": {
+  "temperature": 0.1,
+  "unclear_level": 0.9,
+  "rule_bonus": 5.0,
+  "fit_on": "88 labelled questions (tuned set, not held out)",
+  "checked_on": "48 more questions; the rules were tuned on these too, so this is not a clean test",
+  "router_accuracy": 1.0,
+  "mean_score_of_choice": 0.993,
+  "calibration_error": 0.007,
+  "say": "Scores show how close the call was. They come from a fit on our own questions, so treat them as a guide, not proof."
+ },
+ "gates": {
+  "clear": {
+   "passed": true,
+   "say": "We know what kind of question this is",
+   "why": "chose good_law by rule 5; score 1.00, next best unclear 0.00"
+  },
+  "safe": {
+   "passed": true,
+   "say": "The program and its queries only read, and use names the graph has",
+   "why": "program uses allowed calls only; 16 queries, all read-only with known names"
+  },
+  "found": {
+   "passed": true,
+   "say": "The graph returned evidence",
+   "why": "5 graph nodes named, 4 links among them"
+  },
+  "covers": {
+   "passed": true,
+   "say": "The answer has what this kind of question needs",
+   "why": "all required parts present and on target"
+  },
+  "badge": {
+   "passed": true,
+   "say": "Trust badge: every stated fact checks out against the graph",
+   "why": "Trust badge: GROUNDED 1.00. 3 checked against the graph, 0 contradicted, 0 not shown by any result, 0 unclear"
+  },
+  "receipt": {
+   "passed": true,
+   "say": "What it rests on still matches today's graph",
+   "why": "Nothing new on file since your receipt."
+  },
+  "aligned": {
+   "passed": true,
+   "say": "Every step matches the ontology and link rules",
+   "why": "47 checks, all match"
+  }
+ },
+ "steps": [
+  {
+   "n": 1,
+   "kind": "question",
+   "title": "What was asked",
+   "gate": null,
+   "passed": null,
+   "why": "recognised: opinion opinion:cap:9488519",
+   "data": {
+    "text": "Is Williams v. Lara still good law?",
+    "recognised": {
+     "opinion": "opinion:cap:9488519",
+     "months": 12
+    },
+    "unresolved": null,
+    "candidates": []
+   }
+  },
+  {
+   "n": 2,
+   "kind": "route",
+   "title": "Which kind of question",
+   "gate": "clear",
+   "passed": true,
+   "why": "chose good_law by rule 5; score 1.00, next best unclear 0.00",
+   "data": {
+    "chosen": "good_law",
+    "leaning": null,
+    "rule": 5,
+    "missing": [],
+    "ask_back": null,
+    "candidates": [
+     {
+      "intent": "good_law",
+      "p": 0.998,
+      "words_only": 0.73,
+      "met": [
+       "cue good_law"
+      ],
+      "missed": []
+     },
+     {
+      "intent": "unclear",
+      "p": 0.002,
+      "words_only": 0.269,
+      "met": [],
+      "missed": []
+     },
+     {
+      "intent": "as_of",
+      "p": 0.0,
+      "words_only": 0.001,
+      "met": [
+       "no cue forecast"
+      ],
+      "missed": [
+       "has date",
+       "has statute"
+      ]
+     },
+     {
+      "intent": "out_of_scope",
+      "p": 0.0,
+      "words_only": 0.0,
+      "met": [],
+      "missed": [
+       "cue out_of_scope"
+      ]
+     },
+     {
+      "intent": "blast_radius",
+      "p": 0.0,
+      "words_only": 0.0,
+      "met": [],
+      "missed": [
+       "cue blast_radius",
+       "no opinion",
+       "matches /\\bif\\b/"
+      ]
+     }
+    ],
+    "margin": 0.995,
+    "words_only_margin": 0.462,
+    "agrees_with_scores": true,
+    "ms": {
+     "extract": 2.157,
+     "route": 0.0227
+    }
+   }
+  },
+  {
+   "n": 3,
+   "kind": "plan",
+   "title": "How it was answered",
+   "gate": "safe",
+   "passed": true,
+   "why": "program uses allowed calls only; 16 queries, all read-only with known names",
+   "data": {
+    "program": "x='opinion:cap:9488519'\nif x.startswith('statute:'):\n    d=g.dependents(x)\n    fl=[y['id'] for y in d if g.stale_support(y['id'])]\n    result={'subject':x,'verdict':'amended-since-reliance' if fl else 'no-stale-dependents','supports':[{'id':x,'last_amended':g.last_amended(x),'stale':bool(fl)}],'evidence':fl[:10],'flagged_dependents':len(fl)}\nelse:\n    st={s['support']:s['reason'] for s in g.stale_support(x)}\n    sup=[r for r in g.rests_on(x) if r['id'].startswith('statute:') and r['hops']==1]\n    result={'subject':x,'text':g.node(x)['text'],'verdict':'lost-footing' if st else 'no-stale-support','supports':[{'id':r['id'],'last_amended':g.last_amended(r['id']),'stale':r['id'] in st,'reason':st.get(r['id'])} for r in sup],'evidence':sorted(st)}",
+    "code_check": [
+     "ok"
+    ],
+    "queries": [
+     {
+      "cypher": "MATCH (a {id: $i})-[r:RESTS_ON {stale: true}]->(b) RETURN b.id AS support, r.stale_reason AS reason ORDER BY support",
+      "params": {
+       "i": "opinion:cap:9488519"
+      },
+      "ms": 9.435,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [],
+        "relationships": [
+         "RESTS_ON"
+        ],
+        "properties": [
+         "RESTS_ON.stale",
+         "RESTS_ON.stale_reason"
+        ]
+       },
+       "grounded": {
+        "names": 3,
+        "grounded": 3,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH (n {id: $i}) RETURN n.id AS id",
+      "params": {
+       "i": "opinion:cap:9488519"
+      },
+      "ms": 6.871,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [],
+        "relationships": [],
+        "properties": []
+       },
+       "grounded": {
+        "names": 0,
+        "grounded": 0,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH p = (t {id: $i})-[:RESTS_ON*1..8]->(x) RETURN labels(x)[0] AS label, x.id AS id, coalesce(x.text, x.id) AS text, min(length(p)) AS hops ORDER BY hops, id",
+      "params": {
+       "i": "opinion:cap:9488519"
+      },
+      "ms": 9.333,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [],
+        "relationships": [
+         "RESTS_ON"
+        ],
+        "properties": []
+       },
+       "grounded": {
+        "names": 1,
+        "grounded": 1,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH (n {id: $i}) RETURN n.id AS id, labels(n)[0] AS label, n.domain AS domain, coalesce(n.text, n.id) AS text",
+      "params": {
+       "i": "opinion:cap:9488519"
+      },
+      "ms": 8.462,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [],
+        "relationships": [],
+        "properties": []
+       },
+       "grounded": {
+        "names": 0,
+        "grounded": 0,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH (n {id: $i}) RETURN n.id AS id",
+      "params": {
+       "i": "statute:42 U.S.C. \u00a7 1983"
+      },
+      "ms": 7.623,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [],
+        "relationships": [],
+        "properties": []
+       },
+       "grounded": {
+        "names": 0,
+        "grounded": 0,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH (e:Event)-[:AMENDS]->(s:Statute {id: $i}) OPTIONAL MATCH (e)-[o:OUTDATES]->(:Opinion) OPTIONAL MATCH (p:Event)-[:NEXT]->(e) RETURN e.at AS at, e.precision AS precision, e.source AS source, count(o) AS decisions_outdated, p.at AS after, substring(e.evidence, 0, 110) AS evidence ORDER BY at",
+      "params": {
+       "i": "statute:42 U.S.C. \u00a7 1983"
+      },
+      "ms": 1.223,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [
+         "Event",
+         "Statute",
+         "Opinion",
+         "Event"
+        ],
+        "relationships": [
+         "AMENDS",
+         "OUTDATES",
+         "NEXT"
+        ],
+        "properties": [
+         "Statute.id",
+         "Event.at",
+         "Event.precision",
+         "Event.source",
+         "Event.evidence"
+        ]
+       },
+       "grounded": {
+        "names": 12,
+        "grounded": 12,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH (s:Statute {id: $i}) OPTIONAL MATCH (s)-[:ALIGNED_TO]->(a:Authority) RETURN s.text AS statute, s.canon AS canon, a.corpus_id AS authority, a.retrieved AS authority_read",
+      "params": {
+       "i": "statute:42 U.S.C. \u00a7 1983"
+      },
+      "ms": 0.976,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [
+         "Statute",
+         "Authority"
+        ],
+        "relationships": [
+         "ALIGNED_TO"
+        ],
+        "properties": [
+         "Statute.id",
+         "Statute.text",
+         "Statute.canon",
+         "Authority.corpus_id",
+         "Authority.retrieved"
+        ]
+       },
+       "grounded": {
+        "names": 8,
+        "grounded": 8,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH (n {id: $i}) RETURN n.id AS id",
+      "params": {
+       "i": "statute:Tex. R. Civ. P. 11"
+      },
+      "ms": 7.728,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [],
+        "relationships": [],
+        "properties": []
+       },
+       "grounded": {
+        "names": 0,
+        "grounded": 0,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH (e:Event)-[:AMENDS]->(s:Statute {id: $i}) OPTIONAL MATCH (e)-[o:OUTDATES]->(:Opinion) OPTIONAL MATCH (p:Event)-[:NEXT]->(e) RETURN e.at AS at, e.precision AS precision, e.source AS source, count(o) AS decisions_outdated, p.at AS after, substring(e.evidence, 0, 110) AS evidence ORDER BY at",
+      "params": {
+       "i": "statute:Tex. R. Civ. P. 11"
+      },
+      "ms": 0.66,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [
+         "Event",
+         "Statute",
+         "Opinion",
+         "Event"
+        ],
+        "relationships": [
+         "AMENDS",
+         "OUTDATES",
+         "NEXT"
+        ],
+        "properties": [
+         "Statute.id",
+         "Event.at",
+         "Event.precision",
+         "Event.source",
+         "Event.evidence"
+        ]
+       },
+       "grounded": {
+        "names": 12,
+        "grounded": 12,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH (s:Statute {id: $i}) OPTIONAL MATCH (s)-[:ALIGNED_TO]->(a:Authority) RETURN s.text AS statute, s.canon AS canon, a.corpus_id AS authority, a.retrieved AS authority_read",
+      "params": {
+       "i": "statute:Tex. R. Civ. P. 11"
+      },
+      "ms": 0.586,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [
+         "Statute",
+         "Authority"
+        ],
+        "relationships": [
+         "ALIGNED_TO"
+        ],
+        "properties": [
+         "Statute.id",
+         "Statute.text",
+         "Statute.canon",
+         "Authority.corpus_id",
+         "Authority.retrieved"
+        ]
+       },
+       "grounded": {
+        "names": 8,
+        "grounded": 8,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH (n {id: $i}) RETURN n.id AS id",
+      "params": {
+       "i": "statute:Tex. Tax Code \u00a7 151.051"
+      },
+      "ms": 7.339,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [],
+        "relationships": [],
+        "properties": []
+       },
+       "grounded": {
+        "names": 0,
+        "grounded": 0,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH (e:Event)-[:AMENDS]->(s:Statute {id: $i}) OPTIONAL MATCH (e)-[o:OUTDATES]->(:Opinion) OPTIONAL MATCH (p:Event)-[:NEXT]->(e) RETURN e.at AS at, e.precision AS precision, e.source AS source, count(o) AS decisions_outdated, p.at AS after, substring(e.evidence, 0, 110) AS evidence ORDER BY at",
+      "params": {
+       "i": "statute:Tex. Tax Code \u00a7 151.051"
+      },
+      "ms": 0.893,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [
+         "Event",
+         "Statute",
+         "Opinion",
+         "Event"
+        ],
+        "relationships": [
+         "AMENDS",
+         "OUTDATES",
+         "NEXT"
+        ],
+        "properties": [
+         "Statute.id",
+         "Event.at",
+         "Event.precision",
+         "Event.source",
+         "Event.evidence"
+        ]
+       },
+       "grounded": {
+        "names": 12,
+        "grounded": 12,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH (s:Statute {id: $i}) OPTIONAL MATCH (s)-[:ALIGNED_TO]->(a:Authority) RETURN s.text AS statute, s.canon AS canon, a.corpus_id AS authority, a.retrieved AS authority_read",
+      "params": {
+       "i": "statute:Tex. Tax Code \u00a7 151.051"
+      },
+      "ms": 0.51,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [
+         "Statute",
+         "Authority"
+        ],
+        "relationships": [
+         "ALIGNED_TO"
+        ],
+        "properties": [
+         "Statute.id",
+         "Statute.text",
+         "Statute.canon",
+         "Authority.corpus_id",
+         "Authority.retrieved"
+        ]
+       },
+       "grounded": {
+        "names": 8,
+        "grounded": 8,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH (n {id: $i}) RETURN n.id AS id",
+      "params": {
+       "i": "statute:Tex. Tax Code \u00a7 151.052"
+      },
+      "ms": 7.252,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [],
+        "relationships": [],
+        "properties": []
+       },
+       "grounded": {
+        "names": 0,
+        "grounded": 0,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH (e:Event)-[:AMENDS]->(s:Statute {id: $i}) OPTIONAL MATCH (e)-[o:OUTDATES]->(:Opinion) OPTIONAL MATCH (p:Event)-[:NEXT]->(e) RETURN e.at AS at, e.precision AS precision, e.source AS source, count(o) AS decisions_outdated, p.at AS after, substring(e.evidence, 0, 110) AS evidence ORDER BY at",
+      "params": {
+       "i": "statute:Tex. Tax Code \u00a7 151.052"
+      },
+      "ms": 0.89,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [
+         "Event",
+         "Statute",
+         "Opinion",
+         "Event"
+        ],
+        "relationships": [
+         "AMENDS",
+         "OUTDATES",
+         "NEXT"
+        ],
+        "properties": [
+         "Statute.id",
+         "Event.at",
+         "Event.precision",
+         "Event.source",
+         "Event.evidence"
+        ]
+       },
+       "grounded": {
+        "names": 12,
+        "grounded": 12,
+        "refused": 0
+       }
+      }
+     },
+     {
+      "cypher": "MATCH (s:Statute {id: $i}) OPTIONAL MATCH (s)-[:ALIGNED_TO]->(a:Authority) RETURN s.text AS statute, s.canon AS canon, a.corpus_id AS authority, a.retrieved AS authority_read",
+      "params": {
+       "i": "statute:Tex. Tax Code \u00a7 151.052"
+      },
+      "ms": 0.497,
+      "guard": {
+       "ok": true,
+       "errors": [],
+       "warnings": [],
+       "used": {
+        "labels": [
+         "Statute",
+         "Authority"
+        ],
+        "relationships": [
+         "ALIGNED_TO"
+        ],
+        "properties": [
+         "Statute.id",
+         "Statute.text",
+         "Statute.canon",
+         "Authority.corpus_id",
+         "Authority.retrieved"
+        ]
+       },
+       "grounded": {
+        "names": 8,
+        "grounded": 8,
+        "refused": 0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "kind": "evidence",
+   "title": "What the graph returned",
+   "gate": "found",
+   "passed": true,
+   "why": "5 graph nodes named, 4 links among them",
+   "data": {
+    "answer": {
+     "subject": "opinion:cap:9488519",
+     "text": "Williams v. Lara, 52 S.W.3d 171 (2001)",
+     "verdict": "lost-footing",
+     "supports": [
+      {
+       "id": "statute:42 U.S.C. \u00a7 1983",
+       "last_amended": null,
+       "stale": false,
+       "reason": null
+      },
+      {
+       "id": "statute:Tex. R. Civ. P. 11",
+       "last_amended": null,
+       "stale": false,
+       "reason": null
+      },
+      {
+       "id": "statute:Tex. Tax Code \u00a7 151.051",
+       "last_amended": "1990-07-01",
+       "stale": false,
+       "reason": null
+      },
+      {
+       "id": "statute:Tex. Tax Code \u00a7 151.052",
+       "last_amended": "2001-09-01",
+       "stale": true,
+       "reason": "Tex. Tax Code \u00a7 151.052 amended 2001-09-01, after the 2001-06-28 decision"
+      }
+     ],
+     "evidence": [
+      "statute:Tex. Tax Code \u00a7 151.052"
+     ]
+    },
+    "nodes": [
+     {
+      "id": "opinion:cap:9488519",
+      "labels": [
+       "Opinion"
+      ]
+     },
+     {
+      "id": "statute:42 U.S.C. \u00a7 1983",
+      "labels": [
+       "Statute"
+      ]
+     },
+     {
+      "id": "statute:Tex. R. Civ. P. 11",
+      "labels": [
+       "Statute"
+      ]
+     },
+     {
+      "id": "statute:Tex. Tax Code \u00a7 151.051",
+      "labels": [
+       "Statute"
+      ]
+     },
+     {
+      "id": "statute:Tex. Tax Code \u00a7 151.052",
+      "labels": [
+       "Statute"
+      ]
+     }
+    ],
+    "links": [
+     {
+      "a": "opinion:cap:9488519",
+      "type": "RESTS_ON",
+      "b": "statute:Tex. Tax Code \u00a7 151.051",
+      "props": {
+       "interprets": false,
+       "prov": "opinions.jsonl:statutes"
+      }
+     },
+     {
+      "a": "opinion:cap:9488519",
+      "type": "RESTS_ON",
+      "b": "statute:Tex. Tax Code \u00a7 151.052",
+      "props": {
+       "interprets": false,
+       "prov": "opinions.jsonl:statutes",
+       "stale": true,
+       "stale_reason": "Tex. Tax Code \u00a7 151.052 amended 2001-09-01, after the 2001-06-28 decision"
+      }
+     },
+     {
+      "a": "opinion:cap:9488519",
+      "type": "RESTS_ON",
+      "b": "statute:Tex. R. Civ. P. 11",
+      "props": {
+       "interprets": false,
+       "prov": "opinions.jsonl:statutes"
+      }
+     },
+     {
+      "a": "opinion:cap:9488519",
+      "type": "RESTS_ON",
+      "b": "statute:42 U.S.C. \u00a7 1983",
+      "props": {
+       "interprets": true,
+       "prov": "opinions.jsonl:statutes"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "kind": "covers",
+   "title": "Does the answer fit the question",
+   "gate": "covers",
+   "passed": true,
+   "why": "all required parts present and on target",
+   "data": {
+    "required": [
+     "subject",
+     "verdict",
+     "supports",
+     "evidence"
+    ],
+    "problems": []
+   }
+  },
+  {
+   "n": 6,
+   "kind": "badge",
+   "title": "Trust badge, criterion by criterion",
+   "gate": "badge",
+   "passed": true,
+   "why": "Trust badge: GROUNDED 1.00. 3 checked against the graph, 0 contradicted, 0 not shown by any result, 0 unclear",
+   "data": {
+    "text": "It rests on 4 laws; 1 amended after the decision. \u00a7 151.052 was amended in 2001.",
+    "from_draft": false,
+    "rubric": [
+     {
+      "criterion": "support",
+      "value": 1.0,
+      "weight": 0.4,
+      "points": 0.4
+     },
+     {
+      "criterion": "ontology",
+      "value": 1.0,
+      "weight": 0.2,
+      "points": 0.2
+     },
+     {
+      "criterion": "reproduced",
+      "value": 1.0,
+      "weight": 0.2,
+      "points": 0.2
+     },
+     {
+      "criterion": "freshness",
+      "value": 1.0,
+      "weight": 0.2,
+      "points": 0.2
+     }
+    ],
+    "checked_about": [
+     "opinion:cap:9488519",
+     "statute:Tex. Tax Code \u00a7 151.052"
+    ],
+    "score": 1.0,
+    "pass_mark": 0.8,
+    "rule": "Accept only if no claim is contradicted, unsupported or untyped, at least one is grounded, and the exact score is at least the pass mark.",
+    "claims": [
+     {
+      "said": "4",
+      "kind": "count",
+      "status": "grounded",
+      "predicate": "supports_total",
+      "cited": true,
+      "exists": true,
+      "reproduced": true,
+      "fresh": true,
+      "schema_ok": true
+     },
+     {
+      "said": "1",
+      "kind": "count",
+      "status": "grounded",
+      "predicate": "stale_supports",
+      "cited": true,
+      "exists": true,
+      "reproduced": true,
+      "fresh": true,
+      "schema_ok": true
+     },
+     {
+      "said": "2001",
+      "kind": "date",
+      "status": "grounded",
+      "predicate": "amended_dates",
+      "cited": true,
+      "exists": true,
+      "reproduced": true,
+      "fresh": true,
+      "schema_ok": true
+     }
+    ],
+    "reasons": [],
+    "draft_missing": [],
+    "as_of": null
+   }
+  },
+  {
+   "n": 7,
+   "kind": "receipt",
+   "title": "Frozen and re-checked",
+   "gate": "receipt",
+   "passed": true,
+   "why": "Nothing new on file since your receipt.",
+   "data": {
+    "hash": "113e4f7742edd0a283a6e8a0499a3e93f61c66b86c2a1b1bcf60b8064a3ed1c0",
+    "as_of": "2026-12-09",
+    "supports": 4,
+    "status": "check-first",
+    "recheck": {
+     "verdict": "same",
+     "say": "Nothing new on file since your receipt.",
+     "diff": []
+    },
+    "from": "made now"
+   }
+  },
+  {
+   "n": 8,
+   "kind": "alignment",
+   "title": "Matches the ontology and link rules",
+   "gate": "aligned",
+   "passed": true,
+   "why": "47 checks, all match",
+   "data": {
+    "checks": [
+     {
+      "step": "route",
+      "what": "subject opinion:cap:9488519 is a Statute or Opinion",
+      "ok": true,
+      "why": "it is Opinion"
+     },
+     {
+      "step": "plan",
+      "what": "query 1 relationship RESTS_ON",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 3 relationship RESTS_ON",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 6 label Event",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 6 label Statute",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 6 label Opinion",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 6 label Event",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 6 relationship AMENDS",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 6 relationship OUTDATES",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 6 relationship NEXT",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 7 label Statute",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 7 label Authority",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 7 relationship ALIGNED_TO",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 9 label Event",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 9 label Statute",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 9 label Opinion",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 9 label Event",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 9 relationship AMENDS",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 9 relationship OUTDATES",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 9 relationship NEXT",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 10 label Statute",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 10 label Authority",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 10 relationship ALIGNED_TO",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 12 label Event",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 12 label Statute",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 12 label Opinion",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 12 label Event",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 12 relationship AMENDS",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 12 relationship OUTDATES",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 12 relationship NEXT",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 13 label Statute",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 13 label Authority",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 13 relationship ALIGNED_TO",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 15 label Event",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 15 label Statute",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 15 label Opinion",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 15 label Event",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 15 relationship AMENDS",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 15 relationship OUTDATES",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 15 relationship NEXT",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 16 label Statute",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 16 label Authority",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "plan",
+      "what": "query 16 relationship ALIGNED_TO",
+      "ok": true,
+      "why": "in the ontology"
+     },
+     {
+      "step": "evidence",
+      "what": "evidence is about Disposition, Event, Jurisdiction, Opinion, Statute",
+      "ok": true,
+      "why": "all evidence nodes are of those kinds"
+     },
+     {
+      "step": "badge",
+      "what": "claim '4' uses a known fact type",
+      "ok": true,
+      "why": "supports_total"
+     },
+     {
+      "step": "badge",
+      "what": "claim '1' uses a known fact type",
+      "ok": true,
+      "why": "stale_supports"
+     },
+     {
+      "step": "badge",
+      "what": "claim '2001' uses a known fact type",
+      "ok": true,
+      "why": "amended_dates"
+     }
+    ]
+   }
+  },
+  {
+   "n": 9,
+   "kind": "verdict",
+   "title": "Verdict",
+   "gate": null,
+   "passed": true,
+   "why": "Answer: every gate passed.",
+   "data": {
+    "verdict": "answer",
+    "first_failed_gate": null,
+    "gates": [
+     {
+      "gate": "clear",
+      "passed": true,
+      "say": "We know what kind of question this is",
+      "why": "chose good_law by rule 5; score 1.00, next best unclear 0.00"
+     },
+     {
+      "gate": "safe",
+      "passed": true,
+      "say": "The program and its queries only read, and use names the graph has",
+      "why": "program uses allowed calls only; 16 queries, all read-only with known names"
+     },
+     {
+      "gate": "found",
+      "passed": true,
+      "say": "The graph returned evidence",
+      "why": "5 graph nodes named, 4 links among them"
+     },
+     {
+      "gate": "covers",
+      "passed": true,
+      "say": "The answer has what this kind of question needs",
+      "why": "all required parts present and on target"
+     },
+     {
+      "gate": "badge",
+      "passed": true,
+      "say": "Trust badge: every stated fact checks out against the graph",
+      "why": "Trust badge: GROUNDED 1.00. 3 checked against the graph, 0 contradicted, 0 not shown by any result, 0 unclear"
+     },
+     {
+      "gate": "receipt",
+      "passed": true,
+      "say": "What it rests on still matches today's graph",
+      "why": "Nothing new on file since your receipt."
+     },
+     {
+      "gate": "aligned",
+      "passed": true,
+      "say": "Every step matches the ontology and link rules",
+      "why": "47 checks, all match"
+     }
+    ]
+   }
+  }
+ ],
+ "touched": [
+  "opinion:cap:9488519",
+  "statute:42 U.S.C. \u00a7 1983",
+  "statute:Tex. R. Civ. P. 11",
+  "statute:Tex. Tax Code \u00a7 151.051",
+  "statute:Tex. Tax Code \u00a7 151.052"
+ ],
+ "ms": 629.7,
+ "id": "trace:66854c07034e532a"
+}

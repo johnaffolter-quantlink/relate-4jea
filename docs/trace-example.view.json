@@ -1,0 +1,295 @@
+{
+ "root": "trace-1",
+ "elements": {
+  "trace-1": {
+   "type": "Stack",
+   "props": {
+    "$flavour": "ql:doc"
+   },
+   "children": [
+    "trace-2"
+   ]
+  },
+  "trace-2": {
+   "type": "Stack",
+   "props": {
+    "$flavour": "ql:note",
+    "ref": "trace:66854c07034e532a"
+   },
+   "children": [
+    "trace-3",
+    "trace-4",
+    "trace-5",
+    "trace-7",
+    "trace-9",
+    "trace-11",
+    "trace-13"
+   ]
+  },
+  "trace-3": {
+   "type": "Text",
+   "props": {
+    "$flavour": "ql:paragraph",
+    "type": "h1",
+    "text": "Is Williams v. Lara still good law?",
+    "slot": "heading"
+   },
+   "children": []
+  },
+  "trace-4": {
+   "type": "Text",
+   "props": {
+    "$flavour": "ql:paragraph",
+    "type": "text",
+    "text": "Answer: every gate passed.",
+    "slot": "body"
+   },
+   "children": []
+  },
+  "trace-5": {
+   "type": "UiGroup",
+   "props": {
+    "$flavour": "ui:group",
+    "title": "Gates",
+    "description": "each must pass for an Answer",
+    "entity": "gate",
+    "slot": "body"
+   },
+   "children": [
+    "trace-6"
+   ]
+  },
+  "trace-6": {
+   "type": "UiTable",
+   "props": {
+    "$flavour": "ui:table",
+    "columns": [
+     "gate",
+     "result",
+     "why"
+    ],
+    "rows": [
+     {
+      "gate": "We know what kind of question this is",
+      "result": "pass",
+      "why": "chose good_law by rule 5; score 1.00, next best unclear 0.00"
+     },
+     {
+      "gate": "The program and its queries only read, and use names the graph has",
+      "result": "pass",
+      "why": "program uses allowed calls only; 16 queries, all read-only with known names"
+     },
+     {
+      "gate": "The graph returned evidence",
+      "result": "pass",
+      "why": "5 graph nodes named, 4 links among them"
+     },
+     {
+      "gate": "The answer has what this kind of question needs",
+      "result": "pass",
+      "why": "all required parts present and on target"
+     },
+     {
+      "gate": "Trust badge: every stated fact checks out against the graph",
+      "result": "pass",
+      "why": "Trust badge: GROUNDED 1.00. 3 checked against the graph, 0 contradicted, 0 not shown by any result, 0 unclear"
+     },
+     {
+      "gate": "What it rests on still matches today's graph",
+      "result": "pass",
+      "why": "Nothing new on file since your receipt."
+     },
+     {
+      "gate": "Every step matches the ontology and link rules",
+      "result": "pass",
+      "why": "47 checks, all match"
+     }
+    ],
+    "slot": "body"
+   },
+   "children": []
+  },
+  "trace-7": {
+   "type": "UiGroup",
+   "props": {
+    "$flavour": "ui:group",
+    "title": "Kind of question",
+    "description": "Scores show how close the call was. They come from a fit on our own questions, so treat them as a guide, not proof.",
+    "entity": "intent",
+    "slot": "body"
+   },
+   "children": [
+    "trace-8"
+   ]
+  },
+  "trace-8": {
+   "type": "UiBreakdown",
+   "props": {
+    "$flavour": "ui:breakdown",
+    "metric": "p",
+    "by": "intent",
+    "rows": [
+     {
+      "intent": "good_law",
+      "p": 0.998
+     },
+     {
+      "intent": "unclear",
+      "p": 0.002
+     },
+     {
+      "intent": "as_of",
+      "p": 0.0
+     },
+     {
+      "intent": "out_of_scope",
+      "p": 0.0
+     },
+     {
+      "intent": "blast_radius",
+      "p": 0.0
+     }
+    ],
+    "slot": "body"
+   },
+   "children": []
+  },
+  "trace-9": {
+   "type": "UiGroup",
+   "props": {
+    "$flavour": "ui:group",
+    "title": "Trust badge rubric",
+    "description": "pass mark 0.8",
+    "entity": "criterion",
+    "slot": "body"
+   },
+   "children": [
+    "trace-10"
+   ]
+  },
+  "trace-10": {
+   "type": "UiKpis",
+   "props": {
+    "$flavour": "ui:kpis",
+    "metrics": [
+     {
+      "label": "support",
+      "value": 0.4,
+      "of": 0.4
+     },
+     {
+      "label": "ontology",
+      "value": 0.2,
+      "of": 0.2
+     },
+     {
+      "label": "reproduced",
+      "value": 0.2,
+      "of": 0.2
+     },
+     {
+      "label": "freshness",
+      "value": 0.2,
+      "of": 0.2
+     }
+    ],
+    "slot": "body"
+   },
+   "children": []
+  },
+  "trace-11": {
+   "type": "UiGroup",
+   "props": {
+    "$flavour": "ui:group",
+    "title": "Steps",
+    "entity": "step",
+    "slot": "evidence"
+   },
+   "children": [
+    "trace-12"
+   ]
+  },
+  "trace-12": {
+   "type": "UiTable",
+   "props": {
+    "$flavour": "ui:table",
+    "columns": [
+     "n",
+     "step",
+     "result",
+     "why"
+    ],
+    "rows": [
+     {
+      "n": 1,
+      "step": "What was asked",
+      "result": "",
+      "why": "recognised: opinion opinion:cap:9488519"
+     },
+     {
+      "n": 2,
+      "step": "Which kind of question",
+      "result": "pass",
+      "why": "chose good_law by rule 5; score 1.00, next best unclear 0.00"
+     },
+     {
+      "n": 3,
+      "step": "How it was answered",
+      "result": "pass",
+      "why": "program uses allowed calls only; 16 queries, all read-only with known names"
+     },
+     {
+      "n": 4,
+      "step": "What the graph returned",
+      "result": "pass",
+      "why": "5 graph nodes named, 4 links among them"
+     },
+     {
+      "n": 5,
+      "step": "Does the answer fit the question",
+      "result": "pass",
+      "why": "all required parts present and on target"
+     },
+     {
+      "n": 6,
+      "step": "Trust badge, criterion by criterion",
+      "result": "pass",
+      "why": "Trust badge: GROUNDED 1.00. 3 checked against the graph, 0 contradicted, 0 not shown by any result, 0 unclear"
+     },
+     {
+      "n": 7,
+      "step": "Frozen and re-checked",
+      "result": "pass",
+      "why": "Nothing new on file since your receipt."
+     },
+     {
+      "n": 8,
+      "step": "Matches the ontology and link rules",
+      "result": "pass",
+      "why": "47 checks, all match"
+     },
+     {
+      "n": 9,
+      "step": "Verdict",
+      "result": "pass",
+      "why": "Answer: every gate passed."
+     }
+    ],
+    "slot": "body"
+   },
+   "children": []
+  },
+  "trace-13": {
+   "type": "Text",
+   "props": {
+    "$flavour": "ql:paragraph",
+    "type": "text",
+    "text": "Reliance and risk signal only. Not legal, investment, tax or medical advice.",
+    "slot": "footer"
+   },
+   "children": []
+  }
+ },
+ "state": {},
+ "problems": []
+}

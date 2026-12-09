@@ -169,6 +169,8 @@ Local models plus an embedded graph mean client material is never sent to a thir
 
 ## How we prevent hallucinations
 
+Every answer has a trace: seven gates, the Trust badge rubric, the receipt and ontology checks (`docs/TRACE.md`, MCP `sovctx_trace`).
+
 1. Numbers come from Cypher queries on the graph. A model never fills a number.
 2. Every answer shows a grounding score: the share of returned rows whose id exists in the graph. "Why trust this" lists the nodes.
 3. No rows means no claim. The page shows "Ungrounded" instead of a guess.

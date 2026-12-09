@@ -1,0 +1,176 @@
+{
+  "id": "health",
+  "title": "Find recommendations resting on a retracted study",
+  "intro": "Health data here is synthetic. Start from the order sets, follow them to the recommendations they use, then to the studies those rest on. A retraction flags everything above it.",
+  "params": {},
+  "cells": [
+    {
+      "name": "flagged",
+      "title": "Which recommendations rest on a retracted study?",
+      "uses": [],
+      "cypher": "MATCH (r:Recommendation)-[x:RESTS_ON {stale: true}]->(s:Study)\nRETURN r.id AS recommendation, s.id AS study, x.stale_reason AS why ORDER BY recommendation, study",
+      "note": "A flag asks for a check. A retracted study may or may not change the advice.",
+      "expect": {
+        "columns": [
+          "recommendation",
+          "study",
+          "why"
+        ],
+        "rows": [
+          [
+            "rec:SYNTH-GL-01-R3",
+            "study:SYNTH-ST-007",
+            "SYNTH-ST-007 is retracted"
+          ],
+          [
+            "rec:SYNTH-GL-02-R1",
+            "study:SYNTH-ST-009",
+            "SYNTH-ST-009 is retracted"
+          ],
+          [
+            "rec:SYNTH-GL-02-R3",
+            "study:SYNTH-ST-014",
+            "SYNTH-ST-014 is retracted"
+          ],
+          [
+            "rec:SYNTH-GL-05-R1",
+            "study:SYNTH-ST-035",
+            "SYNTH-ST-035 is retracted"
+          ],
+          [
+            "rec:SYNTH-GL-05-R1",
+            "study:SYNTH-ST-036",
+            "SYNTH-ST-036 is retracted"
+          ],
+          [
+            "rec:SYNTH-GL-05-R4",
+            "study:SYNTH-ST-042",
+            "SYNTH-ST-042 is retracted"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "ordersets",
+      "title": "Which order sets are affected?",
+      "uses": [],
+      "cypher": "MATCH (o:OrderSet)-[:RESTS_ON]->(r:Recommendation)-[:RESTS_ON {stale: true}]->(:Study)\nRETURN o.id AS order_set, count(DISTINCT r) AS flagged_recommendations ORDER BY flagged_recommendations DESC, order_set",
+      "note": "One retraction reaches the order sets two steps up.",
+      "expect": {
+        "columns": [
+          "order_set",
+          "flagged_recommendations"
+        ],
+        "rows": [
+          [
+            "orderset:SYNTH-OS-01",
+            1
+          ],
+          [
+            "orderset:SYNTH-OS-02",
+            1
+          ],
+          [
+            "orderset:SYNTH-OS-04",
+            1
+          ],
+          [
+            "orderset:SYNTH-OS-06",
+            1
+          ],
+          [
+            "orderset:SYNTH-OS-07",
+            1
+          ],
+          [
+            "orderset:SYNTH-OS-12",
+            1
+          ],
+          [
+            "orderset:SYNTH-OS-13",
+            1
+          ],
+          [
+            "orderset:SYNTH-OS-14",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "depth",
+      "title": "How many order sets rest on each flagged study?",
+      "uses": [],
+      "cypher": "MATCH (o:OrderSet)-[:RESTS_ON]->(:Recommendation)-[:RESTS_ON {stale: true}]->(s:Study)\nRETURN s.id AS study, count(DISTINCT o) AS order_sets ORDER BY order_sets DESC, study",
+      "note": "The biggest rows are the best places to start checking.",
+      "expect": {
+        "columns": [
+          "study",
+          "order_sets"
+        ],
+        "rows": [
+          [
+            "study:SYNTH-ST-007",
+            5
+          ],
+          [
+            "study:SYNTH-ST-042",
+            2
+          ],
+          [
+            "study:SYNTH-ST-035",
+            1
+          ],
+          [
+            "study:SYNTH-ST-036",
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "verify": {
+    "title": "Check the store has what these cells need",
+    "cypher": "MATCH (n) WHERE n.domain = 'health'\nRETURN labels(n)[0] AS label, count(*) AS nodes ORDER BY label",
+    "expect": {
+      "columns": [
+        "label",
+        "nodes"
+      ],
+      "rows": [
+        [
+          "Guideline",
+          6
+        ],
+        [
+          "IcdCode",
+          6
+        ],
+        [
+          "OrderSet",
+          14
+        ],
+        [
+          "Recommendation",
+          24
+        ],
+        [
+          "Study",
+          47
+        ]
+      ]
+    }
+  },
+  "trouble": [
+    [
+      "No rows from flagged",
+      "The store has no retracted studies.",
+      "Use the committed store, or load packs with make packs."
+    ],
+    [
+      "All studies start with SYNTH",
+      "The committed health data is synthetic.",
+      "Load health-clinvar-nutrigen with make packs for real ClinVar data."
+    ]
+  ]
+}

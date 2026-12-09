@@ -136,6 +136,23 @@ NEW = {
         ["text", "subject"],
         None,
     ),
+    "sovctx_trace": (
+        "Trace one answer end to end, in plain words: what was asked, which kind of question it is (a score for each candidate and "
+        "the rule that chose), the program and every query it ran (each checked read-only with known names), the evidence, seven gates "
+        "(clear, safe, found, covers, Trust badge, receipt, aligned) each with pass or not and why, the Trust badge rubric per "
+        "criterion, the receipt and its re-check, the ontology and link-rule checks, and the verdict (answer, check_this, ask_back, "
+        "out_of_scope). Pass draft to trace your own wording. save=true stores it on this session's ToolCall in your working copy. "
+        "view=true adds a json-render spec.",
+        {
+            "question": S,
+            "draft": S,
+            "receipt": {"type": "object"},
+            "save": {"type": "boolean"},
+            "view": {"type": "boolean"},
+        },
+        ["question"],
+        None,
+    ),
     "sovctx_ask": (
         "Start here for a plain-language question about whether something is still reliable. Maps it to one intent (good_law, "
         "what_changed, blast_radius, as_of, review_queue, forecast, jurisdiction, out_of_scope), runs that intent's plan, and verifies the "
@@ -148,6 +165,7 @@ NEW = {
 }
 EXTRA_CORE = (
     "sovctx_ask",
+    "sovctx_trace",
     "sovctx_api",
     "sovctx_run",
     "sovctx_ground",
@@ -243,7 +261,7 @@ PROMPTS = {
 
 
 def _profile(name):
-    """SOVCTX_TOOLS: unset = 12 core + 7 harness tools; code = the 7 harness tools only (code mode + memory); all = everything."""
+    """SOVCTX_TOOLS: unset = 12 core + 8 harness tools; code = the 7 harness tools only (code mode + memory); all = everything."""
     mode = os.environ.get("SOVCTX_TOOLS")
     if mode == "all":
         return True
@@ -381,6 +399,17 @@ def call_new(name, a, db):
                 "store_key": f"python3 -m sovharness.setup set {s.id} (hidden input; never through MCP)",
             }
         return kp.status()
+    if name == "sovctx_trace":
+        from . import answer_trace
+
+        with open_store(working_db(db, agent, False)) as conn:
+            t = answer_trace.build(conn, a["question"], a.get("draft"), a.get("receipt"))
+        if a.get("save"):
+            with open_store(working_db(db, agent, True)) as conn:
+                t["saved"] = answer_trace.save(conn, t, agent)
+        if a.get("view"):
+            t["view"] = answer_trace.spec(t)
+        return t
     if name == "sovctx_ground":
         with open_store(working_db(db, agent, False)) as conn:
             return _ground(conn, agent, a["text"], a["subject"], a.get("evidence"))

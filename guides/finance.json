@@ -1,0 +1,190 @@
+{
+  "id": "finance",
+  "title": "Find tax rules resting on a statute that changed",
+  "intro": "Start from the six tax rules, see which statutes they rest on, then check which of those statutes have dated amendments. Every cell runs on this page against the real store.",
+  "params": {},
+  "cells": [
+    {
+      "name": "rules",
+      "title": "Which statutes do the tax rules rest on?",
+      "uses": [],
+      "cypher": "MATCH (r:Rule {domain: 'finance'})-[:RESTS_ON]->(s:Statute)\nRETURN r.id AS rule, s.id AS statute ORDER BY rule, statute",
+      "note": "Each rule points at the statute it relies on. Rules that point at a source document instead are not listed.",
+      "expect": {
+        "columns": [
+          "rule",
+          "statute"
+        ],
+        "rows": [
+          [
+            "rule:salestax-filing:US-CO",
+            "statute:C.R.S. § 39-26-105"
+          ],
+          [
+            "rule:salestax-filing:US-TX",
+            "statute:Tex. Tax Code § 151.401"
+          ],
+          [
+            "rule:salestax-rate:US-CO",
+            "statute:C.R.S. § 39-26-106"
+          ],
+          [
+            "rule:salestax-rate:US-TX",
+            "statute:Tex. Tax Code § 151.051"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "amended",
+      "title": "Which of those statutes were amended?",
+      "uses": [],
+      "cypher": "MATCH (r:Rule {domain: 'finance'})-[:RESTS_ON]->(s:Statute)<-[:AMENDS]-(e:Event)\nRETURN r.id AS rule, s.id AS statute, e.at AS amended, e.precision AS precision ORDER BY amended DESC, rule LIMIT 10",
+      "note": "An amendment is a dated Event. The date can be as coarse as a year; the precision column says so. A recent amendment asks for a check, not a conclusion.",
+      "expect": {
+        "columns": [
+          "rule",
+          "statute",
+          "amended",
+          "precision"
+        ],
+        "rows": [
+          [
+            "rule:salestax-filing:US-CO",
+            "statute:C.R.S. § 39-26-105",
+            "2026-06-04",
+            "day"
+          ],
+          [
+            "rule:salestax-filing:US-CO",
+            "statute:C.R.S. § 39-26-105",
+            "2025-08-28",
+            "day"
+          ],
+          [
+            "rule:salestax-filing:US-CO",
+            "statute:C.R.S. § 39-26-105",
+            "2024-05-14",
+            "day"
+          ],
+          [
+            "rule:salestax-rate:US-CO",
+            "statute:C.R.S. § 39-26-106",
+            "2024-05-14",
+            "day"
+          ],
+          [
+            "rule:salestax-filing:US-CO",
+            "statute:C.R.S. § 39-26-105",
+            "2022-08-10",
+            "day"
+          ],
+          [
+            "rule:salestax-filing:US-CO",
+            "statute:C.R.S. § 39-26-105",
+            "2022-06-03",
+            "day"
+          ],
+          [
+            "rule:salestax-filing:US-CO",
+            "statute:C.R.S. § 39-26-105",
+            "2021-07-01",
+            "day"
+          ],
+          [
+            "rule:salestax-filing:US-CO",
+            "statute:C.R.S. § 39-26-105",
+            "2021-06-14",
+            "day"
+          ],
+          [
+            "rule:salestax-filing:US-CO",
+            "statute:C.R.S. § 39-26-105",
+            "2020-12-07",
+            "day"
+          ],
+          [
+            "rule:salestax-filing:US-CO",
+            "statute:C.R.S. § 39-26-105",
+            "2019-10-01",
+            "day"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "shared",
+      "title": "Which statutes also carry court decisions?",
+      "uses": [],
+      "cypher": "MATCH (r:Rule {domain: 'finance'})-[:RESTS_ON]->(s:Statute)<-[:RESTS_ON]-(o:Opinion)\nRETURN s.id AS statute, count(DISTINCT r) AS tax_rules, count(DISTINCT o) AS decisions ORDER BY decisions DESC, statute",
+      "note": "The same statute can hold up a tax rule and a court decision, so one amendment flags both lenses.",
+      "expect": {
+        "columns": [
+          "statute",
+          "tax_rules",
+          "decisions"
+        ],
+        "rows": [
+          [
+            "statute:Tex. Tax Code § 151.051",
+            1,
+            10
+          ],
+          [
+            "statute:C.R.S. § 39-26-105",
+            1,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "verify": {
+    "title": "Check the store has what these cells need",
+    "cypher": "MATCH (n) WHERE n.domain = 'finance'\nRETURN labels(n)[0] AS label, count(*) AS nodes ORDER BY label",
+    "expect": {
+      "columns": [
+        "label",
+        "nodes"
+      ],
+      "rows": [
+        [
+          "Authority",
+          4
+        ],
+        [
+          "Computation",
+          3
+        ],
+        [
+          "Event",
+          35
+        ],
+        [
+          "Rule",
+          6
+        ],
+        [
+          "Source",
+          1
+        ],
+        [
+          "Statute",
+          4
+        ]
+      ]
+    }
+  },
+  "trouble": [
+    [
+      "No rows from amended",
+      "None of the rules rest on a statute with a dated amendment in this store.",
+      "Load the finance packs with make packs for more rules."
+    ],
+    [
+      "Counts differ from the Overview",
+      "The page was built from another store.",
+      "Check the As of date in the footer."
+    ]
+  ]
+}

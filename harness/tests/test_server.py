@@ -15,7 +15,7 @@ def test_initialize_negotiates(db):
 def test_profile_and_schemas(db):
     tools = {t["name"]: t for t in rpc(db, "tools/list")["tools"]}
     assert {"sovctx_ask", "sovctx_api", "sovctx_run"} <= set(tools)
-    assert len(tools) == 21 and "outputSchema" in tools["sovctx_run"]
+    assert len(tools) == 22 and "outputSchema" in tools["sovctx_run"]
     assert all(
         t["annotations"]["readOnlyHint"]
         for n, t in tools.items()

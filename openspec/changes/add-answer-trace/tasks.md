@@ -1,0 +1,8 @@
+- [x] Trace builder with nine steps and seven gates
+- [x] Route probabilities with reported fit (tuned set, not a clean test)
+- [x] Alignment checks (ontology, store schema, link rules, claim fact types)
+- [x] Trust badge predicates for every answerable intent; id claims carry evidence
+- [x] MCP tool sovctx_trace, save on ToolCall, json-render spec, plugin manifest
+- [x] Tests (6) and a run over 136 labelled questions plus 81 planted wrong numbers
+- [ ] Page renders the trace view (build thread)
+- [ ] A fresh blind question set to re-check the route scores

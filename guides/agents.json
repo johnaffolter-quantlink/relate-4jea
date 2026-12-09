@@ -1,0 +1,183 @@
+{
+  "id": "agents",
+  "title": "Check which claims an agent can stand behind",
+  "intro": "Claims rest on declarations, declarations on other declarations and axioms. Start from the claims, follow them to the proofs, then see what each proof uses.",
+  "params": {},
+  "cells": [
+    {
+      "name": "claims",
+      "title": "Which claims are proven, and by what?",
+      "uses": [],
+      "cypher": "MATCH (c:Claim)-[:PROVEN_BY]->(d:Decl)\nRETURN c.id AS claim, d.id AS proof ORDER BY claim, proof",
+      "note": "A claim with a proof can be checked by anyone with Lean.",
+      "expect": {
+        "columns": [
+          "claim",
+          "proof"
+        ],
+        "rows": [
+          [
+            "claim:costlemmas:H-C1",
+            "decl:CostLemmas.fresh_step"
+          ],
+          [
+            "claim:costlemmas:H-C2",
+            "decl:CostLemmas.breakeven"
+          ],
+          [
+            "claim:costlemmas:H-C2",
+            "decl:CostLemmas.cached_le_fresh_of_small"
+          ],
+          [
+            "claim:proofdemo:eq1",
+            "decl:ProofDemo.dense_comm"
+          ],
+          [
+            "claim:proofdemo:eq1",
+            "decl:ProofDemo.dense_swap"
+          ],
+          [
+            "claim:proofdemo:eq3_8",
+            "decl:ProofDemo.cross_comm"
+          ],
+          [
+            "claim:proofdemo:eq3_8",
+            "decl:ProofDemo.total_split"
+          ],
+          [
+            "claim:proofdemo:thm1",
+            "decl:ProofDemo.total_comm"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "axioms",
+      "title": "Which proofs use an axiom?",
+      "uses": [],
+      "cypher": "MATCH (d:Decl)-[:USES_AXIOM]->(a:Axiom)\nRETURN a.id AS axiom, count(DISTINCT d) AS declarations ORDER BY declarations DESC, axiom",
+      "note": "An axiom is assumed, not proven. Fewer is better.",
+      "expect": {
+        "columns": [
+          "axiom",
+          "declarations"
+        ],
+        "rows": [
+          [
+            "axiom:propext",
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "name": "chain",
+      "title": "What does each proven claim rest on, two steps down?",
+      "uses": [],
+      "cypher": "MATCH (c:Claim)-[:PROVEN_BY]->(d:Decl)-[:RESTS_ON]->(e:Decl)\nRETURN c.id AS claim, d.id AS proof, e.id AS rests_on ORDER BY claim, proof, rests_on LIMIT 20",
+      "note": "This is the same RESTS_ON pattern as law, finance and health, applied to code.",
+      "expect": {
+        "columns": [
+          "claim",
+          "proof",
+          "rests_on"
+        ],
+        "rows": [
+          [
+            "claim:costlemmas:H-C1",
+            "decl:CostLemmas.fresh_step",
+            "decl:CostLemmas.fresh"
+          ],
+          [
+            "claim:costlemmas:H-C2",
+            "decl:CostLemmas.breakeven",
+            "decl:CostLemmas.cached_le_fresh_of_small"
+          ],
+          [
+            "claim:costlemmas:H-C2",
+            "decl:CostLemmas.cached_le_fresh_of_small",
+            "decl:CostLemmas.cached"
+          ],
+          [
+            "claim:costlemmas:H-C2",
+            "decl:CostLemmas.cached_le_fresh_of_small",
+            "decl:CostLemmas.fresh"
+          ],
+          [
+            "claim:proofdemo:eq1",
+            "decl:ProofDemo.dense_comm",
+            "decl:ProofDemo.dense"
+          ],
+          [
+            "claim:proofdemo:eq1",
+            "decl:ProofDemo.dense_comm",
+            "decl:ProofDemo.dense_swap"
+          ],
+          [
+            "claim:proofdemo:eq3_8",
+            "decl:ProofDemo.cross_comm",
+            "decl:ProofDemo.cross"
+          ],
+          [
+            "claim:proofdemo:thm1",
+            "decl:ProofDemo.total_comm",
+            "decl:ProofDemo.cross_comm"
+          ],
+          [
+            "claim:proofdemo:thm1",
+            "decl:ProofDemo.total_comm",
+            "decl:ProofDemo.dense_comm"
+          ],
+          [
+            "claim:proofdemo:thm1",
+            "decl:ProofDemo.total_comm",
+            "decl:ProofDemo.total_split"
+          ]
+        ]
+      }
+    }
+  ],
+  "verify": {
+    "title": "Check the store has what these cells need",
+    "cypher": "MATCH (n) WHERE n.domain = 'assurance'\nRETURN labels(n)[0] AS label, count(*) AS nodes ORDER BY label",
+    "expect": {
+      "columns": [
+        "label",
+        "nodes"
+      ],
+      "rows": [
+        [
+          "Axiom",
+          1
+        ],
+        [
+          "Claim",
+          7
+        ],
+        [
+          "Dataset",
+          1
+        ],
+        [
+          "Decl",
+          14
+        ],
+        [
+          "LeanFile",
+          4
+        ],
+        [
+          "Project",
+          3
+        ]
+      ]
+    }
+  },
+  "trouble": [
+    [
+      "No rows from claims",
+      "The store has no assurance data.",
+      "Use the committed store."
+    ]
+  ]
+}

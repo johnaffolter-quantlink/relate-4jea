@@ -223,13 +223,15 @@ async function boot(){
 /* ---- navigation ---- */
 
 const GUIDES=(()=>{try{return JSON.parse(document.getElementById('guides-data').textContent)}catch(x){return[]}})();
-function renderGuides(root){const g=GUIDES[0];if(!g){root.innerHTML='<p class="stat">No guides in this build.</p>';return}
+function renderGuides(root,arg){const g=GUIDES.find(x=>x.id===arg)||GUIDES.find(x=>x.id==='law')||GUIDES[0];if(!g){root.innerHTML='<p class="stat">No guides in this build.</p>';return}
  const P={...g.params};
  const cell=(c,i,verify)=>{const id='gd-'+(verify?'v':i);return `<section class="panel" id="${id}"><h3>${esc(c.title)}</h3>${c.note?`<p class="stat">${esc(c.note)}</p>`:''}<pre class="cy">${esc(c.cypher)}</pre><div class="bar"><button class="run" data-c="${verify?'v':i}">Run</button><span class="stat" data-s></span></div><div data-o></div></section>`};
  root.innerHTML=`<div class="apphead"><h2>${esc(g.title)}</h2><p>${esc(g.intro)}</p></div>
+ <div class="subtabs" role="group" aria-label="Guides">${['law','finance','health','agents'].map(i=>GUIDES.find(x=>x.id===i)).filter(Boolean).map(x=>`<button class="chip" data-g="${esc(x.id)}" aria-pressed="${x===g}">${esc(x.id==='agents'?'Agents and code':x.id[0].toUpperCase()+x.id.slice(1))}</button>`).join('')}</div>
  <div class="ctl">${Object.keys(P).map(k=>`<label>${esc(k)} <input type="text" data-p="${esc(k)}" value="${esc(P[k])}" style="min-width:320px"></label>`).join('')}<button class="chip" id="gd-all">Run all</button></div>
  ${g.cells.map((c,i)=>cell(c,i,false)).join('')}${cell({...g.verify,note:''},0,true)}
  <section class="panel"><h3>If it goes wrong</h3><table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody>${g.trouble.map(r=>'<tr>'+r.map(x=>`<td>${esc(x)}</td>`).join('')+'</tr>').join('')}</tbody></table></section>`;
+ root.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go('guides',b.dataset.g));
  root.querySelectorAll('[data-p]').forEach(i=>i.oninput=()=>{P[i.dataset.p]=i.value});
  const run=b=>{const v=b.dataset.c==='v',c=v?g.verify:g.cells[+b.dataset.c],sec=b.closest('section');const prm={};(c.uses||[]).forEach(k=>prm[k]=P[k]);
   const t0=performance.now();try{const rows=Q(c.cypher,(c.uses||[]).length?prm:null);const cols=rows.length?Object.keys(rows[0]):(c.expect?c.expect.columns:[]);
@@ -254,7 +256,7 @@ function renderTemplates(root){
  const draw=()=>{
   vals=vals.__t===cur.id?vals:{...defaults(cur),__t:cur.id};
   const sl=cur.slots.filter(x=>x.type!=='derived');
-  root.innerHTML=`<div class="apphead"><h2>Templates</h2><p>Pick a question, fill the boxes, run it. Use Templates for ready questions, Free query to write Cypher, Ask for plain words.</p></div>
+  root.innerHTML=`<div class="apphead"><h2>Templates</h2><p>Pick a question, fill the boxes, run it. Use Templates for ready questions and Free query to write Cypher. In plain words? Use the Ask tab.</p></div>
   <div class="ctl"><label>Ask <input type="text" id="tp-ask" placeholder="latest amendments" style="min-width:320px"></label><button class="chip" id="tp-go">Pick a template</button><span class="stat" id="tp-why" aria-live="polite"></span></div>
   <div class="ctl"><label>Template <select id="tp-sel">${TPL.map(t=>`<option value="${esc(t.id)}"${t===cur?' selected':''}>${esc(t.title)}</option>`).join('')}</select></label><label>Run on <select id="tp-proto"><option value="wasm">WASM in this page</option><option value="http">HTTP Query API v2</option><option value="mcp">MCP tool call</option></select></label><label id="tp-urlw" hidden>URL <input type="text" id="tp-url" value="http://127.0.0.1:7474/db/neo4j/query/v2" style="min-width:300px"></label></div>
   <p class="stat">${esc(cur.description)}</p>
@@ -280,8 +282,8 @@ function renderTemplates(root){
 const INTENTS=__INTENTS__;
 __INTENT_ROUTER__
 __DOOR_JS__
-const APPS={answer:{name:'Answer',render:renderAnswer},canvas:{name:'Canvas',render:renderCanvas},schema:{name:'Model',render:renderSchema},replay:{name:'Replay',render:renderReplay},overview:{name:'Overview',render:renderOverview},chat:{name:'Chat',render:renderChat},timeline:{name:'Timeline',render:renderTimeline},spacetime:{name:'Spacetime',render:renderSpace},why:{name:'Why',render:renderWhy},map:{name:'Map',render:renderMap},align:{name:'Alignment',render:renderAlign},paths:{name:'Paths',render:renderPaths},graph:{name:'Explorer',render:renderGraph},templates:{name:'Templates',render:renderTemplates},guides:{name:'Guides',render:renderGuides}};
-const GROUPS=[['canvas','Canvas',['canvas']],['overview','Overview',['overview','answer']],['ask','Ask',['law','finance','health','assurance']],['review','Review',['why']],['chat','Chat',['chat']],['explore','Explore',['spacetime','map','timeline','align','paths','graph','schema','replay']],['guides','Guides',['guides']],['lab','Query lab',['lab','templates']]].filter(g=>g[0]!=='chat'||location.protocol!=='file:');
+const APPS={answer:{name:'Question',render:renderAnswer},canvas:{name:'Canvas',render:renderCanvas},schema:{name:'Model',render:renderSchema},replay:{name:'Replay',render:renderReplay},overview:{name:'Overview',render:renderOverview},chat:{name:'Chat',render:renderChat},timeline:{name:'Timeline',render:renderTimeline},spacetime:{name:'Spacetime',render:renderSpace},why:{name:'Why',render:renderWhy},map:{name:'Map',render:renderMap},align:{name:'Alignment',render:renderAlign},paths:{name:'Paths',render:renderPaths},graph:{name:'Explorer',render:renderGraph},templates:{name:'Templates',render:renderTemplates},guides:{name:'Guides',render:renderGuides}};
+const GROUPS=[['canvas','Canvas',['canvas']],['overview','Overview',['overview']],['ask','Ask',['answer','law','finance','health','assurance']],['review','Review',['why']],['chat','Chat',['chat']],['explore','Explore',['spacetime','map','timeline','align','paths','graph','schema','replay']],['guides','Guides',['guides']],['lab','Query lab',['lab','templates']]].filter(g=>g[0]!=='chat'||location.protocol!=='file:');
 const SUBNAME={canvas:'Canvas',schema:'Model',law:'Law',finance:'Finance',health:'Health (synthetic)',assurance:'Proofs and specs',spacetime:'Space and time',map:'Map',timeline:'Timeline',align:'Alignment',paths:'Paths',graph:'Graph',replay:'Agent replay',lab:'Free query',templates:'Templates'};
 const lastIn={};
 const ICON=(()=>{const f=p=>'<svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';return{canvas:f('<rect x="2" y="2" width="5" height="4" rx="1"/><rect x="9" y="9" width="5" height="4" rx="1"/><path d="M7 4h2.5a1.5 1.5 0 0 1 1.5 1.5V9"/>'),overview:f('<path d="M2 7.5 8 2l6 5.5V14H2z"/>'),ask:f('<path d="M2.5 3h11v7h-6L4 13v-3H2.5z"/>'),review:f('<path d="M3 8.5l3 3 7-7"/>'),explore:f('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>'),lab:f('<path d="M6 2h4M7 2v4l-4 7h10L9 6V2"/>'),guides:f('<path d="M3 2.5h7a3 3 0 0 1 3 3v8H6a3 3 0 0 1-3-3z"/><path d="M6 6h4M6 9h3"/>')}})();

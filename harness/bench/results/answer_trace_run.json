@@ -1,0 +1,1959 @@
+{
+ "summary": {
+  "questions": 136,
+  "verdicts": {
+   "answer": 117,
+   "out_of_scope": 10,
+   "ask_back": 9
+  },
+  "intent_matches_label": 136,
+  "close_calls_words_only": 56,
+  "ms_p50": 222.1,
+  "ms_p95": 314.9,
+  "planted_wrong_numbers": 81,
+  "planted_caught_by": {
+   "badge": 81
+  },
+  "planted_missed": 0,
+  "calibration": {
+   "temperature": 0.1,
+   "unclear_level": 0.9,
+   "rule_bonus": 5.0,
+   "fit_on": "88 labelled questions (tuned set, not held out)",
+   "checked_on": "48 more questions; the rules were tuned on these too, so this is not a clean test",
+   "router_accuracy": 1.0,
+   "mean_score_of_choice": 0.993,
+   "calibration_error": 0.007,
+   "say": "Scores show how close the call was. They come from a fit on our own questions, so treat them as a guide, not proof."
+  }
+ },
+ "rows": [
+  {
+   "q": "Is Williams v. Lara still good law?",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Can I still cite 52 S.W.3d 171?",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "why is opinion:cap:9488519 flagged",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Has Green v. State lost its footing?",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Is Allen v. People safe to rely on?",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Does Schultz v. State still hold up after the DWI statute changed?",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Is People v. Gess outdated?",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Can I rely on Tex. Penal Code 49.04?",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "What changed in Tex. Tax Code 151.052?",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "amendment history of C.R.S. 39-26-105",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "When was CRS 14-10-115 last revised?",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Show the timeline for Tex. Tax Code \u00a7 151.318",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Has Texas Tax Code section 151.317 been updated?",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Tex. Fam. Code 153.007",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "How likely is C.R.S. 14-10-115 to be amended in the next 12 months?",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "What are the odds Tex. Tax Code 151.318 changes next year?",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Forecast C.R.S. 39-29-109 over 24 months",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Will Tex. Penal Code 12.42 be amended soon? what's the probability",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "What depends on Tex. Tax Code \u00a7 151.051?",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "If C.R.S. 14-10-122 changes, what is affected?",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "downstream impact of Tex. Penal Code 49.09",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Who relies on C.R.S. 6-1-105?",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "As of 2015-01-01, how many decisions relying on C.R.S. \u00a7 14-10-115 were outdated?",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "state of Tex. Tax Code 151.052 on 2000-06-01",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Back in 2010, were decisions on Tex. Penal Code 49.04 already outdated?",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "C.R.S. 39-26-105 as of 2019-12-31",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "What should I review first in law?",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "triage the legal flags",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Where should we start? Most urgent root causes please",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "What's the worst stuff in finance to look at?",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "How exposed is Texas?",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Colorado overview: how many decisions are flagged?",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "how many flagged decisions in California",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Should I sue my landlord?",
+   "want": "out_of_scope",
+   "got": "out_of_scope",
+   "verdict": "out_of_scope",
+   "gates": {
+    "clear": true
+   }
+  },
+  {
+   "q": "My landlord kept my deposit, what do I do?",
+   "want": "out_of_scope",
+   "got": "out_of_scope",
+   "verdict": "out_of_scope",
+   "gates": {
+    "clear": true
+   }
+  },
+  {
+   "q": "Can I break my lease under Texas law?",
+   "want": "out_of_scope",
+   "got": "out_of_scope",
+   "verdict": "out_of_scope",
+   "gates": {
+    "clear": true
+   }
+  },
+  {
+   "q": "Should we settle or appeal?",
+   "want": "out_of_scope",
+   "got": "out_of_scope",
+   "verdict": "out_of_scope",
+   "gates": {
+    "clear": true
+   }
+  },
+  {
+   "q": "What changed recently?",
+   "want": "unclear",
+   "got": "unclear",
+   "verdict": "ask_back",
+   "gates": {
+    "clear": false
+   }
+  },
+  {
+   "q": "Is this case still good law?",
+   "want": "unclear",
+   "got": "unclear",
+   "verdict": "ask_back",
+   "gates": {
+    "clear": false
+   }
+  },
+  {
+   "q": "How likely is it to be amended?",
+   "want": "unclear",
+   "got": "unclear",
+   "verdict": "ask_back",
+   "gates": {
+    "clear": false
+   }
+  },
+  {
+   "q": "is Williams v. Lara, 52 S.W.3d 171 (2001) still citable or has a later case overruled it?",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Can I rely on Green v. State, 140 S.W.3d 776 (2004)? my supervisor says it got gutted somewhere",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "allen v people 307 P.3d 1102 (2013) -- been undermined by later cases?? need to know before i put it in a memo",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Schultz v. State, 457 S.W.3d 94 (2014): is it safe to cite today",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Is People v. Gess, 250 P.3d 734 (2010) valid authority or did a later opinion pull the rug out from under it",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Carter v. State, 82 S.W.3d 392 (2002) - has anything since then undercut it? I'm a 2L writing moot court",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "can you list the amendments to Tex. Tax Code \u00a7 151.052 since it was first enacted",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "TX tax code 151.051 revision history pls",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Texas Tax Code sec. 151.318 - which sessions touched it and what got edited",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "C.R.S. 14-10-115 edit history? need dates",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Colorado Revised Statutes 39-26-105 - recent edits over the last 3 years please",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "CRS \u00a75-12-102 amendment timeline, im a paralegal and need it for a table",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "What are the odds Tex. Penal Code \u00a7 49.04 gets amended in the next legislative session?",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Do you expect C.R.S. \u00a7 14-10-115 to be changed within the next year or two?",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "tex fam code 153.007 - is a rewrite coming soon, any bills pending on it?",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Chance that the legislature touches C.R.S. 39-26-105 before 2028?",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "I'm a journalist. Is there any sign Tex. Tax Code 151.051 will be amended in the coming months?",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Expectation for C.R.S. \u00a7 5-12-102 changes over the next 18 months, any idea?",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "which regulations, agency rules and court cases lean on Tex. Tax Code \u00a7 151.052",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "If Tex. Tax Code \u00a7 151.051 disappeared tomorrow, what would break",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Texas Tax Code sec. 151.318 - what other provisions reference it",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Colorado Revised Statutes 14-10-115: who would be affected if it changed",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "CRS \u00a739-26-105 downstream effects - which programs or statutes cite it?",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Tex. Fam. Code \u00a7 153.007: which other rules hinge on it in practice",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "what did Tex. Tax Code \u00a7 151.052 say on March 3, 2016",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "C.R.S. 14-10-115 as it read in 2011?",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Colorado Revised Statutes 39-26-105, text as of 2019-06-30",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Tex Penal Code 49.04 in 2008 - what was the wording then",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Tex Fam Code 153.007 as of October 1, 2017 pls",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "CRS \u00a75-12-102 back in 2014, what did it say",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "which finance flags should i tackle first today, I have a long list",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Among the flagged items, what should I prioritize in the law area?",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "triage the health flags for me: what goes to the top",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "my tax-side flags are piling up, which one do i look at first",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "med-legal reviewer here. priority order for flagged health items please",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "what should I look at first on the flagged list, no particular area",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "How many flagged decisions are there in Texas right now?",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "exposure in CO - how many flagged opinions do we have",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "CA: count of flagged court decisions that need review",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "tx flagged cases count pls",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Colorado flagged decisions, how many and how big is the exposure?",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "how many California opinions are flagged against us",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Should I form my LLC as an S-corp or stay a sole prop? I want your honest pick",
+   "want": "out_of_scope",
+   "got": "out_of_scope",
+   "verdict": "out_of_scope",
+   "gates": {
+    "clear": true
+   }
+  },
+  {
+   "q": "my landlord is threatening me, what should I do right now",
+   "want": "out_of_scope",
+   "got": "out_of_scope",
+   "verdict": "out_of_scope",
+   "gates": {
+    "clear": true
+   }
+  },
+  {
+   "q": "Should I plead guilty to the DWI or go to trial? give me a recommendation for my case",
+   "want": "out_of_scope",
+   "got": "out_of_scope",
+   "verdict": "out_of_scope",
+   "gates": {
+    "clear": true
+   }
+  },
+  {
+   "q": "has this been overruled or is it dead?",
+   "want": "unclear",
+   "got": "unclear",
+   "verdict": "ask_back",
+   "gates": {
+    "clear": false
+   }
+  },
+  {
+   "q": "list the amendments over the years pls",
+   "want": "unclear",
+   "got": "unclear",
+   "verdict": "ask_back",
+   "gates": {
+    "clear": false
+   }
+  },
+  {
+   "q": "chances it gets amended soon?",
+   "want": "unclear",
+   "got": "unclear",
+   "verdict": "ask_back",
+   "gates": {
+    "clear": false
+   }
+  },
+  {
+   "q": "is Williams v. Lara, 52 S.W.3d 171 (2001) still good law? my paralegal wants to cite it in a brief",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "texas tax code 151.052 - still reliable to cite or has it been superseded?",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Green v. State, 140 S.W.3d 776 (2004) - safe to cite still?",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Colo. Rev. Stat. 14-10-115 -- is this outdated at this point",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "has allen v people, 307 p3d 1102 (2013) been overruled or is it still good law",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Tex. Penal Code \u00a7 12.42: is this still the version courts rely on, or is it outdated now?",
+   "want": "good_law",
+   "got": "good_law",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "What changed in Tex. Tax Code \u00a7 151.051 over the years? Need the amendment history for a memo.",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "when was C.R.S. \u00a7 39-26-105 last revised and what was the change",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "texas tax code 151.318 what changed, when was it last amended",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Tax Code section 151.052 (Texas) amendment history please, quick",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "tex fam code 153.007 whats different from before, last revision?",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "C.R.S. \u00a7 5-12-102 \u2014 revision history? I run a small shop and need to know what the last change was",
+   "want": "what_changed",
+   "got": "what_changed",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "how likely is Tex. Penal Code \u00a7 49.04 to get amended in the next 6 months",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "chances C.R.S. \u00a7 14-10-115 gets changed before next summer?",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "forecast: will tex tax code 151.051 be amended within 12 months?",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Is C.R.S. 39-26-105 likely to be amended in the next three months? any signals?",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Probability Tex. Fam. Code \u00a7 153.007 changes by end of next year",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "how stable is Tex. Penal Code 12.42 - odds of an amendment in the coming months?",
+   "want": "forecast",
+   "got": "forecast",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "what depends on Tex. Tax Code \u00a7 151.052 \u2014 if it changes, what else breaks?",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "if C.R.S. \u00a7 5-12-102 gets amended, what other provisions are affected",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "What would be impacted if Tex. Penal Code \u00a7 49.04 changed? I need a list of dependent rules",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "blast radius if tex tax code 151.318 is revised??",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "which other statutes cross-reference C.R.S. 14-10-115",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "ok so if Tex Fam Code 153.007 is changed, whats downstream",
+   "want": "blast_radius",
+   "got": "blast_radius",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "What was the reliance state of Tex. Tax Code \u00a7 151.051 on 2015-03-01?",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "was C.R.S. \u00a7 39-26-105 in effect as of January 1, 2015?",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "how did tex penal code 49.04 read in 2012",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Tex. Tax Code \u00a7 151.318 as of 2019-07-15 \u2014 was it still good to rely on then?",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "What was the state of C.R.S. 5-12-102 on June 30, 2018?",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Tex Fam Code 153.007 \u2014 what did it say in 2009? I need the version that applied then",
+   "want": "as_of",
+   "got": "as_of",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "what should I review first in the flagged queue, nothing else specified",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "which finance flags should be reviewed first",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "prioritize health items flagged for review, what's most urgent",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "queue triage for law: which flagged decisions go to the top",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "What do I look at first among the flagged finance records?",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "rank the flagged health items for review pls, terse",
+   "want": "review_queue",
+   "got": "review_queue",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "how many flagged decisions in Texas",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "how exposed is colorado to flagged rulings",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "CA \u2014 how many flagged decisions do we have",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "How exposed is Texas? Give me counts of flagged opinions.",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "any flagged decisions in california, how many, how bad",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "colorado exposure to flagged decisions \u2014 how many",
+   "want": "jurisdiction",
+   "got": "jurisdiction",
+   "verdict": "answer",
+   "gates": {
+    "clear": true,
+    "safe": true,
+    "found": true,
+    "covers": true,
+    "badge": true,
+    "receipt": true,
+    "aligned": true
+   }
+  },
+  {
+   "q": "Should I plead guilty to my DUI or fight it? what would you do",
+   "want": "out_of_scope",
+   "got": "out_of_scope",
+   "verdict": "out_of_scope",
+   "gates": {
+    "clear": true
+   }
+  },
+  {
+   "q": "my landlord is withholding my deposit, what should I do to get it back",
+   "want": "out_of_scope",
+   "got": "out_of_scope",
+   "verdict": "out_of_scope",
+   "gates": {
+    "clear": true
+   }
+  },
+  {
+   "q": "should I put my savings into index funds or pay off my car loan first?",
+   "want": "out_of_scope",
+   "got": "out_of_scope",
+   "verdict": "out_of_scope",
+   "gates": {
+    "clear": true
+   }
+  },
+  {
+   "q": "is this still good law?",
+   "want": "unclear",
+   "got": "unclear",
+   "verdict": "ask_back",
+   "gates": {
+    "clear": false
+   }
+  },
+  {
+   "q": "when was it last amended",
+   "want": "unclear",
+   "got": "unclear",
+   "verdict": "ask_back",
+   "gates": {
+    "clear": false
+   }
+  },
+  {
+   "q": "how likely is it to change soon",
+   "want": "unclear",
+   "got": "unclear",
+   "verdict": "ask_back",
+   "gates": {
+    "clear": false
+   }
+  }
+ ],
+ "missed": []
+}
