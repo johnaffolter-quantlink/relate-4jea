@@ -17,5 +17,7 @@
  "src/sovctx/adddata.py:03C91": "one-shot pack load; scans once per run",
  "src/sovctx/selfmap.py:01N50": "selfmap builds its own scratch repo graph; labels exist after its first write",
  "src/sovctx/selfmap.py:01N51": "selfmap builds its own scratch repo graph; types exist after its first write",
- "harness/src/sovharness/intent_graph.py:03N90": "install links one Intent node to one View node, both matched by id; no cross product"
+ "harness/src/sovharness/intent_graph.py:03N90": "install links one Intent node to one View node, both matched by id; no cross product",
+ "tools/knowable_pack.py:01N50": "reads a knowable store (Owner, Manager labels), not the sovctx store",
+ "tools/knowable_pack.py:01N51": "reads a knowable store (HELD relationships), not the sovctx store"
 }

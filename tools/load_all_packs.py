@@ -42,6 +42,7 @@ ORDER = [
     "finance-sec-nonreliance-2025",
     "finance-usaspending-defaults",
     "finance-affiliates",
+    "finance-holders-13f",  # after finance-affiliates: managers join its 13D/13G filers on sec:cik
     "health-trials-footing",
     "geo-census-counties",  # before geo-hazards
     "geo-hazards",
