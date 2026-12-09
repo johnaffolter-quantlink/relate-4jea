@@ -14,7 +14,10 @@ def validate(root: Path, catalog: Path | None = None) -> list[str]:
     ids = set()
     for f in sorted((root / "manifests").glob("*.json")):
         m = json.loads(f.read_text())
-        e = lambda s: errs.append(f"{f.name}: {s}")
+
+        def e(s, filename=f.name):
+            errs.append(f"{filename}: {s}")
+
         if m.get("schema") != "sovctx-plugin/0.1":
             e("schema")
         for k in ("id", "title", "icon", "summary", "entry", "walkthrough", "disclaimer", "domains", "runs"):

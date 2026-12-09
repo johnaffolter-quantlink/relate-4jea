@@ -1,0 +1,26 @@
+name: Nightly regression
+on:
+  schedule:
+    - cron: '20 10 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -e '.[dev]'
+      - name: Repeat the no-key regression suites against the committed baseline
+        run: make bench ARGS='--only badge,intent,coord,live,setup'
+      - name: Keep the scorecards, including failed runs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-scorecards
+          path: harness/bench/scorecards/
+          if-no-files-found: error

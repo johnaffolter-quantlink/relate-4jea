@@ -13,7 +13,7 @@
 **Honest limits:** "amended later" is the source's signal, not a finding of bad law; health data is synthetic; Lean dependency edges are name-matched; the benchmark is small and author-written; only 118 statutes align to the public corpus.
 **What's next:** Lean-verified dependencies, a live Neo4j reconciler over Bolt, tract-level GEOIDs, larger law corpus.
 **Data sources:** Caselaw Access Project (CC0), US Census, OpenAlex and Crossref (CC0), SEC EDGAR, eCFR, state court forms, ClinVar, ClinGen, UniProt, QuickGO, Rhea and GWAS Catalog (EMBL-EBI terms), FinQA (MIT), hammerlabs labels (CC BY 4.0), ChEBI (CC BY 4.0). Attribution in `packs/README.md`.
-**AI-assisted development:** built with Claude Code (Sonnet 5.5) and subagents; optional model stages need your own key (`ANTHROPIC_API_KEY` or a local OpenAI-compatible endpoint); the core flows need no key.
+**AI-assisted development:** built with Claude Code and Codex, including independent agent review; optional model stages need your own key (`ANTHROPIC_API_KEY` or a local OpenAI-compatible endpoint); the core flows need no key.
 **Built with:** relate, relate-wasm, python, cypher, mcp, neo4j, fastembed, openspec
 **Repo:** https://github.com/johnaffolter-quantlink/relate-4jea (topics `relate`, `relate-neo4j-hackathon`)
 **Video:** <1-2 min screen share following demo/DEMO.md>

@@ -3,6 +3,8 @@
 import importlib.util
 from pathlib import Path
 
+import pytest
+
 spec = importlib.util.spec_from_file_location("regress", Path(__file__).resolve().parents[1] / "bench" / "regress.py")
 R = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(R)
@@ -36,3 +38,12 @@ def test_failed_after_passing_and_skips():
 def test_first_run_has_nothing_to_compare():
     rows, regs = R.compare(card(badge=("passed", {"items": 240})), None)
     assert regs == [] and rows[0]["before"] is None
+
+
+def test_script_crash_without_a_fail_line_is_not_a_pass(tmp_path, monkeypatch):
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools" / "probe.py").write_text("raise RuntimeError('stopped')")
+    monkeypatch.setattr(R, "REPO", tmp_path)
+    monkeypatch.setattr(R, "sh", lambda *a, **kw: (1, "", "RuntimeError: stopped", 0.1))
+    with pytest.raises(RuntimeError, match="exited 1"):
+        R._script_suite("probe.py", lambda p: [R.PY, str(p)])

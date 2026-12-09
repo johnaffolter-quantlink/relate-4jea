@@ -23,6 +23,11 @@ STAT = "statute:Tex. Tax Code § 151.052"
 OPIN = "opinion:cap:9488519"  # rests on STAT
 
 
+@pytest.fixture(autouse=True)
+def isolate_model_log(tmp_path, monkeypatch):
+    monkeypatch.setattr(decide, "LOG", tmp_path / "model-calls.jsonl")
+
+
 @pytest.fixture(scope="module")
 def db(tmp_path_factory):
     p = tmp_path_factory.mktemp("db") / "a.rl"

@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 import relate
 from sovharness import codemode as cm
@@ -52,6 +54,23 @@ def test_cypher_write_rejected(db):
 def test_timeout_object(db):
     out = cm.run("x = 0\nwhile True:\n    x += 1", db, timeout_s=1.5)
     assert out["error"]["code"] == "timeout" and out["error"]["exit_code"] == 7
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS resident-memory monitor")
+def test_mac_memory_limit_stops_child(db, monkeypatch):
+    monkeypatch.setattr(cm, "MEM_BYTES", 1024)
+    out = cm.run("x = 0\nwhile True:\n    x += 1", db)
+    assert out["error"]["kind"] == "resource" and "memory" in out["error"]["message"]
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS resident-memory monitor")
+def test_mac_memory_monitor_failure_stops_child(db, monkeypatch):
+    def broken(*a, **kw):
+        raise OSError("no memory reading")
+
+    monkeypatch.setattr(cm.subprocess, "run", broken)
+    out = cm.run("x = 0\nwhile True:\n    x += 1", db)
+    assert out["error"]["kind"] == "resource" and "monitor failed" in out["error"]["message"]
 
 
 def test_runtime_error_names_line(db):

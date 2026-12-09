@@ -2,26 +2,36 @@
 // node tools/ui_audit.js [--max-sizes 5 --max-weights 3 --max-off-grid 0.03] [path]   (exit 1 when a limit is broken)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const path = require('path');
+const fs = require('fs');
+const shots = process.env.SOVCTX_SCREENSHOTS;
+if (shots) fs.mkdirSync(shots, { recursive: true });
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? +process.argv[i + 1] : d; };
 const LIM = { sizes: arg('--max-sizes', 5), weights: arg('--max-weights', 3), off: arg('--max-off-grid', 0.03), faces: 1 };
 const fileArg = process.argv.slice(2).find((a, i, v) => !a.startsWith('--') && !(v[i - 1] || '').startsWith('--'));
 const file = 'file://' + path.resolve(fileArg || path.join(__dirname, '..', 'explorer', 'standalone.html'));
 const TABS = ['canvas', 'overview', 'answer', 'law', 'finance', 'health', 'why', 'spacetime', 'map', 'timeline', 'align', 'paths', 'graph', 'schema', 'replay', 'lab', 'templates', 'guides'];
+const views = process.env.SOVCTX_AUDIT_VIEWS ? process.env.SOVCTX_AUDIT_VIEWS.split(',') : TABS;
+if (views.some((v) => !TABS.includes(v))) throw new Error('Unknown audit view');
+const TITLES = { canvas: 'Canvas', overview: 'Overview', answer: 'Ask', law: 'Law', finance: 'Finance', health: 'Health (synthetic)', why: 'Review', spacetime: 'Space and time', map: 'Map', timeline: 'Timeline', align: 'Alignment', paths: 'Paths', graph: 'Graph', schema: 'Model', replay: 'Agent replay', lab: 'Free query', templates: 'Templates', guides: 'Guides' };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
   const sizes = new Map(), weights = new Map(), heads = new Map(), ctl = new Map(), clipped = [], offs = [];
   let spacing = 0, off = 0, errs = [];
-  for (const [w, h] of [[1280, 800], [390, 800]]) {
+  for (const theme of ['light', 'dark']) for (const [w, h] of [[1440, 900], [1280, 800], [1024, 800], [768, 900], [390, 800], [320, 800]]) {
     const p = await b.newPage({ viewport: { width: w, height: h } });
     p.on('pageerror', (e) => errs.push(e.message));
     p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await p.addInitScript(() => localStorage.setItem('sovctx-notice-v1', '1'));
     await p.goto(file);
     await p.waitForSelector('#nav .tab', { timeout: 120000 });
+    await p.evaluate((t) => document.documentElement.dataset.theme = t, theme);
     await p.waitForTimeout(2500);
-    for (const t of TABS) {
+    for (const t of views) {
       await p.evaluate((t) => (location.hash = t), t);
       await p.waitForTimeout(900);
+      const identity = await p.evaluate(() => document.querySelector('body>header h1').textContent);
+      if (identity !== TITLES[t]) throw new Error(`${theme} ${w} ${t}: rendered ${identity}, expected ${TITLES[t]}`);
+      if (shots) await p.screenshot({ path: path.join(shots, `${theme}-${w}-${t}.png`) });
       const r = await p.evaluate(() => {
         const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
         const out = { sizes: {}, weights: {}, heads: {}, ctl: {}, clipped: [], off: [], spacing: 0, offN: 0 };
@@ -45,14 +55,21 @@ const TABS = ['canvas', 'overview', 'answer', 'law', 'finance', 'health', 'why',
           if (['hidden', 'clip'].includes(cs.overflowX) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 && !/^(svg|path)$/i.test(e.tagName) && e.children.length === 0) out.clipped.push(`${e.tagName.toLowerCase()}.${(e.className || '').toString().split(' ')[0]}: ${(e.textContent || '').trim().slice(0, 30)}`);
         }
         out.hscroll = document.documentElement.scrollWidth > innerWidth + 1;
+        out.errors = [...document.querySelectorAll('main .err')].filter(vis).map((e) => e.textContent);
+        const selected = document.querySelector('#nav .tabs [aria-selected=true]').getBoundingClientRect();
+        out.navClipped = selected.left < -1 || selected.right > innerWidth + 1;
+        const sub = document.querySelector('#nav .subtabs [aria-selected=true]');
+        if (sub) { const r = sub.getBoundingClientRect(); out.navClipped ||= r.left < -1 || r.right > innerWidth + 1; }
         return out;
       });
       const add = (m, o) => { for (const [k, v] of Object.entries(o)) m.set(k, (m.get(k) || 0) + v); };
       add(sizes, r.sizes); add(weights, r.weights); add(heads, r.heads); add(ctl, r.ctl);
       spacing += r.spacing; off += r.offN;
-      r.clipped.forEach((c) => clipped.push(`${w} ${t} ${c}`));
+      r.clipped.forEach((c) => clipped.push(`${theme} ${w} ${t} ${c}`));
       r.off.forEach((c) => offs.push(c));
-      if (r.hscroll) clipped.push(`${w} ${t} horizontal scroll`);
+      if (r.hscroll) clipped.push(`${theme} ${w} ${t} horizontal scroll`);
+      if (r.navClipped) clipped.push(`${theme} ${w} ${t} active navigation offscreen`);
+      r.errors.forEach((e) => errs.push(`${theme} ${w} ${t}: ${e}`));
     }
     await p.close();
   }
@@ -68,6 +85,7 @@ const TABS = ['canvas', 'overview', 'answer', 'law', 'finance', 'health', 'why',
   console.log(Object.entries(offTop).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => '  ' + k + ' x' + v).join('\n'));
   console.log('clipped/scroll', clipped.length, [...new Set(clipped)].slice(0, 8).join(' | '));
   console.log('page errors ', errs.length, [...new Set(errs)].slice(0, 3).join(' | '));
+  console.log('view states ', views.length * 12, '(light/dark; 1440, 1280, 1024, 768, 390, 320 px)');
   let bad = 0;
   const fail = (c, m) => { if (c) { bad++; console.log('FAIL', m); } };
   fail(sizes.size > LIM.sizes, `font sizes ${sizes.size} > ${LIM.sizes}`);

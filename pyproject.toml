@@ -3,7 +3,7 @@ name = "sovctx"
 version = "0.1.0"
 description = "Provenance and staleness graph for spec-driven projects, on embedded Relate"
 requires-python = ">=3.10"
-dependencies = ["relate-db>=1.6", "pyyaml>=6"]
+dependencies = ["relate-db==1.6.0", "pyyaml>=6"]
 [project.scripts]
 sovctx = "sovctx.cli:main"
 sovctx-mcp = "sovctx.mcp_server:main"
@@ -16,7 +16,7 @@ where = ["src"]
 sovctx = ["schema_data/*"]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff"]
+dev = ["pytest", "ruff", "jsonschema", "pyshacl"]
 semantic = ["fastembed"]
 
 [tool.ruff]

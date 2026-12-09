@@ -15,6 +15,7 @@
   ],
   "ui": [
    "Table",
+   "NodeRef",
    "Callout",
    "Button",
    "Disclaimer"

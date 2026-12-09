@@ -2,7 +2,10 @@ name: ci
 on: [push, pull_request]
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -10,8 +13,8 @@ jobs:
           python-version: "3.13"
       - run: pip install -e ".[dev]"
       - run: ruff check src tests tools harness && ruff format --check src tests tools harness
-      - name: Fast tests (about 1 minute; the full suite is `make test`)
-        run: PYTHONPATH=src:harness/src pytest -q harness/tests tests/test_mcp_tools.py tests/test_align_variants.py tests/test_events_geo.py tests/test_workcopy.py
+      - name: Full tests (including schema validation and code-mode resource limits)
+        run: PYTHONPATH=src:harness/src pytest -q tests harness/tests
       - name: Clinical lens (lint, tests; Lean proofs are skipped when Lean is not installed)
         run: |
           ruff check clinical && ruff format --check clinical
@@ -27,11 +30,22 @@ jobs:
         with:
           node-version: "22"
       - run: pip install -e ".[dev]"
-      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm install --no-save playwright @axe-core/playwright && npx playwright install --with-deps chromium
       - name: Build the page, then UX checks, design audit and guides on WASM
         run: |
           python3 tools/gen_intents.py --check
           python3 -m sovctx.export wasm
           node tools/ui_check.js
-          node tools/ui_audit.js
+          SOVCTX_SCREENSHOTS="$RUNNER_TEMP/sovctx-pages" node tools/ui_audit.js
           node tools/guides_check.js
+          node tools/door_check.js
+          node tools/templates_check.js
+          SOVCTX_A11Y_REPORT="$RUNNER_TEMP/sovctx-pages/accessibility.json" node tools/a11y_check.js
+      - name: Keep page screenshots for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: page-screenshots
+          path: ${{ runner.temp }}/sovctx-pages/
+          retention-days: 7
+          if-no-files-found: warn

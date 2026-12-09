@@ -1,4 +1,6 @@
 # Video script (about 110 s, record it yourself; the video must be your own work)
+An editable recording script is also available: `node demo/record.js /absolute/output-directory` (Playwright and Chrome required; `CHROME` and `PLAYWRIGHT_MODULE` may name their locations). It records the current offline page with captions, including the question box, source navigation, an absent citation, the four-lens story and the recorded agent replay. Convert its WebM with ffmpeg as described in the script. It makes no model calls. Review and approve the cut before submitting it.
+
 Open `explorer/standalone.html` full screen. Terminal ready in the repo root with the venv active (`pip install -e .`). For the Chat step run `make app` and open http://127.0.0.1:8765 in a second window.
 | t | Say | Show |
 |---|---|---|

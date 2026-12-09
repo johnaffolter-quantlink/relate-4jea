@@ -5,7 +5,7 @@
 Hackathon entry for Relate by Neo4j ("Context, connected"). Not an official Neo4j product.
 
 ## Quick start (3 steps)
-1. `pip install -e .` (Python 3.10+; installs `relate-db` and the `sovctx` command).
+1. `make setup`, then `. .venv/bin/activate` (Python 3.10+; creates an isolated environment and installs `relate-db` and `sovctx`).
 2. Open `explorer/standalone.html` in a browser (offline, no server, no key), or run `make app`.
 3. `sovctx why opinion:cap:9488519` shows one flag with its rule, path and evidence. `sovctx setup` shows what works with no keys.
 
@@ -43,9 +43,11 @@ ORDER BY law_decisions DESC LIMIT 3   // Tex. Tax Code § 151.051: 10 decisions,
 Finance is the independent proof. The 2024 SEC non-reliance pack (8-K Item 4.02, facts resting on filings the issuer later declared unreliable) scores precision 0.85 and recall 0.73 against separate labels (hammerlabs, CC BY 4.0), at filing level; the disagreements were not adjudicated.
 
 ## Setup and run
-Python 3.10+ (tested 3.13).
+Python 3.10+ (tested locally on macOS with 3.15; CI checks 3.13 on Linux and macOS).
 ```bash
-pip install -e .                       # relate-db, pyyaml; adds the `sovctx` command
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e .              # relate-db, pyyaml; adds the `sovctx` command
 sovctx why opinion:cap:9488519         # one flag, its rule, path, strength and evidence
 make app                               # page + chat on http://127.0.0.1:8765, no model needed
 ```
@@ -60,7 +62,7 @@ Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly i
 - **Agent working memory** (`harness/`, additive, not in the default MCP profile): `sovctx_ask` (intent, plan, verified answer), code mode, saved queries, findings and publish under leases. Run `make demo-agents`; details and three measured tables in [`harness/README.md`](harness/README.md).
 - Deploy is optional; the three steps above are all you need.
 - **Optional (outside the core app):** plugins and packs in [`docs/PLUGINS.md`](docs/PLUGINS.md); put it online with [`docs/DEPLOY.md`](docs/DEPLOY.md).
-- **Optional:** the Relate CLI (`curl -sSfL https://relatedb.ai/install.sh | bash`) adds `relate serve` and the CLI checks in `audit/fresh_run.sh`. The page and `pip install` path need nothing else.
+- **Optional:** the Relate CLI (`curl -sSfL https://relatedb.ai/install.sh | bash`) adds `relate serve` and the protocols described in [`docs/SERVE.md`](docs/SERVE.md). The page and `pip install` path need nothing else.
 - **More data:** `make packs` loads 21 data packs (law, finance, health, geo) into one scratch store in about 30 s: 41,686 nodes, 75,863 edges. Map of every part: [`docs/MAP.md`](docs/MAP.md).
 - **Add your own data:** a CSV and a ten-line mapping import, align citations and flag stale support, dry run first: [`docs/EXTEND.md`](docs/EXTEND.md).
 
@@ -115,7 +117,7 @@ sovctx forecast "statute:Tex. Tax Code § 151.052" --agent me   # chance of anot
 **Measured** (`bench/COORD.md`, 20 seeds, 3 simulated agents): uncoordinated agents duplicated 10.9 of 24 root causes; with leases, 0, at a cost of 44 claim calls. The forecast is a base-rate model (precision@20 0.45 against a 0.37 base rate). Agents are simulated and cost is counted in tool calls, not tokens. Merge rules: [`docs/FORKS.md`](docs/FORKS.md). Optional, off by default: `sovctx decide` (rules, then an optional local or hosted model; no key is committed) and `tools/improve.py` (SIM-style rounds, arXiv:2611.18856).
 
 ## Data packs
-Eight small packs of real public data (retracted papers, SEC non-reliance notices, CFR amendments, court forms, ClinVar reclassifications, plus a schema-as-graph layer) share the `RESTS_ON` shape. They load into a separate fresh build, not the committed store, because Relate's applied graph type pins endpoint labels. The page holds the committed store only.
+Twenty-one packs of public data (retracted papers, SEC non-reliance notices, CFR amendments, court forms, ClinVar reclassifications, geo and shared concepts) share the `RESTS_ON` shape. They load into a separate fresh build, not the committed store, because Relate's applied graph type pins endpoint labels. The offline page holds the committed store; `make app-union` serves the combined build.
 ```bash
 make app-union      # builds /tmp/sovctx-union.rl (about 1 minute), then serves the page and chat over it
 ```
@@ -162,7 +164,9 @@ CLI, MCP and the Chat tab run the same functions with the same names and argumen
 - **Other tools:** json-render specs (`sovctx render`), CSV/JSON import, ontology files in `ontology/` (SKOS, PROV-O, OWL-Time, GeoSPARQL, schema.org mappings).
 
 ## Development
-`make test` (about 2 minutes), `make lint`, `make bench`, `bash demo/run_demo.sh`. CI runs lint and a one-minute test subset. Agent guide: [`AGENTS.md`](AGENTS.md). Design moves by TRIZ principle (segmentation, prior action, intermediary, dynamics, feedback): [`docs/TRIZ.md`](docs/TRIZ.md).
+`make test` (about 2 minutes), `make lint`, `make bench`, `bash demo/run_demo.sh`. CI runs the full suite on Linux and macOS, then browser checks on Linux. The nightly regression workflow runs without keys or new model calls and keeps scorecards. `make check` also runs guides and question-to-source navigation in the browser. Agent guide: [`AGENTS.md`](AGENTS.md). Design moves by TRIZ principle (segmentation, prior action, intermediary, dynamics, feedback): [`docs/TRIZ.md`](docs/TRIZ.md).
+
+The browser checks need Playwright, axe-core and Chrome: `npm install --no-save playwright @axe-core/playwright && npx playwright install chromium`. The layout check covers six widths in light and dark and confirms each view actually rendered; it does not prove every interaction. Before/after review: [`demo/RELEASE-REVIEW.md`](demo/RELEASE-REVIEW.md).
 
 ## Why local matters for legal work
 Local models plus an embedded graph mean client material is never sent to a third party, which supports a lawyer's confidentiality duty (ABA Model Rule 1.6; [ABA Formal Opinion 512](https://www.americanbar.org/groups/business_law/resources/business-law-today/2024-october/aba-ethics-opinion-generative-ai-offers-useful-framework/)). Local compute does not create privilege, and lawyers must still check every output. This is not legal advice.
@@ -172,7 +176,7 @@ Local models plus an embedded graph mean client material is never sent to a thir
 Every answer has a trace: seven gates, the Trust badge rubric, the receipt and ontology checks (`docs/TRACE.md`, MCP `sovctx_trace`).
 
 1. Numbers come from Cypher queries on the graph. A model never fills a number.
-2. Every answer shows a grounding score: the share of returned rows whose id exists in the graph. "Why trust this" lists the nodes.
+2. The page shows the share of returned rows that name graph nodes; this is a source check, not proof that a statement is true. Question answers have buttons that open their sources. The agent Trust badge makes the separate checks below.
 3. No rows means no claim. The page shows "Ungrounded" instead of a guess.
 4. Model-drafted text is labeled "Drafted by a model. It may be wrong; check it."
 5. Every value carries its source and as-of date.
@@ -188,7 +192,7 @@ Keys are optional: `sovctx setup` shows what works with no keys and tests each p
 - Answers or sections drafted by a model are labeled "Drafted by a model. It may be wrong; check it." Every number shows its source and as-of date.
 
 ## Disclosures and limits
-- **AI-assisted development:** built with Claude Code (Sonnet 5.5) and subagents for research, tests and review. The author directed the design and reviews every claim. Git history starts 2026-12-08, after the 2026-11-11 start date.
+- **AI-assisted development:** built with Claude Code and Codex for research, implementation, tests and independent agent review, under the author's direction. Git history starts 2026-12-08, after the 2026-11-11 start date.
 - **Earlier own material:** law decisions and statutes were extracted by the author's earlier pipeline (`data/law/`). Everything else was written for this entry. Health data is invented; no client, patient or lawyer data anywhere.
 - **Third party:** Caselaw Access Project (CC0), US Census (public domain), us-atlas (ISC), bge-small-en-v1.5 (MIT), relate-db (Neo4j). Pack sources are attributed in `packs/README.md`.
 - **Limits:** the flag does not check whether an amendment touched the cited subsection, so it over-flags compared with a citator. Only 24 of 291 law flags have amendment history. 118 of 1,079 statutes are aligned. Counties exist for TX, CO and CA only. A `.rl` file allows one writer, so agents work in forks. The file-versus-graph bench (13 questions, 2 trials per arm) is small and author-written; the graph used more tool calls.

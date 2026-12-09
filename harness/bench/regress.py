@@ -272,6 +272,8 @@ def _script_suite(name, cmd_for):
     for p in (REPO / "tools" / name, REPO.parent / "audit" / name):
         if p.exists():
             rc, out, err, s = sh(cmd_for(p), timeout=1800)
+            if rc:
+                raise RuntimeError(f"{p.name} exited {rc}: {(err or out)[-400:]}")
             fails = sum(1 for line in out.splitlines() if line.startswith(("FAIL", "MISSING")))
             return {"fail": fails}, [f"{p.name}: {s} s, exit {rc}"]
     return None, [f"skipped: {name} not in tools/"]

@@ -6,6 +6,7 @@ python3 tools/facts.py --write    # refresh the Facts block in docs/MAP.md
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -17,17 +18,21 @@ BEGIN, END = "<!-- facts:begin -->", "<!-- facts:end -->"
 
 def facts() -> dict[str, str]:
     packs = sorted(p.name for p in (ROOT / "packs").iterdir() if (p / "pack.json").exists())
-    out = subprocess.run(
+    collected = subprocess.run(
         [sys.executable, "-m", "pytest", "--collect-only", "-q", "tests", "harness/tests"],
         cwd=ROOT,
-        env={"PYTHONPATH": "src:harness/src", "PATH": "/usr/bin:/bin:/usr/local/bin"},
+        env={**os.environ, "PYTHONPATH": "src:harness/src"},
         capture_output=True,
         text=True,
-    ).stdout
-    m = re.search(r"(\d+) tests? collected", out)
+    )
+    if collected.returncode:
+        raise RuntimeError("test collection failed:\n" + collected.stdout + collected.stderr)
+    m = re.search(r"^(\d+) tests? collected(?: |$)", collected.stdout, re.M)
+    if m is None:
+        raise RuntimeError("test collection did not report a count")
     return {
         "packs": str(len(packs)),
-        "tests": m.group(1) if m else "?",
+        "tests": m.group(1),
         "page_slots": ", ".join(
             f"{p.stem} {len(__import__('json').loads(p.read_text())['pages'])}"
             for p in sorted((ROOT / "page_slots").glob("*.json"))

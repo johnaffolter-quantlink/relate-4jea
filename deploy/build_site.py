@@ -9,6 +9,7 @@ dist/404.html            plain not-found page
 dist/version.txt         what was built, with a hash of the page
 Refuses to build if a credential or store file would land in dist/.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -28,7 +29,9 @@ HEADERS = """/*
   X-Frame-Options: SAMEORIGIN
   Cache-Control: public, max-age=0, must-revalidate
 """
-NOT_FOUND = "<!doctype html><meta charset=utf-8><title>Not found</title><p>Not found. <a href=/>Open the explorer</a>.</p>\n"
+NOT_FOUND = (
+    "<!doctype html><meta charset=utf-8><title>Not found</title><p>Not found. <a href=/>Open the explorer</a>.</p>\n"
+)
 
 
 def build(out: Path) -> dict:
@@ -51,7 +54,12 @@ def build(out: Path) -> dict:
     if bad:
         shutil.rmtree(out)
         raise SystemExit(f"refusing to publish: {[str(b) for b in bad]}")
-    return {"out": str(out), "files": sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()), "page_bytes": size, "sha256": digest}
+    return {
+        "out": str(out),
+        "files": sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()),
+        "page_bytes": size,
+        "sha256": digest,
+    }
 
 
 def main(argv=None) -> int:

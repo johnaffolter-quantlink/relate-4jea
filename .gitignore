@@ -11,3 +11,6 @@ dist/
 *.auth-token
 harness/bench/scorecards/
 harness/bench/results/regress-intent.*
+demo-recording/
+.venv/
+node_modules/

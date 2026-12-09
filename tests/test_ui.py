@@ -122,12 +122,10 @@ def test_emitted_file_conforms():
     assert violations(d) == 0
 
 
-@pytest.mark.skipif(
-    not (REAL.parent.parent / "health/page_slots.json").exists(), reason="health page_slots.json absent"
-)
-def test_health_file_conforms():
-    d = json.loads((REAL.parent.parent / "health/page_slots.json").read_text())
-    assert violations(d) == 0 and {p["domain"] for p in d["pages"]} == {"health"}
+@pytest.mark.parametrize("domain", ["health", "finance"])
+def test_other_domain_files_conform(domain):
+    d = json.loads(REAL.with_name(domain + ".json").read_text())
+    assert violations(d) == 0 and {p["domain"] for p in d["pages"]} == {domain}
 
 
 def test_generated_files_match_definition():

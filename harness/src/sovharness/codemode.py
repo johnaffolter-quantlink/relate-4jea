@@ -1,7 +1,7 @@
 """Code mode: run a short agent-written Python program against the read-only graph API `g` and return only its result.
 
 Boundary (in order of strength): the API exposes no writes; the program runs in a separate `python3 -I` process with CPU, memory and wall
-limits; imports, dunder names/attributes, str.format and non-allowlisted builtins are rejected before anything runs. The AST rules are
+limits (macOS uses sampled resident memory instead of RLIMIT_AS); imports, dunder names/attributes, str.format and non-allowlisted builtins are rejected before anything runs. The AST rules are
 defense in depth, not an isolation guarantee (no network namespace here).
 
 The store is opened with relate.connect(read_only=True): the engine itself refuses writes (exit-code class validation_error).
@@ -124,8 +124,49 @@ def _limits():
     import resource
 
     resource.setrlimit(resource.RLIMIT_CPU, (CPU_S, CPU_S))
-    resource.setrlimit(resource.RLIMIT_AS, (MEM_BYTES, MEM_BYTES))
+    if sys.platform != "darwin":
+        resource.setrlimit(resource.RLIMIT_AS, (MEM_BYTES, MEM_BYTES))
     resource.setrlimit(resource.RLIMIT_NPROC, (0, 0)) if os.environ.get("SOVCTX_NPROC0") else None
+
+
+def _mac_run(argv, request, timeout_s):
+    """macOS rejects RLIMIT_AS; sample RSS every 50 ms, failing closed if ps fails.
+
+    CPU remains kernel limited. RSS may briefly exceed the cap between samples;
+    this is a resource bound for local code mode, not an isolation guarantee.
+    """
+    deadline = time.monotonic() + timeout_s
+    with subprocess.Popen(
+        argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, preexec_fn=_limits
+    ) as child:
+        pending = request
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                child.kill()
+                child.communicate()
+                raise subprocess.TimeoutExpired(argv, timeout_s)
+            try:
+                stdout, stderr = child.communicate(input=pending, timeout=min(0.05, remaining))
+                return subprocess.CompletedProcess(argv, child.returncode, stdout, stderr)
+            except subprocess.TimeoutExpired:
+                pending = None
+            try:
+                sample = subprocess.run(
+                    ["/bin/ps", "-o", "rss=", "-p", str(child.pid)], capture_output=True, text=True, timeout=1
+                )
+                if child.poll() is not None:
+                    continue
+                if sample.returncode != 0 or not sample.stdout.strip():
+                    raise OSError("child memory could not be measured")
+                if int(sample.stdout.strip()) * 1024 > MEM_BYTES:
+                    child.kill()
+                    child.communicate()
+                    return subprocess.CompletedProcess(argv, -9, "", "memory limit exceeded")
+            except (OSError, ValueError, subprocess.TimeoutExpired):
+                child.kill()
+                child.communicate()
+                raise OSError("memory monitor failed; program stopped") from None
 
 
 def run(
@@ -143,14 +184,20 @@ def run(
         )
     timeout_s = max(1.0, min(float(timeout_s), WALL_S))
     t = time.time()
+    argv = [sys.executable, "-I", str(CHILD), str(db), str(SOVCTX_SRC), str(HERE.parents[1]), str(int(max_rows))]
+    request = json.dumps({"code": code, "params": params or {}})
     try:
-        p = subprocess.run(
-            [sys.executable, "-I", str(CHILD), str(db), str(SOVCTX_SRC), str(HERE.parents[1]), str(int(max_rows))],
-            input=json.dumps({"code": code, "params": params or {}}),
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
-            preexec_fn=_limits if os.name == "posix" else None,
+        p = (
+            _mac_run(argv, request, timeout_s)
+            if sys.platform == "darwin"
+            else subprocess.run(
+                argv,
+                input=request,
+                capture_output=True,
+                text=True,
+                timeout=timeout_s,
+                preexec_fn=_limits if os.name == "posix" else None,
+            )
         )
     except subprocess.TimeoutExpired:
         return err(
@@ -159,6 +206,8 @@ def run(
             f"program timed out after {timeout_s:g}s",
             "narrow the loop (limit=, fewer ids) or use one g.cypher aggregate",
         )
+    except (OSError, subprocess.SubprocessError) as e:
+        return err("fatal_error", "resource", str(e)[:400], "program stopped; check local resource limits")
     ms = round((time.time() - t) * 1000, 1)
     line = (p.stdout or "").strip().splitlines()[-1:]
     if not line:

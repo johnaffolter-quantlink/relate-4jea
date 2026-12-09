@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231A1814%27/%3E%3Cpath d=%27M9 22l7-12 7 12M12 18h8%27 stroke=%27%23ECE8E0%27 stroke-width=%272.4%27 fill=%27none%27/%3E%3C/svg%3E"><title>sovctx: context graph running in Relate WASM</title>
 <style>
-:root{--scrim:rgba(26,24,20,.55);--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--t-xs:11px;--t-sm:12px;--t-md:14px;--t-lg:16px;--t-xl:20px;--t-2xl:28px;--lh-tight:1.25;--lh-body:1.55;--r-sm:4px;--r-md:6px;--r-lg:6px;--r-pill:6px;--warn-bg:#FBF5E4;--warn-line:#E7D3A0;--warn-edge:#B7862B;--warn-ink:#4A3A12;--bad-bg:#fde8dc;--bad-ink:#8E2A1E;--ok-edge:#2F7D4F;--info-edge:#4A6FA5;--shadow-pop:0 8px 24px rgba(26,24,20,.2);--paper:#F7F6F2;--raised:#FFFFFF;--sunken:#EFEDE7;--ink:#1A1814;--ink2:#45403A;--mute:#68625A;--line:#DDD8CD;--hair:#ECE9E1;--blue:#2F4A6B;--card:#FFFFFF;--red:#8E2A1E;--seal:#236E4A;--teal:#236E4A;--amber:#7a5a12;--violet:#5b4a8a;--wash:#E4DFD5;--r:4px;--serif:"Source Serif 4 Variable","Source Serif 4",Georgia,"Times New Roman",serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ui:"Inter Variable",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root{--scrim:rgba(26,24,20,.55);--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--t-xs:11px;--t-sm:12px;--t-md:14px;--t-lg:16px;--t-xl:20px;--t-2xl:28px;--lh-tight:1.25;--lh-body:1.55;--r-sm:4px;--r-md:6px;--r-lg:6px;--r-pill:6px;--warn-bg:#FBF5E4;--warn-line:#E7D3A0;--warn-edge:#B7862B;--warn-ink:#4A3A12;--bad-bg:#fde8dc;--bad-ink:#8E2A1E;--ok-edge:#2F7D4F;--info-edge:#4A6FA5;--shadow-pop:0 8px 24px rgba(26,24,20,.2);--paper:#FAFAFA;--raised:#FFFFFF;--sunken:#F5F5F5;--ink:#171717;--ink2:#404040;--mute:#6B6B6B;--line:#DEDEDE;--hair:#ECECEC;--blue:#304A63;--card:#FFFFFF;--red:#8E2A1E;--seal:#236E4A;--teal:#236E4A;--amber:#7a5a12;--violet:#5b4a8a;--wash:#F0F0F0;--r:4px;--serif:"Source Serif 4 Variable","Source Serif 4",Georgia,"Times New Roman",serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ui:"Inter Variable",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-md)/1.55 var(--ui);-webkit-font-smoothing:antialiased}
 header{padding:24px 32px 0;max-width:1240px;margin:0 auto}
 .brand{display:flex;gap:8px;align-items:center;font:400 var(--t-md) var(--ui);font-variant:all-small-caps;letter-spacing:.14em;color:var(--mute)}.brand i{width:8px;height:8px;background:var(--seal);border-radius:50%;display:inline-block}
@@ -9,18 +9,18 @@ h1{font:400 var(--t-2xl)/1.15 var(--ui);margin:8px 0 4px;letter-spacing:-.01em}
 h2{font:600 var(--t-xl)/1.25 var(--ui);margin:0 0 4px}h3,h4{font:600 var(--t-lg)/1.3 var(--ui)}b,strong{font-weight:600}
 .lede{color:var(--mute);max-width:70ch;margin:0}details.how{margin:8px 0 0;color:var(--mute);max-width:70ch}details.how summary{cursor:pointer;color:var(--blue);font-size:var(--t-md)}details.how p{margin:8px 0}
 nav{max-width:1240px;margin:12px auto 0;padding:0 32px;position:sticky;top:0;z-index:20;background:var(--paper)}
-p.headline .stat{display:block;font:400 var(--t-md)/1.4 var(--ui);margin-top:4px}p.headline{font:500 var(--t-xl)/1.35 var(--ui);margin:8px 0 16px;max-width:70ch}body.compact .lede,body.compact .cv-btn,.chip,button.sub{min-height:32px}.term{border-bottom:1px dotted var(--mute);cursor:help}#gtip{position:fixed;z-index:50;max-width:280px;background:var(--raised);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);padding:8px 12px;font:400 var(--t-sm)/1.45 var(--ui);box-shadow:var(--shadow-pop);pointer-events:none}#gtip b{display:block;margin-bottom:4px}#gtip i{display:block;margin-top:4px;color:var(--mute);font-style:normal;font-size:var(--t-sm)}[hidden]{display:none!important}details.how{display:none}.apphead>p:not([id]){display:none}body.explain .apphead>p:not([id]){display:block}body.explain details.how,body.explain details.trust{display:block}body.explain .lede{display:block;max-width:60ch}.explain-b{right:84px!important}.explain-only{display:none}body.explain .explain-only{display:block}details.trust{margin:var(--s3) 0;font-size:var(--t-sm);color:var(--mute)}details.trust summary{cursor:pointer;color:var(--blue)}details.trust ol{margin:var(--s2) 0 0;padding-left:var(--s5)}h1{font-size:var(--t-xl)!important}header{padding-top:var(--s4)!important}body.compact h1{font-size:var(--t-xl)}body.compact header{padding-top:16px}
+p.headline .stat{display:block;font:400 var(--t-md)/1.4 var(--ui);margin-top:4px}p.headline{font:500 var(--t-xl)/1.35 var(--ui);margin:8px 0 16px;max-width:70ch}body.compact .lede,body.compact .cv-btn,.chip,button.sub{min-height:32px}.term{border-bottom:1px dotted var(--mute);cursor:help}#gtip{position:fixed;z-index:50;max-width:280px;background:var(--raised);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);padding:8px 12px;font:400 var(--t-sm)/1.45 var(--ui);box-shadow:var(--shadow-pop);pointer-events:none}#gtip b{display:block;margin-bottom:4px}#gtip i{display:block;margin-top:4px;color:var(--mute);font-style:normal;font-size:var(--t-sm)}[hidden]{display:none!important}details.how{display:none}#ask-q[open]{display:block}.apphead>p:not([id]){display:block}body.explain .apphead>p:not([id]){display:block}body.explain details.how,body.explain details.trust{display:block}body.explain .lede{display:block;max-width:60ch}.explain-b{right:84px!important}.explain-only{display:none}body.explain .explain-only{display:block}details.trust{margin:var(--s3) 0;font-size:var(--t-sm);color:var(--mute)}details.trust summary{cursor:pointer;color:var(--blue)}details.trust ol{margin:var(--s2) 0 0;padding-left:var(--s5)}
 .tabs{display:flex;gap:24px;border-bottom:1px solid var(--line)}
 .ctl input[type=text],#ch-q,#ch-n{padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--raised);color:var(--ink);font:400 var(--t-md) var(--ui)}
 .tabs,.subtabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.tabs>*,.subtabs>*{flex:none;white-space:nowrap}
 .rp-l{font:600 var(--t-md) var(--ui);fill:var(--ink)}.rp-t{font:400 var(--t-sm) var(--ui);fill:var(--mute)}
-.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}.ov-grid h3{margin:0 0 4px;font:600 var(--t-lg) var(--ui)}
+.ov-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}.ov-grid .panel{display:flex;flex-direction:column;align-items:flex-start;padding:24px}.ov-grid .panel .lnk{margin-top:auto}.ov-grid .panel p{margin:8px 0 16px}.ov-grid .panel .stat{max-width:48ch}.ov-grid h3{margin:0 0 4px;font:600 var(--t-lg) var(--ui)}
 .cy{margin:8px 0;padding:8px 8px;background:var(--sunken);border:1px solid var(--hair);border-radius:var(--r);font:400 var(--t-sm)/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 .tab{padding:8px 0 8px;border:0;border-bottom:2px solid transparent;background:none;font:500 var(--t-md) var(--ui);cursor:pointer;color:var(--mute);margin-bottom:-0px}
 .tab:hover{color:var(--ink)}.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
-.subtabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 0}
-.sub{padding:4px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--raised);font:400 var(--t-md) var(--ui);cursor:pointer;color:var(--ink2)}
-.sub:hover{border-color:var(--ink2)}.sub[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--raised)}
+.subtabs{display:flex;flex-wrap:nowrap;gap:0;padding:0;border-bottom:1px solid var(--line);margin:0 0 24px}
+.sub,.subtabs .chip{height:40px;min-height:40px;padding:0 16px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;font:500 var(--t-md) var(--ui);cursor:pointer;color:var(--mute);margin:0}
+.sub:hover,.subtabs .chip:hover{color:var(--ink);background:var(--sunken)}.sub[aria-selected=true],.subtabs .chip[aria-pressed=true]{background:transparent;border-bottom-color:var(--ink);color:var(--ink)}
 main{max-width:1240px;margin:0 auto;padding:20px 32px 56px}
 #qa{display:grid;grid-template-columns:330px 1fr;gap:24px}
 .qs{display:grid;gap:8px;align-content:start}
@@ -36,27 +36,27 @@ textarea{width:100%;height:132px;font:400 var(--t-sm)/1.45 var(--mono);padding:1
 textarea:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .stat{color:var(--mute);font-size:var(--t-sm)}
 .tbl{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card);max-height:56vh}
-table{border-collapse:collapse;width:100%;font-size:var(--t-md)}th,td{padding:8px 8px;text-align:left;border-bottom:1px solid #eef1f6;vertical-align:top}
+table{border-collapse:collapse;width:100%;font-size:var(--t-md)}th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--hair);vertical-align:top}
 th{position:sticky;top:0;background:var(--sunken);font-weight:600;color:var(--mute);font-size:var(--t-sm)}
 td.n,th.n{font-variant-numeric:tabular-nums;text-align:right}
-.err{padding:12px;color:var(--red);background:#F1E4C4;border:1px solid var(--line);border-radius:var(--r);white-space:pre-wrap}
+.err{padding:12px;color:var(--bad-ink);background:var(--bad-bg);border:1px solid var(--line);border-radius:var(--r);white-space:pre-wrap}
 #boot{padding:16px;color:var(--mute)}
 /* applications */
 #app{display:none}
-.apphead p{color:var(--mute);margin:0 0 12px;max-width:80ch}
-.ctl{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:8px 0 12px}
-.ctl label{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:var(--t-md);max-width:100%;flex-wrap:wrap}.ctl select,.ctl input{max-width:100%;min-width:0}
-select,input[type=text],input[type=search]{font:inherit;padding:8px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--raised);color:var(--ink);max-width:100%}
+.apphead{margin:0 0 24px}.apphead h2{font-size:var(--t-2xl);line-height:1.25;margin:0 0 8px}.apphead p{color:var(--mute);margin:0;max-width:72ch}
+.ctl{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin:16px 0 24px}
+.ctl label{display:flex;flex-direction:column;align-items:stretch;gap:8px;color:var(--ink2);font-size:var(--t-sm);font-weight:500;max-width:100%;min-width:0}.ctl label>span.stat{font-weight:400}.ctl button,.bar button{margin:0;height:36px}.ctl .chip,.bar .chip{margin:0}.ctl input[type=range]{height:36px}.ctl select,.ctl input{max-width:100%;min-width:0}
+select,input[type=text],input[type=search],input[type=number],input[type=date]{height:36px;min-width:0;font:400 var(--t-md) var(--ui);padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink);max-width:100%}
 input[type=range]{accent-color:var(--blue)}
 output{font-variant-numeric:tabular-nums;color:var(--ink);min-width:6.5em}
 .panel{background:var(--card);border:1px solid var(--hair);border-radius:var(--r-md);padding:16px 20px;box-shadow:none}:root[data-theme=dark] .panel{box-shadow:none;border-color:var(--line)}
-.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
-.sum{font-size:var(--t-lg);margin:0px 0 8px}.sum b{font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}.grid2>*{min-width:0}
+.sum{font-size:var(--t-md);line-height:1.55;margin:0 0 16px}.sum b{font-weight:600}
 svg text{font:400 var(--t-sm) var(--ui);fill:var(--mute)}
 .chip{display:inline-block;padding:4px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--raised);cursor:pointer;margin:0 8px 8px 0;font-size:var(--t-sm);color:var(--ink)}
 .chip:hover{border-color:var(--ink2)}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--raised)}.chip:focus-visible,circle:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:var(--t-md)}.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
-.tag{display:inline-block;padding:0px 8px;border-radius:var(--r-md);font-size:var(--t-sm);background:var(--wash);color:var(--ink);margin-right:4px}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;font-size:var(--t-md)}.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.tag{display:inline-block;max-width:100%;overflow-wrap:anywhere;padding:0px 8px;border-radius:var(--r-md);font-size:var(--t-sm);background:var(--wash);color:var(--ink);margin-right:4px}
 .tag.red{background:var(--bad-bg);color:var(--bad-ink)}:root[data-theme=dark] .tag.teal{background:#1d3a35;color:#9fdcc6}:root[data-theme=dark] .tag.amber{background:#46361a;color:#ecc77a}.tag.teal{background:#d8f1ee;color:var(--teal)}.tag.amber{background:#fbeccf;color:var(--amber)}
 a.node{color:var(--blue);cursor:pointer;text-decoration:none}a.node:hover{text-decoration:underline}
 .bars div{display:grid;grid-template-columns:70px 1fr 90px;gap:8px;align-items:center;margin:4px 0;font-size:var(--t-sm)}
@@ -66,14 +66,14 @@ a.node{color:var(--blue);cursor:pointer;text-decoration:none}a.node:hover{text-d
 .map path.st{stroke:#fff;stroke-width:.6}.map path.st.has{cursor:pointer}.map path.st.has:hover{stroke:var(--ink);stroke-width:1.2}
 .map circle{cursor:pointer}
 
-:root[data-theme=dark]{--warn-bg:#2B2414;--warn-line:#5C4A1E;--warn-edge:#B7862B;--warn-ink:#E8D9B0;--bad-bg:#4a2520;--bad-ink:#f2b3a8;--ok-edge:#7BA892;--info-edge:#9db0c8;--paper:#141311;--raised:#1D1B18;--sunken:#0E0D0C;--ink:#EFEBE3;--ink2:#C9C3B8;--mute:#958E83;--line:#38342E;--hair:#2A2723;--blue:#A9BED8;--card:#1D1B18;--red:#E39A8E;--seal:#7BA892;--teal:#7BA892;--amber:#EED9A0;--violet:#B7A9E0;--wash:#26231F;color-scheme:dark}
+:root[data-theme=dark]{--warn-bg:#2B2414;--warn-line:#5C4A1E;--warn-edge:#B7862B;--warn-ink:#E8D9B0;--bad-bg:#4a2520;--bad-ink:#f2b3a8;--ok-edge:#7BA892;--info-edge:#9db0c8;--paper:#101010;--raised:#181818;--sunken:#131313;--ink:#F5F5F5;--ink2:#D4D4D4;--mute:#A3A3A3;--line:#383838;--hair:#292929;--blue:#B4C8DC;--card:#181818;--red:#E39A8E;--seal:#7BA892;--teal:#7BA892;--amber:#EED9A0;--violet:#B7A9E0;--wash:#242424;color-scheme:dark}
 .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--raised);padding:8px 12px;border-radius:var(--r);z-index:20}.skip:focus{left:8px}
 .tab .ico{vertical-align:-3px;margin-right:var(--s2)}@media(max-width:700px){.tab .ico+span{display:none}.tab .ico{margin:0}}
 .theme{position:absolute;right:18px;top:14px;min-height:32px}
 @media (pointer:coarse){.chip,.tab,.sub,button{min-height:44px}}
 .tbl:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-@media (max-width:900px){#qa,.grid2{grid-template-columns:1fr}header,main,nav{padding-left:16px;padding-right:16px}}
+@media (max-width:900px){#qa,.grid2{grid-template-columns:minmax(0,1fr)}header,main,nav{padding-left:16px;padding-right:16px}}
 @media (prefers-reduced-motion:no-preference){.tab,.sub,.chip{transition:background .12s,border-color .12s,color .12s}}
 details.opt{margin:0px 0 8px}details.opt summary{cursor:pointer;color:var(--blue);font-size:var(--t-md);margin-bottom:8px}.panel{background:var(--raised);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 
@@ -100,46 +100,50 @@ details.opt{margin:0px 0 8px}details.opt summary{cursor:pointer;color:var(--blue
 .cv-title{font:500 var(--t-lg) var(--ui);margin:0 0 8px}.cv-text{font-size:var(--t-md);margin:0 0 8px}.cv-kpis{display:flex;gap:16px;margin:4px 0 8px}.cv-kpis b{font:500 var(--t-2xl) var(--ui);display:block}.cv-kpis span{font-size:var(--t-sm);color:var(--mute)}
 .cv-badge{display:inline-block;border-radius:var(--r-md);padding:0px 8px;font-size:var(--t-sm);background:var(--sunken);color:var(--ink2)}.cv-badge.red{background:var(--bad-bg);color:var(--bad-ink)}
 .cv-note{border-left:3px solid var(--line);padding:8px 8px;background:var(--sunken);margin:8px 0;font-size:var(--t-sm)}.cv-note.red{border-left-color:var(--red)}.cv-chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:var(--t-sm)}.cv-step{background:var(--sunken);border-radius:var(--r-md);padding:0px 8px}.cv-arrow{color:var(--mute)}
-.cv-table{border-collapse:collapse;width:100%;font-size:var(--t-sm)}.cv-table th,.cv-table td{padding:4px 8px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top;word-break:break-word}.cv-table th{color:var(--mute);font-weight:500;position:static;background:none}.cv-table td.n{text-align:right}.cv-props th{white-space:nowrap;padding-right:12px;width:1%}
+.cv-table{border-collapse:collapse;width:100%;font-size:var(--t-sm)}.cv-table th,.cv-table td{padding:12px 16px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top;word-break:break-word}.cv-table th{color:var(--mute);font-weight:500;position:static;background:none}.cv-table td.n{text-align:right}.cv-props th{white-space:nowrap;padding-right:12px;width:1%}
 @media (max-width:700px){.cv{height:calc(100vh - 150px)}.cv-insp{top:auto;left:12px;right:12px;width:auto;height:38%;bottom:76px}}
-.hero{display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:end;margin:8px 0 16px;padding:16px 16px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-md);box-shadow:none}
-.hero-k{margin:0;font-size:var(--t-sm);color:var(--mute)}.hero-h{font:500 var(--t-xl)/1.25 var(--ui);margin:0px 0 0;max-width:34ch}.hero-m{grid-column:1;display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
-.hm{display:flex;flex-direction:column;min-width:120px;max-width:200px}.hm b{font:500 var(--t-2xl)/1.1 var(--ui)}.hu{font-size:var(--t-sm);color:var(--ink2)}.hl{font-size:var(--t-sm);color:var(--mute)}.src{font-size:var(--t-sm);color:var(--mute);border-top:1px dotted var(--line);margin-top:4px;padding-top:0px;cursor:help;width:max-content}
+.hero{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;margin:0 0 24px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:none}
+.hero-source{grid-column:1/-1;font-size:var(--t-sm);color:var(--mute);border-top:1px solid var(--line);margin:0;padding-top:16px}.sectionhead{margin:32px 0 16px}.sectionhead h2{font-size:var(--t-xl)}#ov-cta{height:36px;background:var(--raised);color:var(--ink);border:1px solid var(--line)}.hero-k{margin:0;font-size:var(--t-sm);color:var(--mute)}.hero-h{font:600 var(--t-xl)/1.25 var(--ui);margin:4px 0 0;max-width:34ch}.hero-m{grid-column:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;width:100%}.hero-m .hm{min-width:0;max-width:none}.hero-m .hm+.hm{padding-left:24px;border-left:1px solid var(--line)}
+.hm{display:flex;flex-direction:column;min-width:120px;max-width:200px}.hm b{font:500 var(--t-2xl)/1.1 var(--ui)}.hu{font-size:var(--t-sm);color:var(--ink2)}.hl{font-size:var(--t-sm);color:var(--mute)}.src{font-size:var(--t-sm);color:var(--mute);border-top:1px dotted var(--line);margin-top:4px;padding-top:0px;cursor:help;width:auto;max-width:100%;overflow-wrap:anywhere}
 .cta{grid-column:2;grid-row:1/span 2;align-self:center;background:var(--ink);color:var(--paper);border:0;border-radius:var(--r-md);padding:8px 16px;font:500 var(--t-md) var(--ui);cursor:pointer}.cta:hover{filter:brightness(1.15)}.cta:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .lnk{background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;font:400 var(--t-md) var(--ui);padding:0}
 @media (max-width:700px){.hero{grid-template-columns:1fr}.hero-m{grid-column:1}.cta{grid-column:1;grid-row:auto;width:100%}}
-.disc{margin:0 0 var(--s4);padding:var(--s3) var(--s4);border:1px solid var(--warn-line);border-left:4px solid var(--warn-edge);border-radius:var(--r-md);background:var(--warn-bg);color:var(--warn-ink);font-size:var(--t-md)}.disc p{margin:0 0 4px;max-width:90ch}.disc-v{margin:0px 0 0!important}.disc .lnk{color:var(--warn-ink);font-weight:500}.disc .stat{color:var(--warn-ink)}
+.disc{margin:16px 0 24px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--sunken);color:var(--ink2);font:400 var(--t-sm)/1.5 var(--ui)}.disc p{margin:0 0 4px;max-width:90ch}.disc-v{margin:0px 0 0!important}.disc .disc-t b{font-weight:400}.disc .lnk{color:var(--ink2);font-size:var(--t-sm);font-weight:500}.disc .stat{color:var(--mute)}
 
 .cv-disc{position:absolute;left:14px;bottom:72px;max-width:min(640px,60%);font-size:var(--t-sm);line-height:1.35;color:var(--mute);z-index:3}.cv-disc span:not(.term){display:block}@media(max-width:900px){.cv-disc{display:none}}
 .cv-ai{display:block;font-size:var(--t-sm);color:var(--red);margin-top:var(--s1)}.foot{font-size:var(--t-sm);color:var(--mute);max-width:90ch;margin:16px 0 0;border-top:1px solid var(--hair);padding-top:8px}
-.firstrun{position:fixed;left:64px;right:0;top:0;width:auto;z-index:50;max-width:none;max-height:85vh;overflow:auto;display:flex;gap:12px;align-items:center;background:var(--card);border-radius:var(--r-md);padding:8px}@media(max-width:700px){.firstrun{top:50%;bottom:auto;transform:translate(-50%,-50%);flex-direction:column;align-items:stretch;width:calc(100% - 24px)}}
-.disc-bar{display:none;margin:0;padding:var(--s2) var(--s3);font-size:var(--t-sm);background:var(--warn-bg);color:var(--warn-ink);border-bottom:1px solid var(--warn-line)}.disc-bar button{all:inherit;cursor:pointer;text-decoration:underline}@media(max-width:700px){.disc-bar{display:block}}
+.firstrun{position:fixed;left:calc(50% + 104px);top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 256px));z-index:60;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:16px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:24px;box-shadow:var(--shadow-pop)}body:has(.firstrun)::before{content:"";position:fixed;inset:0;z-index:50;background:var(--scrim)}@media(max-width:700px){.firstrun{top:50%;bottom:auto;transform:translate(-50%,-50%);flex-direction:column;align-items:stretch;width:calc(100% - 24px)}}
+.disc-bar{display:none;margin:0;padding:8px 16px;font-size:var(--t-sm);background:var(--sunken);color:var(--ink2);border-bottom:1px solid var(--line)}.disc-bar button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline}@media(max-width:800px){body.cvmode .disc-bar{display:block}}
 body.cvmode .foot{display:none}.cv-rip{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:4;background:var(--card);border:1px solid var(--hair);border-left:4px solid var(--red);border-radius:var(--r-md);padding:var(--s2) var(--s3);font-size:var(--t-md);display:flex;gap:var(--s3);align-items:center;max-width:min(560px,90%)}.cv-rip[hidden]{display:none}.cv-dd{margin:var(--s2) 0;font-size:var(--t-sm)}.cv-dd summary{cursor:pointer;color:var(--warn-ink);background:var(--warn-bg);border-radius:var(--r-md);padding:var(--s1) var(--s2)}.cv-insp{scrollbar-width:thin;scrollbar-gutter:stable}
 .cv-rev{display:flex;gap:8px;margin:8px 0}.cv-rev .on{outline:2px solid currentColor}
-.firstrun .disc{margin:0;box-shadow:var(--shadow-pop)}
+.firstrun .disc{margin:0;box-shadow:none}.firstrun .cta{grid-column:auto;grid-row:auto;align-self:flex-end;height:36px}
 .gr{margin:0 0 var(--s4);padding:var(--s2) var(--s3);border:1px solid var(--hair);border-left:4px solid var(--ok-edge);border-radius:var(--r-md);background:var(--card);font-size:var(--t-md)}.gr summary{cursor:pointer}.gr p,.gr ul{margin:8px 0 0}.gr-part{border-left-color:var(--warn-edge)}.gr-agg{border-left-color:var(--info-edge)}.gr-low,.gr-none{border-left-color:var(--red)}.gr code{font-size:var(--t-sm)}
 
-/* shell: icon rail + compact top bar + config drawer (docs/EXPERIENCES.md) */
-body{padding-left:64px}
-header{padding:var(--s4) var(--s5) 0;max-width:1240px}
-header .lede{display:none}body.explain header .lede{display:block}
-header h1{font:600 var(--t-xl)/1.3 var(--ui);margin:var(--s1) 0 0}
-nav{max-width:1240px;margin:var(--s3) 0 0;padding:0 var(--s5);position:static;background:none}
-.tabs{position:fixed;left:0;top:0;bottom:0;width:64px;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s4) 0;border:0;border-right:1px solid var(--line);background:var(--raised);z-index:30;overflow:visible}
-.tabs .tab{width:36px;height:36px;padding:0;margin:0;border:0;border-radius:var(--r-md);display:grid;place-items:center;position:relative}
-.tabs .tab span{display:none}.tabs .tab .ico{margin:0;width:20px;height:20px}
-.tabs .tab:hover{background:var(--sunken)}.tabs .tab[aria-selected=true]{background:var(--blue);color:var(--paper);border:0}
-.tabs .tab:hover::after,.tabs .tab:focus-visible::after{content:attr(aria-label);position:absolute;left:48px;top:50%;transform:translateY(-50%);background:var(--ink);color:var(--paper);font:var(--t-sm) var(--ui);padding:var(--s1) var(--s2);border-radius:var(--r-sm);white-space:nowrap;z-index:40}
-#gear{position:fixed;left:12px;bottom:var(--s4);width:36px;height:36px;border-radius:var(--r-md);border:0;background:none;color:var(--mute);cursor:pointer;font-size:var(--t-xl);z-index:31}
+/* Shared shell: labelled navigation, one page header, consistent content gutters. */
+body{padding-left:208px}
+body>header{height:64px;padding:0 32px!important;max-width:none;display:flex;align-items:center;border-bottom:1px solid var(--line);background:var(--raised)}
+body>header .brand{position:fixed;top:20px;left:24px;z-index:35;font:600 var(--t-lg) var(--ui);letter-spacing:0;font-variant:normal;color:var(--ink)}
+body>header .brand i{width:8px;height:8px}body>header .brand-status{display:none}
+body>header h1{font:500 var(--t-md)/1.4 var(--ui)!important;margin:0;color:var(--ink2)}
+body>header h1::before{content:'Workspace / ';color:var(--mute);font-weight:400}
+body>header .lede,body.explain>header .lede,body>header>.theme,body>header>.explain-b{display:none}
+nav{max-width:none;margin:0;padding:0 32px;position:static;background:none}
+nav:has(.subtabs){padding-top:16px}
+.tabs{position:fixed;left:12px;top:72px;bottom:72px;width:184px;flex-direction:column;align-items:stretch;gap:4px;padding:8px;border:0;background:transparent;z-index:30;overflow-y:auto;overflow-x:hidden}
+.tabs .tab{width:100%;height:36px;min-height:36px;padding:0 12px;margin:0;border:1px solid transparent;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:flex-start;gap:12px;position:relative;color:var(--mute);font:500 var(--t-md) var(--ui)}
+.tabs .tab span{display:inline}.tabs .tab .ico{margin:0;width:16px;height:16px;flex-shrink:0}
+.tabs .tab:hover{background:var(--sunken);color:var(--ink)}.tabs .tab[aria-selected=true]{background:var(--wash);color:var(--ink);border-color:var(--line)}
+.tabs .tab:hover::after,.tabs .tab:focus-visible::after{display:none}
+#gear{position:fixed;left:20px;bottom:20px;width:168px;height:36px;border-radius:var(--r-sm);border:0;background:none;color:var(--mute);cursor:pointer;font-size:var(--t-lg);z-index:31;text-align:left;padding:0 12px}
+#gear::after{content:'Settings';font:500 var(--t-md) var(--ui);margin-left:12px}
 #gear:hover,#gear[aria-expanded=true]{background:var(--sunken);color:var(--ink)}
-#cfg{position:fixed;left:72px;bottom:var(--s4);width:240px;background:var(--raised);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s4);box-shadow:var(--shadow-pop);z-index:40;display:flex;flex-direction:column;gap:var(--s3)}
-#cfg[hidden]{display:none}#cfg h2{font:600 var(--t-md) var(--ui);margin:0}#cfg .chip{position:static;width:100%;justify-content:flex-start;text-align:left}
-header>.theme,header>.explain-b{display:none}
-main{padding:var(--s4) var(--s5) var(--s7)}
-@media(max-width:700px){body{padding-left:0;padding-bottom:64px}
-.tabs{top:auto;width:100%;height:56px;flex-direction:row;justify-content:space-around;padding:var(--s2);border:0;border-top:1px solid var(--line)}
-.tabs .tab:hover::after{display:none}#gear{left:auto;right:var(--s3);top:var(--s3);bottom:auto}#cfg{left:var(--s3);right:var(--s3);bottom:72px;width:auto}
-header{padding:var(--s3) var(--s4) 0;padding-right:56px}nav{padding:0 var(--s4)}main{padding:var(--s3) var(--s4) var(--s7)}}
+#cfg{position:fixed;left:20px;bottom:64px;width:256px;background:var(--raised);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s4);box-shadow:var(--shadow-pop);z-index:40;display:flex;flex-direction:column;gap:var(--s3)}
+#cfg[hidden]{display:none}#cfg h2{font:600 var(--t-md) var(--ui);margin:0}#cfg .chip{position:static;width:100%;justify-content:flex-start;text-align:left;margin:0}
+main{max-width:1280px;padding:32px 32px 48px}.foot{margin-top:32px}
+.workbench{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}.workbench .panel{padding:24px}.workbench-controls{display:flex;flex-direction:column;gap:16px}.workbench-controls p{margin:0}.workbench-controls [aria-live]:empty{display:none}.workbench-controls h3{margin:0;font-size:var(--t-md)}.workbench-controls label{display:flex;flex-direction:column;gap:8px;font-size:var(--t-sm);font-weight:500;color:var(--ink2)}.workbench-controls input,.workbench-controls select{width:100%}.workbench-controls .ctl{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0}.workbench-controls details .ctl{padding-top:16px}.workbench-controls .stat{font-weight:400}.workbench-controls .chip{margin:0}.workbench-controls details{margin:0}.workbench-title{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px}.workbench-title h3{margin:0;font-size:var(--t-md)}.workbench-title .bar{margin:0}.workbench-editor .subtabs{margin-bottom:16px}.workbench-editor .cy{margin:0 0 16px;min-height:224px;padding:16px;background:var(--sunken)}.workbench-editor .ctl{margin:0 0 16px}.workbench-editor .tbl{margin-top:16px}
+@media(max-width:1000px){.workbench{grid-template-columns:240px minmax(0,1fr);gap:16px}.workbench .panel{padding:16px}}
+@media(max-width:800px){body{padding-left:0;padding-bottom:0}body>header{padding:0 16px!important}body>header .brand{position:static}body>header h1{display:none}nav{padding:0 16px;min-height:56px}nav:has(.subtabs){padding-top:56px}.tabs{position:absolute;left:0;top:64px;bottom:auto;width:100%;height:48px;flex-direction:row;align-items:center;justify-content:flex-start;gap:4px;padding:4px 16px;border-bottom:1px solid var(--line);background:var(--raised);overflow-x:auto;overflow-y:hidden}.tabs .tab{width:auto;flex:none}.tabs .tab .ico{display:none}#gear{left:auto;right:16px;top:16px;bottom:auto;width:32px;height:32px;padding:0;text-align:center}#gear::after{display:none}#cfg{left:16px;right:16px;top:56px;bottom:auto;width:auto}main{padding:16px 16px 32px}.workbench{grid-template-columns:minmax(0,1fr)}.workbench-controls .ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:20px;grid-template-columns:minmax(0,1fr);gap:16px}.hero-m{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.hero-m .hm:first-child{grid-column:1/-1}.hero-m .hm+.hm{padding-left:0;border-left:0;padding-top:16px;border-top:1px solid var(--line)}.hero .cta{grid-column:auto;grid-row:auto;justify-self:start}.ov-grid{grid-template-columns:minmax(0,1fr)}.apphead h2{font-size:var(--t-xl)}.ov-grid .panel{padding:20px}}
+@media(max-width:420px){.workbench-controls .ctl{grid-template-columns:minmax(0,1fr)}.workbench-title{flex-wrap:wrap}}
 
 #tour-s{position:fixed;z-index:60;border-radius:var(--r-md);box-shadow:0 0 0 9999px var(--scrim);pointer-events:none;transition:all .2s}
 #tour-c{position:fixed;z-index:61;width:320px;max-width:calc(100vw - 24px);background:var(--raised);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s4);box-shadow:var(--shadow-pop);display:flex;flex-direction:column;gap:var(--s2)}
@@ -147,14 +151,16 @@ header{padding:var(--s3) var(--s4) 0;padding-right:56px}nav{padding:0 var(--s4)}
 #tour-c .row{display:flex;gap:var(--s2);align-items:center;margin-top:var(--s2)}#tour-c .row .stat{flex:1}
 #tour-c button{height:32px;padding:0 var(--s3);border-radius:var(--r-md);border:1px solid var(--line);background:var(--raised);color:var(--ink);font:500 var(--t-sm) var(--ui);cursor:pointer}
 #tour-c button.go{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-body:has(.firstrun){padding-top:72px}@media(max-width:700px){.firstrun{left:0}}.firstrun .cta{white-space:nowrap}
-.door{margin:16px 0;display:grid;gap:var(--s2)}.door-l{font-size:var(--t-sm);font-weight:600}.door-r{display:flex;gap:var(--s2)}.door-r input{flex:1;min-width:0;height:36px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r-md);background:var(--paper);color:inherit;font:inherit}.door-r .run{height:36px}.door-ex{display:flex;flex-wrap:wrap;gap:var(--s2)}.door-head h3{margin:var(--s4) 0 var(--s1)}.door-part{margin:var(--s4) 0}.door-part h3{margin:0 0 var(--s2);font-size:var(--t-md)}.door-cy,.door-why{margin:var(--s2) 0;font-size:var(--t-sm)}.door-why{border-top:1px solid var(--line);padding-top:var(--s3)}
+@media(max-width:800px){.firstrun{left:16px;right:16px;top:16px;bottom:auto;width:auto;transform:none;max-height:calc(100vh - 32px);flex-direction:column;align-items:stretch}}.firstrun .cta{white-space:nowrap}
+.door{margin:0 0 24px;display:grid;gap:16px;padding:24px;background:var(--raised);border:1px solid var(--line);border-radius:var(--r-md)}.door-l{font-size:var(--t-lg);font-weight:600}.door-ex .chip{margin:0;font-weight:400}.door-ex{align-items:center}.door-part .tbl{margin:12px 0}.door-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.door-sources .cv-btn{margin:0;text-align:left;justify-content:flex-start;padding:12px;font-size:var(--t-md);line-height:1.5;border-color:var(--line)}.door-part h3{font-weight:600}.door-head{margin-bottom:24px}.door-r{display:flex;gap:var(--s2)}.door-r input{flex:1;min-width:0;height:36px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r-md);background:var(--paper);color:inherit;font:inherit}.door-r .run{height:36px}.door-ex{display:flex;flex-wrap:wrap;gap:var(--s2)}.door-head h3{margin:var(--s4) 0 var(--s1)}.door-part{margin:var(--s4) 0}.door-part h3{margin:0 0 var(--s2);font-size:var(--t-md)}.door-part .cv-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}.door-cy,.door-why{margin:var(--s2) 0;font-size:var(--t-sm)}.door-why{border-top:1px solid var(--line);padding-top:var(--s3)}
 button.cta,button.run,select,input[type=text],input[type=number],input[type=date],input[type=search]{height:36px;box-sizing:border-box}input[type=number]{min-height:0}
+@media(max-width:600px){.door{padding:16px}.door-r{display:grid;grid-template-columns:minmax(0,1fr)}.door-r .run{width:100%}.door-sources{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header style="position:relative"><button class="chip theme explain-b" id="explain" aria-pressed="false" title="Show or hide explanations">&#9432; Explain</button><button class="chip theme" id="theme" aria-pressed="false">Dark</button><div class="brand"><i></i>sovctx · runs on this device</div><h1>What has lost its footing?</h1><p class="lede">Decisions, rules and recommendations, linked to what they rest on, with the changes that moved the ground under them.</p><details class="how"><summary>How this page works</summary><p>A context graph of court decisions and the statutes they rest on, tax rules, and a synthetic clinical-guideline set, with amendment events, Census jurisdictions and authority-aligned citations. Every number on this page is a Cypher query run by Relate compiled to WebAssembly, in this tab. Nothing is sent anywhere.</p></details></header>
-<p class="disc-bar" id="dbar"><button type="button" id="dbar-b">Information only, not legal, investment, tax or medical advice. Read more</button></p>
+<header style="position:relative"><button class="chip theme explain-b" id="explain" aria-pressed="false" title="Show or hide explanations">&#9432; Explain</button><button class="chip theme" id="theme" aria-pressed="false">Dark</button><div class="brand"><i></i><strong>sovctx</strong><span class="brand-status">Local graph</span></div><h1>What has lost its footing?</h1><p class="lede">Decisions, rules and recommendations, linked to what they rest on, with the changes that moved the ground under them.</p><details class="how"><summary>How this page works</summary><p>A context graph of court decisions and the statutes they rest on, tax rules, and a synthetic clinical-guideline set, with amendment events, Census jurisdictions and authority-aligned citations. Every number on this page is a Cypher query run by Relate compiled to WebAssembly, in this tab. Nothing is sent anywhere.</p></details></header>
+
 <nav id="nav" aria-label="Views"></nav>
+<p class="disc-bar" id="dbar"><button type="button" id="dbar-b">Information only, not legal, investment, tax or medical advice. Read more</button></p>
 <main id="main">
  <div id="qa"><div class="qs" id="qs"><div id="boot">Loading Relate and the graph…</div></div>
   <div class="pane"><div id="ask-hero"></div><div id="out"></div>
@@ -1542,24 +1548,26 @@ export { initSync, __wbg_init as default };
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "How many",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 10,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     },
     {
      "name": "domain",
      "type": "enum",
      "widget": "select",
-     "help": "Domain (optional)",
+     "help": "Leave blank to include all lenses.",
      "required": false,
      "values": [
       "law",
       "finance",
       "health",
       "assurance"
-     ]
+     ],
+     "label": "Lens"
     }
    ]
   },
@@ -1589,30 +1597,33 @@ export { initSync, __wbg_init as default };
      "type": "date",
      "widget": "date",
      "help": "Cutoff, YYYY-MM-DD",
-     "required": true
+     "required": true,
+     "label": "After date"
     },
     {
      "name": "domain",
      "type": "enum",
      "widget": "select",
-     "help": "Domain (optional)",
+     "help": "Leave blank to include all lenses.",
      "required": false,
      "values": [
       "law",
       "finance",
       "health",
       "assurance"
-     ]
+     ],
+     "label": "Lens"
     },
     {
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 25,
      "min": 1,
-     "max": 200
+     "max": 200,
+     "label": "Results"
     }
    ]
   },
@@ -1637,11 +1648,12 @@ export { initSync, __wbg_init as default };
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "How many",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 10,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     },
     {
      "name": "jurisdiction",
@@ -1668,7 +1680,7 @@ export { initSync, __wbg_init as default };
    },
    "cypher": "MATCH (a:Event {statute: $statute}) ((x)-[:NEXT]->(y)){2,{{steps}}} (z:Event) RETURN a.at AS from_event, z.at AS reached, size(x) AS steps ORDER BY from_event, steps LIMIT $n",
    "example": {
-    "statute": "statute:C.R.S. § 39-26-105",
+    "statute": "statute:C.R.S. \u00a7 39-26-105",
     "steps": 3,
     "n": 5
    },
@@ -1677,7 +1689,7 @@ export { initSync, __wbg_init as default };
      "name": "statute",
      "type": "id",
      "widget": "node-picker",
-     "help": "Statute id, e.g. statute:C.R.S. § 39-26-105",
+     "help": "Statute id, e.g. statute:C.R.S. \u00a7 39-26-105",
      "required": true,
      "label": "Statute"
     },
@@ -1695,11 +1707,12 @@ export { initSync, __wbg_init as default };
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 20,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     }
    ]
   },
@@ -1721,7 +1734,7 @@ export { initSync, __wbg_init as default };
    },
    "cypher": "MATCH (d) (()-[r:RESTS_ON]->()){1,{{hops}}} (t {id: $id}) RETURN d.domain AS domain, labels(d)[0] AS kind, count(DISTINCT d) AS nodes, min(size(r)) AS min_hops ORDER BY min_hops, domain, kind LIMIT $n",
    "example": {
-    "id": "statute:Tex. Tax Code § 151.051",
+    "id": "statute:Tex. Tax Code \u00a7 151.051",
     "hops": 4,
     "n": 5
    },
@@ -1730,9 +1743,9 @@ export { initSync, __wbg_init as default };
      "name": "id",
      "type": "id",
      "widget": "node-picker",
-     "help": "Node id, e.g. statute:Tex. Tax Code § 151.051",
+     "help": "Node id, e.g. statute:Tex. Tax Code \u00a7 151.051",
      "required": true,
-     "label": "Statute"
+     "label": "Source"
     },
     {
      "name": "hops",
@@ -1742,17 +1755,19 @@ export { initSync, __wbg_init as default };
      "required": false,
      "default": 4,
      "min": 1,
-     "max": 6
+     "max": 6,
+     "label": "Connections"
     },
     {
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 20,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     }
    ]
   },
@@ -1783,24 +1798,26 @@ export { initSync, __wbg_init as default };
      "name": "domain",
      "type": "enum",
      "widget": "select",
-     "help": "Domain",
+     "help": "Leave blank to include all lenses.",
      "required": true,
      "values": [
       "law",
       "finance",
       "health",
       "assurance"
-     ]
+     ],
+     "label": "Lens"
     },
     {
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 20,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     }
    ]
   },
@@ -1832,7 +1849,8 @@ export { initSync, __wbg_init as default };
      "type": "string",
      "widget": "text",
      "help": "Words to look for, e.g. Tax Code 151",
-     "required": true
+     "required": true,
+     "label": "Search words"
     },
     {
      "name": "seed",
@@ -1840,7 +1858,8 @@ export { initSync, __wbg_init as default };
      "widget": "hidden",
      "help": "Rarest word of the phrase",
      "required": false,
-     "derivedFrom": "idf_seed:phrase"
+     "derivedFrom": "idf_seed:phrase",
+     "label": "Starting source"
     },
     {
      "name": "seeds",
@@ -1860,17 +1879,19 @@ export { initSync, __wbg_init as default };
      "required": false,
      "default": 3,
      "min": 1,
-     "max": 5
+     "max": 5,
+     "label": "Connections"
     },
     {
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 10,
      "min": 1,
-     "max": 50
+     "max": 50,
+     "label": "Results"
     }
    ]
   },
@@ -1900,7 +1921,7 @@ export { initSync, __wbg_init as default };
     "from_label": "Opinion",
     "from_id": "opinion:cap:9488519",
     "to_label": "Statute",
-    "to_id": "statute:Tex. Tax Code § 151.052",
+    "to_id": "statute:Tex. Tax Code \u00a7 151.052",
     "max_hops": 4
    },
    "slots": [
@@ -1918,7 +1939,8 @@ export { initSync, __wbg_init as default };
       "Study",
       "Recommendation",
       "Jurisdiction"
-     ]
+     ],
+     "label": "From kind"
     },
     {
      "name": "from_id",
@@ -1942,7 +1964,8 @@ export { initSync, __wbg_init as default };
       "Study",
       "Recommendation",
       "Jurisdiction"
-     ]
+     ],
+     "label": "To kind"
     },
     {
      "name": "to_id",
@@ -1983,7 +2006,7 @@ export { initSync, __wbg_init as default };
    },
    "cypher": "MATCH (s:Statute {id: $statute}) MATCH (o:Opinion)-[:RESTS_ON]->(s) WHERE o.decided_d <= date($on) OPTIONAL MATCH (e:Event)-[:AMENDS]->(s) WHERE e.end_d <= date($on) AND e.start_d > o.decided_d RETURN o.text AS decision, o.decided AS decided, count(e) AS amendments_since ORDER BY amendments_since DESC, decided LIMIT $n",
    "example": {
-    "statute": "statute:Tex. Tax Code § 151.051",
+    "statute": "statute:Tex. Tax Code \u00a7 151.051",
     "on": "2015-01-01",
     "n": 5
    },
@@ -2001,17 +2024,19 @@ export { initSync, __wbg_init as default };
      "type": "date",
      "widget": "date",
      "help": "As-of date, YYYY-MM-DD",
-     "required": true
+     "required": true,
+     "label": "As of"
     },
     {
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 20,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     }
    ]
   },
@@ -2067,11 +2092,12 @@ export { initSync, __wbg_init as default };
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 20,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     }
    ]
   },
@@ -2103,17 +2129,18 @@ export { initSync, __wbg_init as default };
      "widget": "node-picker",
      "help": "Node id, e.g. opinion:cap:12569677",
      "required": true,
-     "label": "Node"
+     "label": "Source"
     },
     {
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 10,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     }
    ]
   },
@@ -2134,7 +2161,7 @@ export { initSync, __wbg_init as default };
    },
    "cypher": "MATCH (e:Event)-[:AMENDS]->(s:Statute {id: $statute}) RETURN e.at AS effective, e.precision AS precision, e.text AS change ORDER BY e.start_d DESC, e.id LIMIT $n",
    "example": {
-    "statute": "statute:C.R.S. § 5-12-102",
+    "statute": "statute:C.R.S. \u00a7 5-12-102",
     "n": 5
    },
    "slots": [
@@ -2150,16 +2177,18 @@ export { initSync, __wbg_init as default };
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 10,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     }
    ]
   }
  ]
-}</script>
+}
+</script>
 <script type="application/json" id="glossary">{
   "8-K": {"def": "A report a US public company files with the SEC when something material happens. Item 4.02 says earlier financial statements can no longer be relied on.", "src": "SEC Form 8-K instructions"},
   "10-K": {"def": "A US public company's yearly report to the SEC, with audited financial statements.", "src": "SEC Form 10-K"},
@@ -2253,16 +2282,16 @@ function renderGuides(root,arg){const g=GUIDES.find(x=>x.id===arg)||GUIDES.find(
  const cell=(c,i,verify)=>{const id='gd-'+(verify?'v':i);return `<section class="panel" id="${id}"><h3>${esc(c.title)}</h3>${c.note?`<p class="stat">${esc(c.note)}</p>`:''}<pre class="cy">${esc(c.cypher)}</pre><div class="bar"><button class="run" data-c="${verify?'v':i}">Run</button><span class="stat" data-s></span></div><div data-o></div></section>`};
  root.innerHTML=`<div class="apphead"><h2>${esc(g.title)}</h2><p>${esc(g.intro)}</p></div>
  <div class="subtabs" role="group" aria-label="Guides">${['law','finance','health','agents'].map(i=>GUIDES.find(x=>x.id===i)).filter(Boolean).map(x=>`<button class="chip" data-g="${esc(x.id)}" aria-pressed="${x===g}">${esc(x.id==='agents'?'Agents and code':x.id[0].toUpperCase()+x.id.slice(1))}</button>`).join('')}</div>
- <div class="ctl">${Object.keys(P).map(k=>`<label>${esc(k)} <input type="text" data-p="${esc(k)}" value="${esc(P[k])}" style="min-width:320px"></label>`).join('')}<button class="chip" id="gd-all">Run all</button></div>
+ <div class="ctl">${Object.keys(P).map(k=>`<label>${esc(k)} <input type="text" data-p="${esc(k)}" value="${esc(P[k])}" style="min-width:0;width:320px"></label>`).join('')}<button class="chip" id="gd-all">Run all</button></div>
  ${g.cells.map((c,i)=>cell(c,i,false)).join('')}${cell({...g.verify,note:''},0,true)}
- <section class="panel"><h3>If it goes wrong</h3><table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody>${g.trouble.map(r=>'<tr>'+r.map(x=>`<td>${esc(x)}</td>`).join('')+'</tr>').join('')}</tbody></table></section>`;
+ <section class="panel"><h3>If it goes wrong</h3>${table(['Symptom','Cause','Fix'],g.trouble.map(([Symptom,Cause,Fix])=>({Symptom,Cause,Fix})))}</section>`;
  root.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go('guides',b.dataset.g));
  root.querySelectorAll('[data-p]').forEach(i=>i.oninput=()=>{P[i.dataset.p]=i.value});
  const run=b=>{const v=b.dataset.c==='v',c=v?g.verify:g.cells[+b.dataset.c],sec=b.closest('section');const prm={};(c.uses||[]).forEach(k=>prm[k]=P[k]);
   const t0=performance.now();try{const rows=Q(c.cypher,(c.uses||[]).length?prm:null);const cols=rows.length?Object.keys(rows[0]):(c.expect?c.expect.columns:[]);
    const ms=(performance.now()-t0).toFixed(1);const same=c.expect&&JSON.stringify(rows.map(r=>cols.map(k=>r[k])))===JSON.stringify(c.expect.rows);
    sec.querySelector('[data-o]').innerHTML=table(cols,rows);sec.querySelector('[data-s]').textContent=rows.length+(rows.length===1?' row, ':' rows, ')+ms+' ms'+(same?', matches the recorded result':(c.expect&&JSON.stringify(P)===JSON.stringify(g.params)?', differs from the recorded result':''))}
-  catch(e){sec.querySelector('[data-o]').innerHTML='<div class="err">'+esc(e.message||e)+'</div>';sec.querySelector('[data-s]').textContent=''}};
+  catch(e){sec.querySelector('[data-o]').innerHTML='<div class="err" role="alert">'+esc(e.message||e)+'</div>';sec.querySelector('[data-s]').textContent=''}};
  root.querySelectorAll('button.run').forEach(b=>b.onclick=()=>run(b));$('gd-all').onclick=()=>root.querySelectorAll('button.run').forEach(run)}
 
 const TPL=(()=>{try{return JSON.parse(document.getElementById('tpl-data').textContent).templates}catch(x){return[]}})();
@@ -2276,22 +2305,29 @@ function renderTemplates(root){
  const toks=(()=>{try{return{labels:Q('MATCH (n) RETURN DISTINCT labels(n)[0] AS x ORDER BY x').map(r=>r.x),rels:Q('MATCH ()-[r]->() RETURN DISTINCT type(r) AS x ORDER BY x').map(r=>r.x)}}catch(e){return{labels:names,rels:['RESTS_ON','AMENDS','NEXT']}}})();
  const defaults=t=>{const v={};t.slots.forEach(sl=>{if(sl.type==='derived')return;v[sl.name]=(t.example&&t.example[sl.name]!=null)?t.example[sl.name]:(sl.default!=null?sl.default:(sl.type==='enum'&&sl.required?sl.values[0]:''))});return v};
  const build=(t,v)=>{let cy=t.cypher;const prm={};t.slots.forEach(sl=>{const x=v[sl.name];cy=cy.replace('{{'+sl.name+'}}',sl.type==='enum'?(sl.values.includes(x)?x:sl.values[0]):String(Math.round(+x||sl.default||0)));if(sl.type==='derived'){if(sl.name==='seed'&&v.phrase){try{const r=Q('MATCH (s:Statute) WHERE toLower(s.text) CONTAINS toLower($p) RETURN s.id AS id ORDER BY id LIMIT 1',{p:v.phrase});prm.seed=r.length?r[0].id:null}catch(e){prm.seed=null}}else prm[sl.name]=null;return}prm[sl.name]=x===''||x==null?null:(sl.type==='int'||sl.type==='float'?+x:x)});return{cy:cy.replace(/ (WHERE|RETURN|ORDER BY|LIMIT)/g,'\n$1'),prm}};
- const check=(sl,x)=>{if(x===''||x==null)return sl.required?'Required.':'';if(sl.type==='int'||sl.type==='float'){const n=+x;if(Number.isNaN(n))return 'Enter a number.';if(sl.min!=null&&n<sl.min)return 'At least '+sl.min+'.';if(sl.max!=null&&n>sl.max)return 'At most '+sl.max+'.'}if(sl.type==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(x))return 'Use YYYY-MM-DD.';if(sl.type==='id'&&!/^[a-z]+:/.test(x))return 'Start with a kind and a colon, such as statute:.';return ''};
+ const check=(sl,x)=>{if(x===''||x==null)return sl.required?'Required.':'';if(sl.type==='int'||sl.type==='float'){const n=+x;if(Number.isNaN(n))return 'Enter a number.';if(sl.type==='int'&&!Number.isInteger(n))return 'Enter a whole number.';if(sl.min!=null&&n<sl.min)return 'At least '+sl.min+'.';if(sl.max!=null&&n>sl.max)return 'At most '+sl.max+'.'}if(sl.type==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(x))return 'Use YYYY-MM-DD.';if(sl.type==='id'&&!/^[a-z]+:/.test(x))return 'Start with a kind and a colon, such as statute:.';return ''};
  const route=q=>{const w=q.toLowerCase().match(/[a-z0-9]+/g)||[];let best=null;for(const t of TPL){const hay=(t.title+' '+t.description+' '+(t.touches.labels||[]).join(' ')+' '+(t.touches.relationships||[]).join(' ')+' '+t.id).toLowerCase();const hit=w.filter(x=>x.length>2&&hay.includes(x));if(hit.length&&(!best||hit.length>best.hit.length))best={t,hit}}return best};
  const draw=()=>{
   vals=vals.__t===cur.id?vals:{...defaults(cur),__t:cur.id};
   const sl=cur.slots.filter(x=>x.type!=='derived');
-  root.innerHTML=`<div class="apphead"><h2>Templates</h2><p>Pick a question, fill the boxes, run it. Use Templates for ready questions and Free query to write Cypher. In plain words? Use the Ask tab.</p></div>
-  <div class="ctl"><label>Ask <input type="text" id="tp-ask" placeholder="latest amendments" style="min-width:320px"></label><button class="chip" id="tp-go">Pick a template</button><span class="stat" id="tp-why" aria-live="polite"></span></div>
-  <div class="ctl"><label>Template <select id="tp-sel">${TPL.map(t=>`<option value="${esc(t.id)}"${t===cur?' selected':''}>${esc(t.title)}</option>`).join('')}</select></label><label>Run on <select id="tp-proto"><option value="wasm">WASM in this page</option><option value="http">HTTP Query API v2</option><option value="mcp">MCP tool call</option></select></label><label id="tp-urlw" hidden>URL <input type="text" id="tp-url" value="http://127.0.0.1:7474/db/neo4j/query/v2" style="min-width:300px"></label></div>
-  <p class="stat">${esc(cur.description)}</p>
-  <div class="ctl" id="tp-form">${sl.map(x=>`<label>${esc(x.label||x.name)} ${x.widget==='select'?`<select data-k="${x.name}">${x.required?'':'<option value="">any</option>'}${x.values.map(v=>`<option value="${esc(v)}"${vals[x.name]===v?' selected':''}>${esc(v==='assurance'?'proofs':v)}</option>`).join('')}</select>`:`<input data-k="${x.name}" type="${x.widget==='date'?'date':x.widget==='number'?'number':'text'}" ${x.min!=null?`min="${x.min}"`:''} ${x.max!=null?`max="${x.max}"`:''} step="any" value="${esc(vals[x.name]??'')}"${x.widget==='node-picker'?` list="tp-ids" autocomplete="off"`:''} style="min-width:${x.widget==='node-picker'?300:90}px">`}<span class="stat" data-e="${x.name}">${esc(x.help||'')}</span></label>`).join('')}<datalist id="tp-ids"></datalist></div>
-  <div class="ctl"><button class="chip" data-tab="cy" aria-pressed="true">Cypher</button><button class="chip" data-tab="call" aria-pressed="false">Tool call</button><button class="chip" data-tab="code" aria-pressed="false">Code</button><label>Insert a name <select id="tp-ins"><option value="">Choose</option><optgroup label="Kinds of thing">${toks.labels.map(l=>`<option value=":${esc(l)}">${esc(kindName(l))}</option>`).join('')}</optgroup><optgroup label="Links">${toks.rels.map(l=>`<option value="[:${esc(l)}]">${esc(l)}</option>`).join('')}</optgroup></select></label></div>
-  <textarea id="tp-cy" class="cy" spellcheck="false" aria-label="Cypher" style="width:100%;min-height:96px"></textarea><pre class="cy" id="tp-alt" hidden></pre>
-  <div class="bar"><button class="run" id="tp-run">Run</button><button class="chip" id="tp-copy">Copy</button><span class="stat" id="tp-stat" aria-live="polite"></span></div><div id="tp-out"></div>`;
+  root.innerHTML=`<div class="apphead"><h2>Query templates</h2><p>Start with a saved question, adjust its inputs, then run it against the graph.</p></div>
+  <div class="workbench"><aside class="panel workbench-controls">
+   <h3>Choose a question</h3>
+   <label>Template<select id="tp-sel">${TPL.map(t=>`<option value="${esc(t.id)}"${t===cur?' selected':''}>${esc(t.title)}</option>`).join('')}</select></label>
+   <p class="stat">${esc(cur.description)}</p>
+   <div class="ctl" id="tp-form">${sl.map(x=>`<label>${esc(x.label||x.name)} ${x.widget==='select'?`<select data-k="${x.name}">${x.required?'':'<option value="">All lenses</option>'}${x.values.map(v=>`<option value="${esc(v)}"${vals[x.name]===v?' selected':''}>${esc(({law:'Law',finance:'Finance',health:'Health (synthetic)',assurance:'Agents and code'})[v]||v)}</option>`).join('')}</select>`:`<input data-k="${x.name}" type="${x.widget==='date'?'date':x.widget==='number'?'number':'text'}" ${x.min!=null?`min="${x.min}"`:''} ${x.max!=null?`max="${x.max}"`:''} step="${x.type==='int'?1:'any'}" value="${esc(vals[x.name]??'')}"${x.widget==='node-picker'?` list="tp-ids" autocomplete="off"`:''}>`}<span class="stat" data-e="${x.name}">${esc(x.help||'')}</span></label>`).join('')}<datalist id="tp-ids"></datalist></div>
+   <details class="opt"><summary>Find another template</summary><div class="ctl"><label>Search<input type="text" id="tp-ask" placeholder="Latest amendments"></label><button class="chip" id="tp-go">Find template</button><span class="stat" id="tp-why" aria-live="polite"></span></div></details>
+   <details class="opt"><summary>Connection</summary><div class="ctl"><label>Run on<select id="tp-proto"><option value="wasm">This page · offline</option><option value="http">HTTP Query API v2</option><option value="mcp">MCP tool call</option></select></label><label id="tp-urlw" hidden>Server URL<input type="text" id="tp-url" value="http://127.0.0.1:7474/db/neo4j/query/v2"></label></div></details>
+  </aside><section class="panel workbench-editor" aria-label="Query editor">
+   <div class="workbench-title"><h3>Query</h3><div class="bar"><button class="run" id="tp-run">Run query</button><button class="chip" id="tp-copy">Copy</button></div></div>
+   <div class="subtabs" role="group" aria-label="Query format"><button class="chip" data-tab="cy" aria-pressed="true">Cypher</button><button class="chip" data-tab="call" aria-pressed="false">Tool call</button><button class="chip" data-tab="code" aria-pressed="false">Python</button></div>
+   <textarea id="tp-cy" class="cy" spellcheck="false" aria-label="Cypher" style="width:100%;min-height:224px"></textarea><pre class="cy" id="tp-alt" hidden></pre>
+   <details class="opt"><summary>Insert a graph name</summary><div class="ctl"><label>Name<select id="tp-ins"><option value="">Choose a kind or link</option><optgroup label="Kinds of thing">${toks.labels.map(l=>`<option value=":${esc(l)}">${esc(kindName(l))}</option>`).join('')}</optgroup><optgroup label="Links">${toks.rels.map(l=>`<option value="[:${esc(l)}]">${esc(l)}</option>`).join('')}</optgroup></select></label></div></details>
+   <span class="stat" id="tp-stat" aria-live="polite">Results appear here after you run the query.</span><div id="tp-out"></div>
+  </section></div>`;
   let tab='cy';const cyEl=root.querySelector('#tp-cy'),alt=root.querySelector('#tp-alt');
   const sync=()=>{const b=build(cur,vals);cyEl.value=b.cy;cyEl.dataset.prm=JSON.stringify(b.prm);show()};
-  const show=()=>{const prm=JSON.parse(cyEl.dataset.prm||'{}');cyEl.hidden=tab!=='cy';alt.hidden=tab==='cy';if(tab==='call')alt.textContent=JSON.stringify({tool:'sovctx_template_run',arguments:{template_id:cur.id,values:Object.fromEntries(Object.entries(vals).filter(([k,v])=>k!=='__t'&&v!==''))}},null,2);if(tab==='code')alt.textContent='import relate\nconn = relate.connect("store/sovctx.rl")  # open a read-only copy\nrows = conn.execute(\n    """'+cyEl.value.replace(/\\/g,'\\\\')+'""",\n    '+JSON.stringify(prm)+',\n).fetchall()'};
+  const show=()=>{const prm=JSON.parse(cyEl.dataset.prm||'{}');cyEl.hidden=tab!=='cy';alt.hidden=tab==='cy';if(tab==='call')alt.textContent=JSON.stringify({tool:'sovctx_template_run',arguments:{template_id:cur.id,values:Object.fromEntries(Object.entries(vals).filter(([k,v])=>k!=='__t'&&v!==''))}},null,2);if(tab==='code')alt.textContent='import json\nimport relate\nconn = relate.connect("store/sovctx.rl", read_only=True)\nrows = conn.execute(\n    '+JSON.stringify(cyEl.value)+',\n    json.loads('+JSON.stringify(JSON.stringify(prm))+'),\n).fetchall()'};
   root.querySelectorAll('[data-k]').forEach(el=>{const sl0=cur.slots.find(x=>x.name===el.dataset.k);el.oninput=()=>{vals[sl0.name]=el.value;const m=check(sl0,el.value);const e=root.querySelector('[data-e="'+sl0.name+'"]');e.textContent=m||sl0.help||'';e.style.color=m?'var(--red)':'';if(sl0.widget==='node-picker'&&el.value.length>1){try{const lab=sl0.name.includes('from')?vals.from_label:sl0.name.includes('to')?vals.to_label:'Statute';root.querySelector('#tp-ids').innerHTML=Q(`MATCH (n:${/^[A-Za-z]+$/.test(lab||'')?lab:'Statute'}) WHERE n.id STARTS WITH $p RETURN n.id AS id LIMIT 8`,{p:el.value}).map(r=>`<option value="${esc(r.id)}">`).join('')}catch(x){}}sync()}});
   root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;root.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b));show()});
   cyEl.oninput=()=>show();root.querySelector('#tp-ins').onchange=e=>{if(e.target.value){const a=cyEl,i=a.selectionStart;a.value=a.value.slice(0,i)+e.target.value+a.value.slice(i);e.target.value='';show()}};
@@ -2300,8 +2336,8 @@ function renderTemplates(root){
   root.querySelector('#tp-copy').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(tab==='cy'?cyEl.value:alt.textContent);
   root.querySelector('#tp-run').onclick=()=>{const proto=root.querySelector('#tp-proto').value,o=root.querySelector('#tp-out'),st=root.querySelector('#tp-stat');
    if(proto==='mcp'){tab='call';root.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab==='call'));show();st.textContent='Copy this call into your agent. It runs through the same guard.';return}
-   const bad=cur.slots.find(x=>x.type!=='derived'&&check(x,vals[x.name]));if(bad){st.textContent='Check this: '+check(bad,vals[bad.name])+' ('+(bad.label||bad.name)+')';return}
-   execute(proto,cyEl.value,JSON.parse(cyEl.dataset.prm||'{}'),root.querySelector('#tp-url').value).then(r=>{o.innerHTML=table(r.columns,r.rows);st.textContent=r.rows.length+(r.rows.length===1?' row, ':' rows, ')+r.ms.toFixed(1)+' ms'+(r.timings?' (parse '+(r.timings.parse_ms||0).toFixed(2)+', plan '+(r.timings.plan_ms||0).toFixed(2)+', execute '+(r.timings.execute_ms||0).toFixed(2)+' ms)':'')}).catch(e=>{o.innerHTML='<div class="err">'+esc(e.message)+'</div>';st.textContent=''})};
+   const bad=cur.slots.find(x=>x.type!=='derived'&&check(x,vals[x.name]));if(bad){o.textContent='';st.textContent='Check this: '+check(bad,vals[bad.name])+' ('+(bad.label||bad.name)+')';return}
+   execute(proto,cyEl.value,JSON.parse(cyEl.dataset.prm||'{}'),root.querySelector('#tp-url').value).then(r=>{o.innerHTML=table(r.columns,r.rows);st.textContent=r.rows.length+(r.rows.length===1?' row, ':' rows, ')+r.ms.toFixed(1)+' ms'+(r.timings?' (parse '+(r.timings.parse_ms||0).toFixed(2)+', plan '+(r.timings.plan_ms||0).toFixed(2)+', execute '+(r.timings.execute_ms||0).toFixed(2)+' ms)':'')}).catch(e=>{o.innerHTML='<div class="err" role="alert">'+esc(e.message)+'</div>';st.textContent=''})};
   sync()};
  draw()}
 const INTENTS={
@@ -2727,12 +2763,18 @@ const ROUTER = makeIntentRouter(INTENTS);
 const DOOR_STATES = { texas: 'US-TX', colorado: 'US-CO', california: 'US-CA' };
 const DOOR_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
-function doorFindStatute(num, hint) {
-  const rows = Q('MATCH (s:Statute) WHERE s.id CONTAINS $n RETURN s.id AS id ORDER BY id LIMIT 8', { n: num });
-  const ok = rows.filter((r) => r.id.endsWith(' ' + num) || r.id.endsWith('§ ' + num));
-  const pool = ok.length ? ok : rows;
-  const pref = pool.find((r) => hint && r.id.toLowerCase().includes(hint));
-  return (pref || pool[0] || {}).id || null;
+function doorCiteKey(citation) {
+  return normCite(citation).replace(/^colorado revised statutes /, 'c r s ').replace(/^colo rev stat /, 'c r s ')
+    .replace(/^texas /, 'tex ').replace(/^california /, 'cal ');
+}
+
+function doorFindStatute(num, code) {
+  const key = doorCiteKey(code + ' § ' + num);
+  const ids = new Set();
+  for (const n of G.nodes.Statute || []) {
+    if ([n.id.replace(/^statute:/, ''), ...(n.aliases || [])].some((a) => doorCiteKey(a) === key)) ids.add(n.id);
+  }
+  return ids.size === 1 ? [...ids][0] : null;
 }
 
 function doorExtract(text) {
@@ -2749,17 +2791,16 @@ function doorExtract(text) {
     }
   }
   if (!s.statute) {
-    m = text.match(/(C\.?R\.?S\.?|Colo\. Rev\. Stat\.|Tex(?:as|\.)?\s+[A-Za-z&.' ]*?Code|Cal(?:ifornia|\.)?\s+[A-Za-z&.' ]*?Code)\s*(?:§+|sec(?:tion|\.)?)?\s*(\d[\w.\-]*\d)/i);
-    const m2 = !m && /\btex(as|\.)?\b/i.test(text) && text.match(/\b(?:tax|penal|fam\w*|prop\w*|transp\w*|gov\w*|bus\w*)\.? code\s*(?:section|sec\.?|§)?\s*(\d[\d.]*\d)/i);
-    if (m) s.statute = doorFindStatute(m[2], /^c\.?r\.?s|colo/i.test(m[1]) ? 'c.r.s' : /^tex/i.test(m[1]) ? 'tex.' : 'cal.');
-    else if (m2) s.statute = doorFindStatute(m2[1], 'tex.');
+    m = text.match(/(C\.?R\.?S\.?|Colorado Revised Statutes|Colo\. Rev\. Stat\.|Tex(?:as|\.)?\s+[A-Za-z&.' ]*?Code|Cal(?:ifornia|\.)?\s+[A-Za-z&.' ]*?Code)\s*(?:§+|sec(?:tion|\.)?)?\s*(\d[\w.\-]*\d)/i);
+    if (m) s.statute = doorFindStatute(m[2], m[1]);
   }
   if (!s.opinion) {
     const rep = text.match(/(\d{1,4}\s+(?:S\.W\.(?:2d|3d)?|P\.(?:2d|3d)?|Cal\.(?: ?App\.)?(?: ?\dth)?|F\.(?: ?\dd)?|U\.S\.)\s+\d{1,5})/);
-    const cs = text.match(/([A-Z][\w.'&-]*)\s+v\.\s+[A-Z]/);
+    const cs = text.match(/([A-Z][\w.'&-]*)\s+v\.\s+([A-Z][\w.'&-]*)/);
     const r = rep ? Q('MATCH (o:Opinion) WHERE o.text CONTAINS $t RETURN o.id AS id ORDER BY id LIMIT 3', { t: rep[1] })
-      : cs ? Q('MATCH (o:Opinion) WHERE o.text CONTAINS $t RETURN o.id AS id ORDER BY id LIMIT 3', { t: cs[1] + ' v.' }) : [];
-    if (r.length) { s.opinion = r[0].id; if (r.length > 1) s.candidates = r.length; }
+      : cs ? Q('MATCH (o:Opinion) WHERE o.text CONTAINS $t AND o.text CONTAINS $opponent RETURN o.id AS id ORDER BY id LIMIT 3', { t: cs[1] + ' v.', opponent: cs[2] }) : [];
+    if (r.length === 1) s.opinion = r[0].id;
+    else if (r.length > 1) s.candidates = r.length;
   }
   const ld = text.match(new RegExp('\\b(' + DOOR_MONTHS.join('|') + ')\\s+(\\d{1,2}),?\\s+((?:19|20)\\d{2})\\b', 'i'));
   const iso = text.match(/\b(\d{4}-\d{2}-\d{2})\b/);
@@ -2816,7 +2857,31 @@ function doorPart(part, slots, view) {
     if (!r.rows.length) wrap.appendChild(uiRender({ type: 'Callout', props: { text: 'No rows. Check this: the graph has nothing on that yet.' } }));
     else {
       const cols = Object.keys(r.rows[0]);
-      wrap.appendChild(uiRender({ type: 'Table', props: { columns: cols, rows: r.rows.map((x) => cols.map((c) => (x[c] == null ? '' : typeof x[c] === 'object' ? JSON.stringify(x[c]) : x[c]))) } }));
+      const scroller = document.createElement('div');
+      scroller.className = 'tbl';
+      scroller.tabIndex = 0;
+      scroller.setAttribute('role', 'region');
+      scroller.setAttribute('aria-label', part.title || t.title);
+      scroller.appendChild(uiRender({ type: 'Table', props: { columns: cols, rows: r.rows.map((x) => cols.map((c) => (x[c] == null ? '' : typeof x[c] === 'object' ? JSON.stringify(x[c]) : x[c]))) } }));
+      wrap.appendChild(scroller);
+      const ids = [...new Set([...Object.values(vals), ...r.rows.flatMap((x) => Object.values(x))].filter((x) => typeof x === 'string' && x.includes(':')))].slice(0, 32);
+      if (ids.length) {
+        const refs = Q('MATCH (n) WHERE n.id IN $ids RETURN n.id AS id, coalesce(n.text, n.name, n.id) AS label ORDER BY id LIMIT 8', { ids });
+        if (refs.length) {
+          const label = document.createElement('p');
+          label.className = 'stat';
+          label.textContent = 'Open a source in this graph';
+          wrap.appendChild(label);
+          const sources = document.createElement('div');
+          sources.className = 'door-sources';
+          for (const ref of refs) {
+            const button = uiRender({ type: 'NodeRef', props: { id: ref.id, label: ref.label } }, { act: (_, p) => go('graph', p.id) });
+            button.title = ref.id;
+            sources.appendChild(button);
+          }
+          wrap.appendChild(sources);
+        }
+      }
     }
     const d = document.createElement('details');
     d.className = 'door-cy';
@@ -2829,7 +2894,8 @@ function doorPart(part, slots, view) {
 }
 
 function doorHtml(value) {
-  return '<form class="door" id="door-f" role="search"><label for="door-q" class="door-l">Ask the graph<\/label><div class="door-r"><input id="door-q" type="text" autocomplete="off" placeholder="What changed in C.R.S. 5-12-102?" value="' + esc(value || '') + '"><button class="run" id="door-go" type="submit">Answer<\/button><\/div><div class="door-ex" id="door-ex">' + INTENTS.examples.map((x) => '<button type="button" class="chip" data-ex="' + esc(x) + '">' + esc(x) + '<\/button>').join('') + '<\/div><\/form>';
+  const labels = ['Changes to a law', 'What depends on it', 'Check a court decision', 'What to review first'];
+  return '<form class="door" id="door-f" role="search"><label for="door-q" class="door-l">What would you like to check?<\/label><div class="door-r"><input id="door-q" type="text" autocomplete="off" placeholder="What changed in C.R.S. 5-12-102?" value="' + esc(value || '') + '"><button class="run" id="door-go" type="submit">Show answer<\/button><\/div><div class="door-ex" id="door-ex">' + INTENTS.examples.map((x, i) => '<button type="button" class="chip" data-ex="' + esc(x) + '">' + esc(labels[i] || x) + '<\/button>').join('') + '<\/div><\/form>';
 }
 
 function bindDoor(root) {
@@ -2841,7 +2907,7 @@ function bindDoor(root) {
 
 function renderAnswer(root, q) {
   q = String(q || '').trim();
-  root.innerHTML = '<div class="apphead"><h2>Answer<\/h2><\/div>' + doorHtml(q) + '<div id="door-out"><\/div>';
+  root.innerHTML = '<div class="apphead"><h2>Ask the graph<\/h2><p>Follow the answer to its sources. Each view is built from the graph and reusable query templates.<\/p><\/div>' + doorHtml(q) + '<div id="door-out"><\/div>';
   bindDoor(root);
   const out = root.querySelector('#door-out');
   if (!q) { out.innerHTML = '<p class="stat">Type a question. The graph picks the view that answers it and shows why.<\/p>'; return; }
@@ -2849,6 +2915,7 @@ function renderAnswer(root, q) {
   const slots = doorExtract(q);
   slots.subject = slots.opinion || slots.statute || null;
   const r = ROUTER.route(q, slots);
+  out.dataset.intent = r.intent;
   const tRoute = performance.now() - t0;
   const w = r.wiring;
   const head = document.createElement('div');
@@ -2863,7 +2930,7 @@ function renderAnswer(root, q) {
   }
   const t1 = performance.now();
   for (const part of r.compose) out.appendChild(doorPart(part, slots));
-  if (r.intent !== 'out_of_scope' && r.intent !== 'unclear') out.insertAdjacentHTML('beforeend', discHtml(['law']));
+  if (r.intent !== 'out_of_scope' && r.intent !== 'unclear') out.insertAdjacentHTML('beforeend', discHtml(['law', slots.domain]));
   const why = document.createElement('details');
   why.className = 'door-why';
   why.id = 'door-why';
@@ -2874,27 +2941,27 @@ function renderAnswer(root, q) {
   history.replaceState(null, '', '#answer');
 }
 
-const APPS={answer:{name:'Question',render:renderAnswer},canvas:{name:'Canvas',render:renderCanvas},schema:{name:'Model',render:renderSchema},replay:{name:'Replay',render:renderReplay},overview:{name:'Overview',render:renderOverview},chat:{name:'Chat',render:renderChat},timeline:{name:'Timeline',render:renderTimeline},spacetime:{name:'Spacetime',render:renderSpace},why:{name:'Why',render:renderWhy},map:{name:'Map',render:renderMap},align:{name:'Alignment',render:renderAlign},paths:{name:'Paths',render:renderPaths},graph:{name:'Explorer',render:renderGraph},templates:{name:'Templates',render:renderTemplates},guides:{name:'Guides',render:renderGuides}};
+const APPS={answer:{name:'Ask',render:renderAnswer},canvas:{name:'Canvas',render:renderCanvas},schema:{name:'Model',render:renderSchema},replay:{name:'Replay',render:renderReplay},overview:{name:'Overview',render:renderOverview},chat:{name:'Chat',render:renderChat},timeline:{name:'Timeline',render:renderTimeline},spacetime:{name:'Spacetime',render:renderSpace},why:{name:'Review',render:renderWhy},map:{name:'Map',render:renderMap},align:{name:'Alignment',render:renderAlign},paths:{name:'Paths',render:renderPaths},graph:{name:'Explorer',render:renderGraph},templates:{name:'Templates',render:renderTemplates},guides:{name:'Guides',render:renderGuides}};
 const GROUPS=[['canvas','Canvas',['canvas']],['overview','Overview',['overview']],['ask','Ask',['answer','law','finance','health','assurance']],['review','Review',['why']],['chat','Chat',['chat']],['explore','Explore',['spacetime','map','timeline','align','paths','graph','schema','replay']],['guides','Guides',['guides']],['lab','Query lab',['lab','templates']]].filter(g=>g[0]!=='chat'||location.protocol!=='file:');
 const SUBNAME={canvas:'Canvas',schema:'Model',law:'Law',finance:'Finance',health:'Health (synthetic)',assurance:'Proofs and specs',spacetime:'Space and time',map:'Map',timeline:'Timeline',align:'Alignment',paths:'Paths',graph:'Graph',replay:'Agent replay',lab:'Free query',templates:'Templates'};
 const lastIn={};
 const ICON=(()=>{const f=p=>'<svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';return{canvas:f('<rect x="2" y="2" width="5" height="4" rx="1"/><rect x="9" y="9" width="5" height="4" rx="1"/><path d="M7 4h2.5a1.5 1.5 0 0 1 1.5 1.5V9"/>'),overview:f('<path d="M2 7.5 8 2l6 5.5V14H2z"/>'),ask:f('<path d="M2.5 3h11v7h-6L4 13v-3H2.5z"/>'),review:f('<path d="M3 8.5l3 3 7-7"/>'),explore:f('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>'),lab:f('<path d="M6 2h4M7 2v4l-4 7h10L9 6V2"/>'),guides:f('<path d="M3 2.5h7a3 3 0 0 1 3 3v8H6a3 3 0 0 1-3-3z"/><path d="M6 6h4M6 9h3"/>')}})();
 function renderNav(){const n=$('nav');const g=GROUPS.find(x=>x[2].includes(cur))||GROUPS[0];lastIn[g[0]]=cur;
- n.innerHTML='<div class="tabs" role="tablist" aria-label="Views"></div>';const t=n.firstChild;
- for(const x of GROUPS){const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.setAttribute('aria-selected',x===g);b.setAttribute('aria-label',x[1]);b.innerHTML=(ICON[x[0]]||'')+'<span></span>';b.lastChild.textContent=x[1];b.onclick=()=>go(lastIn[x[0]]||x[2][0]);t.append(b)}
+ n.innerHTML='<div class="tabs" role="tablist" aria-label="Views"></div>';const t=n.firstChild;t.setAttribute('aria-orientation',matchMedia('(max-width:800px)').matches?'horizontal':'vertical');
+ for(const x of GROUPS){const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.setAttribute('aria-selected',x===g);b.setAttribute('aria-label',x[1]);b.tabIndex=x===g?0:-1;b.innerHTML=(ICON[x[0]]||'')+'<span></span>';b.lastChild.textContent=x[1];b.onclick=()=>go(lastIn[x[0]]||x[2][0]);t.append(b)}
  if(g[2].length>1){const r=document.createElement('div');r.className='subtabs';r.setAttribute('role','tablist');r.setAttribute('aria-label',g[1]+' views');
-  for(const k of g[2]){const b=document.createElement('button');b.className='sub';b.setAttribute('role','tab');b.setAttribute('aria-selected',k===cur);b.textContent=SUBNAME[k]||k;b.onclick=()=>go(k);r.append(b)}n.append(r)}}
-function go(k,arg){cur=k;qi=0;document.body.classList.toggle('compact',k!=='overview');document.body.classList.toggle('cvmode',k==='canvas');renderNav();const isApp=!!APPS[k];$('qa').style.display=isApp?'none':'grid';$('app').style.display=isApp?'block':'none';
- if(isApp){$('app').innerHTML='';try{APPS[k].render($('app'),arg)}catch(e){$('app').innerHTML=`<div class="err">${esc(e.message||e)}</div>`}}else{renderQs();pick(0)}
- history.replaceState(null,'','#'+k);{const dm={law:['law'],finance:['finance'],health:['health'],why:['law','finance','health'],overview:['law','finance','health']}[k];if(dm)setTimeout(()=>needDisc(isApp?$('app'):$('qa'),dm),400)}}
+  for(const k of g[2]){const b=document.createElement('button');b.className='sub';b.setAttribute('role','tab');b.setAttribute('aria-selected',k===cur);b.tabIndex=k===cur?0:-1;b.textContent=SUBNAME[k]||k;b.onclick=()=>go(k);r.append(b)}n.append(r)}requestAnimationFrame(()=>{for(const list of n.querySelectorAll('[role=tablist]')){const b=list.querySelector('[aria-selected=true]');if(b&&list.scrollWidth>list.clientWidth)list.scrollLeft=Math.max(0,list.scrollLeft+b.getBoundingClientRect().left-list.getBoundingClientRect().left-(list.clientWidth-b.offsetWidth)/2)}})}
+function go(k,arg){cur=k;qi=0;document.querySelector('body>header h1').textContent=SUBNAME[k]||(APPS[k]&&APPS[k].name)||k;document.body.classList.toggle('compact',k!=='overview');document.body.classList.toggle('cvmode',k==='canvas');renderNav();const isApp=!!APPS[k];$('qa').style.display=isApp?'none':'grid';$('app').style.display=isApp?'block':'none';
+ if(isApp){$('app').innerHTML='';try{APPS[k].render($('app'),arg)}catch(e){$('app').innerHTML=`<div class="err" role="alert">${esc(e.message||e)}</div>`}}else{renderQs();pick(0)}
+ history.replaceState(null,'','#'+k);{const dm={law:['law'],finance:['finance'],health:['health'],why:['law','finance','health'],overview:['law','finance','health']}[k];if(dm)needDisc(isApp?$('app'):$('qa'),dm)}}
 function renderQs(){const d=DOM[cur];$('qs').innerHTML='';d.qs.forEach((q,i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed',i===qi);b.innerHTML=`${esc(q[0])}<span class="why">${esc(q[1])}</span>`;b.onclick=()=>{pick(i);if(matchMedia('(max-width:900px)').matches)$('out').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};$('qs').append(b)});
  const n=document.createElement('div');n.className='note';n.innerHTML=d.note;$('qs').append(n)}
 function pick(i){qi=i;renderQs();$('cy').value=DOM[cur].qs[i][2];run()}
 let tblN=0;function table(cols,rows){return `<div class="tbl" tabindex="0" role="region" aria-label="Results table ${++tblN}"><table><thead><tr>${cols.map(c=>`<th class="${rows.length&&rows.every(r=>typeof r[c]==='number')?'n':''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${cols.map(c=>{const v=row[c];const t=Array.isArray(v)?v.join('; '):v;return `<td class="${typeof v==='number'?'n':''}">${esc(t)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
 function run(){if(!db)return;const q=$('cy').value;const t0=performance.now();let r;
- try{r=JSON.parse(db.execute(q,null))}catch(e){$('out').innerHTML=`<div class="err">${esc(e.message||e)}</div>`;return}
+ try{r=JSON.parse(db.execute(q,null))}catch(e){$('out').innerHTML=`<div class="err" role="alert">${esc(e.message||e)}</div>`;return}
  const ms=(performance.now()-t0).toFixed(1);
- if(r.error){$('out').innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
+ if(r.error){$('out').innerHTML=`<div class="err" role="alert">${esc(r.error)}</div>`;return}
  $('stat').textContent=`${r.rows.length} row${r.rows.length==1?'':'s'} in ${ms} ms, run in this tab by Relate WASM`;
  $('out').innerHTML=table(r.columns,r.rows);askHero(r,ms)}
 function askHero(r,ms){const d=DOM[cur];if(!d)return;const q=d.qs[qi]||[''];const first=r.rows[0]||{};const k=r.columns.find(c=>typeof first[c]==='string')||r.columns[0];
@@ -2919,16 +2986,17 @@ const DISC={
  health:{t:'Not medical advice, diagnosis or treatment.',x:'Variant classifications change over time. The health lens here is synthetic or educational and not for clinical decisions. Talk to a clinician or genetic counselor.'}};
 const VERIFY='1. Open the official source for the item. 2. Compare its date with the as-of date shown. 3. If it affects a decision, ask a licensed professional.';
 function discHtml(doms){const ds=[...new Set(doms)].filter(d=>DISC[d]);if(!ds.length)return '';
- return '<aside class="disc" role="note" data-disc="'+ds.join(',')+'" aria-label="Disclaimer"><p class="disc-t">'+ds.map(d=>'<b>'+esc(DISC[d].t)+'</b>').join(' ')+' <button type="button" class="lnk" data-more aria-expanded="false">Details</button> <button type="button" class="lnk" data-verify aria-expanded="false">Verify before relying</button></p><div class="disc-x" hidden>'+ds.map(d=>'<p>'+esc(DISC[d].x)+'</p>').join('')+'<p class="stat" data-vtext hidden>'+esc(VERIFY)+' As of '+esc(ASOF)+'.</p></div></aside>'}
+ return '<aside class="disc" role="note" data-disc="'+ds.join(',')+'" aria-label="Disclaimer"><p class="disc-t">'+ds.map(d=>'<b>'+esc(DISC[d].t)+'</b>').join(' ')+' <button type="button" class="lnk" data-more aria-expanded="false">Details</button> <button type="button" class="lnk" data-verify aria-expanded="false">Check before relying</button></p><div class="disc-x" hidden>'+ds.map(d=>'<p>'+esc(DISC[d].x)+'</p>').join('')+'<p class="stat" data-vtext hidden>'+esc(VERIFY)+' As of '+esc(ASOF)+'.</p></div></aside>'}
 function bindDisc(root){root.querySelectorAll('.disc').forEach(d=>{const x=d.querySelector('.disc-x'),m=d.querySelector('[data-more]'),v=d.querySelector('[data-verify]'),t=d.querySelector('[data-vtext]');if(!m||m.__b)return;m.__b=1;
  m.onclick=()=>{x.hidden=!x.hidden;m.setAttribute('aria-expanded',!x.hidden)};v.onclick=()=>{x.hidden=false;t.hidden=!t.hidden;m.setAttribute('aria-expanded','true');v.setAttribute('aria-expanded',!t.hidden)}})}
 function needDisc(root,doms){const need=doms.filter(d=>DISC[d]);if(need.length&&!root.querySelector('.disc')){const e=document.createElement('div');e.className='err';e.textContent='Missing required disclaimer for: '+need.join(', ');root.prepend(e);console.error('missing disclaimer',need)}}
 
 /* ---------- Shared page hero: kicker, title, three sourced numbers, one primary action ---------- */
 const SRC={graph:'from the graph',rules:'from rules',model:'drafted by a model, check it'};
-function heroHtml(h){return '<header class="hero"><div class="hero-t"><p class="hero-k">'+esc(h.kicker)+'</p><h2 class="hero-h">'+esc(h.title)+'</h2></div><div class="hero-m">'
- +h.metrics.map(m=>'<div class="hm"><b'+(String(m.value).length>9?' style="font-size:var(--t-lg);line-height:1.3"':'')+'>'+esc(m.value)+'</b><span class="hu">'+esc(m.unit||'')+'</span><span class="hl">'+esc(m.label)+'</span><span class="src" title="'+esc(m.query||SRC[m.src||'graph'])+'">'+esc(SRC[m.src||'graph'])+' \u00b7 as of '+esc(ASOF)+'</span></div>').join('')
- +'</div>'+(h.cta?'<button type="button" class="cta" id="'+h.cta.id+'">'+esc(h.cta.label)+'</button>':'')+'</header>'}
+function heroHtml(h){
+ const shared=h.metrics.every(m=>!m.query&&(m.src||'graph')===(h.metrics[0].src||'graph'));
+ const metrics=h.metrics.map(m=>'<div class="hm"><b'+(String(m.value).length>9?' style="font-size:var(--t-lg);line-height:1.3"':'')+'>'+esc(m.value)+'</b><span class="hu">'+esc(m.unit||'')+'</span><span class="hl">'+esc(m.label)+'</span>'+(shared?'':'<span class="src" title="'+esc(m.query||SRC[m.src||'graph'])+'">'+esc(SRC[m.src||'graph'])+' · As of '+esc(ASOF)+'</span>')+'</div>').join('');
+ return '<header class="hero"><div class="hero-t"><p class="hero-k">'+esc(h.kicker)+'</p><h2 class="hero-h">'+esc(h.title)+'</h2></div><div class="hero-m">'+metrics+'</div>'+(shared?'<p class="hero-source">'+esc(SRC[h.metrics[0].src||'graph'])+' · As of '+esc(ASOF)+'</p>':'')+(h.cta?'<button type="button" class="cta" id="'+h.cta.id+'">'+esc(h.cta.label)+'</button>':'')+'</header>'}
 const nodeLink=(id,text)=>`<a class="node" data-id="${esc(id)}">${esc(text??id)}</a>`;
 function bindNodeLinks(root){root.querySelectorAll('a.node').forEach(a=>a.onclick=()=>go('graph',a.dataset.id))}
 /* ---------- Timeline: event knowledge graph, as-of reasoning ---------- */
@@ -3101,7 +3169,7 @@ function renderSpace(root){
   data=[...by.values()];const ys=HE.map(h=>h.y).filter(Boolean);lo=Date.UTC(Math.min(...ys),0,1);hi=Date.UTC(Math.max(...ys)+1,0,1);
   const sl=$('sp-d');sl.min=Math.round(lo/86400000);sl.max=Math.round(hi/86400000);sl.value=sl.max;
   $('sp-jumps').innerHTML='';$('sp-leg').innerHTML='<span style="--c:var(--ink)">study, sound</span><span style="--c:var(--red)">study, retracted</span><span style="--c:var(--line)">not yet published</span>';
-  $('sp-card').innerHTML=`<h2>How to read this</h2><p class="stat">One row per recommendation. Slide “As of” back to see which evidence existed then. A row turns red when any study under it is retracted. Retraction dates are not in the synthetic data, so retraction is shown for the whole timeline.</p><dl class="kv"><dt>Same graph</dt><dd>Recommendation -RESTS_ON-> Study, with stale edges, exactly like decision -> statute in Law.</dd></dl>`;
+  $('sp-card').innerHTML=`<h2>How to read this</h2><p class="stat">One row per recommendation. Slide “As of” back to see which evidence existed then. A row turns red when any study under it is retracted. Retraction dates are not in the synthetic data, so retraction is shown for the whole timeline.</p><dl class="kv"><dt>Same graph</dt><dd>Recommendation -RESTS_ON-> Study, with changed support, exactly like decision -> statute in Law.</dd></dl>`;
   $('sp-strip').innerHTML='';drawHealth()}
  function drawHealth(){
   const on=new Date(+$('sp-d').value*86400000).toISOString().slice(0,10);$('sp-o').textContent=on;const yr=+on.slice(0,4);
@@ -3125,9 +3193,9 @@ function renderSpace(root){
 /* ---------- Why: reasoner agenda with proofs (same rules as src/sovctx/reason.py, defaults) ---------- */
 function renderWhy(root){
  const P={wc:1.0,wd:.6,wr:.5,old:3650,of:.8,dec:.7};
- root.innerHTML=`<div id="wy-hero"></div><div class="apphead"><h2>Why was this flagged, and how sure are we?</h2><p>Start with the root causes: one change often explains many flags. Open a flag to see its proof, then record a verdict.</p><details class="how"><summary>How strength works</summary><p><b>Strong</b>: an amendment parsed from public statute history took effect after the decision. <b>Weaker</b>: only the decision's own metadata says the law changed. Inherited flags fade with each hop. Verdicts are the agents' shared memory (CLI <code>sovctx review</code>, MCP <code>sovctx_review</code>, or the buttons here when the local server runs).</p></details></div>
+ root.innerHTML=`<div id="wy-hero"></div><div class="sectionhead"><h2>Review the evidence</h2><p>Start with the root causes: one change often explains many flags. Open a flag to see its proof, then record a verdict.</p><details class="how"><summary>How strength works</summary><p><b>Strong</b>: an amendment parsed from public statute history took effect after the decision. <b>Weaker</b>: only the decision's own metadata says the law changed. Inherited flags fade with each hop. Verdicts are the agents' shared memory (CLI <code>sovctx review</code>, MCP <code>sovctx_review</code>, or the buttons here when the local server runs).</p></details></div>
  <div class="ctl"><label>Domain <select id="wy-d"><option value="">all</option><option>law</option><option>finance</option><option>health</option><option>assurance</option></select></label><label>Minimum strength <input type="range" id="wy-s" min="0" max="100" value="0"><output id="wy-so">0.00</output></label></div>
- <div class="ctl"><button class="chip" data-v="roots" aria-pressed="true">By root cause</button><button class="chip" data-v="flags" aria-pressed="false">All flags</button><button class="chip" id="wy-csv">Download CSV</button><button class="chip" id="wy-jr">Copy json-render</button><span class="stat" id="wy-srv">read-only: run <code>python3 -m sovctx.serve</code> to record verdicts</span></div>
+ <div class="ctl"><button class="chip" data-v="roots" aria-pressed="true">By root cause</button><button class="chip" data-v="flags" aria-pressed="false">All flags</button><button class="chip" id="wy-csv">Download CSV</button><button class="chip" id="wy-jr">Copy for an agent</button><span class="stat" id="wy-srv">read-only: run <code>python3 -m sovctx.serve</code> to record verdicts</span></div>
  <div class="sum" id="wy-sum" aria-live="polite"></div><div class="grid2"><div class="panel"><div id="wy-list"></div></div><div class="panel" id="wy-card"></div></div>`;
  const rows=Q(`MATCH (a)-[r:RESTS_ON {stale: true}]->(b) OPTIONAL MATCH (e:Event)-[:AMENDS]->(b) OPTIONAL MATCH (e)-[x:OUTDATES]->(a) WITH a, b, r, collect({src: e.source, lag: x.lag_days, ev: e.id}) AS evs RETURN a.id AS id, a.domain AS domain, labels(a)[0] AS label, coalesce(a.text, a.id) AS text, b.id AS support, r.stale_reason AS why, evs`);
  const rv=Q(`MATCH (a)-[r:RESTS_ON {review: true}]->(b) RETURN a.id AS id, a.domain AS domain, labels(a)[0] AS label, coalesce(a.text, a.id) AS text, b.id AS support, r.review_reason AS why`);
@@ -3137,7 +3205,7 @@ function renderWhy(root){
  for(const r of rv)out.set('R3:'+r.id,{id:r.id,rule:'R3 review window',support:r.support,domain:r.domain,label:r.label,text:r.text,st:P.wr,basis:'amendment-window',lag:null,hops:0,prem:[`${r.id} rests on ${r.support}`,`review: ${r.why}`]});
  const seeds=[...out.values()];const inh=seeds.length?Q(`MATCH (x) (()-[r:RESTS_ON]->()){1,4} (z) WHERE z.id IN $z AND x.id <> z.id RETURN x.id AS id, x.domain AS domain, labels(x)[0] AS label, coalesce(x.text, x.id) AS text, z.id AS via, min(size(r)) AS hops`,{z:seeds.map(x=>x.id)}):[];
  for(const r of inh){const b=seeds.find(x=>x.id===r.via);out.set('R2:'+r.id+':'+r.via,{id:r.id,rule:'R2 inherited',support:b.support,domain:r.domain,label:r.label,text:r.text,st:+(b.st*P.dec**r.hops).toFixed(2),basis:b.basis,lag:b.lag,hops:r.hops,prem:[`${r.id} rests on ${r.via} through ${r.hops} step(s)`,`${r.via} lost footing (${b.rule})`]})}
- const all=[...out.values()];(()=>{const roots=new Set(all.map(x=>x.support||x.id)).size,strong=all.filter(x=>x.basis==='corpus-history').length;$('wy-hero').innerHTML=heroHtml({kicker:'Review',title:'Which fix clears the most flags?',metrics:[{value:roots,unit:'root causes',label:'changes or retractions that explain the flags',src:'rules'},{value:all.length,unit:'derived flags',label:'rules R1 stale, R2 inherited, R3 review window',src:'rules'},{value:strong,unit:'strong flags',label:'amendment parsed from public history after the decision',src:'rules'}],cta:{id:'wy-cta',label:'Review the top root cause'}})+discHtml(['law','finance','health']);bindDisc($('wy-hero'));$('wy-cta').onclick=()=>{view='roots';cur=null;focus=null;draw();document.getElementById('wy-card').scrollIntoView({block:'nearest'})}})();let cur=null,view='roots',srv=false,focus=null,groups=new Map();
+ const all=[...out.values()];(()=>{const roots=new Set(all.map(x=>x.support||x.id)).size,strong=all.filter(x=>x.basis==='corpus-history').length;$('wy-hero').innerHTML=heroHtml({kicker:'Review',title:'Which fix clears the most flags?',metrics:[{value:roots,unit:'root causes',label:'changes or retractions that explain the flags',src:'rules'},{value:all.length,unit:'derived flags',label:'rules R1 stale, R2 inherited, R3 review window',src:'rules'},{value:strong,unit:'with direct history',label:'amendment parsed from public history after the decision',src:'rules'}],cta:{id:'wy-cta',label:'Review the top root cause'}})+discHtml(['law','finance','health']);bindDisc($('wy-hero'));$('wy-cta').onclick=()=>{view='roots';cur=null;focus=null;draw();document.getElementById('wy-card').scrollIntoView({block:'nearest'})}})();let cur=null,view='roots',srv=false,focus=null,groups=new Map();
  if(location.protocol!=='file:')fetch('/api/ping').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.writable){srv=true;$('wy-srv').textContent='connected: verdicts are saved to the store';card()}}).catch(()=>{});
  function draw(){const d=$('wy-d').value,m=+$('wy-s').value/100;$('wy-so').textContent=m.toFixed(2);const L=all.filter(x=>(!d||x.domain===d)&&x.st>=m).sort((a,b)=>b.st-a.st||(a.lag??1e9)-(b.lag??1e9));
   const strong=L.filter(x=>x.basis==='corpus-history').length;$('wy-sum').innerHTML=`<b>${L.length}</b> flags shown, <b>${strong}</b> backed by amendment history in the corpus (strongest evidence), <b>${L.filter(x=>x.basis==='decision-data').length}</b> resting on decision metadata only. Counts are flags, not decisions. As of ${esc(ASOF)}.`;
@@ -3145,7 +3213,7 @@ function renderWhy(root){
    const R_=[...g.values()].map(e=>({...e,pri:(e.sum/e.n)*Math.log2(1+e.n)})).sort((a,b)=>b.pri-a.pri);
    $('wy-list').innerHTML=`<div class="tbl" tabindex="0" role="region" aria-label="Table" style="max-height:520px"><table><thead><tr><th>Priority</th><th>Root cause</th><th>Flags</th><th>Domains</th></tr></thead><tbody>${R_.slice(0,100).map(e=>`<tr data-k="${esc(e.k)}" style="cursor:pointer"><td class="n">${e.pri.toFixed(2)}</td><td>${esc(e.k.replace(/^statute:|^study:/,'').slice(0,60))}</td><td class="n">${e.n}</td><td>${esc([...e.doms].join(', '))}</td></tr>`).join('')}</tbody></table></div>`;groups=new Map(R_.map(e=>[e.k,e]));$('wy-list').querySelectorAll('tr[data-k]').forEach(tr=>tr.onclick=()=>{focus=tr.dataset.k;cur=null;showRoot()});if(!focus&&R_.length&&!cur)focus=R_[0].k;if(focus&&groups.has(focus)&&!cur)showRoot();else if(!cur)$('wy-card').innerHTML='<h2>One fix, many flags</h2><p class="stat">Pick a row to see what to do and which flags it clears. Rows are ranked by mean strength times log of reach.</p>';else card();return}
  function showRoot(){const e=groups.get(focus);if(!e)return;const L=all.filter(x=>x.support===focus).sort((a,b)=>b.st-a.st);const name=focus.replace(/^statute:|^study:/,'');const kind=focus.startsWith('study:')?'study':'provision';
-  const act=kind==='study'?`This study is retracted. Check the ${e.n} recommendation(s) that rest on it: withdraw any with no sound study left, downgrade the rest.`:`Read the current text of ${name}. Re-verify the ${L.filter(x=>x.label==='Opinion').length} decision(s) before citing them${L.some(x=>x.label==='Rule')?' and re-check the tax rule(s) that rest on it':''}.`;
+  const act=kind==='study'?`This study is retracted. Check the ${e.n} recommendation(s) that rest on it against current guidance before relying on them.`:`Read the current text of ${name}. Re-check the ${L.filter(x=>x.label==='Opinion').length} decision(s) before citing them${L.some(x=>x.label==='Rule')?' and re-check the tax rule(s) that rest on it':''}.`;
   $('wy-card').innerHTML=`<h2>${esc(name)}</h2><p class="stat">${e.n} flags, mean strength ${(e.sum/e.n).toFixed(2)}, ${esc([...e.doms].join(' and '))}</p><p><b>Next step.</b> ${esc(act)}</p><p class="stat" style="margin:8px 0 4px">Flags it explains</p><div class="tbl" tabindex="0" role="region" aria-label="Table" style="max-height:260px"><table><tbody>${L.slice(0,40).map((x,i)=>`<tr data-f="${i}" style="cursor:pointer"><td class="n">${x.st.toFixed(2)}</td><td>${esc(String(x.text).slice(0,64))}</td><td>${esc(x.basis)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:8px">${nodeLink(focus,'Open the provision in the graph')}</p>`;
   bindNodeLinks($('wy-card'));$('wy-card').querySelectorAll('tr[data-f]').forEach(tr=>tr.onclick=()=>{cur=L[+tr.dataset.f];card()})}
   $('wy-list').innerHTML=`<div class="tbl" tabindex="0" role="region" aria-label="Table" style="max-height:520px"><table><thead><tr><th>Strength</th><th>What</th><th>Domain</th><th>Basis</th></tr></thead><tbody>${L.slice(0,200).map((x,i)=>`<tr data-i="${i}" style="cursor:pointer"><td class="n">${x.st.toFixed(2)}</td><td>${esc(String(x.text).slice(0,70))}</td><td>${esc(x.domain)}</td><td>${esc(x.basis)}</td></tr>`).join('')}</tbody></table></div>`;
@@ -3163,7 +3231,7 @@ function renderWhy(root){
 const normCite=s=>s.toLowerCase().replace(/\(.*$/,'').replace(/[§.,]/g,' ').replace(/\b(sections?|sec|articles?|art)\b/g,' ').replace(/\s+/g,' ').trim();
 function renderAlign(root){
  root.innerHTML=`<div class="apphead"><h2>One provision, many spellings, one authority</h2><p>Citations are keyed by a canonical form that matches the public statute corpus id, so “26 USC 3402”, “IRC § 3402” and “26 U.S.C. § 3402(a)” land on the same node. Where the provision exists in the corpus the node is aligned to an authority record; where it does not, the page says so.</p></div>
- <div class="grid2"><div><div class="panel"><div class="ctl" style="margin-top:0"><label style="flex:1">Citation <input type="search" id="al-q" style="flex:1;min-width:16em" placeholder="Tex. Tax Code sec. 151.051(b)" aria-label="Citation"></label></div>
+ <div class="grid2"><div><div class="panel"><div class="ctl" style="margin-top:0"><label style="flex:1;min-width:0">Citation <input type="search" id="al-q" style="flex:1;min-width:0;width:100%" placeholder="Tex. Tax Code sec. 151.051(b)" aria-label="Citation"></label></div>
   <div id="al-chips"></div><div id="al-out" style="margin-top:8px"></div></div>
   <div class="panel" style="margin-top:16px"><h2>Ontology alignment</h2><p class="stat" style="margin:0 0 8px">Each sovctx term mapped to published vocabularies with SKOS match properties (ontology/alignment.ttl). Exact and close matches are claims about use, not logical identity.</p><div id="al-onto"></div></div></div>
  <div class="panel"><h2>Coverage</h2><p class="stat" style="margin:0 0 8px">Statutes aligned to a public authority record, by jurisdiction.</p><div class="bars" id="al-cov"></div><h2 style="margin-top:16px">Where events come from</h2><div id="al-ev"></div></div></div>`;
@@ -3263,7 +3331,7 @@ function renderChat(root){
  const cell=v=>v&&typeof v==='object'?JSON.stringify(v):v;
  function tbl(rows){if(!rows.length)return '<p class="stat">No rows.</p>';if(typeof rows[0]!=='object'||rows[0]===null)rows=rows.map(x=>({value:x}));const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))].slice(0,8);return table(cols,rows.map(r=>Object.fromEntries(cols.map(c=>[c,cell(r[c])]))))}
  function show(q,j,ok){const d=document.createElement('section');d.className='panel';d.style.margin='10px 0';
-  if(!ok){d.innerHTML=`<p><b>${esc(q)}</b></p><div class="err">${esc(j.error||'failed')}${j.hint?` <span class="stat">${esc(j.hint)}</span>`:''}</div>`}
+  if(!ok){d.innerHTML=`<p><b>${esc(q)}</b></p><div class="err" role="alert">${esc(j.error||'failed')}${j.hint?` <span class="stat">${esc(j.hint)}</span>`:''}</div>`}
   else{const tag=j.mode==='model'?`model ${esc(j.model)}`:j.mode==='action'?'guided action':'rules, no model';
    d.innerHTML=`<p><b>${esc(q)}</b></p><p>${esc(j.answer)}</p><p class="stat"><span class="tag">${tag}</span>${j.note?` ${esc(j.note)}`:''}</p>
    <details open><summary>Behind this answer (${j.steps.length} step${j.steps.length==1?'':'s'})</summary>${j.steps.map(s=>`<div style="margin:8px 0"><div><code>${esc(s.tool)}(${esc(JSON.stringify(s.args))})</code> ${s.why?`<span class="stat">${esc(s.why)}</span>`:''}</div>${(s.cypher||[]).map(c=>`<pre class="cy" tabindex="0">${esc(c.cypher)}${Object.keys(c.params).length?'\n// params '+esc(JSON.stringify(c.params)):''}</pre>`).join('')}<div class="stat">${s.row_count} row${s.row_count==1?'':'s'}${s.row_count>s.rows.length?`, first ${s.rows.length}`:''}</div>${tbl(s.rows)}</div>`).join('')}</details>`}
@@ -3275,9 +3343,9 @@ function renderChat(root){
  $('ch-ex').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('ch-q').value=b.textContent;$('ch-f').requestSubmit()});
  root.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dom=b.dataset.d;root.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  root.querySelectorAll('[data-demo]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await fetch('/api/demo?lens='+b.dataset.demo);const j=await r.json();const d=document.createElement('section');d.className='panel';d.style.margin='10px 0';
-  d.innerHTML=r.ok?`<p><b>Demo: ${esc(j.lens)}</b> <span class="stat">${j.cases.filter(c=>c.ok).length} of ${j.cases.length} checks pass</span></p>${j.cases.map(c=>`<div style="margin:8px 0"><span class="tag ${c.ok?'teal':'red'}">${c.ok?'ok':'fail'}</span> ${esc(c.question)}<div class="stat"><code>${esc(c.command)}</code></div><div class="stat">${esc(String(c.answer||c.why||'').slice(0,240))}</div></div>`).join('')||'<p class="stat">No cases for this lens in the committed store. Try <code>make app-union</code>.</p>'}`:`<div class="err">${esc(j.error)} <span class="stat">${esc(j.hint||'')}</span></div>`;log.prepend(d)}catch(e){show('Demo',{error:String(e.message||e)},false)}finally{b.disabled=false}});
+  d.innerHTML=r.ok?`<p><b>Demo: ${esc(j.lens)}</b> <span class="stat">${j.cases.filter(c=>c.ok).length} of ${j.cases.length} checks pass</span></p>${j.cases.map(c=>`<div style="margin:8px 0"><span class="tag ${c.ok?'teal':'red'}">${c.ok?'ok':'fail'}</span> ${esc(c.question)}<div class="stat"><code>${esc(c.command)}</code></div><div class="stat">${esc(String(c.answer||c.why||'').slice(0,240))}</div></div>`).join('')||'<p class="stat">No cases for this lens in the committed store. Try <code>make app-union</code>.</p>'}`:`<div class="err" role="alert">${esc(j.error)} <span class="stat">${esc(j.hint||'')}</span></div>`;log.prepend(d)}catch(e){show('Demo',{error:String(e.message||e)},false)}finally{b.disabled=false}});
  $('ch-agents').onclick=async()=>{const r=await fetch('/api/demo/agents');const j=await r.json();const d=document.createElement('section');d.className='panel';d.style.margin='10px 0';
-  d.innerHTML=r.ok?`<p><b>Two agents, one graph</b></p><p class="stat">Agent A saves a query and records findings. Agent B starts blank, once with no memory and once with query memory and context. Measured, not live.</p><pre class="cy" tabindex="0">${esc(j.markdown)}</pre><p class="stat">Source: ${esc(j.source)}</p>`:`<div class="err">${esc(j.error)} <span class="stat">${esc(j.hint||'')}</span></div>`;log.prepend(d)};
+  d.innerHTML=r.ok?`<p><b>Two agents, one graph</b></p><p class="stat">Agent A saves a query and records findings. Agent B starts blank, once with no memory and once with query memory and context. Measured, not live.</p><pre class="cy" tabindex="0">${esc(j.markdown)}</pre><p class="stat">Source: ${esc(j.source)}</p>`:`<div class="err" role="alert">${esc(j.error)} <span class="stat">${esc(j.hint||'')}</span></div>`;log.prepend(d)};
  $('ch-go').onclick=()=>{const a=ACT[$('ch-a').value],n=$('ch-n').value.trim(),t=$('ch-t').value;const args={...a[2]};
   if(a[1]==='sovctx_hybrid')args.text=n;else if(n)args.id=n;if(a[1]==='sovctx_as_of')args.date=t;
   if(a[1]==='sovctx_hybrid'?!n:(!n||(a[1]==='sovctx_as_of'&&!t))){show(a[0],{error:'Missing input',hint:a[1]==='sovctx_as_of'?'Give a node or citation and a date.':'Give a node id or a citation.'},false);return}
@@ -3294,9 +3362,9 @@ function renderOverview(root){
  const L=[['law','Law','Court decisions rest on statutes. A later amendment flags them.','law'],['finance','Finance','Tax rules rest on the same statutes. Filings and facts in the data packs.','finance'],['health','Health (synthetic)','Order sets rest on guidelines, guidelines on studies. A retraction flags them.','health'],['assurance','Agents and code','Claims rest on declarations. Agents lease nodes and leave verdicts.','assurance']];
  const hd=(()=>{try{const r=Q(`MATCH (o:Opinion) OPTIONAL MATCH (o)-[x:RESTS_ON {stale: true}]->(:Statute) WITH o, count(x) AS k RETURN count(o) AS total, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS flagged`)[0];return `<b>${r.flagged}</b> of <b>${r.total}</b> court decisions rest on a statute amended after they were decided.`}catch(e){return ''}})();
  const ov=(()=>{try{const a=Q(`MATCH (o:Opinion) OPTIONAL MATCH (o)-[x:RESTS_ON {stale: true}]->(:Statute) WITH o, count(x) AS k RETURN count(o) AS total, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS flagged`)[0],b=Q(`MATCH ()-[r:RESTS_ON {stale: true}]->() RETURN count(r) AS n`)[0];return {fl:a.flagged,tot:a.total,st:b.n}}catch(e){return {fl:0,tot:0,st:0}}})();
- root.innerHTML=heroHtml({kicker:'Overview',title:'Which decisions need a check?',metrics:[{value:ov.fl,unit:'of '+ov.tot+' decisions',label:'rest on a statute amended after the decision'},{value:ov.st,unit:'stale links',label:'RESTS_ON edges flagged stale (the Model tab counts these)'},{value:sh.length,unit:'statutes shown',label:'carry both a decision and a tax rule'}],cta:{id:'ov-cta',label:'Open the canvas'}})+doorHtml('')+discHtml(['law','finance','health'])+`<details class="trust" id="ov-halluc"><summary>How we prevent wrong answers</summary><ol><li>Numbers come from queries on the graph, never from a model.</li><li>Every answer shows a grounding score: the share of rows whose id exists in the graph.</li><li>No rows means no claim. The page says Ungrounded.</li><li>Model-drafted text is labeled and never fills a number.</li><li>Every value shows its source and as-of date; click Why trust this to see the nodes.</li></ol></details><div class="apphead"><h2>Four lenses, one store</h2></div>
- <div class="panel" style="text-align:center;margin:8px 0"><span class="tag">dependent</span> <b>&rarr; RESTS_ON &rarr;</b> <span class="tag">support</span> <b>&larr; AMENDS &larr;</b> <span class="tag blue">dated change</span></div>
- <div class="ov-grid">${L.map(([k,t,d,go_])=>`<section class="panel"><h3>${esc(t)}</h3><p class="stat">${esc(d)}</p><p><b>${(n[k]||0).toLocaleString()}</b> nodes, <b class="${f[k]?'red':''}">${(f[k]||0).toLocaleString()}</b> to check</p><button class="lnk" data-go="${go_}" aria-label="Open the ${esc(t)} lens">Open ${esc(t.split(' ')[0].toLowerCase())} questions</button></section>`).join('')}</div>
+ root.innerHTML=doorHtml('')+heroHtml({kicker:'Overview',title:'Which decisions need a check?',metrics:[{value:ov.fl,unit:'of '+ov.tot+' decisions',label:'rest on a statute amended after the decision'},{value:ov.st,unit:'changed connections',label:'links to support that changed later'},{value:sh.length,unit:'shared statutes',label:'used by both court decisions and tax rules'}],cta:{id:'ov-cta',label:'Open the canvas'}})+discHtml(['law','finance','health'])+`<details class="trust" id="ov-halluc"><summary>How we prevent wrong answers</summary><ol><li>Numbers come from queries on the graph, never from a model.</li><li>Every answer shows a source check: the share of rows whose id exists in the graph.</li><li>No rows means no claim. The page says Ungrounded.</li><li>Model-drafted text is labeled and never fills a number.</li><li>Every value shows its source and as-of date; click Why trust this to see the nodes.</li></ol></details><div class="sectionhead"><h2>Four lenses, one store</h2></div>
+ <p class="stat">Each record links to the source it rests on. A later change puts the dependent record in the review queue.</p>
+ <div class="ov-grid">${L.map(([k,t,d,go_])=>`<section class="panel"><h3>${esc(t)}</h3><p class="stat">${esc(d)}</p><p><b>${(n[k]||0).toLocaleString()}</b> records, <b class="${f[k]?'red':''}">${(f[k]||0).toLocaleString()}</b> to check</p><button class="lnk" data-go="${go_}" aria-label="Open the ${esc(t)} lens">Open ${esc(t.split(' ')[0].toLowerCase())} questions</button></section>`).join('')}</div>
  <h3 style="margin:16px 0 4px">Linked end to end</h3>
  <p class="stat">A statute can carry decisions and rules from different lenses at once, so one amendment flags both. Live query:</p>
  ${table(['statute','law_decisions','finance_rules'],sh)}
@@ -3484,7 +3552,7 @@ function renderCanvas(root){
   if(q.length>=2){let rows=[];try{rows=Q("MATCH (n) WHERE toLower(coalesce(n.text, n.name, n.id)) CONTAINS $q RETURN n.id AS id, labels(n)[0] AS label, coalesce(n.text, n.name, n.id) AS text, coalesce(n.domain, 'law') AS dom LIMIT 8",{q:q})}catch(e){}
    rows.forEach(r=>add(String(r.text).slice(0,70),kindName(r.label)+' · '+r.dom,()=>addExplain(r.id)));if(!rows.length)add('No match','Try a statute, decision or company name',()=>{})}
   else{add('Answer: decisions on amended law','Headline card',()=>answer('headline'));add('Answer: states with most flagged decisions','Table card',()=>answer('states'));add('Add amendments per year','Chart for the selected statute',()=>answer('years'));add('Agents A and B','Claims, leases, collisions',()=>examples('agents'))}}
- $('cv-d').innerHTML='<span>Information only, not legal, investment, tax or medical advice. Verify before relying. As of '+esc(ASOF)+'.</span>';$('cv-q').oninput=addMenu;$('cv-q').onfocus=addMenu;$('cv-head-b').onclick=()=>answer('headline');$('cv-q').onkeydown=e=>{if(e.key==='Escape'){$('cv-p').hidden=true;e.target.blur()}if(e.key==='Enter'){const f=$('cv-p').querySelector('.cv-opt');if(f)f.click()}};
+ $('cv-d').innerHTML='<span>Information only, not legal, investment, tax or medical advice. Check before relying. As of '+esc(ASOF)+'.</span>';$('cv-q').oninput=addMenu;$('cv-q').onfocus=addMenu;$('cv-head-b').onclick=()=>answer('headline');$('cv-q').onkeydown=e=>{if(e.key==='Escape'){$('cv-p').hidden=true;e.target.blur()}if(e.key==='Enter'){const f=$('cv-p').querySelector('.cv-opt');if(f)f.click()}};
  document.addEventListener('pointerdown',e=>{if(!e.target.closest||!$('cv-p'))return;if(!e.target.closest('.cv-top'))$('cv-p').hidden=true});
  $('cv-b').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.dataset.b;
   if(k==='add')$('cv-q').focus();else if(k==='undo')undo();else if(k==='redo')redo();else if(k==='zo'||k==='zi'){const f=k==='zi'?1.2:1/1.2,R=cv.getBoundingClientRect(),cx=R.width/2,cy=R.height/2;zoomAt(cx,cy,f)}else if(k==='z'){S.vp.k=1;draw();persist()}else if(k==='fit')fit();
@@ -3577,23 +3645,20 @@ function renderReplay(root){
  $('rp-play').onclick=()=>{if(timer){stop();return}if(step>=REPLAY[mode].length)step=0;$('rp-play').textContent='Pause';timer=setInterval(()=>{if(!$('rp-play')||step>=REPLAY[mode].length){stop();return}step++;draw()},matchMedia('(prefers-reduced-motion:reduce)').matches?1600:1100);step=Math.max(step,0);draw()};
  draw();if(!window.__rpAuto&&!matchMedia('(prefers-reduced-motion:reduce)').matches){window.__rpAuto=1;$('rp-play').click()}}
 
-addEventListener('hashchange',()=>{const k=location.hash.slice(1).split(/[-\/]/)[0];if(APPS[k]&&k!==cur)go(k)});
-if($('foot'))$('foot').textContent='Information only, not legal, investment, tax or medical advice. Data is public and may be incomplete or out of date. As of '+ASOF+'. Verify before relying.';
-(function(){let seen=false;try{seen=localStorage.getItem('sovctx-notice-v1')==='1'}catch(e){}if(seen)return;const d=document.createElement('div');d.className='firstrun';d.setAttribute('role','dialog');d.setAttribute('aria-label','Read before using');d.setAttribute('aria-modal','true');
- d.innerHTML=discHtml(['law','finance','health']).replace('<aside','<aside style="margin:0"')+'<button type="button" class="cta" id="fr-ok">Got it</button>';document.body.appendChild(d);bindDisc(d);
- const ok=()=>{d.remove();document.removeEventListener('keydown',esc_);try{localStorage.setItem('sovctx-notice-v1','1')}catch(e){}};const esc_=e=>{if(e.key==='Escape')ok()};$('fr-ok').onclick=ok;document.addEventListener('keydown',esc_);$('fr-ok').focus()})();
+addEventListener('hashchange',()=>{const k=location.hash.slice(1).split(/[-\/]/)[0];if((APPS[k]||DOM[k])&&k!==cur)go(k)});
+if($('foot'))$('foot').textContent='Information only, not legal, investment, tax or medical advice. Data is public and may be incomplete or out of date. As of '+ASOF+'. Check before relying.';
 renderNav();$('dbar-b').onclick=()=>{const d=document.querySelector('.disc,.cv-disc');if(d)d.scrollIntoView({block:'center'});else alert('Information only, not legal, investment, tax or medical advice. Verify with official sources and a licensed professional.')};
-try{await boot();const h=location.hash.slice(1).split(/[-\/]/);const k=(DOM[h[0]]||APPS[h[0]])?h[0]:'canvas';go(k);if(DOM[k]&&+h[1])pick(+h[1])}catch(e){$('qs').innerHTML=`<div class="err">Could not start Relate WASM: ${esc(e.message||e)}</div>`}
+try{await boot();const h=location.hash.slice(1).split(/[-\/]/);const k=(DOM[h[0]]||APPS[h[0]])?h[0]:'canvas';go(k);if(DOM[k]&&+h[1])pick(+h[1])}catch(e){$('qs').innerHTML=`<div class="err" role="alert">Could not start Relate WASM: ${esc(e.message||e)}</div>`}
 
 /* ---------- UX: theme, tab keys, small screens ---------- */
 (function(){const e=$('explain');let on=false;try{on=localStorage.getItem('sovctx-explain')==='1'}catch(x){}const set=v=>{on=v;document.body.classList.toggle('explain',v);e.setAttribute('aria-pressed',String(v));try{localStorage.setItem('sovctx-explain',v?'1':'0')}catch(x){}};set(on);e.onclick=()=>set(!on)})();
 (function(){const root=document.documentElement,b=$('theme');
  function setTheme(t){root.dataset.theme=t;b.textContent=t==='dark'?'Light':'Dark';b.setAttribute('aria-pressed',t==='dark');try{localStorage.setItem('sovctx-theme',t)}catch(e){}}
  let t='light';try{t=localStorage.getItem('sovctx-theme')||'light'}catch(e){}setTheme(t);b.onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark');
- $('nav').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'&&e.key!=='Home'&&e.key!=='End')return;
+ $('nav').addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
   const list=[...e.target.closest('[role=tablist]').querySelectorAll('[role=tab]')],i=list.indexOf(e.target);if(i<0)return;e.preventDefault();
-  const n=e.key==='Home'?0:e.key==='End'?list.length-1:(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;list[n].click();
-  requestAnimationFrame(()=>{const sel=$('nav').querySelectorAll('[role=tab]');for(const x of (list[0].classList.contains('tab')?$('nav').querySelectorAll('.tab'):$('nav').querySelectorAll('.sub')))if(x.textContent===list[n].textContent){x.focus();break}})});
+  const n=e.key==='Home'?0:e.key==='End'?list.length-1:(i+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1)+list.length)%list.length;list[n].click();
+  requestAnimationFrame(()=>{for(const x of (list[0].classList.contains('tab')?$('nav').querySelectorAll('.tab'):$('nav').querySelectorAll('.sub')))if(x.textContent===list[n].textContent){x.focus();break}})});
 })();
 
 (function(){let G={};try{G=JSON.parse(document.getElementById('glossary').textContent)}catch(x){return}
@@ -3642,4 +3707,7 @@ document.addEventListener('keydown',e=>{if(!on)return;if(e.key==='Escape')stop()
 addEventListener('resize',()=>{if(on)place()});
 const c=document.getElementById('cfg');if(c){const b=document.createElement('button');b.className='chip';b.id='tour-b0';b.textContent='Take the tour';b.onclick=()=>{c.hidden=true;document.getElementById('gear').setAttribute('aria-expanded','false');startTour()};c.append(b)}
 if(/[?&]tour=1/.test(location.search))setTimeout(startTour,1500)})();
+(function(){let seen=false;try{seen=localStorage.getItem('sovctx-notice-v1')==='1'}catch(e){}if(seen)return;const d=document.createElement('div');d.className='firstrun';d.setAttribute('role','dialog');d.setAttribute('aria-label','Read before using');d.setAttribute('aria-modal','true');
+ d.innerHTML=discHtml(['law','finance','health']).replace('<aside','<aside style="margin:0"')+'<button type="button" class="cta" id="fr-ok">Got it</button>';document.body.appendChild(d);bindDisc(d);const background=[...document.body.children].filter(e=>e!==d).map(e=>[e,e.inert]);background.forEach(([e])=>e.inert=true);
+ const ok=()=>{background.forEach(([e,v])=>e.inert=v);d.remove();const active=$('nav').querySelector('[aria-selected=true]');if(active)active.focus();document.removeEventListener('keydown',esc_);try{localStorage.setItem('sovctx-notice-v1','1')}catch(e){}};const esc_=e=>{if(e.key==='Escape')ok();else if(e.key==='Tab'){const a=[...d.querySelectorAll('button')].filter(b=>!b.disabled&&b.getClientRects().length);const i=a.indexOf(document.activeElement);e.preventDefault();a[(i+(e.shiftKey?-1:1)+a.length)%a.length].focus()}};$('fr-ok').onclick=ok;document.addEventListener('keydown',esc_);$('fr-ok').focus()})();
 </script></body></html>

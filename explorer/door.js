@@ -4,12 +4,18 @@ const ROUTER = makeIntentRouter(INTENTS);
 const DOOR_STATES = { texas: 'US-TX', colorado: 'US-CO', california: 'US-CA' };
 const DOOR_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
-function doorFindStatute(num, hint) {
-  const rows = Q('MATCH (s:Statute) WHERE s.id CONTAINS $n RETURN s.id AS id ORDER BY id LIMIT 8', { n: num });
-  const ok = rows.filter((r) => r.id.endsWith(' ' + num) || r.id.endsWith('§ ' + num));
-  const pool = ok.length ? ok : rows;
-  const pref = pool.find((r) => hint && r.id.toLowerCase().includes(hint));
-  return (pref || pool[0] || {}).id || null;
+function doorCiteKey(citation) {
+  return normCite(citation).replace(/^colorado revised statutes /, 'c r s ').replace(/^colo rev stat /, 'c r s ')
+    .replace(/^texas /, 'tex ').replace(/^california /, 'cal ');
+}
+
+function doorFindStatute(num, code) {
+  const key = doorCiteKey(code + ' § ' + num);
+  const ids = new Set();
+  for (const n of G.nodes.Statute || []) {
+    if ([n.id.replace(/^statute:/, ''), ...(n.aliases || [])].some((a) => doorCiteKey(a) === key)) ids.add(n.id);
+  }
+  return ids.size === 1 ? [...ids][0] : null;
 }
 
 function doorExtract(text) {
@@ -26,17 +32,16 @@ function doorExtract(text) {
     }
   }
   if (!s.statute) {
-    m = text.match(/(C\.?R\.?S\.?|Colo\. Rev\. Stat\.|Tex(?:as|\.)?\s+[A-Za-z&.' ]*?Code|Cal(?:ifornia|\.)?\s+[A-Za-z&.' ]*?Code)\s*(?:§+|sec(?:tion|\.)?)?\s*(\d[\w.\-]*\d)/i);
-    const m2 = !m && /\btex(as|\.)?\b/i.test(text) && text.match(/\b(?:tax|penal|fam\w*|prop\w*|transp\w*|gov\w*|bus\w*)\.? code\s*(?:section|sec\.?|§)?\s*(\d[\d.]*\d)/i);
-    if (m) s.statute = doorFindStatute(m[2], /^c\.?r\.?s|colo/i.test(m[1]) ? 'c.r.s' : /^tex/i.test(m[1]) ? 'tex.' : 'cal.');
-    else if (m2) s.statute = doorFindStatute(m2[1], 'tex.');
+    m = text.match(/(C\.?R\.?S\.?|Colorado Revised Statutes|Colo\. Rev\. Stat\.|Tex(?:as|\.)?\s+[A-Za-z&.' ]*?Code|Cal(?:ifornia|\.)?\s+[A-Za-z&.' ]*?Code)\s*(?:§+|sec(?:tion|\.)?)?\s*(\d[\w.\-]*\d)/i);
+    if (m) s.statute = doorFindStatute(m[2], m[1]);
   }
   if (!s.opinion) {
     const rep = text.match(/(\d{1,4}\s+(?:S\.W\.(?:2d|3d)?|P\.(?:2d|3d)?|Cal\.(?: ?App\.)?(?: ?\dth)?|F\.(?: ?\dd)?|U\.S\.)\s+\d{1,5})/);
-    const cs = text.match(/([A-Z][\w.'&-]*)\s+v\.\s+[A-Z]/);
+    const cs = text.match(/([A-Z][\w.'&-]*)\s+v\.\s+([A-Z][\w.'&-]*)/);
     const r = rep ? Q('MATCH (o:Opinion) WHERE o.text CONTAINS $t RETURN o.id AS id ORDER BY id LIMIT 3', { t: rep[1] })
-      : cs ? Q('MATCH (o:Opinion) WHERE o.text CONTAINS $t RETURN o.id AS id ORDER BY id LIMIT 3', { t: cs[1] + ' v.' }) : [];
-    if (r.length) { s.opinion = r[0].id; if (r.length > 1) s.candidates = r.length; }
+      : cs ? Q('MATCH (o:Opinion) WHERE o.text CONTAINS $t AND o.text CONTAINS $opponent RETURN o.id AS id ORDER BY id LIMIT 3', { t: cs[1] + ' v.', opponent: cs[2] }) : [];
+    if (r.length === 1) s.opinion = r[0].id;
+    else if (r.length > 1) s.candidates = r.length;
   }
   const ld = text.match(new RegExp('\\b(' + DOOR_MONTHS.join('|') + ')\\s+(\\d{1,2}),?\\s+((?:19|20)\\d{2})\\b', 'i'));
   const iso = text.match(/\b(\d{4}-\d{2}-\d{2})\b/);
@@ -93,7 +98,31 @@ function doorPart(part, slots, view) {
     if (!r.rows.length) wrap.appendChild(uiRender({ type: 'Callout', props: { text: 'No rows. Check this: the graph has nothing on that yet.' } }));
     else {
       const cols = Object.keys(r.rows[0]);
-      wrap.appendChild(uiRender({ type: 'Table', props: { columns: cols, rows: r.rows.map((x) => cols.map((c) => (x[c] == null ? '' : typeof x[c] === 'object' ? JSON.stringify(x[c]) : x[c]))) } }));
+      const scroller = document.createElement('div');
+      scroller.className = 'tbl';
+      scroller.tabIndex = 0;
+      scroller.setAttribute('role', 'region');
+      scroller.setAttribute('aria-label', part.title || t.title);
+      scroller.appendChild(uiRender({ type: 'Table', props: { columns: cols, rows: r.rows.map((x) => cols.map((c) => (x[c] == null ? '' : typeof x[c] === 'object' ? JSON.stringify(x[c]) : x[c]))) } }));
+      wrap.appendChild(scroller);
+      const ids = [...new Set([...Object.values(vals), ...r.rows.flatMap((x) => Object.values(x))].filter((x) => typeof x === 'string' && x.includes(':')))].slice(0, 32);
+      if (ids.length) {
+        const refs = Q('MATCH (n) WHERE n.id IN $ids RETURN n.id AS id, coalesce(n.text, n.name, n.id) AS label ORDER BY id LIMIT 8', { ids });
+        if (refs.length) {
+          const label = document.createElement('p');
+          label.className = 'stat';
+          label.textContent = 'Open a source in this graph';
+          wrap.appendChild(label);
+          const sources = document.createElement('div');
+          sources.className = 'door-sources';
+          for (const ref of refs) {
+            const button = uiRender({ type: 'NodeRef', props: { id: ref.id, label: ref.label } }, { act: (_, p) => go('graph', p.id) });
+            button.title = ref.id;
+            sources.appendChild(button);
+          }
+          wrap.appendChild(sources);
+        }
+      }
     }
     const d = document.createElement('details');
     d.className = 'door-cy';
@@ -106,7 +135,8 @@ function doorPart(part, slots, view) {
 }
 
 function doorHtml(value) {
-  return '<form class="door" id="door-f" role="search"><label for="door-q" class="door-l">Ask the graph</label><div class="door-r"><input id="door-q" type="text" autocomplete="off" placeholder="What changed in C.R.S. 5-12-102?" value="' + esc(value || '') + '"><button class="run" id="door-go" type="submit">Answer</button></div><div class="door-ex" id="door-ex">' + INTENTS.examples.map((x) => '<button type="button" class="chip" data-ex="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div></form>';
+  const labels = ['Changes to a law', 'What depends on it', 'Check a court decision', 'What to review first'];
+  return '<form class="door" id="door-f" role="search"><label for="door-q" class="door-l">What would you like to check?</label><div class="door-r"><input id="door-q" type="text" autocomplete="off" placeholder="What changed in C.R.S. 5-12-102?" value="' + esc(value || '') + '"><button class="run" id="door-go" type="submit">Show answer</button></div><div class="door-ex" id="door-ex">' + INTENTS.examples.map((x, i) => '<button type="button" class="chip" data-ex="' + esc(x) + '">' + esc(labels[i] || x) + '</button>').join('') + '</div></form>';
 }
 
 function bindDoor(root) {
@@ -118,7 +148,7 @@ function bindDoor(root) {
 
 function renderAnswer(root, q) {
   q = String(q || '').trim();
-  root.innerHTML = '<div class="apphead"><h2>Answer</h2></div>' + doorHtml(q) + '<div id="door-out"></div>';
+  root.innerHTML = '<div class="apphead"><h2>Ask the graph</h2><p>Follow the answer to its sources. Each view is built from the graph and reusable query templates.</p></div>' + doorHtml(q) + '<div id="door-out"></div>';
   bindDoor(root);
   const out = root.querySelector('#door-out');
   if (!q) { out.innerHTML = '<p class="stat">Type a question. The graph picks the view that answers it and shows why.</p>'; return; }
@@ -126,6 +156,7 @@ function renderAnswer(root, q) {
   const slots = doorExtract(q);
   slots.subject = slots.opinion || slots.statute || null;
   const r = ROUTER.route(q, slots);
+  out.dataset.intent = r.intent;
   const tRoute = performance.now() - t0;
   const w = r.wiring;
   const head = document.createElement('div');
@@ -140,7 +171,7 @@ function renderAnswer(root, q) {
   }
   const t1 = performance.now();
   for (const part of r.compose) out.appendChild(doorPart(part, slots));
-  if (r.intent !== 'out_of_scope' && r.intent !== 'unclear') out.insertAdjacentHTML('beforeend', discHtml(['law']));
+  if (r.intent !== 'out_of_scope' && r.intent !== 'unclear') out.insertAdjacentHTML('beforeend', discHtml(['law', slots.domain]));
   const why = document.createElement('details');
   why.className = 'door-why';
   why.id = 'door-why';

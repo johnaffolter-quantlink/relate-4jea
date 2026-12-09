@@ -8,6 +8,9 @@ Ranked by expected score gain on the rubric (Relate and connected context 30, Fu
 - Guides for law, finance, health and agents; every cell runs on WASM and on the CLI and is checked (`tools/guides_check.js`, `tools/guides.py check`).
 - Reliance receipts and gate, receipt card, answer trace (`sovctx_trace`), CLI verbs `ask`, `add-data`, `selfmap`.
 - `make check` and a CI job for build, UX check, audit and guides.
+- Full tests on Linux and macOS, nonempty guide checks, source navigation and missing-citation checks on the real page; page screenshots in CI artifacts. Nightly no-key regression keeps scorecards.
+- Question answers open source nodes through the shared component catalog. Full citation aliases preserve Code identity; a partial or absent citation asks back.
+- macOS code mode keeps CPU and wall limits and monitors resident memory; monitor failure stops the child. The memory bound is sampled, not a kernel address-space limit.
 
 ## Next, in order
 | # | Item | Rubric lines | Why |

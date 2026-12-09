@@ -5,7 +5,7 @@ sovctx finds court decisions, tax rules and orders that rest on something that h
 ## Run
 ```bash
 pip install -e .
-sovctx --mode table agenda --domain law --limit 10   # what to review first
+sovctx --mode table --limit 10 agenda --domain law   # what to review first
 sovctx why opinion:cap:9488519                       # rule, path through the graph, strength
 ```
 

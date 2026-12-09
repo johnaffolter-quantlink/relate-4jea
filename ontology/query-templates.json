@@ -25,24 +25,26 @@
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "How many",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 10,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     },
     {
      "name": "domain",
      "type": "enum",
      "widget": "select",
-     "help": "Domain (optional)",
+     "help": "Leave blank to include all lenses.",
      "required": false,
      "values": [
       "law",
       "finance",
       "health",
       "assurance"
-     ]
+     ],
+     "label": "Lens"
     }
    ]
   },
@@ -72,30 +74,33 @@
      "type": "date",
      "widget": "date",
      "help": "Cutoff, YYYY-MM-DD",
-     "required": true
+     "required": true,
+     "label": "After date"
     },
     {
      "name": "domain",
      "type": "enum",
      "widget": "select",
-     "help": "Domain (optional)",
+     "help": "Leave blank to include all lenses.",
      "required": false,
      "values": [
       "law",
       "finance",
       "health",
       "assurance"
-     ]
+     ],
+     "label": "Lens"
     },
     {
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 25,
      "min": 1,
-     "max": 200
+     "max": 200,
+     "label": "Results"
     }
    ]
   },
@@ -120,11 +125,12 @@
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "How many",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 10,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     },
     {
      "name": "jurisdiction",
@@ -151,7 +157,7 @@
    },
    "cypher": "MATCH (a:Event {statute: $statute}) ((x)-[:NEXT]->(y)){2,{{steps}}} (z:Event) RETURN a.at AS from_event, z.at AS reached, size(x) AS steps ORDER BY from_event, steps LIMIT $n",
    "example": {
-    "statute": "statute:C.R.S. § 39-26-105",
+    "statute": "statute:C.R.S. \u00a7 39-26-105",
     "steps": 3,
     "n": 5
    },
@@ -160,7 +166,7 @@
      "name": "statute",
      "type": "id",
      "widget": "node-picker",
-     "help": "Statute id, e.g. statute:C.R.S. § 39-26-105",
+     "help": "Statute id, e.g. statute:C.R.S. \u00a7 39-26-105",
      "required": true,
      "label": "Statute"
     },
@@ -178,11 +184,12 @@
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 20,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     }
    ]
   },
@@ -204,7 +211,7 @@
    },
    "cypher": "MATCH (d) (()-[r:RESTS_ON]->()){1,{{hops}}} (t {id: $id}) RETURN d.domain AS domain, labels(d)[0] AS kind, count(DISTINCT d) AS nodes, min(size(r)) AS min_hops ORDER BY min_hops, domain, kind LIMIT $n",
    "example": {
-    "id": "statute:Tex. Tax Code § 151.051",
+    "id": "statute:Tex. Tax Code \u00a7 151.051",
     "hops": 4,
     "n": 5
    },
@@ -213,9 +220,9 @@
      "name": "id",
      "type": "id",
      "widget": "node-picker",
-     "help": "Node id, e.g. statute:Tex. Tax Code § 151.051",
+     "help": "Node id, e.g. statute:Tex. Tax Code \u00a7 151.051",
      "required": true,
-     "label": "Statute"
+     "label": "Source"
     },
     {
      "name": "hops",
@@ -225,17 +232,19 @@
      "required": false,
      "default": 4,
      "min": 1,
-     "max": 6
+     "max": 6,
+     "label": "Connections"
     },
     {
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 20,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     }
    ]
   },
@@ -266,24 +275,26 @@
      "name": "domain",
      "type": "enum",
      "widget": "select",
-     "help": "Domain",
+     "help": "Leave blank to include all lenses.",
      "required": true,
      "values": [
       "law",
       "finance",
       "health",
       "assurance"
-     ]
+     ],
+     "label": "Lens"
     },
     {
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 20,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     }
    ]
   },
@@ -315,7 +326,8 @@
      "type": "string",
      "widget": "text",
      "help": "Words to look for, e.g. Tax Code 151",
-     "required": true
+     "required": true,
+     "label": "Search words"
     },
     {
      "name": "seed",
@@ -323,7 +335,8 @@
      "widget": "hidden",
      "help": "Rarest word of the phrase",
      "required": false,
-     "derivedFrom": "idf_seed:phrase"
+     "derivedFrom": "idf_seed:phrase",
+     "label": "Starting source"
     },
     {
      "name": "seeds",
@@ -343,17 +356,19 @@
      "required": false,
      "default": 3,
      "min": 1,
-     "max": 5
+     "max": 5,
+     "label": "Connections"
     },
     {
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 10,
      "min": 1,
-     "max": 50
+     "max": 50,
+     "label": "Results"
     }
    ]
   },
@@ -383,7 +398,7 @@
     "from_label": "Opinion",
     "from_id": "opinion:cap:9488519",
     "to_label": "Statute",
-    "to_id": "statute:Tex. Tax Code § 151.052",
+    "to_id": "statute:Tex. Tax Code \u00a7 151.052",
     "max_hops": 4
    },
    "slots": [
@@ -401,7 +416,8 @@
       "Study",
       "Recommendation",
       "Jurisdiction"
-     ]
+     ],
+     "label": "From kind"
     },
     {
      "name": "from_id",
@@ -425,7 +441,8 @@
       "Study",
       "Recommendation",
       "Jurisdiction"
-     ]
+     ],
+     "label": "To kind"
     },
     {
      "name": "to_id",
@@ -466,7 +483,7 @@
    },
    "cypher": "MATCH (s:Statute {id: $statute}) MATCH (o:Opinion)-[:RESTS_ON]->(s) WHERE o.decided_d <= date($on) OPTIONAL MATCH (e:Event)-[:AMENDS]->(s) WHERE e.end_d <= date($on) AND e.start_d > o.decided_d RETURN o.text AS decision, o.decided AS decided, count(e) AS amendments_since ORDER BY amendments_since DESC, decided LIMIT $n",
    "example": {
-    "statute": "statute:Tex. Tax Code § 151.051",
+    "statute": "statute:Tex. Tax Code \u00a7 151.051",
     "on": "2015-01-01",
     "n": 5
    },
@@ -484,17 +501,19 @@
      "type": "date",
      "widget": "date",
      "help": "As-of date, YYYY-MM-DD",
-     "required": true
+     "required": true,
+     "label": "As of"
     },
     {
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 20,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     }
    ]
   },
@@ -550,11 +569,12 @@
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 20,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     }
    ]
   },
@@ -586,17 +606,18 @@
      "widget": "node-picker",
      "help": "Node id, e.g. opinion:cap:12569677",
      "required": true,
-     "label": "Node"
+     "label": "Source"
     },
     {
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 10,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     }
    ]
   },
@@ -617,7 +638,7 @@
    },
    "cypher": "MATCH (e:Event)-[:AMENDS]->(s:Statute {id: $statute}) RETURN e.at AS effective, e.precision AS precision, e.text AS change ORDER BY e.start_d DESC, e.id LIMIT $n",
    "example": {
-    "statute": "statute:C.R.S. § 5-12-102",
+    "statute": "statute:C.R.S. \u00a7 5-12-102",
     "n": 5
    },
    "slots": [
@@ -633,11 +654,12 @@
      "name": "n",
      "type": "int",
      "widget": "number",
-     "help": "Max rows",
+     "help": "Maximum number of results.",
      "required": false,
      "default": 10,
      "min": 1,
-     "max": 100
+     "max": 100,
+     "label": "Results"
     }
    ]
   }
