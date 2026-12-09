@@ -63,6 +63,10 @@ a.node{color:var(--blue);cursor:pointer;text-decoration:none}a.node:hover{text-d
 .bars i{display:block;height:10px;border-radius:var(--r-md);background:var(--wash);position:relative;overflow:hidden}.bars i b{position:absolute;left:0;top:0;bottom:0;background:var(--teal)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:var(--t-sm);color:var(--mute);margin:8px 0}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;background:var(--c);vertical-align:-1px}
 .legend span.sq::before{border-radius:4px}
+.legend span.ln::before{width:16px;height:0;border-radius:0;background:none;border-top:2px solid var(--c);vertical-align:3px}.legend span.ln.dash::before{border-top-style:dashed}.legend span.more::before{display:none}
+svg.gx text{font-size:15px;fill:var(--ink2);paint-order:stroke;stroke:var(--card,#fff);stroke-width:4px;stroke-linejoin:round}svg.gx text.gx-c{font-size:17px;font-weight:600;fill:var(--ink)}svg.gx g.pn{cursor:pointer}svg.gx g.pn:hover text,svg.gx g.pn:focus text{fill:var(--ink);font-weight:600}svg.gx g.pn:focus{outline:none}svg.gx g.pn:focus circle{stroke:var(--ink);stroke-width:2}
+.ctl .rng{display:flex;align-items:center;gap:8px;height:36px}.ctl .rng output{min-width:3.5ch;font-variant-numeric:tabular-nums;color:var(--ink)}
+main:has(#app[style*="block"] .disc) #foot,main:has(#qa[style*="grid"] .disc) #foot{display:none}
 .map path.st{stroke:#fff;stroke-width:.6}.map path.st.has{cursor:pointer}.map path.st.has:hover{stroke:var(--ink);stroke-width:1.2}
 .map circle{cursor:pointer}
 
@@ -568,7 +572,7 @@ function renderSpace(root){
 function renderWhy(root){
  const P={wc:1.0,wd:.6,wr:.5,old:3650,of:.8,dec:.7};
  root.innerHTML=`<div id="wy-hero"></div><div class="sectionhead"><h2>Review the evidence</h2><p>Start with the root causes: one change often explains many flags. Open a flag to see its proof, then record a verdict.</p><details class="how"><summary>How strength works</summary><p><b>Strong</b>: an amendment parsed from public statute history took effect after the decision. <b>Weaker</b>: only the decision's own metadata says the law changed. Inherited flags fade with each hop. Verdicts are the agents' shared memory (CLI <code>sovctx review</code>, MCP <code>sovctx_review</code>, or the buttons here when the local server runs).</p></details></div>
- <div class="ctl"><label>Domain <select id="wy-d"><option value="">all</option><option>law</option><option>finance</option><option>health</option><option>assurance</option></select></label><label>Minimum strength <input type="range" id="wy-s" min="0" max="100" value="0"><output id="wy-so">0.00</output></label></div>
+ <div class="ctl"><label>Domain <select id="wy-d"><option value="">all</option><option>law</option><option>finance</option><option>health</option><option>assurance</option></select></label><label>Minimum strength <span class="rng"><input type="range" id="wy-s" min="0" max="100" value="0" aria-describedby="wy-so"><output id="wy-so">0.00</output></span></label></div>
  <div class="ctl"><button class="chip" data-v="roots" aria-pressed="true">By root cause</button><button class="chip" data-v="flags" aria-pressed="false">All flags</button><button class="chip" id="wy-csv">Download CSV</button><button class="chip" id="wy-jr">Copy for an agent</button><span class="stat" id="wy-srv">read-only: run <code>python3 -m sovctx.serve</code> to record verdicts</span></div>
  <div class="sum" id="wy-sum" aria-live="polite"></div><div class="grid2"><div class="panel"><div id="wy-list"></div></div><div class="panel" id="wy-card"></div></div>`;
  const rows=Q(`MATCH (a)-[r:RESTS_ON {stale: true}]->(b) OPTIONAL MATCH (e:Event)-[:AMENDS]->(b) OPTIONAL MATCH (e)-[x:OUTDATES]->(a) WITH a, b, r, collect({src: e.source, lag: x.lag_days, ev: e.id}) AS evs RETURN a.id AS id, a.domain AS domain, labels(a)[0] AS label, coalesce(a.text, a.id) AS text, b.id AS support, r.stale_reason AS why, evs`);
@@ -664,9 +668,9 @@ function renderPaths(root){
 
 /* ---------- Explorer: entity detail and neighborhood ---------- */
 function renderGraph(root,arg){
- root.innerHTML=`<div class="apphead"><h2>Entity explorer</h2><p>Search any node, read its properties, and follow its relationships. Edge color: red is a stale link, blue an amendment or time link, gray structural.</p></div>
+ root.innerHTML=`<div class="apphead"><h2>Entity explorer</h2><p>Search any node, read its properties, and follow its relationships. Click a dot to move to it. Dot color is the domain; line color is the link: red stale, dashed an amendment or time link, gray structural.</p></div>
  <div class="ctl"><label style="flex:1">Search <input type="search" id="gx-q" style="width:100%" placeholder="151.051, Schultz, retracted, ap_split" aria-label="Search nodes"></label></div><div id="gx-res" style="margin-bottom:8px"></div>
- <div class="grid2"><div class="panel" id="gx-detail"></div><div class="panel"><svg id="gx-svg" viewBox="0 0 520 460" width="100%" role="group" aria-label="Neighborhood of the selected node"></svg><div class="legend" id="gx-leg"></div></div></div>`;
+ <div class="grid2"><div class="panel" id="gx-detail"></div><div class="panel"><svg id="gx-svg" class="gx" viewBox="0 0 640 490" width="100%" role="group" aria-label="Neighborhood of the selected node"></svg><div class="legend" id="gx-leg"></div></div></div>`;
  const hist=[];
  function search(){const q=$('gx-q').value.trim();if(q.length<2){$('gx-res').innerHTML='';return}
   const r=Q(`MATCH (n) WHERE NOT n:Meta AND (toLower(coalesce(n.text, '')) CONTAINS toLower($q) OR n.id CONTAINS $q) RETURN n.id AS id, labels(n)[0] AS l, coalesce(n.text, n.id) AS text LIMIT 12`,{q});
@@ -681,12 +685,17 @@ function renderGraph(root,arg){
    <h2 style="margin:16px 0 4px;font-size:var(--t-lg)">Relationships (${rels.length})</h2>${Object.entries(grp).map(([k,v])=>`<div style="margin:8px 0"><span class="tag ${/stale|RESTS/.test(k)&&v.some(x=>x.stale)?'red':''}">${esc(k)} ${v.length}</span> ${v.slice(0,6).map(x=>nodeLink(x.id,lab(x).slice(0,44))+(x.stale?' <span class="tag red">stale</span>':'')+(x.review?' <span class="tag amber">review</span>':'')).join(' · ')}${v.length>6?` <span class="stat">+${v.length-6} more</span>`:''}</div>`).join('')}`;
   bindNodeLinks($('gx-detail'));
   const nb=[];const seen=new Set();for(const r of rels){if(seen.has(r.id)||nb.length>=22)continue;seen.add(r.id);nb.push(r)}
-  let s='';const cx=260,cy=230,R=170;nb.forEach((r,i)=>{const a=-Math.PI/2+i*2*Math.PI/Math.max(nb.length,1),x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);r.x=x;r.y=y;
-   const c=r.stale?'var(--red)':/AMENDS|NEXT|OUTDATES/.test(r.t)?'var(--blue)':'#b9c2d3';s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${c}" stroke-width="${r.stale?2:1}"><title>${esc(r.t)}${r.lag?` lag ${r.lag} days`:''}</title></line>`});
-  nb.forEach(r=>{s+=`<g class="pn" data-id="${esc(r.id)}" style="cursor:pointer"><circle cx="${r.x}" cy="${r.y}" r="6" fill="${PALETTE[r.dom]||'var(--ink)'}" stroke="#fff"/><text x="${r.x}" y="${r.y+(r.y>cy?18:-10)}" text-anchor="middle">${esc(lab(r).replace(/^SYNTH-/,'').slice(0,18))}</text><title>${esc(r.l)}: ${esc(r.text)}</title></g>`});
-  s+=`<circle cx="${cx}" cy="${cy}" r="10" fill="${PALETTE[p.domain]||'var(--ink)'}"/><text x="${cx}" y="${cy+26}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${esc(String(p.text||p.id).slice(0,30))}</text>`;
-  $('gx-svg').innerHTML=s;$('gx-svg').querySelectorAll('g.pn').forEach(g=>g.onclick=()=>show(g.dataset.id));
-  $('gx-leg').innerHTML=`<span style="--c:var(--red)">stale</span><span style="--c:var(--blue)">time link</span><span style="--c:#b9c2d3">other</span>${rels.length>nb.length?`<span style="--c:#fff">${rels.length-nb.length} more not drawn</span>`:''}`}
+  const short=(t,n)=>{t=String(t).replace(/^SYNTH-/,'');if(t.length<=n)return t;const c=t.slice(0,n-1);const w=c.lastIndexOf(' ');return (w>n*0.6?c.slice(0,w):c).replace(/[\s,.;:(]+$/,'')+'…'};
+  const kind=r=>r.stale?0:/AMENDS|NEXT|OUTDATES/.test(r.t)?1:2;
+  nb.sort((a,b)=>kind(a)-kind(b)||a.t.localeCompare(b.t)||String(lab(a)).localeCompare(String(lab(b))));
+  let s='';const cx=320,cy=236,Rx=128,Ry=nb.length>14?190:165;nb.forEach((r,i)=>{const a=-Math.PI/2+i*2*Math.PI/Math.max(nb.length,1),x=cx+Rx*Math.cos(a),y=cy+Ry*Math.sin(a);r.x=x;r.y=y;r.a=a;
+   const k=kind(r),c=k===0?'var(--red)':k===1?'var(--blue)':'#c9d0dc';s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${c}" stroke-width="${k===0?2:1}"${k===1?' stroke-dasharray="4 3"':''}><title>${esc(r.t)}${r.lag?` lag ${r.lag} days`:''}</title></line>`});
+  nb.forEach(r=>{const ca=Math.cos(r.a),sa=Math.sin(r.a),side=ca>0.25?'start':ca<-0.25?'end':'middle',lx=r.x+12*ca,ly=r.y+12*sa+(side==="middle"?(sa>0?14:-6):5);
+   s+=`<g class="pn" data-id="${esc(r.id)}" tabindex="0" role="link" aria-label="${esc(r.l)}: ${esc(lab(r))}"><circle cx="${r.x}" cy="${r.y}" r="6" fill="${PALETTE[r.dom]||'var(--ink)'}" stroke="var(--card,#fff)" stroke-width="2"/><text x="${lx}" y="${ly}" text-anchor="${side}">${esc(short(lab(r),19))}</text><title>${esc(r.l)}: ${esc(r.text)}</title></g>`});
+  s+=`<circle cx="${cx}" cy="${cy}" r="10" fill="${PALETTE[p.domain]||'var(--ink)'}" stroke="var(--card,#fff)" stroke-width="3"/><text class="gx-c" x="${cx}" y="${cy+28}" text-anchor="middle">${esc(short(p.text||p.id,34))}</text>`;
+  $('gx-svg').innerHTML=s;$('gx-svg').querySelectorAll('g.pn').forEach(g=>{g.onclick=()=>show(g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(g.dataset.id)}}});
+  const doms=[...new Set([p.domain,...nb.map(r=>r.dom)].filter(d=>d&&PALETTE[d]))];const ks=new Set(nb.map(kind));
+  $('gx-leg').innerHTML=doms.map(d=>`<span style="--c:${PALETTE[d]}">${esc(d)}</span>`).join('')+(ks.has(0)?'<span class="ln" style="--c:var(--red)">stale link</span>':'')+(ks.has(1)?'<span class="ln dash" style="--c:var(--blue)">amendment or time link</span>':'')+(ks.has(2)?'<span class="ln" style="--c:#c9d0dc">structural</span>':'')+(rels.length>nb.length?`<span class="more">${rels.length-nb.length} more not drawn (listed at left)</span>`:'')}
  $('gx-q').oninput=search;show(arg&&typeof arg==='string'?arg:'statute:Tex. Tax Code § 151.051')}
 
 /* ---------- Chat: ask in words, see the query (needs `python3 -m sovctx.serve`; a model is optional) ---------- */
