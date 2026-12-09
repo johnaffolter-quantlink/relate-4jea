@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>localguide reasoning explorer</title>
+<meta name="claude:search" content="A live clinical reasoning explorer for synthetic patients. Pick a patient and a date, read plain-language decision cards with the evidence behind each one, change a lab value to watch the engine re-reason in the browser, follow results over four years, step through the trace of every rule and proof, and check the Lean 4 proofs and hash-chained ledger. Built in an app frame with a patient rail, tabs, an inspector and an ask panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clinical-grade instrument; calm, exact, every claim one click from its evidence
+   IDEA: an app frame (rail, tabs, header, page + side, bottom bar) holding a live reasoning engine
+   PICTURE: Decision Cards with their reasons, over a four-year record you can scrub through time
+   COLOUR and TYPE: sovctx paper tokens; Source Serif 4 headings, Inter text
+   LAYOUT: rail | tabs, header, page | side panel; bottom status bar; stacks below 1000px */
+:root{color-scheme:light;--bg:#F7F6F2;--panel:#FFFFFF;--ink:#1A1814;--dim:#5F5950;--line:#DDD8CD;--soft:#EFEDE7;--accent:#2F4A6B;--decided:#236E4A;--review:#8A6412;--unavail:#68625A;--bad:#8E2A1E;--doc:#5b4a8a;--lib:#236E4A;--warn-bg:#FBF5E4;--r:8px;--pmix:#000;--pink:#fff;
+--sans:"Inter Variable",Inter,system-ui,sans-serif;--serif:"Source Serif 4",Georgia,serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14130F;--panel:#1D1B17;--ink:#ECE8E0;--dim:#A69F94;--line:#36322B;--soft:#25221D;--accent:#8FB0D8;--decided:#5DB487;--review:#D9A845;--unavail:#9A938A;--bad:#EE8A78;--doc:#B3A3E6;--lib:#5DB487;--warn-bg:#2B2518;--pmix:#fff;--pink:#14130F;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#14130F;--panel:#1D1B17;--ink:#ECE8E0;--dim:#A69F94;--line:#36322B;--soft:#25221D;--accent:#8FB0D8;--decided:#5DB487;--review:#D9A845;--unavail:#9A938A;--bad:#EE8A78;--doc:#B3A3E6;--lib:#5DB487;--warn-bg:#2B2518;--pmix:#fff;--pink:#14130F;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow-x:clip}
+h1{font:600 30px/1.15 var(--serif);margin:0;line-height:1.2;text-wrap:balance}h2{font:600 20px/1.25 var(--serif);margin:0 0 6px}h3{font-size:12.5px;font-weight:600;margin:14px 0 6px;color:var(--dim)}
+p{margin:0}.dim{color:var(--dim)}.sm{font-size:13px}.mono,code{font-family:var(--mono);font-size:12.5px}code{overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pill{font:600 12px var(--sans);padding:2px 10px;border-radius:999px;color:var(--pink)!important;white-space:nowrap;display:inline-block;align-self:flex-start}
+.v-review{background:color-mix(in srgb,var(--review) 82%,var(--pmix))}.v-decided{background:color-mix(in srgb,var(--decided) 85%,var(--pmix))}.v-unavailable{background:color-mix(in srgb,var(--unavail) 85%,var(--pmix))}
+.tag{font:500 11px var(--mono);padding:0 6px;border:1px solid currentColor;white-space:nowrap}
+.ev{border-radius:999px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--soft);padding:2px 8px;font-size:12.5px;cursor:pointer;max-width:100%;text-align:left}
+.ev:hover{border-color:var(--accent)}.ev.bad{border-color:color-mix(in srgb,var(--bad) 50%,var(--line))}.ev.wi{border-style:dashed;border-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{border-radius:var(--r);border:1px solid var(--line);background:var(--panel);padding:0 12px;min-height:36px;display:inline-flex;align-items:center;gap:6px}.btn:hover{border-color:var(--accent)}.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+pre{font:12px/1.5 var(--mono);white-space:pre-wrap;margin:6px 0;max-height:360px;overflow:auto;background:var(--soft);border:1px solid var(--line);padding:8px}
+mark{background:color-mix(in srgb,var(--review) 35%,transparent);color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<a class="skip" href="#page">Skip to content</a>
+<style>.skip{position:absolute;left:-999px;top:8px;background:var(--panel);padding:8px 12px;z-index:9;border:1px solid var(--line)}.skip:focus{left:8px}
+.stat b{font-variant-numeric:tabular-nums}.how{margin-top:8px;font-size:13.5px}.how summary{cursor:pointer;color:var(--accent);min-height:28px}.how p{margin:6px 0 0;max-width:68ch;color:var(--dim)}
+@media (pointer:coarse){.btn,.ev,.tab,.fact{min-height:44px}}</style>
+
+<style>.app{display:grid;grid-template-columns:220px minmax(0,1fr) 380px;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:100vh}
+.rail{grid-row:1/4;border-right:1px solid var(--line);background:var(--soft);padding:14px 10px;display:flex;flex-direction:column;gap:6px}
+.rail .brand{font:600 11px var(--serif);letter-spacing:.12em;text-transform:uppercase;padding:2px 6px 8px}.rail .brand::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--decided);margin-right:8px}.rail .brand span{text-transform:none;letter-spacing:0;font-family:var(--sans)}.rail .brand span{display:block;font:400 12px var(--sans);color:var(--dim)}
+.pt{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;padding:8px;border-left:3px solid transparent}.pt:hover{background:var(--panel)}.pt[aria-current=true]{background:var(--panel);border-left-color:var(--accent)}
+.pt b{display:block;font-weight:600;font-size:14px}.pt span{font-size:12px;color:var(--dim)}.pt .cnt{display:flex;gap:4px;margin-top:4px}
+.rail .note{margin-top:auto;font-size:12px;color:var(--dim);padding:6px}
+.tabs{grid-column:2/4;display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line);background:var(--bg);padding:0 10px;align-items:center}.tabs .theme{margin-left:auto}
+.tab{border:0;background:none;padding:10px 14px;font-weight:500;color:var(--dim);border-bottom:2px solid transparent;min-height:44px}.tab[aria-selected=true]{border-bottom-color:var(--ink);color:var(--ink)}
+.head{grid-column:2/4;padding:16px 20px 10px;border-bottom:1px solid var(--line);background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:16px;align-items:end}
+.page{grid-column:2;padding:18px 20px 32px;display:flex;flex-direction:column;gap:18px}
+.side{grid-column:3;grid-row:3;border-left:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;min-height:0}
+.bottom{grid-column:1/4;border-top:1px solid var(--line);background:var(--soft);padding:6px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:12.5px;position:sticky;bottom:0;z-index:5}
+@media(max-width:1180px){.app{grid-template-columns:200px minmax(0,1fr)}.side{grid-column:2;grid-row:auto;border-left:0;border-top:1px solid var(--line)}.head{grid-template-columns:1fr}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.rail{grid-row:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}#pts{display:flex;gap:6px}.rail .brand,.rail .note{display:none}.pt{min-width:160px}.tabs,.head,.page,.side,.bottom{grid-column:1}.bottom{position:static}}
+</style>
+<div class="app">
+<nav class="rail" aria-label="Patients"><div class="brand">localguide<span>Synthetic patients. Not real people, not clinical advice.</span></div><div id="pts"></div>
+ <p class="note" id="built"></p></nav>
+
+<nav class="tabs" aria-label="Views" id="tabs"></nav>
+
+<style>.asof{display:flex;flex-direction:column;gap:6px}.asof .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.asof b{font:600 18px var(--sans)}.asof input[type=range]{width:100%;accent-color:var(--accent);height:28px}.asof .ctl{display:flex;gap:6px}.asof .ctl button{min-width:40px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cond{border-radius:999px;font-size:12.5px;border:1px solid var(--line);padding:1px 10px;background:var(--soft)}</style>
+<header class="head">
+ <div><h1 id="pname"></h1><div class="chips" id="conds"></div><details class="how"><summary>How this page works</summary><p>Each patient's record is read into base facts, then layered rules classify, combine and apply policy, each conclusion carrying its own proof. The engine is this project's Python, running in this tab; it re-checks every proof and chains them by hash. The build compiled the latest proofs with Lean 4. Synthetic patients, demonstration thresholds, not clinical advice. Nothing is sent anywhere.</p></details></div>
+ <div class="asof"><div class="top"><span class="sm dim">Reasoning as of</span><b id="asofv"></b></div>
+  <input type="range" id="asof" min="0" max="0" step="1" aria-label="As-of date">
+  <div class="ctl"><button class="btn" id="prev" aria-label="Previous report">←</button><button class="btn" id="play" aria-label="Play through time">▶ Play</button><button class="btn" id="next" aria-label="Next report">→</button><span class="sm dim" id="asofnote" style="align-self:center"></span></div></div>
+</header>
+
+<main class="page" id="page" tabindex="-1"></main>
+
+<style>.seg{display:flex;border-bottom:1px solid var(--line)}.seg button{flex:1;border:0;background:none;padding:10px;border-bottom:2px solid transparent;font-weight:500}.seg button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent)}.sidebody{padding:14px 16px;overflow:auto;flex:1}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:3px 10px;font-size:13.5px;margin:8px 0}.kv dt{color:var(--dim)}.kv dd{margin:0}</style>
+<aside class="side" aria-label="Inspector and assistant">
+ <div class="seg" role="tablist" aria-label="Side panel"><button role="tab" data-p="inspect" aria-selected="true">Inspector</button><button role="tab" data-p="ask">Ask</button><button role="tab" data-p="agent">Agent trail</button></div>
+ <div class="sidebody" id="side" aria-live="polite"></div>
+</aside>
+
+<footer class="bottom" id="bottom"></footer>
+</div>
+
+<style>
+/* Decision Card */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.dc{border-radius:var(--r);background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--unavail);padding:12px 14px;display:flex;flex-direction:column;gap:8px}.dc.review{border-left-color:var(--review)}.dc.decided{border-left-color:var(--decided)}.dc h2{font:600 18px/1.3 var(--serif)}
+.dc h2{font-size:16px;margin:0}.dc ol{margin:0;padding-left:18px;font-size:13.5px}.dc ol li{margin:2px 0}.dc .foot{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.dc .new{font:500 11px var(--mono);color:var(--accent)}
+/* measure tiles */
+.tiles{border-radius:var(--r);overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.tile{background:var(--panel);padding:10px 12px;cursor:pointer;border:0;text-align:left}.tile:hover{background:var(--soft)}.tile .l{font-size:12.5px;color:var(--dim)}.tile .v{font:600 24px var(--serif);font-variant-numeric:tabular-nums}.tile .v.bad{color:var(--bad)}.tile .d{font-size:12px;color:var(--dim)}.tile svg{display:block;width:100%;height:30px;margin-top:4px}
+/* Change Summary */
+.chg{border-radius:var(--r);background:var(--warn-bg);border:1px solid var(--line);padding:10px 14px}.chg ul{margin:4px 0 0;padding-left:18px;font-size:13.5px}.chg .add{color:var(--review)}.chg .rem{color:var(--decided)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+</style>
+<style>
+/* Reasoning layers */
+.layers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.lay{border-radius:var(--r);background:var(--panel);border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:6px}.lay h3{margin:0;color:var(--ink)}.lay h3 span{display:block;font-weight:400;color:var(--dim)}
+.fact{border:1px solid var(--line);background:var(--bg);padding:6px 8px;text-align:left;font-size:12.5px;cursor:pointer}.fact:hover{border-color:var(--accent)}.fact code{display:block;font-size:11.5px;color:var(--dim)}.fact.wi{border-style:dashed;border-color:var(--accent)}.fact.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+@media(max-width:1300px){.layers{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.layers{grid-template-columns:1fr}}
+.wi-box{border-radius:var(--r);background:var(--panel);border:1px solid var(--line);padding:12px 14px}.wi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px;margin-top:8px}
+.ni label{display:block;font-size:12.5px;color:var(--dim)}.ni .in{display:flex}.ni input{width:100%;font-size:16px;padding:6px 8px;border:1px solid var(--line);background:var(--bg);min-height:40px;font-variant-numeric:tabular-nums}.ni button{border:1px solid var(--line);border-left:0;background:var(--soft);min-width:40px}.ni small{font-size:11.5px;color:var(--dim)}
+/* Diff Timeline + charts */
+.fig{position:relative}.fig svg{display:block;width:100%}
+.tl-wrap{border-radius:var(--r);background:var(--panel);border:1px solid var(--line);padding:10px 12px;overflow-x:auto}
+/* Trace Waterfall */
+.wf{border-radius:var(--r);background:var(--panel);border:1px solid var(--line);max-height:68vh;overflow:auto}.wr{display:grid;grid-template-columns:minmax(0,48%) minmax(0,1fr) 70px;gap:8px;align-items:center;padding:3px 10px;border-bottom:1px solid var(--soft);font-size:12.5px;cursor:pointer;min-height:28px}.wr:hover{background:var(--soft)}.wr.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}.wr .nm{display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wr .ln{position:relative;height:10px}.wr .ln i{position:absolute;top:1px;height:8px;min-width:2px}.wr .du{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}.wr.hd{position:sticky;top:0;background:var(--panel);font-weight:600;color:var(--dim);cursor:default;z-index:1}.wr .tg{border:0;background:none;width:16px;padding:0;color:var(--dim)}
+.k{width:8px;height:8px;display:inline-block;flex:none}
+@media(max-width:600px){.wr{grid-template-columns:minmax(0,1fr) 60px}.wr .ln{display:none}}
+/* Cited Answer, Tool Call Card */
+.ca{border-radius:var(--r);border:1px solid var(--line);background:var(--panel);padding:10px 12px;margin-bottom:10px}.ca q{display:block;font-weight:600;quotes:none}.ca p{margin-top:4px;font-size:14px}.ca .cite{font:500 11.5px var(--mono);color:var(--doc)}
+.tc{border-radius:var(--r);border:1px solid var(--line);border-left:3px solid var(--decided);background:var(--panel);padding:8px 10px;margin-bottom:8px}.tc.refused{border-left-color:var(--bad)}.tc .n{font:600 13px var(--mono)}.tc pre{max-height:120px;font-size:11px}
+/* tables */
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);font-size:13.5px}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:12px;color:var(--dim);font-weight:500;background:var(--soft)}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.ledger li{font:12px var(--mono);padding:3px 0;border-bottom:1px solid var(--soft);list-style:none;display:grid;grid-template-columns:12em minmax(0,1fr);gap:8px}.ledger{margin:0;padding:0;max-height:300px;overflow:auto}
+.dt ul{list-style:none;margin:0;padding-left:14px;border-left:2px solid var(--line)}.dt>ul{padding:0;border:0}.dt li{margin:5px 0;font-size:13px}.dt .r{color:var(--dim);font-size:12px}
+</style>
+
+<script>{
+const $=id=>document.getElementById(id);
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>typeof v==='number'?(+v.toFixed(2)).toString():v;
+const TABS=[['summary','Summary'],['reasoning','Reasoning'],['timeline','Timeline'],['trace','Trace'],['sources','Sources'],['proofs','Proofs']];
+const PYO=new URLSearchParams(location.search).get('pyodide')||'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
+const KEY=['egfr','uacr','potassium','hba1c','sbp','ldl'];
+const S={pid:'p1',i:0,tab:'summary',panel:'inspect',sel:null,wi:{},cache:{},eng:{st:'idle'},play:null,traceMode:'engine',col:new Set()};
+let C,SN,LT,LN,EN,SY,KB,MT,PY,P,OBS={},DOCS={};
+const J=f=>fetch('data/'+f).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
+Promise.all(['cohort.json','snapshots.json','latest.json','lean.json','engine.json','system.json','kb.json','meta.json'].map(J)).then(([c,sn,lt,ln,en,sy,kb,mt])=>{C=c;SN=sn;LT=lt;LN=ln;EN=en;SY=sy;KB=kb;MT=mt;init()}).catch(err=>{$('page').innerHTML=`<p class="dim">Could not load the run data: ${e(err.message)}</p>`});
+
+function init(){
+ for(const p of C.patients){for(const o of p.observations)OBS[o.id]=Object.assign(o,{pid:p.id});for(const d of p.documents)DOCS[d.id]=Object.assign(d,{pid:p.id})}
+ $('built').textContent=`Built ${MT.built}. ${MT.tests}. ${MT.lean_version.split(',')[0]}.`;
+ $('tabs').innerHTML='<span role="tablist" aria-label="Views" style="display:flex;flex-wrap:wrap">'+TABS.map(([k,n])=>`<button class="tab" role="tab" id="tab-${k}" aria-controls="page" data-t="${k}">${n}</button>`).join('')+'</span><button class="btn theme" id="theme" style="min-height:32px">Dark</button>';$('tabs').onkeydown=ev=>{const i=TABS.findIndex(t=>t[0]===S.tab);let j=null;if(ev.key==='ArrowRight')j=(i+1)%TABS.length;if(ev.key==='ArrowLeft')j=(i+TABS.length-1)%TABS.length;if(ev.key==='Home')j=0;if(ev.key==='End')j=TABS.length-1;if(j!=null){ev.preventDefault();location.hash=TABS[j][0];setTimeout(()=>$('tab-'+TABS[j][0]).focus(),0)}};
+ const th=()=>{let v=null;try{v=localStorage.getItem('lg-theme')}catch(_){}if(v)document.documentElement.dataset.theme=v;$('theme').textContent=(document.documentElement.dataset.theme==='dark'||(!v&&matchMedia('(prefers-color-scheme:dark)').matches))?'Light':'Dark'};th();$('theme').onclick=()=>{const d=$('theme').textContent==='Dark'?'dark':'light';try{localStorage.setItem('lg-theme',d)}catch(_){}document.documentElement.dataset.theme=d;th()};
+ $('tabs').onclick=ev=>{const b=ev.target.closest('[data-t]');if(b){location.hash=b.dataset.t}};
+ document.querySelector('.seg').onclick=ev=>{const b=ev.target.closest('[data-p]');if(b){S.panel=b.dataset.p;side()}};
+ $('asof').oninput=()=>{S.i=+$('asof').value;S.wi={};refresh()};$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+ $('play').onclick=()=>{if(S.play){clearInterval(S.play);S.play=null;$('play').textContent='▶ Play';return}if(S.i>=dates().length-1)S.i=0;$('play').textContent='❚❚ Pause';S.play=setInterval(()=>{if(S.i>=dates().length-1){clearInterval(S.play);S.play=null;$('play').textContent='▶ Play';return}step(1)},900)};
+ addEventListener('hashchange',()=>{S.tab=(location.hash.slice(1)||'summary');if(!TABS.some(t=>t[0]===S.tab))S.tab='summary';refresh()});
+ S.tab=TABS.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):'summary';
+ pick('p1');setTimeout(loadEngine,300);
+}
+function dates(){return SN[S.pid].map(s=>s.asof)}
+function step(d){S.i=Math.max(0,Math.min(dates().length-1,S.i+d));$('asof').value=S.i;S.wi={};refresh()}
+function pick(pid){S.pid=pid;P=C.patients.find(p=>p.id===pid);S.i=dates().length-1;S.wi={};S.sel=null;S.col=new Set();
+ $('asof').max=dates().length-1;$('asof').value=S.i;
+ $('pts').innerHTML=C.patients.map(p=>{const s=SN[p.id].at(-1),r=s.cards.filter(c=>c.verdict==='review').length;return `<button class="pt" data-p="${p.id}" aria-current="${p.id===pid}"><b>${e(p.name)}</b><span>${p.age} · ${e(p.concern_labels.join(', '))}</span><span class="cnt">${r?`<span class="pill v-review">${r} to review</span>`:'<span class="pill v-decided">nothing to review</span>'}</span></button>`}).join('');
+ $('pts').onclick=ev=>{const b=ev.target.closest('[data-p]');if(b)pick(b.dataset.p)};
+ $('pname').innerHTML=`${e(P.name)} <span class="tag dim" style="vertical-align:middle">synthetic</span>`;
+ $('conds').innerHTML=P.concern_labels.map(c=>`<span class="cond">${e(c)}</span>`).join('')+P.events.map(ev=>`<button class="ev" data-ev="${e(ev.id)}">${e(ev.title)} · ${e(ev.date)}</button>`).join('');
+ $('conds').onclick=ev=>{const b=ev.target.closest('[data-ev]');if(b)inspect('event:'+b.dataset.ev)};
+ refresh()}
+
+/* ---------- live engine (the project's own Python, in Pyodide) ---------- */
+async function loadEngine(){if(S.eng.st!=='idle')return;S.eng.st='loading';bottom();
+ try{const py=await J('py.json');await new Promise((ok,no)=>{const s=document.createElement('script');s.src=PYO+'pyodide.js';s.onload=ok;s.onerror=()=>no(new Error('could not load Pyodide from '+PYO));document.head.appendChild(s)});
+  const t=performance.now();const pyo=await loadPyodide({indexURL:PYO});pyo.FS.mkdirTree('/home/pyodide/localguide');for(const[f,src]of Object.entries(py))pyo.FS.writeFile('/home/pyodide/localguide/'+f,src);
+  pyo.runPython("import sys; sys.path.insert(0,'/home/pyodide')");S.eng.run=pyo.runPython('from localguide.live import run_json; run_json');S.eng.st='ready';S.eng.ms=Math.round(performance.now()-t);S.cache={};refresh()}
+ catch(err){S.eng.st='failed';S.eng.err=err.message;bottom()}}
+function wkey(){return JSON.stringify(S.wi)}
+function current(){const d=dates()[S.i],k=S.pid+'|'+d+'|'+wkey();if(S.cache[k])return S.cache[k];
+ if(S.eng.st==='ready'){const ov=Object.entries(S.wi).map(([m,v],n)=>({id:'whatif-'+m,measure:m,value:+v,unit:MT.measures[m]?.unit||'',date:d,lo:null,hi:null}));
+  const t=performance.now();const out=JSON.parse(S.eng.run(JSON.stringify({rules:EN.rules,extra_rules:EN.extra_rules,labels:EN.labels,patient:P,asof:d,overrides:ov})));out.ms=Math.round(performance.now()-t);out.live=true;
+  const rec=SN[S.pid][S.i];out.match=!ov.length&&rec?rec.head===out.head:null;return S.cache[k]=out}
+ if(S.i===dates().length-1&&!Object.keys(S.wi).length)return Object.assign({},LT[S.pid],{live:false});
+ const s=SN[S.pid][S.i];return {partial:true,asof:d,head:s.head,proofs_checked:s.n,cards:s.cards.map(c=>Object.assign({because:[],evidence:[]},c)),conclusions:s.facts.map(([f,l])=>({fact:f,layer:l,explain:'',evidence:[]})),spans:[],ledger:[],partitions:LT[S.pid].partitions,deterministic:LT[S.pid].deterministic}}
+function prevSnap(){return S.i>0?SN[S.pid][S.i-1]:null}
+
+/* ---------- frame ---------- */
+function refresh(){const d=dates()[S.i];$('asofv').textContent=d===dates().at(-1)?d+' (latest)':d;
+ const docsOn=P.documents.filter(x=>x.date===d&&x.kind==='lab report');$('asofnote').textContent=docsOn.length?'Lab report collected this day':'';
+ for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-selected',b.dataset.t===S.tab),b.tabIndex=b.dataset.t===S.tab?0:-1;$('page').setAttribute('aria-labelledby','tab-'+S.tab);
+ const s=current();({summary,reasoning,timeline,trace,sources,proofs}[S.tab])(s);side();bottom(s)}
+function bottom(s){s=s||current();const eng={idle:'Live engine: waiting',loading:'Live engine: loading Python in your browser…',ready:`Live engine: ready (Python in your browser, loaded in ${S.eng.ms} ms)`,failed:'Live engine unavailable: '+(S.eng.err||'')}[S.eng.st];
+ const steps=[['Records',true],['Base facts',!s.partial],['Layers 1–4',!s.partial],['Proofs re-checked',!s.partial],['Deterministic',s.deterministic],['Lean kernel',LN[S.pid].ok]];
+ $('bottom').innerHTML=`<span>${steps.map(([n,ok])=>`<span style="white-space:nowrap"><span class="k" style="background:${ok?'var(--decided)':'var(--unavail)'}"></span> ${n}</span>`).join(' → ')}</span><span class="mono">ledger head ${e(s.head)}</span>${s.live?`<span>${s.proofs_checked} proofs re-derived live in ${s.ms} ms${s.match===true?' · <b style="color:var(--decided)">identical to the build</b>':s.match===false?' · <b style="color:var(--bad)">differs from the build</b>':''}</span>`:''}<span class="dim">${e(eng)}</span>`}
+
+/* ---------- components ---------- */
+function evChip(id){const o=OBS[id.replace(/^obs:/,'')];if(!o){if(id.startsWith('event:')){const ev=P.events.find(x=>x.id===id.slice(6));return ev?`<button class="ev" data-i="${e(id)}">${e(ev.title)} · ${e(ev.date)}</button>`:''}if(id.startsWith('obs:whatif-')){const m=id.slice(11);return `<button class="ev wi" data-i="${e(id)}">What-if ${e(MT.measures[m]?.label||m)} ${e(S.wi[m])}</button>`}return ''}
+ const bad=o.hi!=null&&(o.value>o.hi||o.value<o.lo);return `<button class="ev${bad?' bad':''}" data-i="obs:${e(o.id)}">${e(MT.measures[o.measure]?.label||o.measure)} ${fmt(o.value)} ${e(o.unit)} · ${e(o.date)}</button>`}
+function bfText(f){const m=f.match(/^(\w+)\((.*)\)$/);if(!m)return f;const a=m[2].split(', '),L=x=>MT.measures[x]?.label||x,U=x=>MT.measures[x]?.unit||'';
+ switch(m[1]){case 'latest':return `Latest ${L(a[0])}: ${a[1]} ${U(a[0])}`;case 'latest_ranged':return `Latest ${L(a[0])} ${a[1]}, report range ${a[2]}–${a[3]}`;case 'delta':return `${L(a[0])} changed by ${a[1]} since the previous result`;case 'avg3':return `Average of the last three ${L(a[0])} readings: ${a[1]}`;case 'shared_measure':return `${L(a[0])} is tracked for two or more of this person's conditions`;case 'med':return `${MT.factors[a[0]]||a[0]} is active`;case 'cpm_active':return `Care model ${a[0]} is approved and in use`;case 'reach':{const n=EN.cpm_graph.nodes.find(x=>x.id===a[1]);return `Care model reached “${n?n.text.replace(/^DEMO end: /,''):a[1]}”`}}return f}
+function decisionCard(c,prev){const isNew=prev&&!prev.cards.some(x=>x.id===c.id);return `<article class="dc ${c.verdict}"><div class="row" style="justify-content:space-between"><span class="pill v-${c.verdict}">${c.verdict}</span>${isNew?'<span class="new">new since previous report</span>':''}</div><h2>${e(c.title)}</h2>
+ ${c.because.length?`<ol>${c.because.map(b=>`<li>${e(b)}</li>`).join('')}</ol>`:'<p class="sm dim">Explanations load with the live engine.</p>'}
+ ${c.evidence.length?`<div class="row">${c.evidence.map(evChip).join('')}</div>`:''}
+ <div class="foot">${c.fact?`<button class="btn" data-i="fact:${e(c.fact)}">Why: proof tree</button>`:'<span></span>'}${c.hash?`<span class="mono dim">proof ${e(c.hash)}</span>`:''}</div></article>`}
+function spark(m,d){const pts=P.observations.filter(o=>o.measure===m&&o.date<=d);if(pts.length<2)return '';const all=P.observations.filter(o=>o.measure===m);const vs=all.map(o=>o.value),lo=Math.min(...vs),hi=Math.max(...vs),x0=+new Date(all[0].date),x1=+new Date(all.at(-1).date);
+ const X=o=>((+new Date(o.date)-x0)/(x1-x0||1)*196+2).toFixed(1),Y=o=>(28-(o.value-lo)/(hi-lo||1)*26).toFixed(1);return `<svg viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${all.map(o=>X(o)+','+Y(o)).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1.5"/><polyline points="${pts.map(o=>X(o)+','+Y(o)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg>`}
+function latestObs(m,d){const r=P.observations.filter(o=>o.measure===m&&o.date<=d);return r.at(-1)}
+
+/* ---------- Summary ---------- */
+function summary(s){const d=dates()[S.i],prev=prevSnap();const rv=s.cards.filter(c=>c.verdict==='review').length;
+ const tiles=KEY.map(m=>{const o=latestObs(m,d);if(!o)return '';const bad=o.hi!=null&&(o.value>o.hi||o.value<o.lo);const all=P.observations.filter(x=>x.measure===m&&x.date<=d);const p=all.at(-2);
+  const avg=m==='sbp'&&all.length>=3?Math.round(all.slice(-3).reduce((a,x)=>a+x.value,0)/3):null;
+  return `<button class="tile" data-i="obs:${e(o.id)}"><div class="l">${e(MT.measures[m].label)}</div><div class="v${bad?' bad':''}">${fmt(o.value)} <span class="sm dim">${e(o.unit)}</span></div><div class="d">${avg!=null?`last-3 average ${avg} · `:''}${p?`was ${fmt(p.value)} on ${p.date}`:o.date}</div>${spark(m,d)}</button>`}).join('');
+ let chg='';if(prev){const nowF=new Set(s.cards.map(c=>c.id)),wasF=new Set(prev.cards.map(c=>c.id));const add=s.cards.filter(c=>!wasF.has(c.id)),rem=prev.cards.filter(c=>!nowF.has(c.id));
+  chg=`<section class="chg" aria-label="What changed"><b>What changed since ${e(prev.asof)}</b>${add.length||rem.length?`<ul>${add.map(c=>`<li class="add">New: ${e(c.title)}</li>`).join('')}${rem.map(c=>`<li class="rem">No longer: ${e(c.title)}</li>`).join('')}</ul>`:'<p class="sm dim">The cards are the same as at the previous report.</p>'}</section>`}
+ const nconc=(s.conclusions||[]).length;$('page').innerHTML=`<p class="stat">As of <b>${e(d)}</b>: <b>${s.proofs_checked}</b> conclusions, each with a re-checked proof; <b style="color:var(--review)">${rv}</b> to review; built from <b>${P.observations.filter(o=>o.date<=d).length}</b> results in <b>${P.documents.filter(x=>x.date<=d).length}</b> records.</p><div class="sec"><div><h2>${rv?`${rv} thing${rv>1?'s':''} to take to a clinician`:'Nothing to take to a clinician'}</h2><p class="sm dim">Each card states its verdict, the reasons in order, and the results it rests on. Select a result or “Why” to see its source and proof.</p></div>${Object.keys(S.wi).length?`<span class="pill v-review">what-if: ${e(Object.entries(S.wi).map(([m,v])=>MT.measures[m].label+' '+v).join(', '))}</span>`:''}</div>
+ <div class="cards">${s.cards.map(c=>decisionCard(c,prev)).join('')}</div>${chg}
+ <div><h2>Latest results on ${e(d)}</h2><div class="tiles">${tiles}</div></div>`;wirePage()}
+
+/* ---------- Reasoning ---------- */
+function reasoning(s){const L=[[0,'Layer 0','Facts read from the record'],[1,'Layer 1','Classify'],[2,'Layer 2','Synthesize'],[3,'Layer 3','Policy'],[4,'Layer 4','Care model']];
+ const base=(s.base_facts||[]).map(b=>({fact:b.fact,layer:0,explain:'',evidence:b.from}));const all=base.concat(s.conclusions||[]);
+ const col=n=>{const items=all.filter(c=>c.layer===n);return `<div class="lay"><h3>${L[n][1]}<span>${L[n][2]} · ${items.length}</span></h3>${items.map(c=>`<button class="fact${S.sel==='fact:'+c.fact?' on':''}${c.evidence&&c.evidence.some(x=>String(x).includes('whatif'))?' wi':''}" data-i="fact:${e(c.fact)}">${e(c.explain&&c.explain!==c.fact?c.explain:bfText(c.fact))}<code>${e(c.fact)}</code></button>`).join('')||'<p class="sm dim">None</p>'}</div>`};
+ const d=dates()[S.i];const ni=KEY.map(m=>{const o=latestObs(m,d);if(!o)return '';const v=S.wi[m]??'';return `<div class="ni"><label for="wi-${m}">${e(MT.measures[m].label)} (${e(o.unit)})</label><div class="in"><input id="wi-${m}" inputmode="decimal" data-m="${m}" value="${e(v)}" placeholder="${fmt(o.value)}"><button data-clr="${m}" aria-label="Clear">×</button></div><small>recorded ${fmt(o.value)} on ${e(o.date)}</small></div>`}).join('');
+ $('page').innerHTML=`<section class="wi-box"><div class="sec"><h2>Try a different value</h2><span class="sm dim">${S.eng.st==='ready'?'Re-reasons instantly with the engine running in your browser.':S.eng.st==='failed'?'The live engine could not load here.':'The live engine is loading; edits apply when it is ready.'}</span></div><div class="wi-grid">${ni}</div><div class="row" style="margin-top:10px"><button class="btn pri" id="wi-go">Re-reason</button><button class="btn" id="wi-reset">Back to the record</button>${s.live&&Object.keys(S.wi).length?`<span class="sm">${diffText(s)}</span>`:''}</div></section>
+ ${s.partial?'<p class="sm dim">Showing the build’s conclusions for this date; explanations and proofs appear when the live engine is ready.</p>':''}
+ <div class="layers">${[0,1,2,3,4].map(col).join('')}</div>`;
+ $('wi-go').onclick=applyWI;$('wi-reset').onclick=()=>{S.wi={};refresh()};for(const i of document.querySelectorAll('.ni input'))i.addEventListener('keydown',ev=>{if(ev.key==='Enter')applyWI()});
+ for(const b of document.querySelectorAll('[data-clr]'))b.onclick=()=>{delete S.wi[b.dataset.clr];refresh()};wirePage()}
+function applyWI(){const w={};for(const i of document.querySelectorAll('.ni input')){const v=i.value.trim();if(v!==''&&!isNaN(+v))w[i.dataset.m]=+v}S.wi=w;if(S.eng.st!=='ready'){loadEngine()}refresh()}
+function diffText(s){const base=S.cache[S.pid+'|'+dates()[S.i]+'|{}']||(S.i===dates().length-1?LT[S.pid]:null);if(!base)return '';const a=new Set(s.conclusions.map(c=>c.fact)),b=new Set(base.conclusions.map(c=>c.fact));const add=[...a].filter(x=>!b.has(x)),rem=[...b].filter(x=>!a.has(x));return `What-if vs record: <b>${add.length}</b> conclusions added, <b>${rem.length}</b> removed${add.length?' ('+e(add.slice(0,4).join(', '))+(add.length>4?' …':'')+')':''}.`}
+
+/* ---------- Timeline: record time ---------- */
+let tro;function timeline(s){const M=['egfr','uacr','potassium','hba1c','sbp','ldl'].filter(m=>P.observations.some(o=>o.measure===m));
+ $('page').innerHTML=`<div class="sec"><div><h2>Four years of the record, and what the engine concluded at each report</h2><p class="sm dim">Top: results with the report range shaded and medication starts marked. Bottom: how long each Decision Card held. The blue line is the as-of date; select any column to move it.</p></div></div><div class="tl-wrap" tabindex="0" aria-label="Timeline chart, scrollable"><div class="fig" id="tfig"><svg id="tsvg" role="img" aria-label="Results and decision cards over time"></svg></div></div>`;
+ const draw=()=>{const box=$('tfig');if(!box)return;const W=Math.max(640,box.clientWidth);const L=196,R=W-16,rowH=54,top=20;
+  const ds=dates(),t0=+new Date('2023-01-01'),t1=+new Date('2026-12-15'),x=d=>L+(+new Date(d)-t0)/(t1-t0)*(R-L);
+  const ids=[...new Map(SN[S.pid].flatMap(sn=>sn.cards.map(c=>[c.id,c]))).values()];const cardTop=top+M.length*rowH+30,H=cardTop+ids.length*22+40;let g='';
+  for(let y=2023;y<=2026;y++)g+=`<line x1="${x(y+'-01-01')}" x2="${x(y+'-01-01')}" y1="${top-10}" y2="${H-24}" stroke="var(--soft)"/><text x="${x(y+'-01-01')+3}" y="${top-8}" font-size="11" fill="var(--dim)">${y}</text>`;
+  M.forEach((m,i)=>{const obs=P.observations.filter(o=>o.measure===m);const vs=obs.map(o=>o.value),o0=obs.find(o=>o.hi!=null);let lo=Math.min(...vs),hi=Math.max(...vs);const pad=(hi-lo)*.15||Math.max(1,hi*.05);lo-=pad;hi+=pad;const y0=top+i*rowH,Y=v=>y0+rowH-10-(v-lo)/(hi-lo)*(rowH-16),cl=v=>Math.max(y0+4,Math.min(y0+rowH-8,v));
+   if(o0&&o0.hi>lo&&o0.lo<hi){const ya=cl(Y(Math.min(o0.hi,hi))),yb=cl(Y(Math.max(o0.lo,lo)));g+=`<rect x="${L}" y="${ya}" width="${R-L}" height="${Math.max(0,yb-ya)}" fill="color-mix(in srgb,var(--decided) 10%,transparent)"/>`}
+   g+=`<text x="${L-10}" y="${y0+rowH/2+27}" text-anchor="end" font-size="10" fill="var(--dim)">${o0?'range '+o0.lo+'–'+o0.hi:fmt(Math.min(...vs))+'–'+fmt(Math.max(...vs))}</text>`;
+   g+=`<text x="${L-10}" y="${y0+rowH/2}" text-anchor="end" font-size="12" fill="var(--ink)">${e(MT.measures[m].label.replace('Urine albumin/creatinine ratio','UACR').replace('Systolic blood pressure','Systolic BP (home)').replace('Hemoglobin A1c','A1c').replace('LDL cholesterol','LDL'))}</text><text x="${L-10}" y="${y0+rowH/2+14}" text-anchor="end" font-size="10.5" fill="var(--dim)">${e(MT.measures[m].unit)}</text>`;
+   g+=`<polyline points="${obs.map(o=>x(o.date).toFixed(1)+','+Y(o.value).toFixed(1)).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
+   g+=obs.map(o=>{const bad=o.hi!=null&&(o.value>o.hi||o.value<o.lo);return `<circle class="m" data-i="obs:${e(o.id)}" cx="${x(o.date)}" cy="${Y(o.value)}" r="${m==='sbp'?2.2:3.4}" fill="${bad?'var(--bad)':'var(--ink)'}"><title>${e(MT.measures[m].label)} ${fmt(o.value)} ${e(o.unit)} on ${e(o.date)}</title></circle>`}).join('')});
+  for(const ev of P.events)g+=`<line x1="${x(ev.date)}" x2="${x(ev.date)}" y1="${top}" y2="${cardTop-18}" stroke="var(--doc)" stroke-dasharray="3 3"/><text class="m" data-i="event:${e(ev.id)}" x="${x(ev.date)+3}" y="${cardTop-20}" font-size="10.5" fill="var(--doc)">${e(ev.title.replace(/^Started /,''))}</text>`;
+  g+=`<text x="${L-10}" y="${cardTop-4}" text-anchor="end" font-size="11" font-weight="600" fill="var(--dim)">Decision Cards</text>`;
+  ids.forEach((c,j)=>{const y=cardTop+j*22;g+=`<text x="${L-10}" y="${y+12}" text-anchor="end" font-size="11.5" fill="var(--ink)">${e(c.title.length>30?c.title.slice(0,29)+'…':c.title)}</text>`;
+   SN[S.pid].forEach((sn,k)=>{const cc=sn.cards.find(z=>z.id===c.id);if(!cc)return;const xa=x(sn.asof),xb=k<ds.length-1?x(ds[k+1]):R;g+=`<rect x="${xa}" y="${y+2}" width="${Math.max(2,xb-xa-1)}" height="14" fill="var(--${cc.verdict==='unavailable'?'unavail':cc.verdict})" opacity=".85"><title>${e(c.title)} from ${e(sn.asof)}</title></rect>`})});
+  ds.forEach((d,k)=>{const xa=x(d),xb=k<ds.length-1?x(ds[k+1]):R;g+=`<rect class="col" data-k="${k}" x="${xa}" y="${top}" width="${Math.max(4,xb-xa)}" height="${H-top-24}" fill="transparent"><title>As of ${e(d)}</title></rect>`});
+  const cx=x(ds[S.i]);g+=`<line x1="${cx}" x2="${cx}" y1="${top-12}" y2="${H-24}" stroke="var(--accent)" stroke-width="2"/><text x="${cx>R-110?cx-4:cx+4}" text-anchor="${cx>R-110?'end':'start'}" y="${H-8}" font-size="11" fill="var(--accent)">as of ${e(ds[S.i])}</text>`;
+  const sv=$('tsvg');sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.style.height=H+'px';sv.style.minWidth='640px';sv.innerHTML=g;
+  sv.onclick=ev=>{const m=ev.target.closest('.m');if(m){inspect(m.dataset.i);return}const c=ev.target.closest('.col');if(c){S.i=+c.dataset.k;$('asof').value=S.i;S.wi={};refresh()}}};
+ draw();if(tro)tro.disconnect();tro=new ResizeObserver(()=>{if(S.tab==='timeline')draw()});tro.observe($('tfig'))}
+
+/* ---------- Trace Waterfall ---------- */
+const KC=k=>k.startsWith('ingest')?'#0c8599':/^(governance|kb\.)/.test(k)?'#6a4fc4':/^(reason|rule|fact|proof|determinism|lean)/.test(k)?'var(--accent)':k.startsWith('cpm')?'#b5761a':/^(agent|tool|model|grounding)/.test(k)?'#0f8a7a':/^(alert|ontology)/.test(k)?'#b42318':'#7a8594';
+const us=v=>v>=1000?(v/1000).toFixed(v>=100000?0:1)+' ms':Math.round(v)+' µs';
+function trace(s){const sys=S.traceMode==='system';const spans=sys?SY.trace.spans:(s.spans||[]);const kids={};for(const x of spans)(kids[x.parent||'root']??=[]).push(x);
+ const rows=[];const w=(p,d)=>{for(const x of kids[p]||[]){rows.push([x,d]);if(!S.col.has(x.id))w(x.id,d+1)}};w('root',0);const end=Math.max(1,...spans.map(x=>x.t1||0));
+ $('page').innerHTML=`<div class="sec"><div><h2>${sys?'Platform run for Avery Lindqvist: every step from ingestion to the agent’s answer':'Trace of this reasoning run'}</h2><p class="sm dim">${sys?`The full stack on the Relate graph: ${spans.length} steps across ingestion, governance, knowledge answers, the care model, reasoning, ontology, causal and decision tools, and a tool-calling agent session.`:s.live?`${spans.length} steps, produced live by the engine in your browser.`:spans.length?`${spans.length} steps from the build run.`:'Steps appear when the live engine has run this date.'} Select a step for what it used and produced.</p></div>
+ <div class="row"><button class="btn${sys?'':' pri'}" data-tm="engine">This reasoning run</button><button class="btn${sys?' pri':''}" data-tm="system">Platform run (Relate)</button></div></div>
+ <div class="wf"><div class="wr hd"><span>Step</span><span>${us(0)} → ${us(end)}</span><span class="du">time</span></div>${rows.slice(0,1200).map(([x,d])=>{const has=(kids[x.id]||[]).length,l=x.t0/end*100,wd=Math.max(.3,(x.t1-x.t0)/end*100);return `<div class="wr${S.sel==='span:'+x.id?' on':''}" data-i="span:${x.id}" tabindex="0"><span class="nm" style="padding-left:${d*14}px">${has?`<button class="tg" data-tg="${x.id}" aria-label="Toggle">${S.col.has(x.id)?'▸':'▾'}</button>`:'<span class="tg"></span>'}<span class="k" style="background:${KC(x.kind)}"></span>${e(x.name)}${x.status!=='ok'?` <span class="tag" style="color:var(--bad)">${e(x.status)}</span>`:''}</span><span class="ln"><i style="left:${l}%;width:${wd}%;background:${KC(x.kind)}"></i></span><span class="du">${us(x.t1-x.t0)}</span></div>`}).join('')}</div>`;
+ for(const b of document.querySelectorAll('[data-tm]'))b.onclick=()=>{S.traceMode=b.dataset.tm;S.col=new Set();refresh()};
+ $('page').querySelector('.wf').addEventListener('click',ev=>{const t=ev.target.closest('[data-tg]');if(t){ev.stopPropagation();S.col.has(t.dataset.tg)?S.col.delete(t.dataset.tg):S.col.add(t.dataset.tg);refresh()}},true);wirePage()}
+
+/* ---------- Sources ---------- */
+function sources(s){const used=new Set((s.conclusions||[]).flatMap(c=>c.evidence||[]).map(x=>String(x).replace(/^obs:/,'')));const d=dates()[S.i];
+ const docs=P.documents.filter(x=>x.date<=d);const rows=docs.slice().reverse().map(x=>{const n=P.observations.filter(o=>o.doc===x.id&&used.has(o.id)).length;return `<tr><td><button class="ev" data-i="doc:${e(x.id)}">${e(x.title)}</button></td><td>${e(x.kind)}</td><td class="n">${e(x.date)}</td><td class="n">${n||''}</td></tr>`}).join('');
+ $('page').innerHTML=`<h2>Where every conclusion comes from</h2><p class="sm dim">Records on or before ${e(d)}. “Used now” counts results the current conclusions rest on; open a report to see those lines highlighted.</p>
+ <div class="scroll"><table><thead><tr><th>Record</th><th>Kind</th><th class="n">Date</th><th class="n">Used now</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <h2 style="margin-top:8px">Knowledge articles</h2><div class="scroll"><table><thead><tr><th>Article</th><th>Status</th><th>Cites</th></tr></thead><tbody>${KB.topics.map(t=>`<tr><td><b>${e(t.title)}</b><div class="sm dim">${e(t.s)}</div></td><td>v${t.v} ${e(t.st)}</td><td></td></tr>`).join('')}${KB.faqs.map(f=>`<tr><td>${e(f.q)}<div class="sm dim">${e(f.a)}</div></td><td>v${f.v} ${e(f.st)}</td><td>${f.refs.map(r=>{const R=KB.refs.find(x=>x.id===r);return R&&R.url?`<a href="${e(R.url)}" target="_blank" rel="noopener">${e(r)} ↗</a>`:e(r)}).join(' ')}</td></tr>`).join('')}</tbody></table></div>
+ <h2 style="margin-top:8px">Rule base v${e(MT.rulebase)}</h2><p class="sm dim">Every rule the engine can fire, with the sentence it produces. Thresholds marked DEMO in the rule file.</p>
+ <div class="scroll"><table><thead><tr><th>Layer</th><th>Rule</th><th>Says</th></tr></thead><tbody>${Object.entries(EN.rules.layers).flatMap(([l,sp])=>sp.rules.map(r=>`<tr><td class="n">${l} ${e(sp.name)}</td><td><code>${e(r.id)}</code></td><td>${e(r.explain||'')}</td></tr>`)).join('')}</tbody></table></div>`;wirePage()}
+
+/* ---------- Proofs ---------- */
+function proofs(s){const ln=LN[S.pid];const parts=s.partitions||[];
+ $('page').innerHTML=`<div class="cards">
+ <article class="dc ${ln.ok?'decided':'review'}"><span class="pill v-${ln.ok?'decided':'review'}">${ln.ok?'kernel-checked':'not checked'}</span><h2>Lean 4 accepted ${ln.theorems} theorems for ${e(P.name)}</h2><p class="sm">${e(ln.version.split(',')[0])} type-checked the proof file for the latest snapshot in ${ln.seconds} s: one theorem per conclusion (its derivation as a proof term) plus “exactly one branch” theorems for every decision point, proved with <code>omega</code>. No <code>sorry</code>, no axioms.</p></article>
+ <article class="dc ${MT.tamper.rejected?'decided':'review'}"><span class="pill v-${MT.tamper.rejected?'decided':'review'}">${MT.tamper.rejected?'tamper rejected':'tamper accepted'}</span><h2>A forged proof does not pass</h2><p class="sm">The build changed one step: ${e(MT.tamper.changed)}. Lean refused the file.</p><pre>${e(MT.tamper.output.split('\n').slice(0,6).join('\n'))}</pre></article>
+ <article class="dc ${s.deterministic?'decided':'review'}"><span class="pill v-${s.deterministic?'decided':'review'}">${s.deterministic?'deterministic':'gap or overlap'}</span><h2>Every decision point has exactly one branch</h2><ul class="sm" style="margin:0;padding-left:18px">${parts.map(p=>`<li>${e(p.key[0]==='cpm'?'care model step '+p.key[2]:p.key[0]+' from '+p.key[1][1])}: ${p.exhaustive&&p.exclusive?'exhaustive and exclusive':'check failed'}</li>`).join('')}</ul></article></div>
+ <h2>Agent Ledger</h2><p class="sm dim">Each conclusion is chained to the one before it by hash, so changing any proof changes every hash after it and the head shown in the bottom bar.</p>
+ <ul class="ledger" tabindex="0" aria-label="Ledger">${(s.ledger||[]).map(l=>`<li><span class="dim">${e(l.hash)}</span><span>${e(l.fact)} <span class="dim">· proof ${e(l.proof)}</span></span></li>`).join('')||'<li><span></span><span class="dim">Appears when the live engine has run this date.</span></li>'}</ul>
+ <h2>Lean file for the latest snapshot</h2><div class="row"><button class="btn" id="cplean">Copy Lean file</button><span class="sm dim" id="cpok"></span></div><pre style="max-height:420px" tabindex="0" aria-label="Lean file">${e(ln.text)}</pre>`;
+ $('cplean').onclick=async()=>{try{await navigator.clipboard.writeText(ln.text);$('cpok').textContent='Copied.'}catch(_){$('cpok').textContent='Copy was blocked here; select the text instead.'}};wirePage()}
+
+/* ---------- side: inspector, ask, agent trail ---------- */
+function wirePage(){$('page').onclick=ev=>{const b=ev.target.closest('[data-i]');if(b&&!ev.target.closest('[data-tg]'))inspect(b.dataset.i)};$('page').onkeydown=ev=>{if(ev.key==='Enter'){const b=ev.target.closest('.wr[data-i]');if(b)inspect(b.dataset.i)}}}
+function inspect(id){S.sel=id;S.panel='inspect';side();if(S.tab==='reasoning'||S.tab==='trace')for(const el of document.querySelectorAll('[data-i]'))el.classList.toggle(el.classList.contains('wr')?'on':'on',el.dataset.i===id&&(el.classList.contains('fact')||el.classList.contains('wr')));if(innerWidth<=1180)document.querySelector('.side').scrollIntoView({block:'start'})}
+function side(){for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-selected',b.dataset.p===S.panel);const el=$('side');
+ if(S.panel==='ask'){el.innerHTML=`<h2>Ask the knowledge base</h2><p class="sm dim">Answers come word for word from approved articles and cite their version, or say nothing covers the question. Recorded from the build run.</p>`+KB.answers.map(a=>`<div class="ca"><q>${e(a.q)}</q>${a.answer?`<p>${e(a.answer)}</p><div class="row" style="margin-top:6px">${(a.matched||[]).map(m=>`<span class="cite">${e(m)}</span>`).join('')}${(a.references||[]).map(r=>{const R=KB.refs.find(x=>x.id===r);return R&&R.url?`<a class="cite" href="${e(R.url)}" target="_blank" rel="noopener">${e(r)} ↗</a>`:''}).join('')}</div>`:`<p class="dim">${e(a.note)}</p>`}</div>`).join('');return}
+ if(S.panel==='agent'){const sp=SY.trace.spans;const sess=sp.find(x=>x.kind==='agent.session');const desc=[];const w=p=>{for(const x of sp.filter(y=>y.parent===p)){desc.push(x);w(x.id)}};if(sess)w(sess.id);
+  el.innerHTML=`<h2>Agent Trail</h2><p class="sm dim">Avery’s question to the agent. Model turns are scripted; every tool call ran for real against the Relate graph and was recorded.</p><p style="margin:8px 0"><b>“${e(sess?.name||'')}”</b></p>`+desc.filter(x=>x.kind.startsWith('tool.')||x.kind==='grounding'||x.kind==='model.reply').map(x=>x.kind==='model.reply'?`<p class="sm dim" style="margin:6px 0">Model: ${e(x.name)}</p>`:x.kind==='grounding'?`<div class="tc${x.status==='ok'?'':' refused'}"><span class="n">grounding check</span> <span class="tag">${e(x.status)}</span><p class="sm">${e(x.name)}</p></div>`:`<div class="tc${x.status==='refused'?' refused':''}"><span class="n">${e(x.name)}</span> <span class="tag">${e(x.status)}</span>${x.error?`<p class="sm" style="color:var(--bad)">${e(x.error)}</p>`:''}<pre>${e(JSON.stringify(x.attrs.args))}</pre>${x.attrs.result?`<pre>${e(String(x.attrs.result).slice(0,400))}</pre>`:''}</div>`).join('')+`<div class="ca"><q>Answer · ${e(SY.agent.outcome)}</q><p>${e(SY.agent.answer)}</p></div>`;return}
+ const id=S.sel;if(!id){el.innerHTML=`<h2>Inspector</h2><p class="dim">Select a card, result, fact, step or record to see what it is, why it holds, and where it came from.</p>`;return}
+ const s=current();let h='';
+ if(id.startsWith('obs:')){const o=OBS[id.slice(4)];if(!o){h=`<h2>What-if value</h2><p>${e(id.slice(11))} set to ${e(S.wi[id.slice(11)])} for this run.</p>`}else{const doc=DOCS[o.doc];const bad=o.hi!=null&&(o.value>o.hi||o.value<o.lo);const uses=(s.conclusions||[]).filter(c=>(c.evidence||[]).includes(id));
+  h=`<h2>${e(MT.measures[o.measure].label)} ${fmt(o.value)} ${e(o.unit)}</h2><dl class="kv"><dt>Date</dt><dd>${e(o.date)}</dd><dt>Report range</dt><dd>${o.hi!=null?e(o.lo+'–'+o.hi):'none (home reading)'}${bad?' · <b style="color:var(--bad)">outside</b>':''}</dd><dt>Code</dt><dd>${e(MT.measures[o.measure].code)}</dd><dt>Source</dt><dd>${doc?`<button class="ev" data-i="doc:${e(doc.id)}">${e(doc.title)}</button>`:''}</dd></dl>
+  ${uses.length?`<h3>Conclusions resting on it now (${uses.length})</h3><div class="row">${uses.map(c=>`<button class="ev" data-i="fact:${e(c.fact)}">${e(c.fact)}</button>`).join('')}</div>`:''}${doc?`<h3>Line in the source</h3><pre>${hl(doc,[o.line])}</pre>`:''}`}}
+ else if(id.startsWith('doc:')){const d=DOCS[id.slice(4)];const used=new Set((s.conclusions||[]).flatMap(c=>c.evidence||[]).map(x=>String(x).slice(4)));const lines=P.observations.filter(o=>o.doc===d.id&&used.has(o.id)).map(o=>o.line);h=`<h2>${e(d.title)}</h2><dl class="kv"><dt>Kind</dt><dd>${e(d.kind)}</dd><dt>Date</dt><dd>${e(d.date)}</dd><dt>Lines used</dt><dd>${lines.length} by the current conclusions</dd></dl><pre>${hl(d,lines)}</pre>`}
+ else if(id.startsWith('event:')){const ev=P.events.find(x=>x.id===id.slice(6));h=`<h2>${e(ev.title)}</h2><dl class="kv"><dt>Date</dt><dd>${e(ev.date)}</dd><dt>Factor</dt><dd>${e(MT.factors[ev.factor]||ev.factor)}</dd></dl><p class="sm">Read as the base fact <code>med(${e(ev.factor)})</code> for any as-of date on or after ${e(ev.date)}.</p>`}
+ else if(id.startsWith('fact:')){const f=id.slice(5);const c=(s.conclusions||[]).find(x=>x.fact===f);const b=(s.base_facts||[]).find(x=>x.fact===f);
+  if(c&&c.proof){h=`<h2>${e(c.explain&&c.explain!==f?c.explain:bfText(f))}</h2><dl class="kv"><dt>Fact</dt><dd><code>${e(f)}</code></dd><dt>Layer</dt><dd>${c.layer}</dd><dt>Rule</dt><dd><code>${e(c.rule)}</code></dd><dt>Proof hash</dt><dd><code>${e(c.hash)}</code></dd></dl><h3>Decision Tree: why this holds</h3><div class="dt">${dtree(c.proof,s)}</div><h3>Rests on</h3><div class="row">${c.evidence.map(evChip).join('')}</div>${LN[S.pid].ok&&S.i===dates().length-1&&!Object.keys(S.wi).length?'<p class="sm" style="margin-top:8px">This derivation is a theorem in the Lean file the kernel accepted.</p>':''}`}
+  else if(b){h=`<h2>${e(bfText(f))}</h2><p class="sm">A base fact the engine read from the record: <code>${e(f)}</code></p><div class="row" style="margin-top:6px">${b.from.map(x=>evChip(String(x).startsWith('event:')?x:'obs:'+x)).join('')}</div>`}
+  else h=`<h2><code>${e(f)}</code></h2><p class="dim">${s.partial?'Proofs for this date appear when the live engine is ready.':'Not derived at this date.'}</p>`}
+ else if(id.startsWith('span:')){const sp=(S.traceMode==='system'?SY.trace.spans:(s.spans||[])).find(x=>x.id===id.slice(5));if(sp){const at=sp.attrs||{};h=`<h2>${e(sp.name)}</h2><dl class="kv"><dt>Kind</dt><dd><code>${e(sp.kind)}</code></dd><dt>Status</dt><dd>${e(sp.status)}</dd><dt>Started</dt><dd>${us(sp.t0)} in</dd><dt>Took</dt><dd>${us(sp.t1-sp.t0)}</dd>${sp.code?`<dt>Code</dt><dd><code>${e(sp.code)}</code></dd>`:''}</dl>${sp.error?`<p style="color:var(--bad)">${e(sp.error)}</p>`:''}${at.guards?`<h3>Conditions checked</h3><div class="row">${at.guards.map(g=>`<code class="ev">${e(g)}</code>`).join('')}</div>`:''}${sp.uses.length?`<h3>Used</h3><div class="row">${sp.uses.map(u=>chipFor(u)).join('')}</div>`:''}${sp.produces.length?`<h3>Produced</h3><div class="row">${sp.produces.map(u=>chipFor(u)).join('')}</div>`:''}${Object.keys(at).filter(k=>k!=='guards').length?`<h3>Details</h3><pre>${e(JSON.stringify(Object.fromEntries(Object.entries(at).filter(([k])=>k!=='guards')),null,1))}</pre>`:''}`}}
+ el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="sm dim">Inspector</span><button class="btn" id="clr" style="min-height:30px">Close</button></div>`+h;$('clr').onclick=()=>{S.sel=null;side()};el.onclick=ev=>{const b=ev.target.closest('[data-i]');if(b)inspect(b.dataset.i)}}
+function chipFor(u){if(u.startsWith('obs:')&&OBS[u.slice(4)])return evChip(u);if(u.startsWith('fact:'))return `<button class="ev" data-i="${e(u)}">${e(u.slice(5))}</button>`;return `<span class="ev" style="cursor:default">${e(u)}</span>`}
+function dtree(p,s){const f=Array.isArray(p.fact)?`${p.fact[0]}(${p.fact.slice(1).map(v=>typeof v==='number'?+(v/1000).toFixed(3):v).join(', ')})`:p.fact;const c=(s.conclusions||[]).find(x=>x.fact===f);const b=(s.base_facts||[]).find(x=>x.fact===f);
+ return `<ul><li><button class="ev" data-i="fact:${e(f)}">${e(c?.explain&&c.explain!==f?c.explain:bfText(f))}</button> <span class="r">${p.rule.startsWith('base')?'read from the record':'by rule '+e(p.rule)}</span>${b?`<div class="row" style="margin-top:3px">${b.from.map(x=>evChip(String(x).startsWith('event:')?x:'obs:'+x)).join('')}</div>`:''}${p.premises.map(q=>dtree(q,s)).join('')}</li></ul>`}
+function hl(d,lines){const set=new Set(lines.map(l=>l.trim()));return d.text.split('\n').map(l=>set.has(l.trim())||[...set].some(x=>x&&l.startsWith(x.split(',')[0])&&d.kind==='home readings'&&l.includes(x.split(',')[2]))?`<mark>${e(l)}</mark>`:e(l)).join('\n')}
+}</script>
+</body></html>

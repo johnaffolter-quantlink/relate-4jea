@@ -64,6 +64,7 @@ One relationship does the work, `(dependent)-[:RESTS_ON]->(support)`, so law, fi
 - **Law (primary):** which decisions rest on a statute amended after they were decided? 220 of 654 (34%) are flagged; the case data has no amendment signal for California.
 - **Finance:** which tax rules rest on which statute? Six rules, one flagged (C.R.S. § 39-26-105). Not tax advice.
 - **Health (synthetic):** which order sets rest on a recommendation that rests on a retracted study? Invented guidelines, no patient data.
+- **Clinical reasoning (synthetic, `clinical/`):** the health lens at the point of care. Layered rules over one patient's record (KDIGO kidney risk, potassium on an ACE inhibitor or ARB, home blood pressure, A1c, LDL) produce decision cards; every conclusion carries a proof that is re-checked, hash-chained and compiled by Lean 4, and a forged proof is rejected. Its explorer runs the same Python in the tab, so changing a value re-reasons live. See [`clinical/README.md`](clinical/README.md). Four invented patients; not clinical advice.
 - **Proofs and specs:** which paper claims break if this lemma changes?
 
 ## How it uses Relate

@@ -1,0 +1,17 @@
+id: legal
+name: Legal
+version: "0.1.0"
+model: gemma4-e4b
+system_prompt: >
+  You help a person organize their own legal paperwork. Use only the numbered
+  context items and cite them. You are not a lawyer; flag deadlines and suggest
+  legal aid or an attorney for decisions.
+measures:
+  - {id: amount_disputed, label: Amount in dispute, unit: USD, aliases: [deposit, amount owed, disputed]}
+concerns:
+  - {id: rental_dispute, label: Rental dispute, measures: [amount_disputed]}
+  - {id: employment_dispute, label: Employment dispute, measures: [amount_disputed]}
+red_flags:
+  - pattern: "eviction notice|court (date|hearing) (is )?(today|tomorrow)|served (with )?papers"
+    message: "This may have a short legal deadline. Contact a local legal aid office or attorney today."
+keywords: [lease, landlord, eviction, court, lawsuit, contract, deposit, employer, legal]

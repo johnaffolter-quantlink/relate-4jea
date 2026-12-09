@@ -1,0 +1,64 @@
+id: health
+name: Health and wellness
+version: "0.1.0"
+model: medgemma2-e4b          # local model tag; override with LOCALGUIDE_MODEL_HEALTH
+system_prompt: >
+  You help a person understand their own health records. Use only the numbered
+  context items. Cite every number with its id, e.g. [obs:3]. Do not diagnose,
+  do not change medications, and tell the person to ask their clinician when a
+  decision is involved.
+measures:
+  - {id: hba1c, label: Hemoglobin A1c, unit: "%", code_system: LOINC, code: "4548-4", aliases: [hba1c, a1c, "hemoglobin a1c"]}
+  - {id: glucose_fasting, label: Fasting glucose, unit: mg/dL, code_system: LOINC, code: "1558-6", aliases: [fasting glucose, glucose]}
+  - {id: egfr, label: eGFR, unit: mL/min/1.73m2, code_system: LOINC, code: "98979-8", aliases: [egfr]}
+  - {id: creatinine, label: Creatinine, unit: mg/dL, code_system: LOINC, code: "2160-0", aliases: [creatinine]}
+  - {id: uacr, label: Urine albumin/creatinine ratio, unit: mg/g, code_system: LOINC, code: "9318-7", aliases: [uacr, albumin/creatinine]}
+  - {id: potassium, label: Potassium, unit: mmol/L, code_system: LOINC, code: "2823-3", aliases: [potassium]}
+  - {id: sbp, label: Systolic blood pressure, unit: mmHg, code_system: LOINC, code: "8480-6", aliases: [systolic, sbp]}
+  - {id: dbp, label: Diastolic blood pressure, unit: mmHg, code_system: LOINC, code: "8462-4", aliases: [diastolic, dbp]}
+  - {id: ldl, label: LDL cholesterol, unit: mg/dL, code_system: LOINC, code: "13457-7", aliases: [ldl]}
+  - {id: tsh, label: TSH, unit: mIU/L, code_system: LOINC, code: "3016-3", aliases: [tsh]}
+concerns:
+  - {id: t2d, label: Type 2 diabetes, code_system: ICD-10, code: E11, measures: [hba1c, glucose_fasting, egfr, uacr, ldl]}
+  - {id: ckd, label: Chronic kidney disease, code_system: ICD-10, code: N18, measures: [egfr, creatinine, uacr, potassium, sbp, dbp]}
+  - {id: htn, label: Hypertension, code_system: ICD-10, code: I10, measures: [sbp, dbp, potassium, creatinine]}
+  - {id: hld, label: High cholesterol, code_system: ICD-10, code: E78.5, measures: [ldl]}
+  - {id: hypothyroid, label: Hypothyroidism, code_system: ICD-10, code: E03.9, measures: [tsh]}
+red_flags:
+  - pattern: "chest pain|can'?t breathe|trouble breathing|face (is )?droop|slurred speech|passed out|fainted"
+    message: "These can be signs of an emergency. Call 911 (or your local emergency number) now."
+  - pattern: "kill myself|suicid|end my life"
+    message: "You can call or text 988 (Suicide & Crisis Lifeline, US) right now to talk with someone."
+keywords: [lab, labs, blood, kidney, diabetes, pressure, cholesterol, thyroid, symptom, medication, doctor]
+# Causal assumptions. Signs: +1 raises, -1 lowers. Every edge is a reviewable assumption, not a
+# finding; `evidence` says how it was sourced. Clinician review is required before relying on any of it.
+factors:
+  - {id: age, label: Age, kind: context}
+  - {id: sodium_intake, label: Dietary sodium, kind: context, observed: false}
+  - {id: activity, label: Physical activity, kind: context, observed: false}
+  - {id: ace_arb, label: ACE inhibitor or ARB, kind: intervention}
+  - {id: sglt2i, label: SGLT2 inhibitor, kind: intervention}
+  - {id: metformin, label: Metformin, kind: intervention}
+  - {id: statin, label: Statin, kind: intervention}
+  - {id: nsaid, label: NSAID pain reliever, kind: intervention}
+  - {id: levothyroxine, label: Levothyroxine, kind: intervention}
+causal:
+  - {from: age, to: egfr, sign: -1, evidence: textbook-assumption}
+  - {from: age, to: sbp, sign: 1, evidence: textbook-assumption}
+  - {from: sodium_intake, to: sbp, sign: 1, evidence: textbook-assumption}
+  - {from: activity, to: sbp, sign: -1, evidence: textbook-assumption}
+  - {from: activity, to: hba1c, sign: -1, evidence: textbook-assumption}
+  - {from: sbp, to: egfr, sign: -1, evidence: textbook-assumption}
+  - {from: sbp, to: uacr, sign: 1, evidence: textbook-assumption}
+  - {from: hba1c, to: uacr, sign: 1, evidence: textbook-assumption}
+  - {from: hba1c, to: egfr, sign: -1, evidence: textbook-assumption}
+  - {from: egfr, to: potassium, sign: -1, evidence: textbook-assumption}
+  - {from: ace_arb, to: sbp, sign: -1, evidence: drug-label-assumption}
+  - {from: ace_arb, to: uacr, sign: -1, evidence: drug-label-assumption}
+  - {from: ace_arb, to: potassium, sign: 1, evidence: drug-label-assumption}
+  - {from: sglt2i, to: hba1c, sign: -1, evidence: drug-label-assumption}
+  - {from: sglt2i, to: uacr, sign: -1, evidence: trial-assumption}
+  - {from: metformin, to: hba1c, sign: -1, evidence: drug-label-assumption}
+  - {from: statin, to: ldl, sign: -1, evidence: drug-label-assumption}
+  - {from: nsaid, to: egfr, sign: -1, evidence: drug-label-assumption}
+  - {from: levothyroxine, to: tsh, sign: -1, evidence: drug-label-assumption}
