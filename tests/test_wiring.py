@@ -27,9 +27,15 @@ def rpc(db, name, **args):
 
     from sovctx import mcp_server as m
 
+    prev = os.environ.get("SOVCTX_TOOLS")
     os.environ["SOVCTX_TOOLS"] = "all"  # hidden write tools run only when the operator lists them
 
-    out = m.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}, db)
+    try:
+        out = m.handle(
+            {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}, db
+        )
+    finally:
+        os.environ.pop("SOVCTX_TOOLS", None) if prev is None else os.environ.__setitem__("SOVCTX_TOOLS", prev)
     body = json.loads(out["content"][0]["text"])
     return body, out.get("isError", False)
 
