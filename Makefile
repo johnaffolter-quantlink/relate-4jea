@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 export PYTHONPATH := src
-.PHONY: help setup first agenda test lint bench demo app app-union demo-agents browse cylint
+.PHONY: clinical help setup first agenda test lint bench demo app app-union demo-agents browse cylint
 
 help:     ## list targets
 	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/'
@@ -12,6 +12,8 @@ agenda:   ## what to review first
 	python3 -m sovctx.cli --mode table --limit 10 agenda --domain law
 test:     ## about 1 min; add ARGS='-k "not build"'
 	PYTHONPATH=src:harness/src python3 -m pytest -q $(ARGS) tests harness/tests
+clinical: ## clinical lens: tests, then rebuild its explorer data (Lean optional)
+	cd clinical && PYTHONPATH=. python3 -m pytest -q && PYTHONPATH=. python3 examples/build_site.py
 lint:     ## ruff check and format check
 	ruff check src tests tools harness && ruff format --check src tests tools harness
 bench:    ## collision benchmark, about 3 min

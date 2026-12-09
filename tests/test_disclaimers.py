@@ -31,3 +31,9 @@ def test_docs_carry_text():
         txt = (ROOT / name).read_text().lower()
         for phrase in REQUIRED.values():
             assert phrase in txt, (name, phrase)
+
+
+def test_clinical_page_has_health_disclaimer():
+    page = (ROOT / "clinical" / "examples" / "site" / "index.html").read_text().lower()
+    assert "not medical advice" in page
+    assert "quantlink" not in page

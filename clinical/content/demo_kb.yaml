@@ -1,0 +1,83 @@
+# DEMO CONTENT. Written to exercise the software, not reviewed by any clinician.
+# Do not use for patient care. Replace with content your own boards write and approve.
+boards:
+  - {id: nephro_board, name: Kidney content board (demo)}
+experts:
+  - {id: dr_a, name: Demo Nephrologist A, specialty: nephrology, board: nephro_board}
+  - {id: dr_b, name: Demo Nephrologist B, specialty: nephrology, board: nephro_board}
+  - {id: dr_c, name: Demo Internist C, specialty: internal medicine, board: nephro_board}
+references:
+  - {id: kdigo2024, citation: "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of CKD. Kidney Int. 2024;105(4S):S117-S314.", url: "https://kdigo.org/guidelines/ckd-evaluation-and-management/"}
+topics:
+  - id: ckd_diabetes
+    title: Kidney disease in diabetes (demo)
+    board: nephro_board
+    experts: [dr_a, dr_b]
+    measures: [egfr, uacr, potassium]
+    review_every_days: 365
+    synopsis: >
+      DEMO. Chronic kidney disease is staged by eGFR (G categories) and urine albumin-to-creatinine
+      ratio (A categories). Both are needed to stage it.
+faqs:
+  - id: staging
+    topic: ckd_diabetes
+    question: How is chronic kidney disease staged?
+    answer: >
+      DEMO. By two axes together: eGFR category G1 to G5 and albuminuria category A1 to A3 from the urine
+      albumin-to-creatinine ratio.
+    references: [kdigo2024]
+  - id: repeat_uacr
+    topic: ckd_diabetes
+    question: Why repeat an abnormal urine albumin result?
+    answer: >
+      DEMO. Albuminuria varies day to day, so an abnormal result is usually confirmed on repeat testing
+      before it is used to stage disease.
+    references: [kdigo2024]
+  - id: risk_heatmap
+    topic: ckd_diabetes
+    question: What does the kidney risk heat map combine?
+    answer: >
+      DEMO. The heat map reads the eGFR category and the albuminuria category together and places the
+      person in low, moderately increased, high or very high risk of kidney disease progressing.
+    references: [kdigo2024]
+  - id: potassium_ace
+    topic: ckd_diabetes
+    question: Why is potassium watched after starting an ACE inhibitor or ARB?
+    answer: >
+      DEMO. These medicines can raise potassium, especially when kidney function is reduced, so potassium is
+      usually rechecked after starting or changing the dose.
+    references: [kdigo2024]
+  - id: home_bp
+    topic: ckd_diabetes
+    question: How are home blood pressure readings used?
+    answer: >
+      DEMO. An average of several home readings is steadier than any single reading, so the average of the
+      most recent readings is compared with the target the clinician has set.
+cpms:
+  - id: ckd_stage
+    topic: ckd_diabetes
+    title: Stage kidney disease from eGFR and UACR (demo)
+    nodes:
+      - id: start
+        kind: start
+        text: Adult with diabetes; latest eGFR and UACR
+        next: [{to: g_check}]
+      - id: g_check
+        kind: decision
+        text: eGFR category
+        next:
+          - {to: severe, when: "latest('egfr') < 30", label: "eGFR below 30"}
+          - {to: a_check, when: "latest('egfr') >= 30", label: "eGFR 30 or above"}
+      - id: a_check
+        kind: decision
+        text: Albuminuria category
+        next:
+          - {to: high_a, when: "latest('uacr') > 300", label: "UACR above 300"}
+          - {to: mid_a, when: "latest('uacr') >= 30 and latest('uacr') <= 300", label: "UACR 30 to 300"}
+          - {to: low_a, when: "latest('uacr') < 30", label: "UACR below 30"}
+      - {id: severe, kind: end, text: "DEMO end: severely reduced eGFR; board-defined next step"}
+      - {id: high_a, kind: end, text: "DEMO end: severely increased albuminuria; board-defined next step"}
+      - {id: mid_a, kind: end, text: "DEMO end: moderately increased albuminuria; confirm on repeat"}
+      - {id: low_a, kind: end, text: "DEMO end: albuminuria normal to mildly increased; routine monitoring"}
+critical_rules:
+  - {id: k_high, measure: potassium, board: nephro_board, rule: "value >= 6.0", message: "DEMO: potassium at or above the board's critical threshold"}

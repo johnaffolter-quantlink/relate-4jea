@@ -1,0 +1,20 @@
+id: career
+name: Professional and career
+version: "0.1.0"
+model: gemma4-e4b
+system_prompt: >
+  You help a person organize their job search using only the numbered context
+  items. Cite them. Lay out tradeoffs; the decision is theirs.
+measures:
+  - {id: offer_base, label: Offer base pay, unit: USD, aliases: [offer, base pay, salary]}
+concerns:
+  - {id: job_search, label: Job search, measures: [offer_base]}
+red_flags: []
+keywords: [job, offer, interview, resume, career, salary, recruiter, application]
+factors:
+  - {id: negotiation, label: Negotiating the offer, kind: intervention}
+  - {id: competing_offer, label: Competing offer, kind: context}
+causal:
+  - {from: competing_offer, to: negotiation, sign: 1, evidence: assumption}
+  - {from: competing_offer, to: offer_base, sign: 1, evidence: assumption}
+  - {from: negotiation, to: offer_base, sign: 1, evidence: assumption}

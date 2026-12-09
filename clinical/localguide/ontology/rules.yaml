@@ -1,0 +1,87 @@
+# Deterministic decision layers. Stratified: a rule in layer k may only use predicates defined in
+# layers below k or in the same layer (positively). Variables are written ?Name; constants are bare.
+# Numeric comparisons are linear (var op const, or var op var). Numbers have at most 3 decimal places.
+#
+# Base facts (layer 0), built from a person's records as of a date:
+#   latest(m, V)                 newest result for measure m
+#   latest_ranged(m, V, Lo, Hi)  same, with the reference range printed on its report
+#   delta(m, D)                  newest minus the previous result
+#   avg3(m, A)                   mean of the newest three results (home blood pressure)
+#   shared_measure(m)            m is tracked by two or more of the person's active conditions
+#   med(f)                       a medication factor started on or before the date
+#   cpm_active(c)                care model c is approved and in use
+#
+# DEMO thresholds: KDIGO G and A categories and the KDIGO CKD risk heat map follow the published
+# guideline; the A1c 7%, systolic 130 mmHg, LDL 100 mg/dL and potassium 5.0 cut points are common
+# targets used here for demonstration only. Nothing here has been clinically reviewed.
+version: "0.2.0"
+functional: [egfr_cat, uacr_cat, ckd_risk]
+layers:
+  1:
+    name: classify
+    rules:
+      - {id: egfr_g1,  head: [egfr_cat, G1],  body: [[latest, egfr, "?V"]], guard: ["?V >= 90"], explain: "eGFR {V} is 90 or more, so kidney filtration is category G1 (normal or high)"}
+      - {id: egfr_g2,  head: [egfr_cat, G2],  body: [[latest, egfr, "?V"]], guard: ["?V >= 60", "?V < 90"], explain: "eGFR {V} is from 60 to under 90, so kidney filtration is category G2 (mildly decreased)"}
+      - {id: egfr_g3a, head: [egfr_cat, G3a], body: [[latest, egfr, "?V"]], guard: ["?V >= 45", "?V < 60"], explain: "eGFR {V} is from 45 to under 60, so kidney filtration is category G3a (mildly to moderately decreased)"}
+      - {id: egfr_g3b, head: [egfr_cat, G3b], body: [[latest, egfr, "?V"]], guard: ["?V >= 30", "?V < 45"], explain: "eGFR {V} is from 30 to under 45, so kidney filtration is category G3b (moderately to severely decreased)"}
+      - {id: egfr_g4,  head: [egfr_cat, G4],  body: [[latest, egfr, "?V"]], guard: ["?V >= 15", "?V < 30"], explain: "eGFR {V} is from 15 to under 30, so kidney filtration is category G4 (severely decreased)"}
+      - {id: egfr_g5,  head: [egfr_cat, G5],  body: [[latest, egfr, "?V"]], guard: ["?V < 15"], explain: "eGFR {V} is under 15, so kidney filtration is category G5 (kidney failure range)"}
+      - {id: uacr_a1,  head: [uacr_cat, A1],  body: [[latest, uacr, "?V"]], guard: ["?V < 30"], explain: "UACR {V} mg/g is under 30, so albuminuria is category A1 (normal to mildly increased)"}
+      - {id: uacr_a2,  head: [uacr_cat, A2],  body: [[latest, uacr, "?V"]], guard: ["?V >= 30", "?V <= 300"], explain: "UACR {V} mg/g is from 30 to 300, so albuminuria is category A2 (moderately increased)"}
+      - {id: uacr_a3,  head: [uacr_cat, A3],  body: [[latest, uacr, "?V"]], guard: ["?V > 300"], explain: "UACR {V} mg/g is over 300, so albuminuria is category A3 (severely increased)"}
+      - {id: above_range, head: [out_of_range, "?M", high], body: [[latest_ranged, "?M", "?V", "?Lo", "?Hi"]], guard: ["?V > ?Hi"], explain: "{M} {V} is above the top of its report's range ({Hi})"}
+      - {id: below_range, head: [out_of_range, "?M", low],  body: [[latest_ranged, "?M", "?V", "?Lo", "?Hi"]], guard: ["?V < ?Lo"], explain: "{M} {V} is below the bottom of its report's range ({Lo})"}
+      - {id: a1c_above, head: [a1c_above_target, "?V"], body: [[latest, hba1c, "?V"]], guard: ["?V >= 7"], explain: "A1c {V}% is at or above 7%, a common target"}
+      - {id: egfr_drop, head: [egfr_falling, "?D"], body: [[delta, egfr, "?D"]], guard: ["?D <= -5"], explain: "eGFR changed by {D} since the previous result, a fall of 5 or more"}
+      - {id: uacr_rise, head: [uacr_rising, "?D"], body: [[delta, uacr, "?D"]], guard: ["?D >= 30"], explain: "UACR rose by {D} mg/g since the previous result"}
+      - {id: bp_high, head: [bp_above_target, "?A"], body: [[avg3, sbp, "?A"]], guard: ["?A >= 130"], explain: "The last three systolic readings average {A} mmHg, at or above 130"}
+      - {id: ldl_high, head: [ldl_above_target, "?V"], body: [[latest, ldl, "?V"]], guard: ["?V >= 100"], explain: "LDL {V} mg/dL is at or above 100, a common target"}
+  2:
+    name: synthesize
+    rules:
+      - {id: ckd_stage, head: [ckd_stage, "?G", "?A"], body: [[egfr_cat, "?G"], [uacr_cat, "?A"]], explain: "Kidney disease is staged on both axes together: {G} {A}"}
+      - {id: risk_g1_a1, head: [ckd_risk, low], body: [[egfr_cat, G1], [uacr_cat, A1]], explain: "G1 with A1 is low risk on the KDIGO heat map"}
+      - {id: risk_g2_a1, head: [ckd_risk, low], body: [[egfr_cat, G2], [uacr_cat, A1]], explain: "G2 with A1 is low risk on the KDIGO heat map"}
+      - {id: risk_g1_a2, head: [ckd_risk, moderate], body: [[egfr_cat, G1], [uacr_cat, A2]], explain: "G1 with A2 is moderately increased risk on the KDIGO heat map"}
+      - {id: risk_g2_a2, head: [ckd_risk, moderate], body: [[egfr_cat, G2], [uacr_cat, A2]], explain: "G2 with A2 is moderately increased risk on the KDIGO heat map"}
+      - {id: risk_g3a_a1, head: [ckd_risk, moderate], body: [[egfr_cat, G3a], [uacr_cat, A1]], explain: "G3a with A1 is moderately increased risk on the KDIGO heat map"}
+      - {id: risk_g1_a3, head: [ckd_risk, high], body: [[egfr_cat, G1], [uacr_cat, A3]], explain: "G1 with A3 is high risk on the KDIGO heat map"}
+      - {id: risk_g2_a3, head: [ckd_risk, high], body: [[egfr_cat, G2], [uacr_cat, A3]], explain: "G2 with A3 is high risk on the KDIGO heat map"}
+      - {id: risk_g3a_a2, head: [ckd_risk, high], body: [[egfr_cat, G3a], [uacr_cat, A2]], explain: "G3a with A2 is high risk on the KDIGO heat map"}
+      - {id: risk_g3b_a1, head: [ckd_risk, high], body: [[egfr_cat, G3b], [uacr_cat, A1]], explain: "G3b with A1 is high risk on the KDIGO heat map"}
+      - {id: risk_g3a_a3, head: [ckd_risk, very_high], body: [[egfr_cat, G3a], [uacr_cat, A3]], explain: "G3a with A3 is very high risk on the KDIGO heat map"}
+      - {id: risk_g3b_a2, head: [ckd_risk, very_high], body: [[egfr_cat, G3b], [uacr_cat, A2]], explain: "G3b with A2 is very high risk on the KDIGO heat map"}
+      - {id: risk_g3b_a3, head: [ckd_risk, very_high], body: [[egfr_cat, G3b], [uacr_cat, A3]], explain: "G3b with A3 is very high risk on the KDIGO heat map"}
+      - {id: risk_g4_a1, head: [ckd_risk, very_high], body: [[egfr_cat, G4], [uacr_cat, A1]], explain: "G4 is very high risk on the KDIGO heat map at any albuminuria"}
+      - {id: risk_g4_a2, head: [ckd_risk, very_high], body: [[egfr_cat, G4], [uacr_cat, A2]], explain: "G4 is very high risk on the KDIGO heat map at any albuminuria"}
+      - {id: risk_g4_a3, head: [ckd_risk, very_high], body: [[egfr_cat, G4], [uacr_cat, A3]], explain: "G4 is very high risk on the KDIGO heat map at any albuminuria"}
+      - {id: risk_g5_a1, head: [ckd_risk, very_high], body: [[egfr_cat, G5], [uacr_cat, A1]], explain: "G5 is very high risk on the KDIGO heat map at any albuminuria"}
+      - {id: risk_g5_a2, head: [ckd_risk, very_high], body: [[egfr_cat, G5], [uacr_cat, A2]], explain: "G5 is very high risk on the KDIGO heat map at any albuminuria"}
+      - {id: risk_g5_a3, head: [ckd_risk, very_high], body: [[egfr_cat, G5], [uacr_cat, A3]], explain: "G5 is very high risk on the KDIGO heat map at any albuminuria"}
+      - {id: shared_signal, head: [shared_signal, "?M", "?D"], body: [[out_of_range, "?M", "?D"], [shared_measure, "?M"]], explain: "{M} is {D} and is tracked for more than one of this person's conditions"}
+      - {id: k_with_ace, head: [potassium_with_ace, "?V"], body: [[latest, potassium, "?V"], [med, ace_arb]], guard: ["?V > 5"], explain: "Potassium {V} is above 5.0 while an ACE inhibitor or ARB is active"}
+  3:
+    name: policy
+    rules:
+      - {id: discuss_shared, head: [discuss_with_clinician, "?M"], body: [[shared_signal, "?M", "?D"]], explain: "Bring {M} to the clinician because it touches more than one condition"}
+      - {id: flag_risk_vh, head: [flag, risk_very_high], body: [[ckd_risk, very_high]], explain: "Very high kidney risk on the heat map"}
+      - {id: flag_risk_h, head: [flag, risk_high], body: [[ckd_risk, high]], explain: "High kidney risk on the heat map"}
+      - {id: flag_falling, head: [flag, kidney_falling], body: [[egfr_falling, "?D"]], explain: "eGFR fell by 5 or more since the previous result"}
+      - {id: flag_alb_rising, head: [flag, albuminuria_rising], body: [[uacr_rising, "?D"]], explain: "UACR rose by 30 mg/g or more since the previous result"}
+      - {id: flag_confirm_a2, head: [flag, confirm_albuminuria], body: [[uacr_cat, A2]], explain: "Moderately increased albuminuria is usually confirmed on a repeat test"}
+      - {id: flag_k_ace, head: [flag, potassium_with_ace], body: [[potassium_with_ace, "?V"]], explain: "High potassium while on an ACE inhibitor or ARB"}
+      - {id: flag_a1c, head: [flag, a1c_above], body: [[a1c_above_target, "?V"]], explain: "A1c at or above 7%"}
+      - {id: flag_bp, head: [flag, bp_above], body: [[bp_above_target, "?A"]], explain: "Home systolic average at or above 130"}
+      - {id: flag_ldl, head: [flag, ldl_above], body: [[ldl_above_target, "?V"]], explain: "LDL at or above 100"}
+# Decision Card metadata for layer-3 flags. verdict: review = take to a clinician; decided = settled
+# from the records with nothing to act on now.
+flags:
+  risk_very_high: {title: "Very high kidney risk", verdict: review, order: 1}
+  potassium_with_ace: {title: "High potassium on an ACE inhibitor or ARB", verdict: review, order: 2}
+  kidney_falling: {title: "Kidney function is falling", verdict: review, order: 3}
+  albuminuria_rising: {title: "Albuminuria is rising", verdict: review, order: 4}
+  risk_high: {title: "High kidney risk", verdict: review, order: 5}
+  confirm_albuminuria: {title: "Confirm albuminuria on a repeat test", verdict: review, order: 6}
+  a1c_above: {title: "A1c above target", verdict: review, order: 7}
+  bp_above: {title: "Blood pressure above target", verdict: review, order: 8}
+  ldl_above: {title: "LDL above target", verdict: review, order: 9}

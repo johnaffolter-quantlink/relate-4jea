@@ -1,0 +1,16 @@
+[project]
+name = "localguide"
+version = "0.1.0"
+description = "Local-only guidance over your own records: MedGemma 2 + EmbeddingGemma 2 + Relate (embedded graph DB)"
+requires-python = ">=3.10"
+dependencies = ["pyyaml", "relate-db==1.6.0"]  # pinned: Relate stores migrate forward only
+
+[project.optional-dependencies]
+models = ["sentence-transformers>=3"]
+test = ["pytest"]
+
+[tool.setuptools.package-data]
+localguide = ["schema.cypher", "packs/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,108 @@
+# localguide upper ontology: an "ontology of ontologies".
+# Every domain ontology (each pack, the core graph, the knowledge base, and this file itself)
+# is an Ontology node that IMPORTS this one, and every class it defines sits under a class here.
+# Categories are inspired by BFO's continuant/occurrent split; names and structure are our own.
+iri: lg:upper
+version: "1.0.0"
+classes:                       # single inheritance: child: parent
+  Entity: null
+  Continuant: Entity
+  Occurrent: Entity
+  IndependentContinuant: Continuant
+  Agent: IndependentContinuant
+  SpecificallyDependentContinuant: Continuant
+  Quality: SpecificallyDependentContinuant
+  Disposition: SpecificallyDependentContinuant
+  GenericallyDependentContinuant: Continuant
+  InformationArtifact: GenericallyDependentContinuant
+  Datum: InformationArtifact
+  KnowledgeArtifact: InformationArtifact
+  PlanSpecification: InformationArtifact
+  OntologyArtifact: InformationArtifact
+  Bookkeeping: InformationArtifact
+  Variable: GenericallyDependentContinuant
+  Process: Occurrent
+  Event: Process
+  Act: Process
+disjoint:
+  - [Continuant, Occurrent]
+  - [Agent, InformationArtifact]
+  - [Quality, Disposition]
+# Graph labels -> upper classes (the core ontology).
+labels:
+  Subject: Agent
+  Clinician: Agent
+  Expert: Agent
+  Board: Agent
+  Measure: Quality
+  ConcernType: Disposition
+  Factor: Variable
+  Observation: Datum
+  Document: InformationArtifact
+  Chunk: InformationArtifact
+  Reference: InformationArtifact
+  Answer: InformationArtifact
+  Revision: InformationArtifact
+  KBText: InformationArtifact
+  Conclusion: Datum
+  Topic: KnowledgeArtifact
+  FAQ: KnowledgeArtifact
+  CPM: PlanSpecification
+  CPMNode: PlanSpecification
+  CriticalRule: PlanSpecification
+  Decision: PlanSpecification
+  Option: PlanSpecification
+  Scenario: PlanSpecification
+  Domain: OntologyArtifact
+  Ontology: OntologyArtifact
+  OntClass: OntologyArtifact
+  Meta: Bookkeeping
+  Seq: Bookkeeping
+  Event: Event
+  Session: Act
+  ToolCall: Act
+  Span: Act
+# Relationship types: [domain, range] as upper classes. A node satisfies a class if any of its
+# labels maps to that class or a subclass of it.
+relations:
+  IN_DOMAIN: [Entity, OntologyArtifact]
+  TRACKS: [Disposition, Quality]
+  HAS_CONCERN: [Agent, Disposition]
+  OWNS: [Agent, InformationArtifact]
+  PART_OF: [InformationArtifact, InformationArtifact]
+  HAS_OBS: [Agent, Datum]
+  OF: [Datum, Quality]
+  FROM: [Datum, InformationArtifact]
+  HAS_EVENT: [Agent, Event]
+  CHANGES: [Event, Variable]
+  CAUSES: [Variable, Variable]
+  ASKED: [Agent, InformationArtifact]
+  CITED: [InformationArtifact, Entity]
+  IN_SESSION: [InformationArtifact, Act]
+  OPENED: [Agent, Act]
+  HAS_CALL: [Act, Act]
+  TOUCHED: [Act, Entity]
+  FACES: [Agent, PlanSpecification]
+  HAS_OPTION: [PlanSpecification, PlanSpecification]
+  HAS_SCENARIO: [PlanSpecification, PlanSpecification]
+  ACTS_ON: [PlanSpecification, Variable]
+  MEMBER_OF: [Agent, Agent]
+  EXPERT_FOR: [Agent, KnowledgeArtifact]
+  ABOUT: [KnowledgeArtifact, KnowledgeArtifact]
+  FOR: [PlanSpecification, KnowledgeArtifact]
+  HAS_NODE: [PlanSpecification, PlanSpecification]
+  STARTS_AT: [PlanSpecification, PlanSpecification]
+  NEXT: [PlanSpecification, PlanSpecification]
+  CITES: [InformationArtifact, InformationArtifact]
+  HAS_REVISION: [InformationArtifact, InformationArtifact]
+  CONCERNS: [KnowledgeArtifact, Quality]
+  "ON": [PlanSpecification, Quality]   # quoted: bare ON is a YAML 1.1 boolean
+  VIEWED: [Agent, InformationArtifact]
+  LEARNED: [Agent, InformationArtifact]
+  IMPORTS: [OntologyArtifact, OntologyArtifact]
+  DEFINES: [OntologyArtifact, OntologyArtifact]
+  SUBCLASS_OF: [OntologyArtifact, OntologyArtifact]
+  CLASSIFIES: [OntologyArtifact, Entity]
+  DERIVED_FROM: [Datum, Datum]
+  CHILD_OF: [Act, Act]
+  USED: [Act, Entity]

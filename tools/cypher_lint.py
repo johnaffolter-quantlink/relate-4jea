@@ -44,7 +44,8 @@ DEPRECATED_STATIC = re.compile(r"\bdb\.index\.(vector|fulltext)\.\w+|\bdb\.creat
 OK_NAMESPACES = {"neo4j", "system"}
 SELF_TESTS = {"tools/cypher_lint.py", "tests/test_cypher_lint.py", "tests/test_cypher_guard.py"}
 SKIP_FILES = {"ontology/schema.cypher"}  # documentation of the model, not executable
-SKIP_DIRS = {".git", "__pycache__", ".venv", "node_modules", "store", "corpus", "bench/out", "judges"}
+# clinical/ is a self-contained lens with its own schema and tests; it is not run against the sovctx store.
+SKIP_DIRS = {"clinical", ".git", "__pycache__", ".venv", "node_modules", "store", "corpus", "bench/out", "judges"}
 
 # GQL-era forms that say the same thing more directly. Advisory only.
 HINTS = [

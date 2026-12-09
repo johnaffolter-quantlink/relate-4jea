@@ -1,0 +1,29 @@
+id: finance
+name: Personal finance
+version: "0.1.0"
+model: gemma4-e4b
+system_prompt: >
+  You help a person understand their own financial records. Use only the numbered
+  context items and cite them. You are not a financial advisor; lay out facts and
+  options, not instructions.
+measures:
+  - {id: debt_balance, label: Debt balance, unit: USD, aliases: [balance, debt, owe]}
+  - {id: monthly_payment, label: Monthly payment, unit: USD, aliases: [payment, monthly payment]}
+  - {id: apr, label: Interest rate (APR), unit: "%", aliases: [apr, interest rate]}
+concerns:
+  - {id: card_debt, label: Credit card debt, measures: [debt_balance, monthly_payment, apr]}
+  - {id: mortgage, label: Mortgage, measures: [debt_balance, monthly_payment, apr]}
+red_flags:
+  - pattern: "gift cards?|wire (the )?money|send (it|money) by crypto|irs .*(arrest|police)"
+    message: "This matches common scam patterns. Don't send money; verify by calling the organization at a number you look up yourself."
+keywords: [debt, loan, mortgage, budget, credit, payment, interest, retirement, money]
+factors:
+  - {id: income, label: Monthly income, kind: context}
+  - {id: refinance, label: Refinance or balance transfer, kind: intervention}
+  - {id: extra_payment, label: Extra principal payment, kind: intervention}
+causal:
+  - {from: income, to: monthly_payment, sign: 1, evidence: assumption}
+  - {from: extra_payment, to: monthly_payment, sign: 1, evidence: definition}
+  - {from: monthly_payment, to: debt_balance, sign: -1, evidence: definition}
+  - {from: apr, to: debt_balance, sign: 1, evidence: definition}
+  - {from: refinance, to: apr, sign: -1, evidence: assumption}

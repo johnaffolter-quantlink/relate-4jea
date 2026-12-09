@@ -1,0 +1,9 @@
+question: Pay extra on the credit card or refinance the car loan first?
+domain: finance
+higher_is_better: true
+scenarios:
+  - {name: rates_rise, p: 0.4, source: my guess}
+  - {name: rates_flat, p: 0.6, source: my guess}
+options:
+  - {name: extra_on_card, factor: extra_payment, payoffs: {rates_rise: 900, rates_flat: 700}}
+  - {name: refinance_car, factor: refinance, payoffs: {rates_rise: 300, rates_flat: 850}}
