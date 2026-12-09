@@ -116,6 +116,9 @@ Copy `mcp.json` into your client (Claude Desktop, Cursor, Claude Code). The `sov
 - `sovctx`: 12 core intent-level tools by default (`sovctx_schema` first, then `sovctx_agenda`, `sovctx_why`, `sovctx_forecast`, ...); set `SOVCTX_TOOLS=all` for all 45. Writes (`review`, `claim`, `remember`) are explicit tools and go to a fork, not the shared store. Example call: `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"sovctx_at_risk","arguments":{"domain":"law"}}}`.
 - Agent instructions for coding agents: `skill/SKILL.md`.
 
+## Data packs
+Seven small packs of real public data (retracted papers, SEC non-reliance notices, CFR amendments, court forms, ClinVar reclassifications) share the same `RESTS_ON` shape and load with one command; every pack's demo query runs in Relate. Counts, licences and attribution: [`packs/README.md`](packs/README.md).
+
 ## Design moves (TRIZ inventive principles)
 | Principle | Move in sovctx |
 |---|---|
@@ -131,7 +134,7 @@ Local models plus an embedded graph mean client material is never sent to a thir
 ## Disclosures
 - **AI-assisted development:** built with Claude Code (Sonnet 5.5) and subagents for research, tests and review. The author directed the design, chose the use case and reviews every claim in this README. Git history starts 2026-12-08, after the 2026-11-11 start date.
 - **Earlier own material:** the law decisions and statutes were extracted with an earlier pipeline by the author (output committed under `data/law/`). Everything else was written for this entry; the proof sources in `corpus/` are small demo files written for it.
-- **Third-party data and software:** Caselaw Access Project decisions (CC0), US Census GEOIDs and county boundaries (public domain), us-atlas (ISC), BAAI/bge-small-en-v1.5 (MIT), relate-db (Neo4j). Details: `data/README.md`.
+- **Third-party data and software:** Caselaw Access Project decisions (CC0), US Census GEOIDs and county boundaries (public domain), us-atlas (ISC), BAAI/bge-small-en-v1.5 (MIT), relate-db (Neo4j). Details: `data/README.md`. Optional data packs in `packs/` add OpenAlex and Crossref (CC0), SEC EDGAR, eCFR, state court forms, ClinVar and ClinGen, FinQA (MIT), hammerlabs labels (CC BY 4.0) and ChEBI (CC BY 4.0); attribution in `packs/README.md`.
 - **Synthetic data:** all health data is invented. No client, patient or lawyer data anywhere.
 
 ## Where the data lives

@@ -1,0 +1,42 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix eli: <http://data.europa.eu/eli/ontology#> .
+@prefix schema: <https://schema.org/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix sio: <http://semanticscience.org/resource/> .
+@prefix chebi: <http://purl.obolibrary.org/obo/> .
+@prefix cmns-org: <https://www.omg.org/spec/Commons/Organizations/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix sc: <https://example.org/sovctx#> .
+@prefix scm: <https://example.org/sovctx/meta#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+sc:StatuteShape a sh:NodeShape ; sh:targetClass sc:Statute ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .
+sc:RegulationShape a sh:NodeShape ; sh:targetClass sc:Regulation ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .
+sc:OpinionShape a sh:NodeShape ; sh:targetClass sc:Opinion ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .
+sc:FormShape a sh:NodeShape ; sh:targetClass sc:Form ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] ; sh:property [ sh:path sc:revised ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] .
+sc:QuestionShape a sh:NodeShape ; sh:targetClass sc:Question ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] ; sh:property [ sh:path sc:as_of ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] .
+sc:RuleShape a sh:NodeShape ; sh:targetClass sc:Rule ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .
+sc:ComputationShape a sh:NodeShape ; sh:targetClass sc:Computation ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .
+sc:CompanyShape a sh:NodeShape ; sh:targetClass sc:Company ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .
+sc:FilingShape a sh:NodeShape ; sh:targetClass sc:Filing ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] ; sh:property [ sh:path sc:filed_d ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] ; sh:property [ sh:path sc:filed ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] ; sh:property [ sh:path sc:start_d ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] .
+sc:FactShape a sh:NodeShape ; sh:targetClass sc:Fact ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] ; sh:property [ sh:path sc:end_d ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] ; sh:property [ sh:path sc:filed_d ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] .
+sc:AnalysisShape a sh:NodeShape ; sh:targetClass sc:Analysis ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .
+sc:QAItemShape a sh:NodeShape ; sh:targetClass sc:QAItem ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .
+sc:BenchmarkShape a sh:NodeShape ; sh:targetClass sc:Benchmark ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .
+sc:StudyShape a sh:NodeShape ; sh:targetClass sc:Study ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] ; sh:property [ sh:path sc:pub_date ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] ; sh:property [ sh:path sc:retraction_date ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] .
+sc:RecommendationShape a sh:NodeShape ; sh:targetClass sc:Recommendation ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:pub_date ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] .
+sc:PublicationShape a sh:NodeShape ; sh:targetClass sc:Publication ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] ; sh:property [ sh:path sc:pub_date ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] .
+sc:VariantShape a sh:NodeShape ; sh:targetClass sc:Variant ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] ; sh:property [ sh:path sc:last_evaluated ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] .
+sc:CurationShape a sh:NodeShape ; sh:targetClass sc:Curation ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] ; sh:property [ sh:path sc:start_d ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] .
+sc:GuidanceShape a sh:NodeShape ; sh:targetClass sc:Guidance ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] ; sh:property [ sh:path sc:start_d ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] .
+sc:GeneShape a sh:NodeShape ; sh:targetClass sc:Gene ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .
+sc:DiseaseShape a sh:NodeShape ; sh:targetClass sc:Disease ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .
+sc:NutrientShape a sh:NodeShape ; sh:targetClass sc:Nutrient ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .
+sc:NutrientFormShape a sh:NodeShape ; sh:targetClass sc:NutrientForm ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .
+sc:EventShape a sh:NodeShape ; sh:targetClass sc:Event ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] ; sh:property [ sh:path sc:start_d ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] ; sh:property [ sh:path sc:issue_date ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] ; sh:property [ sh:path sc:start_d ; sh:minCount 1 ; sh:pattern "^\\d{4}(-\\d{2}(-\\d{2})?)?$" ] ; sh:property [ sh:path sc:kind ; sh:minCount 1 ; sh:in ( "added" "amended" "amendment" "baseline" "clinvar-reclassification" "enactment" "guidance" "non-reliance" "nonreliance" "other" "reclassification" "repeal" "repealed_added" "restatement" "retraction" "transferred" ) ] .
+sc:SourceShape a sh:NodeShape ; sh:targetClass sc:Source ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .
+sc:JurisdictionShape a sh:NodeShape ; sh:targetClass sc:Jurisdiction ; sh:property [ sh:path sc:id ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path sc:prov ; sh:minCount 1 ] ; sh:property [ sh:path sc:license ; sh:minCount 1 ] .

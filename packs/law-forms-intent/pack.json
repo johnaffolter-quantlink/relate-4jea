@@ -1,0 +1,57 @@
+{
+ "id": "law-forms-intent",
+ "version": "0.1.0",
+ "built": "2026-12-08",
+ "domain": "law",
+ "criterion": "Relate and connected context (30): forms/guidance RESTS_ON statutes with dated amendment Events; usefulness (20): starts from the problem a person searches for; functionality (25): 5 demo queries run in Relate",
+ "claim": "214 official self-help court forms (CA Judicial Council 82, TX Supreme Court/OCA 57, CO Judicial Branch 75) linked by 806 RESTS_ON edges to the 480 statutes printed on the forms, with 1,321 dated amendment Events from the legislatures' own history notes. 66 edges are stale (statute amended after the form's revision date); 9 edges on 8 CA forms go stale on 2027-01-01 (mainly AB 747, Stats. 2025 ch. 563, operative 2027). 76 everyday legal issues (plain-language situation, search keyword, LSC problem code) route to the forms that serve them.",
+ "sources": [
+  {
+   "name": "Judicial Council of California forms",
+   "url": "https://www.courts.ca.gov/documents/",
+   "license": "US state-government public record"
+  },
+  {
+   "name": "Texas courts forms (Supreme Court approved / OCA model forms)",
+   "url": "https://www.txcourts.gov/forms/",
+   "license": "US state-government public record"
+  },
+  {
+   "name": "Colorado Judicial Branch self-help forms (JDF)",
+   "url": "https://www.coloradojudicial.gov/self-help-forms",
+   "license": "US state-government public record"
+  },
+  {
+   "name": "California leginfo pubinfo_2025 LAW_SECTION_TBL (history column)",
+   "url": "https://downloads.leginfo.legislature.ca.gov/pubinfo_2025.zip",
+   "license": "public-domain edicts"
+  },
+  {
+   "name": "Texas Legislature statutes (tcss)",
+   "url": "https://tcss.legis.texas.gov/",
+   "license": "public-domain edicts"
+  },
+  {
+   "name": "Colorado OLLS C.R.S. 2024",
+   "url": "https://content.leg.colorado.gov/",
+   "license": "public-domain edicts"
+  }
+ ],
+ "allowed_licenses": [
+  "US state-government edict/public record (metadata + cite strings only)",
+  "project-original (J); derived labels only, no third-party query logs"
+ ],
+ "external_ids_prefixes": [
+  "jur:"
+ ],
+ "caveats": [
+  "stale = a statute the form cites was amended after the form's revision date. It is a review flag: the amendment may not touch the part the form uses (same over-flag cap as sovctx).",
+  "272 of 806 RESTS_ON edges have review=true because the form shows no parseable revision date (most TX, some CO).",
+  "CA history column lists only the latest change per section, so CA has 1 event per statute; TX/CO carry full history. CO pre-2000 notes use 2-digit years ('L. 79') and are skipped.",
+  "CO statute text is the 2024 C.R.S. edition (2025 not posted): CO events after mid-2024 are missing, so CO stale counts are low.",
+  "Form titles: CA from the Judicial Council self-help page; TX/CO heuristic from PDF text or link text.",
+  "Cite extraction recall not measured; precision sample 20/20 (see README)."
+ ],
+ "tool": "tools/law_forms.py -> tools/law_history.py -> tools/law_pack.py -> tools/law_demo.py",
+ "query": "MATCH (f:Form)-[r:RESTS_ON {stale: true}]->(s:Statute)<-[:AMENDS]-(e:Event)-[:OUTDATES]->(f) RETURN f.form_number, f.revised, s.citation, e.issue_date ORDER BY e.issue_date DESC LIMIT 10"
+}

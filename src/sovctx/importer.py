@@ -198,23 +198,51 @@ def load_pack(conn, pack_dir, apply=False, domain=None, stale_where=None):
     out = {"pack": d.name, "nodes": len(nodes), "edges": len(edges), "applied": False}
     if not apply:
         return out | {"hint": "add --apply to write (use a fork or a copy first)"}
+    labels = {}
+    for r in conn.execute("MATCH (n) WHERE n.id IS NOT NULL RETURN n.id AS id, labels(n)[0] AS l").fetchall():
+        row = r.data() if hasattr(r, "data") else r
+        labels[row["id"]] = row["l"]
+    date_re = re.compile(r"\d{4}-\d{2}-\d{2}")
+    by_label: dict = {}
     for n in nodes:
+        labels[n["id"]] = n["label"]
         props = {
             k: v for k, v in n.items() if k not in ("id", "label") and v is not None and not isinstance(v, (dict, list))
         }
         if domain:
             props["domain"] = domain
-        conn.execute(f"MERGE (x:{n['label']} {{id: $id}}) SET x += $p", {"id": n["id"], "p": props})
+        by_label.setdefault(n["label"], []).append({"id": n["id"], "p": props})
+    for label, rows in by_label.items():
+        conn.execute(f"CREATE INDEX IF NOT EXISTS FOR (n:{label}) ON (n.id)")
+        for i in range(0, len(rows), 500):
+            conn.execute(f"UNWIND $rows AS r MERGE (x:{label} {{id: r.id}}) SET x += r.p", {"rows": rows[i : i + 500]})
+        for k in {k for r in rows for k, v in r["p"].items() if k.endswith("_d") and date_re.fullmatch(str(v))}:
+            drows = [{"id": r["id"], "v": r["p"][k]} for r in rows if date_re.fullmatch(str(r["p"].get(k, "")))]
+            for i in range(0, len(drows), 500):
+                conn.execute(
+                    f"UNWIND $rows AS r MATCH (x:{label} {{id: r.id}}) SET x.{k} = date(r.v)",
+                    {"rows": drows[i : i + 500]},
+                )
+    groups: dict = {}
+    skipped = 0
     for e in edges:
+        sl, dl = labels.get(e["src"]), labels.get(e["dst"])
+        if not sl or not dl:
+            skipped += 1
+            continue
         props = {
             k: v
             for k, v in e.items()
             if k not in ("src", "dst", "type") and v is not None and not isinstance(v, (dict, list))
         }
-        conn.execute(
-            f"MATCH (a {{id: $s}}), (b {{id: $d}}) MERGE (a)-[r:{e['type']}]->(b) SET r += $p",
-            {"s": e["src"], "d": e["dst"], "p": props},
-        )
+        groups.setdefault((sl, e["type"], dl), []).append({"s": e["src"], "d": e["dst"], "p": props})
+    for (sl, t, dl), rows in groups.items():
+        for i in range(0, len(rows), 500):
+            conn.execute(
+                f"UNWIND $rows AS r MATCH (a:{sl} {{id: r.s}}), (b:{dl} {{id: r.d}}) MERGE (a)-[x:{t}]->(b) SET x += r.p",
+                {"rows": rows[i : i + 500]},
+            )
+    out["edges_skipped_missing_endpoint"] = skipped
     if stale_where:
         conn.execute(
             "MATCH (a)-[r:RESTS_ON]->(b) WHERE " + stale_where + " SET r.stale = true, "

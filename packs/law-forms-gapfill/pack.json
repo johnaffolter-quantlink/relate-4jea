@@ -1,0 +1,44 @@
+{
+ "id": "law-forms-gapfill",
+ "version": "0.1.0",
+ "built": "2026-12-08",
+ "domain": "law",
+ "extends": "law-forms-intent",
+ "criterion": "functionality (25) and Relate and connected context (30): closes the two limits law-forms-intent lists (undated TX/CO forms, CO statute history stopping at the 2024 edition)",
+ "claim": "Dates 49 of 49 undated Texas forms and 50 undated Colorado forms by an evidence ladder (printed date > Misc. Docket order year > official file name > PDF ModDate > HTTP Last-Modified), each with basis and precision. Adds 26 post-2024 Colorado amendment Events from the 2024b-2026a session laws for statutes the forms cite (e.g. HB25-1168 amending C.R.S. 13-40-104/-108/-110, eff. 2025-05-22). Recomputes 215 RESTS_ON edges: 63 are stale (TX 30, CO 33) across 33 forms, 6 pending; 28 amendments that took effect within 90 days after a form's revision are labelled ANTICIPATES (form prepared for the change), not stale.",
+ "sources": [
+  {
+   "name": "Texas courts forms (PDF text, metadata, file names)",
+   "url": "https://www.txcourts.gov/forms/",
+   "license": "US state-government public record"
+  },
+  {
+   "name": "Colorado Judicial Branch self-help forms",
+   "url": "https://www.coloradojudicial.gov/self-help-forms",
+   "license": "US state-government public record"
+  },
+  {
+   "name": "Colorado session laws 2024b, 2025a, 2025b, 2026a",
+   "url": "https://leg.colorado.gov/laws/session-laws",
+   "license": "public-domain edicts"
+  }
+ ],
+ "allowed_licenses": [
+  "US state-government edict/public record (metadata + cite strings only)"
+ ],
+ "external_ids_prefixes": [
+  "form:",
+  "statute:",
+  "event:"
+ ],
+ "merge": "MERGE on id. Form nodes here are property patches for nodes in law-forms-intent (revised, revised_precision, revised_basis, revision_candidates). RESTS_ON edges here replace the same (src,dst) edge's stale/pending/review.",
+ "caveats": [
+  "pdfmeta (PDF ModDate) is weak: it is when the file was last saved, not when the court revised the form. Those edges keep review=true.",
+  "CO printed 'R m/yy' markers were not found in the text layer of the forms in law-forms-intent; ModDate is bounded by the official upload month in the file path.",
+  "CO session-law events use the act effective date.",
+  "Same over-flag cap as the base pack: a section amendment may not touch the part the form uses.",
+  "ANTICIPATES: an amendment effective 1-90 days after the form's revision date is treated as anticipated by the form (law/tools/anticipation.py). The same rule could be applied to law-forms-intent."
+ ],
+ "tool": "law/tools/tx_revision.py, law/tools/co_session_laws.py -> law/tools/co_gapfill.py",
+ "query": "MATCH (f:Form {jurisdiction:'US-CO'})-[r:RESTS_ON {stale:true}]->(s:Statute)<-[:AMENDS]-(e:Event) WHERE e.act IS NOT NULL RETURN f.form_number, f.revised, f.revised_basis, s.citation, e.act, e.start_d ORDER BY e.start_d DESC LIMIT 10"
+}

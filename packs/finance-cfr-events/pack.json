@@ -1,0 +1,6 @@
+{"id":"finance-cfr-events","version":"0.1.0","built":"2026-12-08","domain":"finance","criterion":"Relate and connected context (30); functionality (25)",
+ "claim":"Dated amendment Events for 26 CFR 31.3401-31.3406 (income-tax withholding regulations) from the eCFR versioner, plus Federal Register rules affecting part 31. Gives the withholding Rule real regulatory history, not only statute history.",
+ "sources":[{"name":"eCFR versioner API","url":"https://www.ecfr.gov/api/versioner/v1","license":"US-gov public domain"},{"name":"Federal Register API","url":"https://www.federalregister.gov/api/v1","license":"US-gov public domain"}],
+ "allowed_licenses":["US-gov public domain"],"external_ids_prefixes":["usc:26/"],
+ "caveats":["eCFR history starts 2016-12-30: those events are kind=baseline, not amendments; do not flag on them","IMPLEMENTS edge is by section-number convention (strength 0.8), not parsed authority citation","FR docs are part-level, not section-matched"],
+ "tool":"tools/cfr_events.py","query":"MATCH (e:Event {kind:'amendment'})-[:AMENDS]->(r:Regulation) RETURN r.citation, e.start_d ORDER BY e.start_d DESC LIMIT 10"}

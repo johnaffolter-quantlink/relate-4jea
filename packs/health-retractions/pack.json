@@ -1,0 +1,6 @@
+{"id":"health-retractions","version":"0.1.0","built":"2026-12-08","domain":"health","criterion":"Relate and connected context (30); usefulness (20)",
+ "claim":"Real retracted clinical papers with Crossref notice dates and OpenAlex citing articles: citing article -RESTS_ON-> retracted Study. Replaces synthetic Study nodes with real public ones; keeps synthetic guidelines.",
+ "sources":[{"name":"OpenAlex","url":"https://api.openalex.org","license":"CC0-1.0"},{"name":"Crossref REST (retraction notices via update-to)","url":"https://api.crossref.org","license":"facts/metadata, CC0 per Crossref"}],
+ "allowed_licenses":["CC0-1.0"],"external_ids_prefixes":[],
+ "caveats":["citation is weak evidence of reliance: edge strength 0.5, label cites","title text is bibliographic metadata only, no abstracts","retraction_date null where Crossref notice not matched (2 of 40)","a retracted paper may be republished (e.g. PREDIMED 2018) - the notice, not the science, is the event"],
+ "tool":"tools/health_retractions.py","query":"MATCH (w)-[r:RESTS_ON {cited_before_retraction:true}]->(s:Study {retracted:true}) RETURN s.title, s.retraction_date, count(w) AS citers_before ORDER BY citers_before DESC LIMIT 10"}

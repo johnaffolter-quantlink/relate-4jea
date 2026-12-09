@@ -1,0 +1,61 @@
+{
+ "id": "finance-finqa-stale",
+ "version": "0.1.0",
+ "built": "2026-12-08",
+ "domain": "finance",
+ "criterion": "Creativity (10): the changed-support pattern applied to an AI benchmark; Relate and connected context (30): 3-hop Event->Filing<-QAItem->Benchmark; usefulness (20): eval hygiene for finance LLMs",
+ "claim": "73 of 8,281 FinQA questions (9 company-years: AES, AMT, GIS, JPM, MKTX, PPG, CCI, JKHY) are cut from 10-Ks their issuers later declared non-reliable under 8-K Item 4.02. Their gold answers rest on a support that lost its footing; flagged for review, not asserted wrong.",
+ "sources": [
+  {
+   "name": "FinQA (Chen et al. 2021)",
+   "url": "https://github.com/czyssrs/FinQA",
+   "license": "MIT",
+   "note": "question, gold answer, program stored; Copyright (c) 2021 Zhiyu Chen, MIT notice applies"
+  },
+  {
+   "name": "hammerlabs/sec-restatement-8k-402",
+   "url": "https://huggingface.co/datasets/hammerlabs/sec-restatement-8k-402",
+   "license": "CC-BY-4.0",
+   "note": "route B filing labels; attribution required"
+  },
+  {
+   "name": "EDGAR full-text search + 8-K documents",
+   "url": "https://efts.sec.gov/LATEST/search-index",
+   "license": "US-gov public domain",
+   "note": "route A; dates parsed, no prose stored"
+  },
+  {
+   "name": "SEC submissions + company_tickers.json",
+   "url": "https://data.sec.gov/submissions/",
+   "license": "US-gov public domain"
+  }
+ ],
+ "allowed_licenses": [
+  "US-gov public domain",
+  "MIT (FinQA, Chen et al. 2021)"
+ ],
+ "external_ids_prefixes": [],
+ "evidence": {
+  "route A": "FY-end date named in the 8-K Item 4.02 text, and the 8-K filed >60 days after that FY end",
+  "route B": "hammerlabs label=1 for the company's 10-K with that period year",
+  "AB": "both agree (strength 0.95)"
+ },
+ "sample_check": "Read 5 route-A 8-Ks by hand. Correct: MKTX FY2004, AES FY2003-05, JPM FY2005 (cash-flow statement only), CCI FY2002-03. Wrong and fixed: CCI 2005 8-K named Q1-Q3 2004, not the FY2004 10-K (added the 60-day rule). Uncertain: JKHY FY2014 date came from an internal-control sentence; restatement of revenue is real but statement scope unchecked.",
+ "caveats": [
+  "statement-level scope not modeled: JPM 2005 restated cash flows only, so income-statement QA items there are over-flagged",
+  "ticker->CIK uses current SEC tickers: 1,075 FinQA items (18 tickers) unmapped",
+  "value change not verified (pre-XBRL years); OUTDATES carries review=true",
+  "15 EDGAR searches returned HTTP 500 after one retry; those companies rely on route B only",
+  "FinQA filename year treated as fiscal year",
+  "question relevance not filtered: market-data questions (share price, total return) are flagged too though no statement value restated"
+ ],
+ "align": {
+  "Benchmark": "schema:Dataset",
+  "QAItem": "schema:Question + prov:Entity prov:wasDerivedFrom Filing",
+  "Filing": "fibo-fbc-fct-rga:RegulatoryReport / schema:DigitalDocument",
+  "Company": "fibo-be-le-lp:LegalPerson (dei:EntityCentralIndexKey)",
+  "Event": "prov:Activity + time:Instant (start_d)"
+ },
+ "tool": "finance/tools/finqa_stale.py",
+ "query": "MATCH (e:Event {kind:'nonreliance'})-[a:AMENDS]->(f:Filing)<-[:RESTS_ON]-(q:QAItem)-[:PART_OF]->(:Benchmark {name:'FinQA'}) MATCH (c:Company)-[:FILED]->(f) RETURN c.name AS company, f.fiscal_year AS fy, min(e.start_d) AS declared, collect(DISTINCT a.routes) AS routes, count(DISTINCT q) AS stale_answers, collect(DISTINCT q.question)[..2] AS examples ORDER BY stale_answers DESC"
+}

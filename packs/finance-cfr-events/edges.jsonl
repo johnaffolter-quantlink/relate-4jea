@@ -1,0 +1,280 @@
+{"src": "cfr:26/31.3401(a)(1)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(1)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(1)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(10)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(10)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(10)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(11)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(11)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(11)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(12)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(12)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(12)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(13)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(13)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(13)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(14)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(14)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(14)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(15)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(15)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(15)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(16)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(16)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(16)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(17)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(17)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(17)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(18)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(18)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(18)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(19)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(19)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(19)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(2)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(2)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(2)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(3)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(3)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(3)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(4)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(4)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(4)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(5)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(5)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(5)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(6)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(6)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(6)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(6)-1A", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(6)-1A:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(6)-1A", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(7)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(7)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(7)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(8)(A)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(8)(A)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(8)(A)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(8)(B)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(8)(B)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(8)(B)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(8)(C)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(8)(C)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(8)(C)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)(9)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)(9)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)(9)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)-1T", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)-1T:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)-1T", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)-2", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)-2:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)-2", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)-3", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)-3:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)-3", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(a)-4", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(a)-4:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(a)-4", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(b)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(b)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(b)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(c)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(c)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(c)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(d)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(d)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(d)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3401(e)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(e)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(e)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3401(e)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3401(e)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3401(e)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3401(e)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3401(f)-1", "type": "IMPLEMENTS", "dst": "usc:26/3401", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3401(f)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3401(f)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3402(a)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(a)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(a)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(a)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(a)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(a)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(a)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(b)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(b)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(b)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(b)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(b)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(b)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(b)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(c)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(c)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(c)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(c)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(c)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(c)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(c)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(d)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(d)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(d)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3402(e)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(e)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(e)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3402(f)(1)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(f)(1)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(f)(1)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(f)(1)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(f)(1)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(f)(1)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(f)(1)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(f)(2)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(f)(2)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(f)(2)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(f)(2)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(f)(2)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(f)(2)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(f)(2)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(f)(3)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(f)(3)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(f)(3)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(f)(3)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(f)(3)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(f)(3)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(f)(3)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(f)(4)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(f)(4)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(f)(4)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(f)(4)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(f)(4)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(f)(4)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(f)(4)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(f)(4)-2", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(f)(4)-2:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(f)(4)-2", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(f)(4)-2:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(f)(4)-2", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(f)(4)-2:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(f)(4)-2:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(f)(5)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(f)(5)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(f)(5)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(f)(5)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(f)(5)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(f)(5)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(f)(5)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(f)(6)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(f)(6)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(f)(6)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(f)(6)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(f)(6)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(f)(6)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(f)(6)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(g)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(g)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(g)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(g)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(g)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(g)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(g)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(g)-2", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(g)-2:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(g)-2", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3402(g)-3", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(g)-3:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(g)-3", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3402(h)(1)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(h)(1)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(h)(1)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3402(h)(2)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(h)(2)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(h)(2)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3402(h)(3)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(h)(3)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(h)(3)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3402(h)(4)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(h)(4)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(h)(4)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(h)(4)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(h)(4)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(h)(4)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(h)(4)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(i)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(i)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(i)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(i)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(i)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(i)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(i)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(i)-2", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(i)-2:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(i)-2", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(i)-2:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(i)-2", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(i)-2:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(i)-2:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(j)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(j)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(j)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3402(k)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(k)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(k)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3402(l)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(l)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(l)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(l)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(l)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(l)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(l)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(m)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(m)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(m)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(m)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(m)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(m)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(m)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(n)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(n)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(n)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(n)-1:2020-10-06", "type": "AMENDS", "dst": "cfr:26/31.3402(n)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(n)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(n)-1:2020-10-06", "prov": "date order"}
+{"src": "cfr:26/31.3402(o)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(o)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(o)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3402(o)-2", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(o)-2:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(o)-2", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3402(o)-3", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(o)-3:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(o)-3", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3402(p)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(p)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(p)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3402(q)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(q)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(q)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(q)-1:2017-09-28", "type": "AMENDS", "dst": "cfr:26/31.3402(q)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3402(q)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3402(q)-1:2017-09-28", "prov": "date order"}
+{"src": "cfr:26/31.3402(r)-1", "type": "IMPLEMENTS", "dst": "usc:26/3402", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3402(r)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3402(r)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3403-1", "type": "IMPLEMENTS", "dst": "usc:26/3403", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3403-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3403-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3404-1", "type": "IMPLEMENTS", "dst": "usc:26/3404", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3404-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3404-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3405(a)-1", "type": "IMPLEMENTS", "dst": "usc:26/3405", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3405(a)-1:2020-10-01", "type": "AMENDS", "dst": "cfr:26/31.3405(a)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3405(c)-1", "type": "IMPLEMENTS", "dst": "usc:26/3405", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3405(c)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3405(c)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3405(c)-1:2024-07-19", "type": "AMENDS", "dst": "cfr:26/31.3405(c)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3405(c)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3405(c)-1:2024-07-19", "prov": "date order"}
+{"src": "event:cfr:31.3405(c)-1:2024-09-17", "type": "AMENDS", "dst": "cfr:26/31.3405(c)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3405(c)-1:2024-07-19", "type": "NEXT", "dst": "event:cfr:31.3405(c)-1:2024-09-17", "prov": "date order"}
+{"src": "cfr:26/31.3405(e)-1", "type": "IMPLEMENTS", "dst": "usc:26/3405", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3405(e)-1:2024-10-21", "type": "AMENDS", "dst": "cfr:26/31.3405(e)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(a)-1", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(a)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(a)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(a)-1:2026-08-10", "type": "AMENDS", "dst": "cfr:26/31.3406(a)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(a)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3406(a)-1:2026-08-10", "prov": "date order"}
+{"src": "cfr:26/31.3406(a)-2", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(a)-2:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(a)-2", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(a)-3", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(a)-3:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(a)-3", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(a)-4", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(a)-4:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(a)-4", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(b)(2)-1", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(b)(2)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(b)(2)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(b)(2)-2", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(b)(2)-2:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(b)(2)-2", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(b)(2)-3", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(b)(2)-3:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(b)(2)-3", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(b)(2)-4", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(b)(2)-4:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(b)(2)-4", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(b)(2)-5", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(b)(2)-5:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(b)(2)-5", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(b)(3)-1", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(b)(3)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(b)(3)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(b)(3)-2", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(b)(3)-2:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(b)(3)-2", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(b)(3)-2:2024-07-09", "type": "AMENDS", "dst": "cfr:26/31.3406(b)(3)-2", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(b)(3)-2:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3406(b)(3)-2:2024-07-09", "prov": "date order"}
+{"src": "event:cfr:31.3406(b)(3)-2:2024-09-09", "type": "AMENDS", "dst": "cfr:26/31.3406(b)(3)-2", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(b)(3)-2:2024-07-09", "type": "NEXT", "dst": "event:cfr:31.3406(b)(3)-2:2024-09-09", "prov": "date order"}
+{"src": "cfr:26/31.3406(b)(3)-3", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(b)(3)-3:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(b)(3)-3", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(b)(3)-4", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(b)(3)-4:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(b)(3)-4", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(b)(3)-5", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(b)(3)-5:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(b)(3)-5", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(b)(3)-5:2026-08-10", "type": "AMENDS", "dst": "cfr:26/31.3406(b)(3)-5", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(b)(3)-5:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3406(b)(3)-5:2026-08-10", "prov": "date order"}
+{"src": "cfr:26/31.3406(b)(4)-1", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(b)(4)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(b)(4)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(c)-1", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(c)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(c)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(d)-1", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(d)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(d)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(d)-2", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(d)-2:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(d)-2", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(d)-3", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(d)-3:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(d)-3", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(d)-4", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(d)-4:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(d)-4", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(d)-5", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(d)-5:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(d)-5", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(e)-1", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(e)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(e)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(f)-1", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(f)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(f)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(g)-1", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(g)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(g)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(g)-1:2017-01-06", "type": "AMENDS", "dst": "cfr:26/31.3406(g)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(g)-1:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3406(g)-1:2017-01-06", "prov": "date order"}
+{"src": "event:cfr:31.3406(g)-1:2024-07-09", "type": "AMENDS", "dst": "cfr:26/31.3406(g)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(g)-1:2017-01-06", "type": "NEXT", "dst": "event:cfr:31.3406(g)-1:2024-07-09", "prov": "date order"}
+{"src": "event:cfr:31.3406(g)-1:2024-09-09", "type": "AMENDS", "dst": "cfr:26/31.3406(g)-1", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(g)-1:2024-07-09", "type": "NEXT", "dst": "event:cfr:31.3406(g)-1:2024-09-09", "prov": "date order"}
+{"src": "cfr:26/31.3406(g)-1T", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(g)-1T:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(g)-1T", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(g)-1T:2017-01-06", "type": "AMENDS", "dst": "cfr:26/31.3406(g)-1T", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(g)-1T:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3406(g)-1T:2017-01-06", "prov": "date order"}
+{"src": "cfr:26/31.3406(g)-2", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(g)-2:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(g)-2", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(g)-2:2017-09-28", "type": "AMENDS", "dst": "cfr:26/31.3406(g)-2", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(g)-2:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3406(g)-2:2017-09-28", "prov": "date order"}
+{"src": "event:cfr:31.3406(g)-2:2024-07-09", "type": "AMENDS", "dst": "cfr:26/31.3406(g)-2", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(g)-2:2017-09-28", "type": "NEXT", "dst": "event:cfr:31.3406(g)-2:2024-07-09", "prov": "date order"}
+{"src": "event:cfr:31.3406(g)-2:2024-09-09", "type": "AMENDS", "dst": "cfr:26/31.3406(g)-2", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(g)-2:2024-07-09", "type": "NEXT", "dst": "event:cfr:31.3406(g)-2:2024-09-09", "prov": "date order"}
+{"src": "cfr:26/31.3406(g)-3", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(g)-3:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(g)-3", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(h)-1", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(h)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(h)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(h)-2", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(h)-2:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(h)-2", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(h)-2:2017-01-06", "type": "AMENDS", "dst": "cfr:26/31.3406(h)-2", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(h)-2:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3406(h)-2:2017-01-06", "prov": "date order"}
+{"src": "cfr:26/31.3406(h)-2T", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(h)-2T:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(h)-2T", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(h)-2T:2017-01-06", "type": "AMENDS", "dst": "cfr:26/31.3406(h)-2T", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406(h)-2T:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3406(h)-2T:2017-01-06", "prov": "date order"}
+{"src": "cfr:26/31.3406(h)-3", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(h)-3:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(h)-3", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(i)-1", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(i)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(i)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406(j)-1", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406(j)-1:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406(j)-1", "prov": "ecfr versioner"}
+{"src": "cfr:26/31.3406-0", "type": "IMPLEMENTS", "dst": "usc:26/3406", "prov": "section number convention (26 CFR 31.34xx implements IRC 34xx); label name-match", "strength": 0.8}
+{"src": "event:cfr:31.3406-0:2016-12-30", "type": "AMENDS", "dst": "cfr:26/31.3406-0", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406-0:2017-09-28", "type": "AMENDS", "dst": "cfr:26/31.3406-0", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406-0:2016-12-30", "type": "NEXT", "dst": "event:cfr:31.3406-0:2017-09-28", "prov": "date order"}
+{"src": "event:cfr:31.3406-0:2024-07-09", "type": "AMENDS", "dst": "cfr:26/31.3406-0", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406-0:2017-09-28", "type": "NEXT", "dst": "event:cfr:31.3406-0:2024-07-09", "prov": "date order"}
+{"src": "event:cfr:31.3406-0:2024-09-09", "type": "AMENDS", "dst": "cfr:26/31.3406-0", "prov": "ecfr versioner"}
+{"src": "event:cfr:31.3406-0:2024-07-09", "type": "NEXT", "dst": "event:cfr:31.3406-0:2024-09-09", "prov": "date order"}

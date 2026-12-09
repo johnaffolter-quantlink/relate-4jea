@@ -18,3 +18,5 @@ bench:    ## collision benchmark, about 3 min
 	python3 bench/coord_bench.py --seeds 20
 demo:
 	bash demo/run_demo.sh
+packs:   ## all data packs on a fresh scratch build, about 1 min
+	python3 tools/load_all_packs.py --out /tmp/sovctx-union.rl

@@ -1,0 +1,171 @@
+{"src": "meta:label:Statute", "type": "SPECIALIZES", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:label:Statute", "type": "MAPS_TO", "dst": "meta:map:Statute>eli:LegalResource", "prov": "model.yaml"}
+{"src": "meta:label:Statute", "type": "MAPS_TO", "dst": "meta:map:Statute>schema:Legislation", "prov": "model.yaml"}
+{"src": "meta:label:Regulation", "type": "SPECIALIZES", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:label:Regulation", "type": "MAPS_TO", "dst": "meta:map:Regulation>eli:LegalResource", "prov": "model.yaml"}
+{"src": "meta:label:Regulation", "type": "MAPS_TO", "dst": "meta:map:Regulation>schema:Legislation", "prov": "model.yaml"}
+{"src": "meta:label:Opinion", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:label:Opinion", "type": "MAPS_TO", "dst": "meta:map:Opinion>schema:LegalDocument", "prov": "model.yaml"}
+{"src": "meta:label:Form", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:label:Form", "type": "HAS_PROP", "dst": "meta:prop:Form.revised", "prov": "model.yaml"}
+{"src": "meta:label:Form", "type": "MAPS_TO", "dst": "meta:map:Form>schema:DigitalDocument", "prov": "model.yaml"}
+{"src": "meta:label:Question", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:label:Question", "type": "HAS_PROP", "dst": "meta:prop:Question.as_of", "prov": "model.yaml"}
+{"src": "meta:label:Question", "type": "MAPS_TO", "dst": "meta:map:Question>schema:Question", "prov": "model.yaml"}
+{"src": "meta:label:Rule", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:label:Rule", "type": "MAPS_TO", "dst": "meta:map:Rule>eli:LegalResource", "prov": "model.yaml"}
+{"src": "meta:label:Computation", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:label:Computation", "type": "MAPS_TO", "dst": "meta:map:Computation>prov:Activity", "prov": "model.yaml"}
+{"src": "meta:label:Company", "type": "SPECIALIZES", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:label:Company", "type": "MAPS_TO", "dst": "meta:map:Company>schema:Corporation", "prov": "model.yaml"}
+{"src": "meta:label:Company", "type": "MAPS_TO", "dst": "meta:map:Company>cmns-org:LegalPerson", "prov": "model.yaml"}
+{"src": "meta:label:Filing", "type": "SPECIALIZES", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:label:Filing", "type": "HAS_PROP", "dst": "meta:prop:Filing.filed_d", "prov": "model.yaml"}
+{"src": "meta:label:Filing", "type": "HAS_PROP", "dst": "meta:prop:Filing.filed", "prov": "model.yaml"}
+{"src": "meta:label:Filing", "type": "HAS_PROP", "dst": "meta:prop:Filing.start_d", "prov": "model.yaml"}
+{"src": "meta:label:Filing", "type": "MAPS_TO", "dst": "meta:map:Filing>schema:DigitalDocument", "prov": "model.yaml"}
+{"src": "meta:label:Fact", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:label:Fact", "type": "SPECIALIZES", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:label:Fact", "type": "HAS_PROP", "dst": "meta:prop:Fact.end_d", "prov": "model.yaml"}
+{"src": "meta:label:Fact", "type": "HAS_PROP", "dst": "meta:prop:Fact.filed_d", "prov": "model.yaml"}
+{"src": "meta:label:Fact", "type": "HAS_PROP", "dst": "meta:prop:Fact.val", "prov": "model.yaml"}
+{"src": "meta:label:Fact", "type": "MAPS_TO", "dst": "meta:map:Fact>prov:Entity", "prov": "model.yaml"}
+{"src": "meta:label:Analysis", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:label:Analysis", "type": "MAPS_TO", "dst": "meta:map:Analysis>prov:Entity", "prov": "model.yaml"}
+{"src": "meta:label:QAItem", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:label:QAItem", "type": "MAPS_TO", "dst": "meta:map:QAItem>schema:Question", "prov": "model.yaml"}
+{"src": "meta:label:Benchmark", "type": "SPECIALIZES", "dst": "meta:upper:Source", "prov": "model.yaml"}
+{"src": "meta:label:Benchmark", "type": "MAPS_TO", "dst": "meta:map:Benchmark>schema:Dataset", "prov": "model.yaml"}
+{"src": "meta:label:Study", "type": "SPECIALIZES", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:label:Study", "type": "HAS_PROP", "dst": "meta:prop:Study.pub_date", "prov": "model.yaml"}
+{"src": "meta:label:Study", "type": "HAS_PROP", "dst": "meta:prop:Study.retraction_date", "prov": "model.yaml"}
+{"src": "meta:label:Study", "type": "MAPS_TO", "dst": "meta:map:Study>schema:ScholarlyArticle", "prov": "model.yaml"}
+{"src": "meta:label:Study", "type": "MAPS_TO", "dst": "meta:map:Study>schema:MedicalScholarlyArticle", "prov": "model.yaml"}
+{"src": "meta:label:Recommendation", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:label:Recommendation", "type": "HAS_PROP", "dst": "meta:prop:Recommendation.pub_date", "prov": "model.yaml"}
+{"src": "meta:label:Recommendation", "type": "MAPS_TO", "dst": "meta:map:Recommendation>schema:MedicalScholarlyArticle", "prov": "model.yaml"}
+{"src": "meta:label:Publication", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:label:Publication", "type": "HAS_PROP", "dst": "meta:prop:Publication.pub_date", "prov": "model.yaml"}
+{"src": "meta:label:Publication", "type": "MAPS_TO", "dst": "meta:map:Publication>schema:ScholarlyArticle", "prov": "model.yaml"}
+{"src": "meta:label:Variant", "type": "SPECIALIZES", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:label:Variant", "type": "SPECIALIZES", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:label:Variant", "type": "HAS_PROP", "dst": "meta:prop:Variant.last_evaluated", "prov": "model.yaml"}
+{"src": "meta:label:Variant", "type": "MAPS_TO", "dst": "meta:map:Variant>sio:SIO_010035", "prov": "model.yaml"}
+{"src": "meta:label:Curation", "type": "SPECIALIZES", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:label:Curation", "type": "HAS_PROP", "dst": "meta:prop:Curation.start_d", "prov": "model.yaml"}
+{"src": "meta:label:Curation", "type": "MAPS_TO", "dst": "meta:map:Curation>prov:Entity", "prov": "model.yaml"}
+{"src": "meta:label:Guidance", "type": "SPECIALIZES", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:label:Guidance", "type": "HAS_PROP", "dst": "meta:prop:Guidance.start_d", "prov": "model.yaml"}
+{"src": "meta:label:Guidance", "type": "MAPS_TO", "dst": "meta:map:Guidance>schema:MedicalGuideline", "prov": "model.yaml"}
+{"src": "meta:label:Gene", "type": "SPECIALIZES", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:label:Gene", "type": "MAPS_TO", "dst": "meta:map:Gene>sio:SIO_010035", "prov": "model.yaml"}
+{"src": "meta:label:Disease", "type": "SPECIALIZES", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:label:Disease", "type": "MAPS_TO", "dst": "meta:map:Disease>schema:MedicalCondition", "prov": "model.yaml"}
+{"src": "meta:label:Nutrient", "type": "SPECIALIZES", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:label:Nutrient", "type": "MAPS_TO", "dst": "meta:map:Nutrient>chebi:CHEBI_33284", "prov": "model.yaml"}
+{"src": "meta:label:NutrientForm", "type": "SPECIALIZES", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:label:NutrientForm", "type": "MAPS_TO", "dst": "meta:map:NutrientForm>chebi:CHEBI_33284", "prov": "model.yaml"}
+{"src": "meta:label:Event", "type": "SPECIALIZES", "dst": "meta:upper:ChangeEvent", "prov": "model.yaml"}
+{"src": "meta:label:Event", "type": "HAS_PROP", "dst": "meta:prop:Event.start_d", "prov": "model.yaml"}
+{"src": "meta:label:Event", "type": "HAS_PROP", "dst": "meta:prop:Event.issue_date", "prov": "model.yaml"}
+{"src": "meta:label:Event", "type": "MAPS_TO", "dst": "meta:map:Event>time:Instant", "prov": "model.yaml"}
+{"src": "meta:label:Event", "type": "MAPS_TO", "dst": "meta:map:Event>prov:Activity", "prov": "model.yaml"}
+{"src": "meta:label:Source", "type": "SPECIALIZES", "dst": "meta:upper:Source", "prov": "model.yaml"}
+{"src": "meta:label:Source", "type": "MAPS_TO", "dst": "meta:map:Source>prov:Entity", "prov": "model.yaml"}
+{"src": "meta:label:Jurisdiction", "type": "SPECIALIZES", "dst": "meta:upper:Jurisdiction", "prov": "model.yaml"}
+{"src": "meta:label:Jurisdiction", "type": "MAPS_TO", "dst": "meta:map:Jurisdiction>schema:AdministrativeArea", "prov": "model.yaml"}
+{"src": "meta:label:Jurisdiction", "type": "MAPS_TO", "dst": "meta:map:Jurisdiction>geo:Feature", "prov": "model.yaml"}
+{"src": "meta:rel:RESTS_ON", "type": "DOMAIN", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:RESTS_ON", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:AMENDS", "type": "DOMAIN", "dst": "meta:upper:ChangeEvent", "prov": "model.yaml"}
+{"src": "meta:rel:AMENDS", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:OUTDATES", "type": "DOMAIN", "dst": "meta:upper:ChangeEvent", "prov": "model.yaml"}
+{"src": "meta:rel:OUTDATES", "type": "RANGE", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:NEXT", "type": "DOMAIN", "dst": "meta:upper:ChangeEvent", "prov": "model.yaml"}
+{"src": "meta:rel:NEXT", "type": "RANGE", "dst": "meta:upper:ChangeEvent", "prov": "model.yaml"}
+{"src": "meta:rel:SUPERSEDES", "type": "DOMAIN", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:SUPERSEDES", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:SUPERSEDES", "type": "RANGE", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:SUPERSEDES", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:RECLASSIFIES", "type": "DOMAIN", "dst": "meta:upper:ChangeEvent", "prov": "model.yaml"}
+{"src": "meta:rel:RECLASSIFIES", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:RECLASSIFIES", "type": "RANGE", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:IMPLEMENTS", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:IMPLEMENTS", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:IN_JURISDICTION", "type": "DOMAIN", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:IN_JURISDICTION", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:IN_JURISDICTION", "type": "RANGE", "dst": "meta:upper:Jurisdiction", "prov": "model.yaml"}
+{"src": "meta:rel:ABOUT", "type": "DOMAIN", "dst": "meta:upper:ChangeEvent", "prov": "model.yaml"}
+{"src": "meta:rel:ABOUT", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:ABOUT", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:ABOUT", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:ABOUT", "type": "RANGE", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:FILED_BY", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:FILED_BY", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:FILED", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:FILED", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:REPORTED", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:REPORTED", "type": "RANGE", "dst": "meta:upper:ChangeEvent", "prov": "model.yaml"}
+{"src": "meta:rel:PART_OF", "type": "DOMAIN", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:PART_OF", "type": "RANGE", "dst": "meta:upper:Source", "prov": "model.yaml"}
+{"src": "meta:rel:GOVERNED_BY", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:GOVERNED_BY", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:ALIGNED_TO", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:ALIGNED_TO", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:IN_GENE", "type": "DOMAIN", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:IN_GENE", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:IN_GENE", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:FOR_DISEASE", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:FOR_DISEASE", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:USES_COFACTOR", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:USES_COFACTOR", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:ACTS_ON", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:ACTS_ON", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:GO_VITAMIN", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:GO_VITAMIN", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:FORM_OF", "type": "DOMAIN", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:FORM_OF", "type": "RANGE", "dst": "meta:upper:Anchor", "prov": "model.yaml"}
+{"src": "meta:rel:REVISES", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:REVISES", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:ANTICIPATES", "type": "DOMAIN", "dst": "meta:upper:ChangeEvent", "prov": "model.yaml"}
+{"src": "meta:rel:ANTICIPATES", "type": "RANGE", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:CONCERNS", "type": "DOMAIN", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:rel:CONCERNS", "type": "RANGE", "dst": "meta:upper:Dependent", "prov": "model.yaml"}
+{"src": "meta:rel:CONCERNS", "type": "RANGE", "dst": "meta:upper:Support", "prov": "model.yaml"}
+{"src": "meta:pack:health-clinvar-nutrigen", "type": "FROM_SOURCE", "dst": "meta:source:clinvar", "prov": "pack.json"}
+{"src": "meta:pack:health-clinvar-nutrigen", "type": "FROM_SOURCE", "dst": "meta:source:openalex", "prov": "pack.json"}
+{"src": "meta:pack:health-clinvar-nutrigen", "type": "FROM_SOURCE", "dst": "meta:source:uniprot", "prov": "pack.json"}
+{"src": "meta:pack:health-clinvar-nutrigen", "type": "FROM_SOURCE", "dst": "meta:source:quickgo", "prov": "pack.json"}
+{"src": "meta:pack:health-clinvar-nutrigen", "type": "FROM_SOURCE", "dst": "meta:source:clingen", "prov": "pack.json"}
+{"src": "meta:pack:health-clinvar-nutrigen", "type": "FROM_SOURCE", "dst": "meta:source:chebi", "prov": "pack.json"}
+{"src": "meta:pack:health-clinvar-nutrigen", "type": "LICENSED_UNDER", "dst": "meta:license:PD-NCBI", "prov": "pack.json"}
+{"src": "meta:pack:health-clinvar-nutrigen", "type": "LICENSED_UNDER", "dst": "meta:license:CC0-1.0", "prov": "pack.json"}
+{"src": "meta:pack:health-clinvar-nutrigen", "type": "LICENSED_UNDER", "dst": "meta:license:CC-BY-4.0", "prov": "pack.json"}
+{"src": "meta:pack:health-clinvar-nutrigen", "type": "LICENSED_UNDER", "dst": "meta:license:CC0-1.0", "prov": "pack.json"}
+{"src": "meta:pack:finance-cfr-events", "type": "FROM_SOURCE", "dst": "meta:source:eCFR versioner API", "prov": "pack.json"}
+{"src": "meta:pack:finance-cfr-events", "type": "FROM_SOURCE", "dst": "meta:source:Federal Register API", "prov": "pack.json"}
+{"src": "meta:pack:finance-cfr-events", "type": "LICENSED_UNDER", "dst": "meta:license:US-gov public domain", "prov": "pack.json"}
+{"src": "meta:pack:finance-finqa-stale", "type": "FROM_SOURCE", "dst": "meta:source:FinQA (Chen et al. 2021)", "prov": "pack.json"}
+{"src": "meta:pack:finance-finqa-stale", "type": "FROM_SOURCE", "dst": "meta:source:hammerlabs/sec-restatement-8k-402", "prov": "pack.json"}
+{"src": "meta:pack:finance-finqa-stale", "type": "FROM_SOURCE", "dst": "meta:source:EDGAR full-text search + 8-K documents", "prov": "pack.json"}
+{"src": "meta:pack:finance-finqa-stale", "type": "FROM_SOURCE", "dst": "meta:source:SEC submissions + company_tickers.json", "prov": "pack.json"}
+{"src": "meta:pack:finance-finqa-stale", "type": "LICENSED_UNDER", "dst": "meta:license:US-gov public domain", "prov": "pack.json"}
+{"src": "meta:pack:finance-finqa-stale", "type": "LICENSED_UNDER", "dst": "meta:license:MIT (FinQA, Chen et al. 2021)", "prov": "pack.json"}
+{"src": "meta:pack:finance-sec-nonreliance", "type": "FROM_SOURCE", "dst": "meta:source:EDGAR full-text search", "prov": "pack.json"}
+{"src": "meta:pack:finance-sec-nonreliance", "type": "FROM_SOURCE", "dst": "meta:source:SEC XBRL companyfacts API", "prov": "pack.json"}
+{"src": "meta:pack:finance-sec-nonreliance", "type": "FROM_SOURCE", "dst": "meta:source:8-K primary documents (scope parse only, no text stored)", "prov": "pack.json"}
+{"src": "meta:pack:finance-sec-nonreliance", "type": "LICENSED_UNDER", "dst": "meta:license:US public record (EDGAR); facts only", "prov": "pack.json"}
+{"src": "meta:pack:health-retractions", "type": "FROM_SOURCE", "dst": "meta:source:OpenAlex", "prov": "pack.json"}
+{"src": "meta:pack:health-retractions", "type": "FROM_SOURCE", "dst": "meta:source:Crossref REST (retraction notices via update-to)", "prov": "pack.json"}
+{"src": "meta:pack:health-retractions", "type": "LICENSED_UNDER", "dst": "meta:license:CC0-1.0", "prov": "pack.json"}
+{"src": "meta:pack:law-forms-gapfill", "type": "FROM_SOURCE", "dst": "meta:source:Texas courts forms (PDF text, metadata, file names)", "prov": "pack.json"}
+{"src": "meta:pack:law-forms-gapfill", "type": "FROM_SOURCE", "dst": "meta:source:Colorado Judicial Branch self-help forms", "prov": "pack.json"}
+{"src": "meta:pack:law-forms-gapfill", "type": "FROM_SOURCE", "dst": "meta:source:Colorado session laws 2024b, 2025a, 2025b, 2026a", "prov": "pack.json"}
+{"src": "meta:pack:law-forms-gapfill", "type": "LICENSED_UNDER", "dst": "meta:license:US state-government edict/public record (metadata + cite strings only)", "prov": "pack.json"}
+{"src": "meta:pack:law-forms-intent", "type": "FROM_SOURCE", "dst": "meta:source:Judicial Council of California forms", "prov": "pack.json"}
+{"src": "meta:pack:law-forms-intent", "type": "FROM_SOURCE", "dst": "meta:source:Texas courts forms (Supreme Court approved / OCA model forms)", "prov": "pack.json"}
+{"src": "meta:pack:law-forms-intent", "type": "FROM_SOURCE", "dst": "meta:source:Colorado Judicial Branch self-help forms (JDF)", "prov": "pack.json"}
+{"src": "meta:pack:law-forms-intent", "type": "FROM_SOURCE", "dst": "meta:source:California leginfo pubinfo_2025 LAW_SECTION_TBL (history column)", "prov": "pack.json"}
+{"src": "meta:pack:law-forms-intent", "type": "FROM_SOURCE", "dst": "meta:source:Texas Legislature statutes (tcss)", "prov": "pack.json"}
+{"src": "meta:pack:law-forms-intent", "type": "FROM_SOURCE", "dst": "meta:source:Colorado OLLS C.R.S. 2024", "prov": "pack.json"}
+{"src": "meta:pack:law-forms-intent", "type": "LICENSED_UNDER", "dst": "meta:license:US state-government edict/public record (metadata + cite strings only)", "prov": "pack.json"}

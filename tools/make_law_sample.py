@@ -1,6 +1,6 @@
 """Sample the CC0 CAP opinions in an extraction-pipeline output into data/law/opinions-sample.jsonl (public-domain text only).
 
-Usage: python3 tools/make_law_sample.py /path/to/legal-data/caselaw/opinions.jsonl [per_category]
+Usage: python3 tools/make_law_sample.py /path/to/opinions.jsonl [per_category]
 Selection: per category, a seeded random sample (no preference for amended statutes, so the stale rate is the natural one); only cc0-1.0 opinions with >=1 statute.
 """
 
