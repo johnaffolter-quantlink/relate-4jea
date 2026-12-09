@@ -4,6 +4,6 @@
 - [x] Refresh facts and documentation after successful collection.
 - [x] Refine shared controls, navigation, fields, headings and reading layouts.
 - [x] Run local tests, lint, Cypher, browser, guides and scoped accessibility checks.
-- [ ] Run the candidate from a fresh checkout and isolated environment.
+- [x] Run the candidate from a fresh checkout and isolated environment.
 - [x] Independently review code and actual browser controls; address findings.
-- [ ] Prepare the scanned, generic-author release for branch CI and fast-forward publication.
+- [x] Prepare the scanned, generic-author release for branch CI and fast-forward publication.

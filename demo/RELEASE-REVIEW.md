@@ -27,7 +27,7 @@ with no mock data or image retouching. Editable UI source:
 
 ## Checks and their limits
 
-- Local core suite: 416 passed, 2 skipped. The absent harvest helper and the
+- Local core suite and a fresh checkout with a new environment: 416 passed, 2 skipped. The absent harvest helper and the
   optional Python browser probe are skipped; separate real-browser checks run.
 - Clinical suite: 96 passed, 1 skipped because embedding weights are absent.
 - Ruff and strict Cypher checks passed. The Cypher report distinguishes dynamic

@@ -9,8 +9,10 @@ fs.mkdirSync(out, { recursive: true });
 const file = 'file://' + path.resolve(__dirname, '..', 'explorer', 'standalone.html');
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, recordVideo: { dir: out, size: { width: 1280, height: 800 } } });
-  const page = await context.newPage();
+  let context, page;
+  try {
+  context = await browser.newContext({ viewport: { width: 1280, height: 800 }, recordVideo: { dir: out, size: { width: 1280, height: 800 } } });
+  page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => localStorage.setItem('sovctx-notice-v1', '1'));
@@ -31,7 +33,6 @@ const file = 'file://' + path.resolve(__dirname, '..', 'explorer', 'standalone.h
     await caption(text);
     await page.waitForTimeout(ms);
   };
-  try {
     await page.goto(file + '#overview');
     await page.waitForSelector('#door-q', { timeout: 120000 });
     await scene('overview', 'Is what you relied on still true? One Relate graph connects each decision to its support.');
@@ -56,13 +57,13 @@ const file = 'file://' + path.resolve(__dirname, '..', 'explorer', 'standalone.h
       await page.click('[data-g="health"]');
       await page.click('#gd-all');
     });
-    await scene('replay', 'A recorded agent run: shared queries and leases help the next agent avoid duplicate work.', async () => page.click('#rp-play'));
+    await scene('replay', 'A recorded agent run: shared queries and leases help the next agent avoid duplicate work.', async () => { if (await page.locator('#rp-play').innerText() === 'Play') await page.click('#rp-play'); });
     await scene('overview', 'Offline Relate WASM, CLI and MCP. Public code, a committed store and repeatable checks. Information only; not advice.');
     if (errors.length) throw new Error(errors.join('\n'));
   } finally {
-    const video = page.video();
-    await context.close();
-    await video.saveAs(path.join(out, 'demo.webm'));
+    const video = page && page.video();
+    if (context) await context.close();
+    if (video) await video.saveAs(path.join(out, 'demo.webm'));
     await browser.close();
   }
   console.log('Recorded demo.webm. Review and approve the final cut before submission.');

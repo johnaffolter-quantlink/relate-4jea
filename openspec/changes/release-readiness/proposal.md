@@ -19,7 +19,7 @@ the requested limit. Repair these paths before adding more features.
   and distinguishes the main suite, clinical suite and skipped checks.
 - Run the full suite on Linux and macOS in CI. A nightly no-key regression
   workflow keeps scorecards and compares the committed baseline; recorded model
-  trajectories are labelled recorded and no new model call is made.
+  trajectories are labeled recorded and no new model call is made.
 - Keep before/after screenshots and run the final revision's checks before
   pushing a branch and fast-forwarding main. No cloud deployment or model call.
 
@@ -32,7 +32,7 @@ this repair does not claim they were completed.
 ## Visual refinement requested after the first screenshots
 
 Reuse the existing UI catalog and renderers. The shared workspace control
-patterns are the reference for labelled navigation, 32/36 px controls, consistent
+patterns are the reference for labeled navigation, 32/36 px controls, consistent
 focus states, stacked form labels and underline tabs. The public offline entry
 keeps its own existing component contract and remains self-contained.
 

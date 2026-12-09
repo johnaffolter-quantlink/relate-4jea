@@ -23,7 +23,7 @@ const TITLES = { canvas: 'Canvas', overview: 'Overview', answer: 'Ask', law: 'La
     p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await p.addInitScript(() => localStorage.setItem('sovctx-notice-v1', '1'));
     await p.goto(file);
-    await p.waitForSelector('#nav .tab', { timeout: 120000 });
+    await p.waitForSelector('.cv', { timeout: 120000 });
     await p.evaluate((t) => document.documentElement.dataset.theme = t, theme);
     await p.waitForTimeout(2500);
     for (const t of views) {
