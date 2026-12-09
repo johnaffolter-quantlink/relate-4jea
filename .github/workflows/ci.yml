@@ -12,13 +12,13 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -e ".[dev]"
-      - run: ruff check src tests tools harness && ruff format --check src tests tools harness
+      - run: make lint
       - name: Full tests (including schema validation and code-mode resource limits)
-        run: PYTHONPATH=src:harness/src pytest -q tests harness/tests
+        run: make test
       - name: Clinical lens (lint, tests; Lean proofs are skipped when Lean is not installed)
         run: |
           ruff check clinical && ruff format --check clinical
-          cd clinical && PYTHONPATH=. pytest -q
+          cd clinical && PYTHONPATH=. python3 -m pytest -q
   ui:
     runs-on: ubuntu-latest
     steps:

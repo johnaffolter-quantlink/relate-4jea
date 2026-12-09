@@ -49,6 +49,8 @@ const cases = [
           assert.match(p.url(), /#graph/);
           await p.click('#nav .tab[aria-label="Ask"]');
           await p.waitForSelector('#door-q');
+          assert.equal(await p.inputValue('#door-q'), question, 'returning from a source must retain the question');
+          assert.equal(await p.locator('#door-out').getAttribute('data-intent'), intent, 'returning from a source must restore the answer');
         }
       }
       await p.locator('#nav .tab[aria-label="Ask"]').focus();

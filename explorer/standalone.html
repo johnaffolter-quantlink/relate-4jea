@@ -2762,6 +2762,7 @@ if (typeof module !== 'undefined') module.exports = { makeIntentRouter };
 const ROUTER = makeIntentRouter(INTENTS);
 const DOOR_STATES = { texas: 'US-TX', colorado: 'US-CO', california: 'US-CA' };
 const DOOR_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+let doorLastQuestion = '';
 
 function doorCiteKey(citation) {
   return normCite(citation).replace(/^colorado revised statutes /, 'c r s ').replace(/^colo rev stat /, 'c r s ')
@@ -2906,7 +2907,8 @@ function bindDoor(root) {
 }
 
 function renderAnswer(root, q) {
-  q = String(q || '').trim();
+  q = q == null ? doorLastQuestion : String(q).trim();
+  doorLastQuestion = q;
   root.innerHTML = '<div class="apphead"><h2>Ask the graph<\/h2><p>Follow the answer to its sources. Each view is built from the graph and reusable query templates.<\/p><\/div>' + doorHtml(q) + '<div id="door-out"><\/div>';
   bindDoor(root);
   const out = root.querySelector('#door-out');
@@ -2943,7 +2945,7 @@ function renderAnswer(root, q) {
 
 const APPS={answer:{name:'Ask',render:renderAnswer},canvas:{name:'Canvas',render:renderCanvas},schema:{name:'Model',render:renderSchema},replay:{name:'Replay',render:renderReplay},overview:{name:'Overview',render:renderOverview},chat:{name:'Chat',render:renderChat},timeline:{name:'Timeline',render:renderTimeline},spacetime:{name:'Spacetime',render:renderSpace},why:{name:'Review',render:renderWhy},map:{name:'Map',render:renderMap},align:{name:'Alignment',render:renderAlign},paths:{name:'Paths',render:renderPaths},graph:{name:'Explorer',render:renderGraph},templates:{name:'Templates',render:renderTemplates},guides:{name:'Guides',render:renderGuides}};
 const GROUPS=[['canvas','Canvas',['canvas']],['overview','Overview',['overview']],['ask','Ask',['answer','law','finance','health','assurance']],['review','Review',['why']],['chat','Chat',['chat']],['explore','Explore',['spacetime','map','timeline','align','paths','graph','schema','replay']],['guides','Guides',['guides']],['lab','Query lab',['lab','templates']]].filter(g=>g[0]!=='chat'||location.protocol!=='file:');
-const SUBNAME={canvas:'Canvas',schema:'Model',law:'Law',finance:'Finance',health:'Health (synthetic)',assurance:'Proofs and specs',spacetime:'Space and time',map:'Map',timeline:'Timeline',align:'Alignment',paths:'Paths',graph:'Graph',replay:'Agent replay',lab:'Free query',templates:'Templates'};
+const SUBNAME={answer:'Ask',canvas:'Canvas',schema:'Model',law:'Law',finance:'Finance',health:'Health (synthetic)',assurance:'Proofs and specs',spacetime:'Space and time',map:'Map',timeline:'Timeline',align:'Alignment',paths:'Paths',graph:'Graph',replay:'Agent replay',lab:'Free query',templates:'Templates'};
 const lastIn={};
 const ICON=(()=>{const f=p=>'<svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';return{canvas:f('<rect x="2" y="2" width="5" height="4" rx="1"/><rect x="9" y="9" width="5" height="4" rx="1"/><path d="M7 4h2.5a1.5 1.5 0 0 1 1.5 1.5V9"/>'),overview:f('<path d="M2 7.5 8 2l6 5.5V14H2z"/>'),ask:f('<path d="M2.5 3h11v7h-6L4 13v-3H2.5z"/>'),review:f('<path d="M3 8.5l3 3 7-7"/>'),explore:f('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>'),lab:f('<path d="M6 2h4M7 2v4l-4 7h10L9 6V2"/>'),guides:f('<path d="M3 2.5h7a3 3 0 0 1 3 3v8H6a3 3 0 0 1-3-3z"/><path d="M6 6h4M6 9h3"/>')}})();
 function renderNav(){const n=$('nav');const g=GROUPS.find(x=>x[2].includes(cur))||GROUPS[0];lastIn[g[0]]=cur;

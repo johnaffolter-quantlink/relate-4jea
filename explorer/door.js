@@ -3,6 +3,7 @@
 const ROUTER = makeIntentRouter(INTENTS);
 const DOOR_STATES = { texas: 'US-TX', colorado: 'US-CO', california: 'US-CA' };
 const DOOR_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+let doorLastQuestion = '';
 
 function doorCiteKey(citation) {
   return normCite(citation).replace(/^colorado revised statutes /, 'c r s ').replace(/^colo rev stat /, 'c r s ')
@@ -147,7 +148,8 @@ function bindDoor(root) {
 }
 
 function renderAnswer(root, q) {
-  q = String(q || '').trim();
+  q = q == null ? doorLastQuestion : String(q).trim();
+  doorLastQuestion = q;
   root.innerHTML = '<div class="apphead"><h2>Ask the graph</h2><p>Follow the answer to its sources. Each view is built from the graph and reusable query templates.</p></div>' + doorHtml(q) + '<div id="door-out"></div>';
   bindDoor(root);
   const out = root.querySelector('#door-out');
