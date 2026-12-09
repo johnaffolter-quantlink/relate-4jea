@@ -9,10 +9,10 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? +proce
 const LIM = { sizes: arg('--max-sizes', 5), weights: arg('--max-weights', 3), off: arg('--max-off-grid', 0.03), faces: 1 };
 const fileArg = process.argv.slice(2).find((a, i, v) => !a.startsWith('--') && !(v[i - 1] || '').startsWith('--'));
 const file = 'file://' + path.resolve(fileArg || path.join(__dirname, '..', 'explorer', 'standalone.html'));
-const TABS = ['canvas', 'overview', 'answer', 'law', 'finance', 'health', 'why', 'spacetime', 'map', 'timeline', 'align', 'paths', 'graph', 'schema', 'replay', 'lab', 'templates', 'guides'];
+const TABS = ['canvas', 'overview', 'answer', 'law', 'finance', 'health', 'assurance', 'why', 'spacetime', 'map', 'timeline', 'align', 'paths', 'graph', 'schema', 'replay', 'lab', 'templates', 'guides'];
 const views = process.env.SOVCTX_AUDIT_VIEWS ? process.env.SOVCTX_AUDIT_VIEWS.split(',') : TABS;
 if (views.some((v) => !TABS.includes(v))) throw new Error('Unknown audit view');
-const TITLES = { canvas: 'Canvas', overview: 'Overview', answer: 'Ask', law: 'Law', finance: 'Finance', health: 'Health (synthetic)', why: 'Review', spacetime: 'Space and time', map: 'Map', timeline: 'Timeline', align: 'Alignment', paths: 'Paths', graph: 'Graph', schema: 'Model', replay: 'Agent replay', lab: 'Free query', templates: 'Templates', guides: 'Guides' };
+const TITLES = { canvas: 'Canvas', overview: 'Overview', answer: 'Ask', law: 'Law', finance: 'Finance', health: 'Health (synthetic)', assurance: 'Proofs and specs', why: 'Review', spacetime: 'Space and time', map: 'Map', timeline: 'Timeline', align: 'Alignment', paths: 'Paths', graph: 'Graph', schema: 'Model', replay: 'Agent replay', lab: 'Free query', templates: 'Templates', guides: 'Guides' };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
   const sizes = new Map(), weights = new Map(), heads = new Map(), ctl = new Map(), clipped = [], offs = [];
@@ -31,6 +31,10 @@ const TITLES = { canvas: 'Canvas', overview: 'Overview', answer: 'Ask', law: 'La
       await p.waitForTimeout(900);
       const identity = await p.evaluate(() => document.querySelector('body>header h1').textContent);
       if (identity !== TITLES[t]) throw new Error(`${theme} ${w} ${t}: rendered ${identity}, expected ${TITLES[t]}`);
+      if (!process.env.SOVCTX_AUDIT_VIEWS) {
+        const labels = await p.locator('#nav .subtabs [role=tab]').allTextContents();
+        for (const label of labels) if (!Object.values(TITLES).includes(label)) throw new Error(`Navigation view missing from audit: ${label}`);
+      }
       if (shots) await p.screenshot({ path: path.join(shots, `${theme}-${w}-${t}.png`) });
       const r = await p.evaluate(() => {
         const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
@@ -39,6 +43,7 @@ const TITLES = { canvas: 'Canvas', overview: 'Overview', answer: 'Ask', law: 'La
           if (!vis(e)) continue;
           const cs = getComputedStyle(e);
           if (e.matches('select,input:not([type]),input[type=text],input[type=search],input[type=number],input[type=date]') && e.getBoundingClientRect().height < 35.5) out.clipped.push(`${e.tagName.toLowerCase()}#${e.id}: field shorter than 36px`);
+          if (e.matches('.hm b') && e.scrollWidth > e.clientWidth + 1) out.clipped.push(`metric value exceeds its column: ${e.textContent}`);
           if ([...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) {
             out.sizes[cs.fontSize] = (out.sizes[cs.fontSize] || 0) + 1;
             out.weights[cs.fontWeight] = (out.weights[cs.fontWeight] || 0) + 1;

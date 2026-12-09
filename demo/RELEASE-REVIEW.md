@@ -37,7 +37,7 @@ with no mock data or image retouching. Editable UI source:
 - All 12 templates run at 1280 and 320 px. Tool-call payloads parse, Python
   examples parse, one Python example executes read-only, and fractional limits
   are refused. This does not check a remote HTTP/MCP connection or OS clipboard.
-- Layout audit: 18 views, six widths, two themes. It checks view identity,
+- Layout audit: 19 views, six widths, two themes. It checks view identity,
   clipping, field heights, active navigation, errors and typography constraints. This is not a
   test of every interactive state. CI keeps the screenshots for inspection.
 - Accessibility: 28 reading/query/error states, with zero automated WCAG
