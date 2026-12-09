@@ -20,7 +20,7 @@ with no mock data or image retouching. Editable UI source:
 | Templates | Loose control rows, raw slot names and an exposed code area | Controls beside the editor on desktop, stacked on phones; labels from the canonical template catalog; secondary connection options |
 | Sources | Results were mostly plain table text | Existing NodeRef components open readable source names; keys remain intact |
 | Citation identity | A number could substitute a different Code | Full normalized aliases; absent or ambiguous citations ask back |
-| Query controls | Hidden editor after opening; fractional row limits reached the engine | Editor opens; integer limits are checked before running; Python examples are valid and read-only |
+| Query controls | Hidden editor after opening; collapsed source search fields; fractional row limits reached the engine | Editor opens; fields retain their shared 36 px height; integer limits are checked before running; Python examples are valid and read-only |
 | Error and first-visit states | Weak dark error contrast; focus could leave the notice | Error tokens work in both themes; first-visit focus stays inside its existing dialog |
 | Code mode | macOS programs failed before starting | CPU/wall limits retained; sampled resident-memory guard stops oversized programs or a failed monitor |
 | Automation | Subset tests; no nightly workflow in the public repo | Full Linux/macOS tests, screenshots, question/template checks, scoped accessibility and nightly no-key regression scorecards |
@@ -38,7 +38,7 @@ with no mock data or image retouching. Editable UI source:
   examples parse, one Python example executes read-only, and fractional limits
   are refused. This does not check a remote HTTP/MCP connection or OS clipboard.
 - Layout audit: 18 views, six widths, two themes. It checks view identity,
-  clipping, active navigation, errors and typography constraints. This is not a
+  clipping, field heights, active navigation, errors and typography constraints. This is not a
   test of every interactive state. CI keeps the screenshots for inspection.
 - Accessibility: 28 reading/query/error states, with zero automated WCAG
   violations in the local run. Automated checks do not replace keyboard use or

@@ -38,6 +38,7 @@ const TITLES = { canvas: 'Canvas', overview: 'Overview', answer: 'Ask', law: 'La
         for (const e of document.querySelectorAll('main *, #app *, #qa *, #nav *')) {
           if (!vis(e)) continue;
           const cs = getComputedStyle(e);
+          if (e.matches('select,input:not([type]),input[type=text],input[type=search],input[type=number],input[type=date]') && e.getBoundingClientRect().height < 35.5) out.clipped.push(`${e.tagName.toLowerCase()}#${e.id}: field shorter than 36px`);
           if ([...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) {
             out.sizes[cs.fontSize] = (out.sizes[cs.fontSize] || 0) + 1;
             out.weights[cs.fontWeight] = (out.weights[cs.fontWeight] || 0) + 1;
@@ -92,7 +93,7 @@ const TITLES = { canvas: 'Canvas', overview: 'Overview', answer: 'Ask', law: 'La
   fail(weights.size > LIM.weights, `weights ${weights.size} > ${LIM.weights}`);
   fail(heads.size > LIM.faces, `heading faces ${heads.size}`);
   fail(off / spacing > LIM.off, `off-grid ${(off / spacing * 100).toFixed(1)}% > ${LIM.off * 100}%`);
-  fail(clipped.length > 0, 'clipped text or horizontal scroll');
+  fail(clipped.length > 0, 'clipped text, undersized fields or horizontal scroll');
   fail(errs.length > 0, 'page errors');
   process.exit(bad ? 1 : 0);
 })();

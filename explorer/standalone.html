@@ -46,7 +46,7 @@ td.n,th.n{font-variant-numeric:tabular-nums;text-align:right}
 .apphead{margin:0 0 24px}.apphead h2{font-size:var(--t-2xl);line-height:1.25;margin:0 0 8px}.apphead p{color:var(--mute);margin:0;max-width:72ch}
 .ctl{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin:16px 0 24px}
 .ctl label{display:flex;flex-direction:column;align-items:stretch;gap:8px;color:var(--ink2);font-size:var(--t-sm);font-weight:500;max-width:100%;min-width:0}.ctl label>span.stat{font-weight:400}.ctl button,.bar button{margin:0;height:36px}.ctl .chip,.bar .chip{margin:0}.ctl input[type=range]{height:36px}.ctl select,.ctl input{max-width:100%;min-width:0}
-select,input[type=text],input[type=search],input[type=number],input[type=date]{height:36px;min-width:0;font:400 var(--t-md) var(--ui);padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink);max-width:100%}
+select,input:not([type]),input[type=text],input[type=search],input[type=number],input[type=date]{height:36px;min-height:36px;min-width:0;font:400 var(--t-md) var(--ui);padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink);max-width:100%}
 input[type=range]{accent-color:var(--blue)}
 output{font-variant-numeric:tabular-nums;color:var(--ink);min-width:6.5em}
 .panel{background:var(--card);border:1px solid var(--hair);border-radius:var(--r-md);padding:16px 20px;box-shadow:none}:root[data-theme=dark] .panel{box-shadow:none;border-color:var(--line)}
@@ -153,7 +153,7 @@ main{max-width:1280px;padding:32px 32px 48px}.foot{margin-top:32px}
 #tour-c button.go{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 @media(max-width:800px){.firstrun{left:16px;right:16px;top:16px;bottom:auto;width:auto;transform:none;max-height:calc(100vh - 32px);flex-direction:column;align-items:stretch}}.firstrun .cta{white-space:nowrap}
 .door{margin:0 0 24px;display:grid;gap:16px;padding:24px;background:var(--raised);border:1px solid var(--line);border-radius:var(--r-md)}.door-l{font-size:var(--t-lg);font-weight:600}.door-ex .chip{margin:0;font-weight:400}.door-ex{align-items:center}.door-part .tbl{margin:12px 0}.door-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.door-sources .cv-btn{margin:0;text-align:left;justify-content:flex-start;padding:12px;font-size:var(--t-md);line-height:1.5;border-color:var(--line)}.door-part h3{font-weight:600}.door-head{margin-bottom:24px}.door-r{display:flex;gap:var(--s2)}.door-r input{flex:1;min-width:0;height:36px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r-md);background:var(--paper);color:inherit;font:inherit}.door-r .run{height:36px}.door-ex{display:flex;flex-wrap:wrap;gap:var(--s2)}.door-head h3{margin:var(--s4) 0 var(--s1)}.door-part{margin:var(--s4) 0}.door-part h3{margin:0 0 var(--s2);font-size:var(--t-md)}.door-part .cv-btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}.door-cy,.door-why{margin:var(--s2) 0;font-size:var(--t-sm)}.door-why{border-top:1px solid var(--line);padding-top:var(--s3)}
-button.cta,button.run,select,input[type=text],input[type=number],input[type=date],input[type=search]{height:36px;box-sizing:border-box}input[type=number]{min-height:0}
+button.cta,button.run,select,input[type=text],input[type=number],input[type=date],input[type=search]{height:36px;box-sizing:border-box}
 @media(max-width:600px){.door{padding:16px}.door-r{display:grid;grid-template-columns:minmax(0,1fr)}.door-r .run{width:100%}.door-sources{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
@@ -3233,7 +3233,7 @@ function renderWhy(root){
 const normCite=s=>s.toLowerCase().replace(/\(.*$/,'').replace(/[§.,]/g,' ').replace(/\b(sections?|sec|articles?|art)\b/g,' ').replace(/\s+/g,' ').trim();
 function renderAlign(root){
  root.innerHTML=`<div class="apphead"><h2>One provision, many spellings, one authority</h2><p>Citations are keyed by a canonical form that matches the public statute corpus id, so “26 USC 3402”, “IRC § 3402” and “26 U.S.C. § 3402(a)” land on the same node. Where the provision exists in the corpus the node is aligned to an authority record; where it does not, the page says so.</p></div>
- <div class="grid2"><div><div class="panel"><div class="ctl" style="margin-top:0"><label style="flex:1;min-width:0">Citation <input type="search" id="al-q" style="flex:1;min-width:0;width:100%" placeholder="Tex. Tax Code sec. 151.051(b)" aria-label="Citation"></label></div>
+ <div class="grid2"><div><div class="panel"><div class="ctl" style="margin-top:0"><label style="flex:1;min-width:0">Citation <input type="search" id="al-q" style="width:100%" placeholder="Tex. Tax Code sec. 151.051(b)" aria-label="Citation"></label></div>
   <div id="al-chips"></div><div id="al-out" style="margin-top:8px"></div></div>
   <div class="panel" style="margin-top:16px"><h2>Ontology alignment</h2><p class="stat" style="margin:0 0 8px">Each sovctx term mapped to published vocabularies with SKOS match properties (ontology/alignment.ttl). Exact and close matches are claims about use, not logical identity.</p><div id="al-onto"></div></div></div>
  <div class="panel"><h2>Coverage</h2><p class="stat" style="margin:0 0 8px">Statutes aligned to a public authority record, by jurisdiction.</p><div class="bars" id="al-cov"></div><h2 style="margin-top:16px">Where events come from</h2><div id="al-ev"></div></div></div>`;
@@ -3293,7 +3293,7 @@ function renderPaths(root){
 /* ---------- Explorer: entity detail and neighborhood ---------- */
 function renderGraph(root,arg){
  root.innerHTML=`<div class="apphead"><h2>Entity explorer</h2><p>Search any node, read its properties, and follow its relationships. Edge color: red is a stale link, blue an amendment or time link, gray structural.</p></div>
- <div class="ctl"><label style="flex:1">Search <input type="search" id="gx-q" style="flex:1;min-width:18em" placeholder="151.051, Schultz, retracted, ap_split" aria-label="Search nodes"></label></div><div id="gx-res" style="margin-bottom:8px"></div>
+ <div class="ctl"><label style="flex:1">Search <input type="search" id="gx-q" style="width:100%" placeholder="151.051, Schultz, retracted, ap_split" aria-label="Search nodes"></label></div><div id="gx-res" style="margin-bottom:8px"></div>
  <div class="grid2"><div class="panel" id="gx-detail"></div><div class="panel"><svg id="gx-svg" viewBox="0 0 520 460" width="100%" role="group" aria-label="Neighborhood of the selected node"></svg><div class="legend" id="gx-leg"></div></div></div>`;
  const hist=[];
  function search(){const q=$('gx-q').value.trim();if(q.length<2){$('gx-res').innerHTML='';return}
