@@ -18,10 +18,12 @@ import sys
 from pathlib import Path
 
 from sovctx import mcp_server as base
+from sovctx import queries as sq
+from sovctx import reliance
 from sovctx.db import open_store
 from sovctx.fork import working_db
 
-from . import codemode, envelope, graphapi, grounding, intent, qmem
+from . import codemode, envelope, graphapi, grounding, intent, intent_graph, qmem
 from . import setup as kp
 
 VERSIONS = ("2026-07-28", "2025-11-25", "2025-06-18", "2024-11-05")
@@ -105,8 +107,9 @@ NEW = {
         None,
     ),
     "sovctx_finding": (
-        "Record what you learned about a node (one or two sentences, cite numbers and dates) in your private fork; link the query that found it.",
-        {"id": S, "text": S, "query": S},
+        "Record what you learned about a node (one or two sentences, cite numbers and dates) in your private fork; link the query that found it. "
+        "An accepted finding returns a receipt. Pass an earlier receipt to refuse the finding if what it relied on changed since.",
+        {"id": S, "text": S, "query": S, "receipt": {"type": "object"}},
         ["id", "text"],
         None,
     ),
@@ -382,6 +385,17 @@ def call_new(name, a, db):
         with open_store(working_db(db, agent, False)) as conn:
             return _ground(conn, agent, a["text"], a["subject"], a.get("evidence"))
     if name == "sovctx_finding":  # citation or abstain: an ungrounded finding is never written
+        if a.get("receipt"):  # recheck first: reliance that moved is refused before any grounding work
+            with open_store(working_db(db, agent, False)) as conn:
+                rc = reliance.recheck(conn, a["receipt"])
+            if rc["verdict"] != "same":
+                return envelope.err(
+                    "validation_error",
+                    "stale",
+                    f"finding refused: {rc['say']}",
+                    "re-read the source, then make a new receipt",
+                    recheck=rc,
+                )
         with open_store(working_db(db, agent, False)) as conn:
             g = _ground(conn, agent, a["text"], a["id"])
         if g["verdict"] != "accept":
@@ -398,7 +412,16 @@ def call_new(name, a, db):
                 "MATCH (f:Finding {id: $f}) SET f.grounding_score = $s, f.grounding_grade = $g",
                 {"f": r["finding"], "s": g["score"], "g": g["grade"]},
             )
-        return {**r, "grounding": {k: g[k] for k in ("score", "parts", "grade", "badge", "why_trust", "as_of")}}
+        with open_store(working_db(db, agent, False)) as conn:
+            try:
+                rec = reliance.receipt(conn, a["id"], note=a["text"][:200])
+            except sq.QueryError:
+                rec = None  # nodes the reasoner cannot explain get no receipt
+        return {
+            **r,
+            "grounding": {k: g[k] for k in ("score", "parts", "grade", "badge", "why_trust", "as_of")},
+            "receipt": rec,
+        }
     if name == "sovctx_publish":
         shared = os.environ.get("SOVCTX_SHARED")
         if not shared:
@@ -419,6 +442,10 @@ def call_new(name, a, db):
             )
         with open_store(working_db(db, os.environ.get("SOVCTX_AGENT", "mcp"), False)) as conn:
             out = intent.ask(conn, a["question"])
+            r = intent_graph.Router(conn).route(
+                a["question"]
+            )  # where to open it in the page, and the helper card to show
+            out["open"] = {k: r[k] for k in ("view", "hash", "helper", "ask", "leaning", "plan_query", "source")}
             _ledger(agent).add("sovctx_ask", _ask_rows(out), "intent:" + str(out.get("intent")), out.get("slots"))
             if a.get("draft"):
                 out["draft_missing"] = intent.verify_text(out["facts"], a["draft"])

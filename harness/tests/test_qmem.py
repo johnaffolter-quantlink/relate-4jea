@@ -108,3 +108,24 @@ def test_facts_version_ignores_agent_writes(world):
         v = qmem.facts_version(c)
         qmem.add_finding(c, "a", "statute:C.R.S. § 14-10-115", "x")
         assert qmem.facts_version(c) == v
+
+
+def test_finding_returns_receipt_and_stale_receipt_is_refused(world):
+    t = "statute:C.R.S. § 14-10-115"
+    f, err = call(world, "sovctx_finding", {"id": t, "text": grounded_text(world, "r", "14-10-115")}, "r")
+    rec = f["receipt"]
+    assert not err and rec["schema"] == "sovctx-receipt/0.1" and rec["supports"]
+    ok, err = call(
+        world, "sovctx_finding", {"id": t, "text": grounded_text(world, "r", "14-10-115"), "receipt": rec}, "r"
+    )
+    assert not err
+    old = dict(rec, supports=[dict(rec["supports"][0], last_change="1990-01-01")])
+    old["hash"] = reliance_hash(old)
+    out, err = call(world, "sovctx_finding", {"id": t, "text": "x", "receipt": old}, "r")
+    assert err and out["error"]["kind"] == "stale" and out["error"]["recheck"]["diff"]
+
+
+def reliance_hash(rec):
+    from sovctx import reliance
+
+    return reliance._hash({k: v for k, v in rec.items() if k != "hash"})

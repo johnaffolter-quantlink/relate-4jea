@@ -14,7 +14,8 @@ from . import decide as dc_
 from . import fork as fk_
 from . import queries as q
 from . import reason as rs_
-from . import render as rd_
+from . import reliance as rl_
+from . import render as rb_
 from . import sim as sim_
 
 DEFAULT_DB = Path(__file__).resolve().parents[2] / "store" / "sovctx.rl"
@@ -201,6 +202,11 @@ def _copy_starter(conn):
 
 
 def main(argv=None):
+    raw = list(sys.argv[1:] if argv is None else argv)
+    if raw[:1] == ["selfmap"]:  # own flags; skip the store options
+        from . import selfmap as sm_
+
+        return sm_.main(raw[1:])
     ap = argparse.ArgumentParser(prog="sovctx")
     ap.add_argument("--db", default=str(DEFAULT_DB))
     ap.add_argument("--limit", type=int, default=50)
@@ -279,6 +285,15 @@ def main(argv=None):
         sub.add_parser(name)
     wy = sub.add_parser("why")
     wy.add_argument("id")
+    rc = sub.add_parser("receipt")
+    rc.add_argument("id")
+    rc.add_argument("--note", default="")
+    rk = sub.add_parser("recheck")
+    rk.add_argument("file", help="a receipt saved from `sovctx receipt`")
+    rel = sub.add_parser("relied")
+    rel.add_argument("text", nargs="+", help="a citation, typos allowed")
+    st = sub.add_parser("steady")
+    st.add_argument("--domain", choices=["law", "finance", "health"])
     ag = sub.add_parser("agenda")
     ag.add_argument("--domain", choices=["law", "finance", "health", "assurance"])
     de = sub.add_parser("derive")
@@ -322,7 +337,7 @@ def main(argv=None):
     dm.add_argument("--batch", type=int, default=0)
     dm.add_argument("--domain", choices=["law", "finance", "health", "assurance"])
     rd = sub.add_parser("render")
-    rd.add_argument("kind", choices=["brief", "why", "plan"])
+    rd.add_argument("kind", choices=["brief", "why", "plan", "receipt"])
     rd.add_argument("id", nargs="?")
     rd.add_argument("--domain", choices=["law", "finance", "health", "assurance"])
     rd.add_argument("--agents", default="agent-1,agent-2")
@@ -351,6 +366,14 @@ def main(argv=None):
     c.add_argument("statement")
     c.add_argument("--param", action="append", default=[])
     c.add_argument("--write", action="store_true")
+    sub.add_parser("selfmap", help="map this repo as a graph and print the next fixes").add_argument(
+        "rest", nargs=argparse.REMAINDER
+    )
+    ak = sub.add_parser("ask", help="plain-language question over the store: full-text seeds, bounded hops")
+    ak.add_argument("question", nargs="+")
+    ad = sub.add_parser("add-data", help="check a pack folder, then load it (dry run unless --apply)")
+    ad.add_argument("dir")
+    ad.add_argument("--apply", action="store_true")
     dp = sub.add_parser("deploy")
     dp.add_argument("--target", choices=["vercel", "cloudflare", "aws"], required=True)
     dp.add_argument("--build", action="store_true", help="also run the static build as a check")
@@ -395,6 +418,14 @@ def main(argv=None):
                 out = getattr(q, a.cmd)(conn, limit=a.limit)
             elif a.cmd in ("impact", "proof", "neighbors", "recall", "explain", "dependents", "rests-on"):
                 out = getattr(q, a.cmd.replace("-", "_"))(conn, a.id, limit=a.limit)
+            elif a.cmd == "ask":
+                from . import ctxask
+
+                out = ctxask.ask(conn, " ".join(a.question))
+            elif a.cmd == "add-data":
+                from . import adddata
+
+                out = adddata.add_pack(conn, a.dir, dry_run=not a.apply)
             elif a.cmd == "at-risk":
                 out = q.at_risk(conn, a.domain, a.limit)
             elif a.cmd == "propagate-stale":
@@ -431,6 +462,14 @@ def main(argv=None):
                 out = q.jurisdictions(conn, a.limit)
             elif a.cmd == "why":
                 out = rs_.explain(conn, a.id)
+            elif a.cmd == "receipt":
+                out = rl_.receipt(conn, a.id, note=a.note)
+            elif a.cmd == "recheck":
+                out = rl_.recheck(conn, json.loads(Path(a.file).read_text()))
+            elif a.cmd == "relied":
+                out = rl_.relied(conn, " ".join(a.text))
+            elif a.cmd == "steady":
+                out = rl_.steady(conn, a.domain, a.limit)
             elif a.cmd == "agenda":
                 out = rs_.agenda(conn, a.domain, a.limit)
             elif a.cmd == "derive":
@@ -448,7 +487,7 @@ def main(argv=None):
             elif a.cmd == "plan":
                 out = coord.plan(conn, a.agents.split(","), a.domain, a.limit)
             elif a.cmd == "render":
-                out = rd_.render(conn, a.kind, a.id, a.domain, a.agents.split(","))
+                out = rb_.render(conn, a.kind, a.id, a.domain, a.agents.split(","))
             elif a.cmd == "decide":
                 kw = dict(stages=tuple(a.stages.split(",")), allow_remote=a.allow_remote, store=not a.dry_run)
                 out = dc_.batch(conn, a.domain, a.batch, **kw) if a.batch else dc_.decide(conn, a.id, **kw)

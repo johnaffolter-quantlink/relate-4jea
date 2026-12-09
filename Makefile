@@ -42,3 +42,12 @@ setup-test: ## test every row; passes with zero keys
 	PYTHONPATH=src:harness/src python3 -m sovharness.setup test
 ui-check: ## UX-law checks in a real browser (needs Playwright and Chrome)
 	node tools/ui_check.js
+
+check: ## everything a judge can rerun: lint, tests, Cypher EXPLAIN, page build, UX and design audit (needs Playwright and Chrome)
+	ruff check . && ruff format --check .
+	python3 tools/gen_intents.py --check
+	python3 -m pytest -q tests harness/tests
+	python3 tools/cypher_lint.py --strict
+	python3 -m sovctx.export wasm
+	node tools/ui_check.js
+	node tools/ui_audit.js

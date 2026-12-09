@@ -557,6 +557,89 @@
      "max": 100
     }
    ]
+  },
+  {
+   "id": "supports-of",
+   "title": "What a node rests on",
+   "description": "The laws, studies or rules one node rests on, with a flag where the support changed after it was relied on.",
+   "category": "support",
+   "cookbook": "dependency-blast-radius: one hop forward",
+   "touches": {
+    "labels": [
+     "Opinion",
+     "Statute",
+     "Rule"
+    ],
+    "relationships": [
+     "RESTS_ON"
+    ]
+   },
+   "cypher": "MATCH (a {id: $id})-[r:RESTS_ON]->(b) RETURN coalesce(b.text, b.id) AS rests_on, labels(b)[0] AS kind, coalesce(r.stale, false) AS changed_after, r.stale_reason AS why ORDER BY changed_after DESC, rests_on LIMIT $n",
+   "example": {
+    "id": "opinion:cap:12569677",
+    "n": 5
+   },
+   "slots": [
+    {
+     "name": "id",
+     "type": "id",
+     "widget": "node-picker",
+     "help": "Node id, e.g. opinion:cap:12569677",
+     "required": true,
+     "label": "Node"
+    },
+    {
+     "name": "n",
+     "type": "int",
+     "widget": "number",
+     "help": "Max rows",
+     "required": false,
+     "default": 10,
+     "min": 1,
+     "max": 100
+    }
+   ]
+  },
+  {
+   "id": "timeline-of",
+   "title": "Amendments of one statute",
+   "description": "Every dated amendment of one statute, newest first, with how exact the date is.",
+   "category": "history",
+   "cookbook": "agent-trajectory-timeline: typed time, ties by key",
+   "touches": {
+    "labels": [
+     "Event",
+     "Statute"
+    ],
+    "relationships": [
+     "AMENDS"
+    ]
+   },
+   "cypher": "MATCH (e:Event)-[:AMENDS]->(s:Statute {id: $statute}) RETURN e.at AS effective, e.precision AS precision, e.text AS change ORDER BY e.start_d DESC, e.id LIMIT $n",
+   "example": {
+    "statute": "statute:C.R.S. § 5-12-102",
+    "n": 5
+   },
+   "slots": [
+    {
+     "name": "statute",
+     "type": "id",
+     "widget": "node-picker",
+     "help": "Statute id",
+     "required": true,
+     "label": "Statute"
+    },
+    {
+     "name": "n",
+     "type": "int",
+     "widget": "number",
+     "help": "Max rows",
+     "required": false,
+     "default": 10,
+     "min": 1,
+     "max": 100
+    }
+   ]
   }
  ]
 }

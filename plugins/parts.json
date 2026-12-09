@@ -258,6 +258,42 @@
    "type": "setting",
    "label": "Server address",
    "what": "Shown only when you run over HTTP; the address of a Relate server."
+  },
+  {
+   "id": "door-f",
+   "type": "component",
+   "label": "Question box",
+   "what": "Type a plain question. The graph picks the view that answers it."
+  },
+  {
+   "id": "door-q",
+   "type": "setting",
+   "label": "Question field",
+   "what": "Your question. Name a law, a decision, a date or a state."
+  },
+  {
+   "id": "door-go",
+   "type": "button",
+   "label": "Answer",
+   "what": "Routes the question and shows the answer composed from graph queries."
+  },
+  {
+   "id": "door-ex",
+   "type": "layer",
+   "label": "Example questions",
+   "what": "One tap runs an example."
+  },
+  {
+   "id": "door-out",
+   "type": "layer",
+   "label": "Answer view",
+   "what": "Built from a table, a note and a link, each backed by a query template."
+  },
+  {
+   "id": "door-why",
+   "type": "component",
+   "label": "Why this view",
+   "what": "Shows the words matched, what was found in the question, which parts were used and how long it took."
   }
  ],
  "pages": {

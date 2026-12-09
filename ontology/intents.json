@@ -1,0 +1,364 @@
+{
+ "version": 1,
+ "rules": [
+  {
+   "intent": "out_of_scope",
+   "need_cue": "out_of_scope",
+   "priority": 0
+  },
+  {
+   "intent": "as_of",
+   "need_slots": [
+    "date",
+    "statute"
+   ],
+   "forbid_cues": [
+    "forecast"
+   ],
+   "priority": 1
+  },
+  {
+   "intent": "blast_radius",
+   "need_cue": "blast_radius",
+   "need_regex": "\\bif\\b",
+   "forbid_slots": [
+    "opinion"
+   ],
+   "priority": 2
+  },
+  {
+   "intent": "forecast",
+   "need_cue": "forecast",
+   "priority": 3
+  },
+  {
+   "intent": "blast_radius",
+   "need_cue": "blast_radius",
+   "forbid_slots": [
+    "opinion"
+   ],
+   "priority": 4
+  },
+  {
+   "intent": "good_law",
+   "need_cue": "good_law",
+   "priority": 5
+  },
+  {
+   "intent": "good_law",
+   "need_slots": [
+    "opinion"
+   ],
+   "forbid_cues": [
+    "what_changed"
+   ],
+   "priority": 6
+  },
+  {
+   "intent": "what_changed",
+   "need_cue": "what_changed",
+   "priority": 7
+  },
+  {
+   "intent": "review_queue",
+   "need_cue": "review_queue",
+   "priority": 8
+  },
+  {
+   "intent": "jurisdiction",
+   "need_cue": "jurisdiction",
+   "need_slots": [
+    "state"
+   ],
+   "priority": 9
+  },
+  {
+   "intent": "what_changed",
+   "need_slots": [
+    "statute"
+   ],
+   "priority": 10
+  }
+ ],
+ "intents": {
+  "out_of_scope": {
+   "cues": "\\b(your (honest )?pick|should (i|we) form|should (i|we) (sue|file|sign|settle|appeal|pay|move|accept|plead|do|go|put|invest|buy|sell|refinance|take|quit|hire|fire|borrow)|my (savings|money|car loan|debt|retirement|mortgage)|can i (sue|evict|break|get|win)|do i have a case|what (should|do) i do|is it legal for me|advise me|my (landlord|lawyer|attorney|case|lease|employer)|help me (file|sue|win)|file (a|my) (claim|suit|lawsuit))\\b",
+   "slots": [],
+   "reads": []
+  },
+  "as_of": {
+   "cues": "\\b(as of|on|by|at the time|back in)\\b",
+   "slots": [
+    "statute",
+    "date"
+   ],
+   "reads": [
+    "Statute",
+    "Opinion",
+    "Event"
+   ]
+  },
+  "what_changed": {
+   "cues": "\\b(amend\\w*|chang\\w*|history|timeline|revis\\w*|updated?|new version|edits?)\\b",
+   "slots": [
+    "statute"
+   ],
+   "reads": [
+    "Statute",
+    "Event",
+    "Opinion"
+   ]
+  },
+  "forecast": {
+   "cues": "\\b(likely|likelihood|chances?|odds|gets? (changed|amended)|before next|pending|rewrite coming|bills?|expect\\w* .{0,20}(change|amend)|probab\\w*|forecast|predict\\w*|will .{0,30}(change|be amended)|next (year|\\d+ months))\\b",
+   "slots": [
+    "statute"
+   ],
+   "reads": [
+    "Statute",
+    "Event"
+   ]
+  },
+  "blast_radius": {
+   "cues": "\\b(depend\\w*|cross-?referenc\\w*|lean(s|ing)? on|hinges? on|would break|be affected|affected if|references? it|affect\\w*|impact\\w*|blast|downstream|who relies|what relies|rests? on it|relying on|ripple)\\b",
+   "slots": [
+    "statute"
+   ],
+   "reads": [
+    "Statute",
+    "Opinion",
+    "Rule",
+    "Recommendation"
+   ]
+  },
+  "good_law": {
+   "cues": "\\b(good law|still (good|valid|hold|apply|applies|stand)|rely on|cite|citing|outdated|stale|footing|safe to|lost|overtaken|superseded|why .{0,40}flag\\w*)\\b",
+   "slots": [
+    "subject"
+   ],
+   "reads": [
+    "Opinion",
+    "Statute",
+    "Event",
+    "Disposition"
+   ]
+  },
+  "review_queue": {
+   "cues": "\\b(review\\w* first|look at first|first among|tackle first|priority order|rank\\w*|priorit\\w*|triage|agenda|queue|what should (i|we) (check|review|look at)|where (do|should) (i|we) start|root causes?|most urgent|worst)\\b",
+   "slots": [],
+   "reads": [
+    "Disposition",
+    "Statute",
+    "Opinion"
+   ]
+  },
+  "jurisdiction": {
+   "cues": "\\b(state|jurisdiction|exposed|exposure|how (many|much)|count|share|overview|across)\\b",
+   "slots": [
+    "state"
+   ],
+   "reads": [
+    "Jurisdiction",
+    "Opinion",
+    "Statute"
+   ]
+  }
+ },
+ "wiring": {
+  "good_law": {
+   "view": "why",
+   "hash": "#why",
+   "title": "Is it still reliable?",
+   "body": "Shows each law this decision rests on, the date it last changed, and a Flag if it changed after the decision. A Flag means Check this, not wrong.",
+   "action": "Show why"
+  },
+  "what_changed": {
+   "view": "timeline",
+   "hash": "#timeline",
+   "title": "What changed and when",
+   "body": "Lists every amendment with its date and how exact that date is, newest first, As of the data date.",
+   "action": "Open timeline"
+  },
+  "blast_radius": {
+   "view": "paths",
+   "hash": "#paths",
+   "title": "What would this affect?",
+   "body": "Follows the links back from this law to every decision, rule or form that rests on it, with the number of steps.",
+   "action": "Show reach"
+  },
+  "as_of": {
+   "view": "timeline",
+   "hash": "#timeline",
+   "title": "As of a date",
+   "body": "Shows the law as it stood on that date: which amendments had happened and which had not.",
+   "action": "Set the date"
+  },
+  "review_queue": {
+   "view": "why",
+   "hash": "#why",
+   "title": "What to check first",
+   "body": "Groups Flags by Root cause so one fix clears many. Biggest groups first.",
+   "action": "Open review queue"
+  },
+  "forecast": {
+   "view": "timeline",
+   "hash": "#timeline",
+   "title": "Likely to change soon?",
+   "body": "A simple estimate from how often this law changed before. Not a prediction of any vote.",
+   "action": "Show history"
+  },
+  "jurisdiction": {
+   "view": "map",
+   "hash": "#map",
+   "title": "This state's picture",
+   "body": "Counts Flags by state and county on the map, As of the data date.",
+   "action": "Open map"
+  },
+  "out_of_scope": {
+   "view": "chat",
+   "hash": "#chat",
+   "title": "This needs a lawyer or adviser",
+   "body": "This tool shows what changed in public law and data. It cannot tell you what to do in your situation.",
+   "action": "Ask something else"
+  }
+ },
+ "compose": {
+  "good_law": [
+   {
+    "ui": "Table",
+    "template": "supports-of",
+    "slots": {
+     "id": "$subject",
+     "n": 8
+    },
+    "title": "What it rests on"
+   },
+   {
+    "ui": "Button",
+    "open": "why",
+    "label": "Open the review"
+   }
+  ],
+  "what_changed": [
+   {
+    "ui": "Table",
+    "template": "timeline-of",
+    "slots": {
+     "statute": "$statute",
+     "n": 8
+    },
+    "title": "Amendments, newest first"
+   },
+   {
+    "ui": "Button",
+    "open": "timeline",
+    "label": "Open the timeline"
+   }
+  ],
+  "blast_radius": [
+   {
+    "ui": "Table",
+    "template": "rests-on",
+    "slots": {
+     "id": "$statute",
+     "hops": 3,
+     "n": 8
+    },
+    "title": "What rests on it"
+   },
+   {
+    "ui": "Button",
+    "open": "paths",
+    "label": "Open the paths"
+   }
+  ],
+  "as_of": [
+   {
+    "ui": "Table",
+    "template": "as-of",
+    "slots": {
+     "statute": "$statute",
+     "on": "$date",
+     "n": 8
+    },
+    "title": "Decisions in scope on that date"
+   },
+   {
+    "ui": "Button",
+    "open": "timeline",
+    "label": "Open the timeline"
+   }
+  ],
+  "review_queue": [
+   {
+    "ui": "Table",
+    "template": "stale-support",
+    "slots": {
+     "domain": "$domain",
+     "n": 8
+    },
+    "title": "What to check first"
+   },
+   {
+    "ui": "Button",
+    "open": "why",
+    "label": "Open the review queue"
+   }
+  ],
+  "forecast": [
+   {
+    "ui": "Callout",
+    "text": "A simple estimate from how often this law changed before. It is not a prediction of any vote."
+   },
+   {
+    "ui": "Table",
+    "template": "timeline-of",
+    "slots": {
+     "statute": "$statute",
+     "n": 8
+    },
+    "title": "Its history so far"
+   },
+   {
+    "ui": "Button",
+    "open": "timeline",
+    "label": "Open the timeline"
+   }
+  ],
+  "jurisdiction": [
+   {
+    "ui": "Table",
+    "template": "latest-decisions",
+    "slots": {
+     "jurisdiction": "$state",
+     "n": 8
+    },
+    "title": "Latest decisions in that state"
+   },
+   {
+    "ui": "Button",
+    "open": "map",
+    "label": "Open the map"
+   }
+  ],
+  "out_of_scope": [
+   {
+    "ui": "Callout",
+    "text": "This tool shows what changed in public law and data. For advice on your situation, ask a lawyer or adviser."
+   }
+  ]
+ },
+ "ask_back": {
+  "statute": "Which law? For example C.R.S. 39-1-107.",
+  "subject": "Which law or court decision?",
+  "date": "As of which date?",
+  "state": "Which state?",
+  "question type": "What do you want to know: still reliable, what changed, or what it affects?"
+ },
+ "examples": [
+  "What changed in C.R.S. 5-12-102?",
+  "What would break if C.R.S. 5-12-102 changed?",
+  "Is Munoz v. American Family still good law?",
+  "What to review first?"
+ ]
+}

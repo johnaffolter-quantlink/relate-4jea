@@ -1,0 +1,53 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "view.door",
+ "kind": "view",
+ "title": "Question box",
+ "icon": "search",
+ "summary": "Type a question; the graph picks the view and composes the answer from queries.",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "answer"
+ },
+ "needs": {
+  "packs": [
+   "law-core"
+  ],
+  "ui": [
+   "Table",
+   "Callout",
+   "Button",
+   "Disclaimer"
+  ]
+ },
+ "domains": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "disclaimer": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "walkthrough": [
+  {
+   "say": "Type a question on the Overview page.",
+   "why": "Name a law, a decision, a date or a state."
+  },
+  {
+   "say": "Read the answer.",
+   "why": "It is built from query templates, not a fixed tab."
+  },
+  {
+   "say": "Open Why this view.",
+   "why": "It lists the words matched and the parts used."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
+ "parts": []
+}

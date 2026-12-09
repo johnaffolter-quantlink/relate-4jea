@@ -251,6 +251,38 @@ def plan_spec(conn, agents, domain=None):
     return b.spec(doc)
 
 
+def receipt_spec(conn, id_):
+    """A reliance receipt as a card: the plain sentence, what it rests on, the hash, the disclaimer. Usable as a graph-routed view."""
+    from . import reliance
+
+    r = reliance.receipt(conn, id_)
+    b = Builder("receipt")
+    doc = b.add("ql:doc")
+    note = b.add("ql:note", {}, doc, ref=id_)
+    _para(b, note, str(r["item"]["text"])[:140], "h1", "heading")
+    _para(b, note, f"{r['status']}. {r['say']}")
+    g = b.add(
+        "ui:group",
+        {"title": "Rests on", "description": f"as of {r['as_of']}", "entity": "support"},
+        note,
+        ref=id_,
+        slot="body",
+    )
+    b.add(
+        "ui:table",
+        {
+            "columns": ["support", "changes", "last_change"],
+            "rows": [
+                {"support": s["text"], "changes": s["changes"], "last_change": s["last_change"]} for s in r["supports"]
+            ],
+        },
+        g,
+        slot="body",
+    )
+    _para(b, note, f"Receipt {r['hash'][:12]}. {r['disclaimer']}", "text", "footer")
+    return b.spec(doc)
+
+
 def validate(spec):
     """Structural checks: root exists, children exist and are unique, tree has no cycle, nesting follows the element spec,
     bindings point into state. Returns a list of problems (empty = valid)."""
@@ -302,11 +334,12 @@ def render(conn, kind, id_=None, domain=None, agents=None):
         "brief": lambda: brief_spec(conn, domain),
         "why": lambda: why_spec(conn, id_),
         "plan": lambda: plan_spec(conn, agents or ["agent-1", "agent-2"], domain),
+        "receipt": lambda: receipt_spec(conn, id_),
     }.get(kind)
     if spec is None:
-        raise q.QueryError(f"unknown kind {kind}", "one of brief, why, plan")
-    if kind == "why" and not id_:
-        raise q.QueryError("why needs a node id", "pass the id of a flagged node")
+        raise q.QueryError(f"unknown kind {kind}", "one of brief, why, plan, receipt")
+    if kind in ("why", "receipt") and not id_:
+        raise q.QueryError(f"{kind} needs a node id", "pass the id of a flagged node")
     s = spec()
     s["problems"] = validate(s)
     s["fingerprint"] = hashlib.sha256(repr(sorted(s["elements"])).encode()).hexdigest()[:12]

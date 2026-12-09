@@ -167,6 +167,9 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
             ),
         )
         .replace("__TEMPLATES__", (ROOT / "ontology" / "query-templates.json").read_text().replace("</", "<\\/"))
+        .replace("__INTENTS__", (ROOT / "ontology" / "intents.json").read_text().replace("</", "<\\/"))
+        .replace("__INTENT_ROUTER__", (ROOT / "explorer" / "intent_router.js").read_text().replace("</", "<\\/"))
+        .replace("__DOOR_JS__", (ROOT / "explorer" / "door.js").read_text().replace("</", "<\\/"))
         .replace("__GLOSSARY__", (ROOT / "ontology" / "glossary.json").read_text().replace("</", "<\\/"))
         .replace("__UISPEC__", (ROOT / "ontology" / "ui-catalog.json").read_text().replace("</", "<\\/"))
         .replace("__ALIGN__", json.dumps(alignment_terms()))

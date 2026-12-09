@@ -52,6 +52,7 @@ make app                               # page + chat on http://127.0.0.1:8765, n
 Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly in the tab). Screenshots are in `demo/screens/`.
 
 ## What it does
+- **Question box.** On Overview, type a plain question. A rule list stored as graph nodes (`Intent`, `IntentRule`, `Part`) picks the intent, and the answer view is composed from query templates and UI parts, with a Why this view note. Same router as `sovctx_ask` in the harness (136 of 136 questions agree).
 - **Ask, Review, Explore, Query lab, Chat.** Ask is plain-language questions. Review is what to check first, with the proof. Explore is the spacetime timeline with an as-of slider, a county map, paths and an entity graph. Query lab runs editable Cypher. Chat answers questions in words and shows the Cypher behind every answer.
 - **Chat works without a model.** Rules pick a read-only graph tool. With a local OpenAI-compatible server (Ollama, llama-server) a model calls those tools instead; remote endpoints need `SOVCTX_ALLOW_REMOTE=1`.
 - **Guided graph actions:** paths within 4 hops, blast radius, what it rests on, state as of a date, amendment timeline, forecast, vector search plus graph.

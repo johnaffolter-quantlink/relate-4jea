@@ -179,7 +179,7 @@ TOOLS = {
         [],
     ),
     "sovctx_render": (
-        "Emit a json-render spec (root, elements with props/children/refs/rels/slots, state) for kind brief|why|plan, using the element catalog; includes validation problems.",
+        "Emit a json-render spec (root, elements with props/children/refs/rels/slots, state) for kind brief|why|plan|receipt, using the element catalog; includes validation problems.",
         {"kind": S, "id": S, "domain": S, "agents": S},
         ["kind"],
     ),
