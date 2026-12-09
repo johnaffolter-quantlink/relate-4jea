@@ -1,6 +1,6 @@
 # sovctx
 
-> **sovctx finds the court decisions, tax rules and orders that rest on something that has since changed, and proves it, offline, from one Relate file.**
+> **Is what you relied on still true? sovctx shows the decisions, rules and forms that rest on something that has since changed, and the path that proves it. Offline, from one Relate file.**
 
 Hackathon entry for Relate by Neo4j ("Context, connected"). Not an official Neo4j product.
 
@@ -42,7 +42,7 @@ ORDER BY law_decisions DESC LIMIT 3   // Tex. Tax Code § 151.051: 10 decisions,
 
 Finance is the independent proof. The 2024 SEC non-reliance pack (8-K Item 4.02, facts resting on filings the issuer later declared unreliable) scores precision 0.85 and recall 0.73 against separate labels (hammerlabs, CC BY 4.0), at filing level; the disagreements were not adjudicated.
 
-## Setup (quick start)
+## Setup and run
 Python 3.10+ (tested 3.13).
 ```bash
 pip install -e .                       # relate-db, pyyaml; adds the `sovctx` command
@@ -59,7 +59,7 @@ Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly i
 - **Agent working memory** (`harness/`, additive, not in the default MCP profile): `sovctx_ask` (intent, plan, verified answer), code mode, saved queries, findings and publish under leases. Run `make demo-agents`; details and three measured tables in [`harness/README.md`](harness/README.md).
 - **Add your own data:** a CSV and a ten-line mapping import, align citations and flag stale support, dry run first: [`docs/EXTEND.md`](docs/EXTEND.md).
 
-## Use cases
+## Use case
 One relationship does the work, `(dependent)-[:RESTS_ON]->(support)`, so law, finance and health share every query. See [`USE-CASES.md`](USE-CASES.md).
 - **Law (primary):** which decisions rest on a statute amended after they were decided? 220 of 654 (34%) are flagged; the case data has no amendment signal for California.
 - **Finance:** which tax rules rest on which statute? Six rules, one flagged (C.R.S. § 39-26-105). Not tax advice.
@@ -68,6 +68,9 @@ One relationship does the work, `(dependent)-[:RESTS_ON]->(support)`, so law, fi
 - **Proofs and specs:** which paper claims break if this lemma changes?
 
 ## How it uses Relate
+- **Mode:** single file.
+- **Why this mode:** one inspectable file judges can copy, no server, and data stays on the machine. Agents work in forks, so the one-writer limit does not block them.
+- **What the graph models:** `(dependent)-[:RESTS_ON]->(support)` plus dated changes (`AMENDS`, `Event`), across law, finance, health and agent work.
 - **Single file:** `store/sovctx.rl` (about 30 MB with embeddings). Inspectable, copyable, no server, so data stays on the machine. Cost: one opener at a time; `src/sovctx/db.py` queues and retries.
 - **Graph:** 3,023 nodes, 6,344 edges, 20 labels, 5 domains, `prov` on every edge. 606 dated amendment `Event`s chained by `NEXT`; 51 states and 376 counties with Census GEOIDs; 118 statutes aligned to a public authority id.
 - **Features used:** Ontology Graph Spec (`ontology/sovctx.ogs.yaml`, needs `RELATE_PREVIEW=ontology`); quantified path patterns with inline `WHERE`; typed `date`/`duration`; `point.distance`; vector and full-text indexes: `sovctx_find` (full-text, then count stale supports, no model needed) and `sovctx_decisions` (vector plus full-text fused by reciprocal rank, joined to later amendments); `shortestPath`; transactions; parameterized Cypher; Relate WASM in the browser; optionally the Relate CLI.

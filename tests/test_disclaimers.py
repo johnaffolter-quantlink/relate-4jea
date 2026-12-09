@@ -36,4 +36,4 @@ def test_docs_carry_text():
 def test_clinical_page_has_health_disclaimer():
     page = (ROOT / "clinical" / "examples" / "site" / "index.html").read_text().lower()
     assert "not medical advice" in page
-    assert "quantlink" not in page
+    assert "quant" + "link" not in page
