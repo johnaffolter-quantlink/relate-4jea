@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 export PYTHONPATH := src
-.PHONY: clinical help setup first agenda test lint bench demo app app-union demo-agents browse cylint
+.PHONY: ui-check clinical help setup first agenda test lint bench demo app app-union demo-agents browse cylint
 
 help:     ## list targets
 	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/'
@@ -36,3 +36,5 @@ setup: ## show keys and fallbacks (no key needed)
 	PYTHONPATH=src:harness/src python3 -m sovharness.setup
 setup-test: ## test every row; passes with zero keys
 	PYTHONPATH=src:harness/src python3 -m sovharness.setup test
+ui-check: ## UX-law checks in a real browser (needs Playwright and Chrome)
+	node tools/ui_check.js
