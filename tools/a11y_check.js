@@ -10,8 +10,10 @@ const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '.
   try {
     for (const theme of ['light', 'dark']) for (const width of [1280, 320]) {
       const ctx = await b.newContext({ viewport: { width, height: 800 } });
+      // On the context, not one page: the recorded-trace page below opens in a new tab, and when it does not see the
+      // flag the first-run notice makes the page inert and the click times out (intermittent in CI).
+      await ctx.addInitScript(() => localStorage.setItem('sovctx-notice-v1', '1'));
       const p = await ctx.newPage();
-      await p.addInitScript(() => localStorage.setItem('sovctx-notice-v1', '1'));
       await p.goto(file + '#overview');
       await p.waitForSelector('#door-q', { timeout: 120000 });
       await p.evaluate((t) => document.documentElement.dataset.theme = t, theme);
