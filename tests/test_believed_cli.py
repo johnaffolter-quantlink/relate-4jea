@@ -1,4 +1,5 @@
 """Belief is record time: a verdict is visible from the moment it was recorded, never earlier, and nothing is deleted."""
+
 import json
 import subprocess
 import sys
@@ -7,7 +8,9 @@ ID = "statute:Tex. Tax Code § 151.051"
 
 
 def run(db, *args):
-    r = subprocess.run([sys.executable, "-m", "sovctx.cli", "--db", str(db), *args], capture_output=True, text=True, check=True)
+    r = subprocess.run(
+        [sys.executable, "-m", "sovctx.cli", "--db", str(db), *args], capture_output=True, text=True, check=True
+    )
     return json.loads(r.stdout)
 
 
