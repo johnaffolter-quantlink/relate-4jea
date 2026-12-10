@@ -63,6 +63,37 @@ ORDER BY effective
 ```
 Cypher style: uppercase keywords, one clause per line, UPPER_SNAKE relationships, parameters instead of string building.
 
+### Ontology at a glance
+Counts are from `ontology/schema.cypher` (3,023 nodes). Every node has a string `id` key and a `domain`.
+
+| Node | Means | Key properties |
+|---|---|---|
+| `Opinion` | a court decision (654) | `decided`, `court`, `holding`, `url` |
+| `Statute` | a cited law (1,079) | `canon`, `jur`, `aligned`, `amended_latest` |
+| `Rule` | a tax rule (6) | `rate_pct`, `as_of`, `state` |
+| `Event` | a dated change, mostly amendments (606) | `at`, `at_start`, `at_end`, `evidence`, `precision` |
+| `Disposition` | a reviewer verdict with reason and evidence, written on review (not in the committed store) | `DISPOSES` any node |
+| `Jurisdiction` | a state or county with a Census GEOID (428) | `geoid`, `lat`, `lon` |
+| `Authority` | a public id a statute is aligned to (118) | `source`, `status` |
+
+| Relationship | Means | Count |
+|---|---|---|
+| `(dependent)-[:RESTS_ON]->(support)` | the dependent is only as true as its support; carries `stale`, `stale_reason`, `review` | 2,065 opinion to statute, plus rules, health and proofs |
+| `(Event)-[:AMENDS]->(Statute)` | a dated change to the support | 606 |
+| `(Event)-[:OUTDATES {lag_days}]->(Opinion)` | the change came after the decision, by `lag_days` | 771 |
+| `(Event)-[:NEXT]->(Event)` | the order of changes to one statute | 437 |
+| `(Statute)-[:ALIGNED_TO]->(Authority)` | the same law under a public id | 118 |
+| `(Statute\|Opinion)-[:IN_JURISDICTION]->(Jurisdiction)` | where it applies | 1,731 |
+
+### Three memories, kept apart
+| Memory | Question it answers | Lives in | Who writes it |
+|---|---|---|---|
+| State clock | what is true now? | `RESTS_ON`, `stale` | rules in `reason.py`, not a model |
+| Event clock | what happened, and who decided? | `Event`, `Disposition` | sources, then reviewers |
+| Agent memory | who is working on what, what was found? | `Lease`, `Fork`, findings in `store/work/` | agents, merged by one reconciler |
+
+Agent memory never edits the other two directly: a finding becomes a `Disposition` only through `merge`.
+
 ### Why a flag is believable
 `src/sovctx/reason.py` derives each flag by rule, with premises and a strength. R1: the support moved after the dependent. R2: the support of a support moved (up to 4 hops, decay 0.7 per hop). R3: a rule's statute changed inside its review window. Strength: parsed amendment history 1.0, decision-data flag 0.6, review window 0.5, times 0.8 if over 10 years apart. 312 derivations, 21 strong (24 law flags have direct amendment history; three of those are over 10 years old and discounted). Model verdicts never settle the review queue; only human verdicts do.
 
@@ -83,34 +114,6 @@ Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly i
 - `corpus/` and `data/`: public sources and extracts the store was built from.
 - `packs/`: small public-data packs, loaded into a fresh build (`make app-union`).
 - `explorer/standalone.html`: the offline page, with the store inside.
-
-## One theme, four lenses
-Theme: **what has lost its footing?** One pattern, `(dependent)-[:RESTS_ON]->(support)`, plus a dated change on the support. Each lens stands alone, and they link in one store through the shared model.
-```
-                  (dependent) -[:RESTS_ON]-> (support) <-[:AMENDS]- (dated change)
-   Law                  Finance                  Health                    Agents and code
-   decisions, forms     tax rules, filings       papers, variants          claims, work leases
-   -> statutes          -> statutes, 8-Ks        -> retractions, ClinVar   -> proofs, forks, verdicts
-   \__________________ one store, one upper model, cross-domain links ___________________/
-```
-Linked end to end: a Texas tax statute carries law decisions and a finance rule at once, so one amendment flags both.
-```cypher
-MATCH (a)-[:RESTS_ON]->(s:Statute)<-[:RESTS_ON]-(b)
-WHERE a.domain = 'law' AND b.domain = 'finance'
-RETURN s.id AS statute, count(DISTINCT a) AS law_decisions, count(DISTINCT b) AS finance_rules
-ORDER BY law_decisions DESC LIMIT 3   // Tex. Tax Code § 151.051: 10 decisions, 1 rule
-```
-**Agents are the core.** They read and write this one graph through MCP; it is their shared working memory. Measured, each step useful alone and chainable:
-
-| step | what the graph does for agents | measured |
-|---|---|---|
-| plan | leases and `plan` keep agents off each other's nodes | duplicate root causes 10.85 of 24, down to 0 (`bench/COORD.md`) |
-| act | code mode: one short program over a read-only API instead of many tool calls | 73 calls to 14, input tokens down 72%, same answers (`harness/README.md`) |
-| remember | saved queries and findings, reused by intent; publish under leases | agent B: 0 duplicate findings (vs 3), 3 new statutes covered, 0 program tokens written (`make demo-agents`) |
-
-Finance is the independent proof. The 2024 SEC non-reliance pack (8-K Item 4.02, facts resting on filings the issuer later declared unreliable) scored precision 0.85 and recall 0.73 against separate labels (hammerlabs, CC BY 4.0), at filing level (reported by the author; the labeling script is not in this repo, so not reproducible here, see docs/MEASURED.md); the disagreements were not adjudicated.
-
-A second finance pack, `finance-holders-13f` (built from the public SEC Form 13F and Insider Transactions data sets; sources in [pack.json](packs/finance-holders-13f/pack.json); rebuild from sec.gov with `tools/sec_holders_store.py`, which reproduces the committed pack exactly), applies the same pattern to fund holdings: each position `RESTS_ON` its 13F report, and a later 13F-HR/A RESTATEMENT `OUTDATES` it. In 71 restated reports, 2,517 of 8,195 positions changed after filing; one listed 7.0 billion NVIDIA shares that the restatement put at 35.0 million (the shares column held dollars). Checked against the 13D/13G pack: 75 of 76 stakes in the window also appear in the 13F.
 
 ## What it does
 - **Question box.** On Overview, type a plain question. A rule list stored as graph nodes (`Intent`, `IntentRule`, `Part`) picks the intent, and the answer view is composed from query templates and UI parts, with a Why this view note. Same router as `sovctx_ask` in the harness (136 of 136 questions agree).
@@ -136,13 +139,6 @@ sovctx --db store/sovctx.rl merge a1.delta.json            # one reconciler writ
 sovctx forecast "statute:Tex. Tax Code § 151.052" --agent me   # chance of another amendment, what would flip
 ```
 **Measured** (`bench/COORD.md`, 20 seeds, 3 simulated agents): uncoordinated agents duplicated 10.85 of 24 root causes; with leases, 0, at a cost of 44 claim calls. The forecast is a base-rate model (precision@20 0.45 against a 0.37 base rate). Agents are simulated and cost is counted in tool calls, not tokens. Merge rules: [`docs/FORKS.md`](docs/FORKS.md). Optional, off by default: `sovctx decide` (rules, then an optional local or hosted model; no key is committed) and `tools/improve.py` (SIM-style rounds, arXiv:2611.18856).
-
-## Data packs
-Twenty-one packs of public data (retracted papers, SEC non-reliance notices, CFR amendments, court forms, ClinVar reclassifications, geo and shared concepts) share the `RESTS_ON` shape. They load into a separate fresh build, not the committed store, because Relate's applied graph type pins endpoint labels. The offline page holds the committed store; `make app-union` serves the combined build.
-```bash
-make app-union      # builds /tmp/sovctx-union.rl (about 1 minute), then serves the page and chat over it
-```
-Counts, licenses and attribution: [`packs/README.md`](packs/README.md).
 
 ## Start from scratch (5 steps, under 2 minutes)
 ```bash
@@ -182,6 +178,44 @@ CLI, MCP and the Chat tab run the same functions with the same names and argumen
 `make test` (about 2 minutes), `make lint`, `make bench`, `bash demo/run_demo.sh`. CI runs the full suite on Linux and macOS, then browser checks on Linux. The nightly regression workflow runs without keys or new model calls and keeps scorecards. `make check` also runs guides and question-to-source navigation in the browser. Agent guide: [`AGENTS.md`](AGENTS.md). Design moves by TRIZ principle (segmentation, prior action, intermediary, dynamics, feedback): [`docs/TRIZ.md`](docs/TRIZ.md).
 
 The browser checks need Playwright, axe-core and Chrome: `npm install --no-save playwright @axe-core/playwright && npx playwright install chromium`. The layout check covers six widths in light and dark and confirms each view actually rendered; it does not prove every interaction. Before/after review: [`demo/RELEASE-REVIEW.md`](demo/RELEASE-REVIEW.md).
+
+## Beyond law: lenses and packs
+Optional. The entry is the law flow above; these show the same pattern elsewhere.
+
+### One theme, four lenses
+Theme: **what has lost its footing?** One pattern, `(dependent)-[:RESTS_ON]->(support)`, plus a dated change on the support. Each lens stands alone, and they link in one store through the shared model.
+```
+                  (dependent) -[:RESTS_ON]-> (support) <-[:AMENDS]- (dated change)
+   Law                  Finance                  Health                    Agents and code
+   decisions, forms     tax rules, filings       papers, variants          claims, work leases
+   -> statutes          -> statutes, 8-Ks        -> retractions, ClinVar   -> proofs, forks, verdicts
+   \__________________ one store, one upper model, cross-domain links ___________________/
+```
+Linked end to end: a Texas tax statute carries law decisions and a finance rule at once, so one amendment flags both.
+```cypher
+MATCH (a)-[:RESTS_ON]->(s:Statute)<-[:RESTS_ON]-(b)
+WHERE a.domain = 'law' AND b.domain = 'finance'
+RETURN s.id AS statute, count(DISTINCT a) AS law_decisions, count(DISTINCT b) AS finance_rules
+ORDER BY law_decisions DESC LIMIT 3   // Tex. Tax Code § 151.051: 10 decisions, 1 rule
+```
+**Agents are the core.** They read and write this one graph through MCP; it is their shared working memory. Measured, each step useful alone and chainable:
+
+| step | what the graph does for agents | measured |
+|---|---|---|
+| plan | leases and `plan` keep agents off each other's nodes | duplicate root causes 10.85 of 24, down to 0 (`bench/COORD.md`) |
+| act | code mode: one short program over a read-only API instead of many tool calls | 73 calls to 14, input tokens down 72%, same answers (`harness/README.md`) |
+| remember | saved queries and findings, reused by intent; publish under leases | agent B: 0 duplicate findings (vs 3), 3 new statutes covered, 0 program tokens written (`make demo-agents`) |
+
+Finance is the independent proof. The 2024 SEC non-reliance pack (8-K Item 4.02, facts resting on filings the issuer later declared unreliable) scored precision 0.85 and recall 0.73 against separate labels (hammerlabs, CC BY 4.0), at filing level (reported by the author; the labeling script is not in this repo, so not reproducible here, see docs/MEASURED.md); the disagreements were not adjudicated.
+
+A second finance pack, `finance-holders-13f` (built from the public SEC Form 13F and Insider Transactions data sets; sources in [pack.json](packs/finance-holders-13f/pack.json); rebuild from sec.gov with `tools/sec_holders_store.py`, which reproduces the committed pack exactly), applies the same pattern to fund holdings: each position `RESTS_ON` its 13F report, and a later 13F-HR/A RESTATEMENT `OUTDATES` it. In 71 restated reports, 2,517 of 8,195 positions changed after filing; one listed 7.0 billion NVIDIA shares that the restatement put at 35.0 million (the shares column held dollars). Checked against the 13D/13G pack: 75 of 76 stakes in the window also appear in the 13F.
+
+### Data packs
+Twenty-one packs of public data (retracted papers, SEC non-reliance notices, CFR amendments, court forms, ClinVar reclassifications, geo and shared concepts) share the `RESTS_ON` shape. They load into a separate fresh build, not the committed store, because Relate's applied graph type pins endpoint labels. The offline page holds the committed store; `make app-union` serves the combined build.
+```bash
+make app-union      # builds /tmp/sovctx-union.rl (about 1 minute), then serves the page and chat over it
+```
+Counts, licenses and attribution: [`packs/README.md`](packs/README.md).
 
 ## Why local matters for legal work
 Local models plus an embedded graph mean client material is never sent to a third party, which supports a lawyer's confidentiality duty (ABA Model Rule 1.6; [ABA Formal Opinion 512](https://www.americanbar.org/groups/business_law/resources/business-law-today/2024-october/aba-ethics-opinion-generative-ai-offers-useful-framework/)). Local compute does not create privilege, and lawyers must still check every output. This is not legal advice.
