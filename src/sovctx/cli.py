@@ -85,6 +85,29 @@ def _walk(obj, name=""):
         print(name, obj)
 
 
+def why_text(w):
+    """A flag as a short proof a person can read: verdict, then each rule with its path and reason."""
+    n = w.get("node") or {}
+    lines = [f"{n.get('text', n.get('id', ''))}  [{n.get('label', '')}, {n.get('domain', '')}]"]
+    lines.append(f"Verdict: {w.get('verdict', '')} (strength {w.get('strength', '')})")
+    for d in w.get("derivations") or []:
+        lines.append(f"Proof {d.get('rule', '')}, {d.get('hops', 0)} hop(s), basis {d.get('basis', '')}:")
+        for p in d.get("premises") or []:
+            if "edge" in p:
+                lines.append(f"  path    {p['edge']}")
+                if p.get("reason"):
+                    lines.append(f"  reason  {p['reason']}")
+            elif "event" in p:
+                lag = f", {p['lag_days']} days later" if p.get("lag_days") is not None else ""
+                lines.append(f"  event   {p['event']} ({p.get('source', '')}{lag})")
+    if not w.get("derivations"):
+        lines.append("No rule fires: nothing it rests on changed after it.")
+    for x in w.get("dispositions") or []:
+        lines.append(f"Reviewed: {x}")
+    lines.append("JSON for agents: drop --mode table.")
+    return "\n".join(lines)
+
+
 def emit(obj, mode):
     if mode == "envelope":
         print(json.dumps(obj, default=str, separators=(",", ":")))
@@ -540,7 +563,10 @@ def main(argv=None):
                 out = q.cypher(conn, a.statement, params, a.write, a.limit)
         finally:
             conn.close()
-        emit(out, a.mode)
+        if a.cmd == "why" and a.mode == "table" and isinstance(out, dict) and "derivations" in out:
+            print(why_text(out))
+        else:
+            emit(out, a.mode)
         return 0
     except q.QueryError as e:
         print(json.dumps({"error": str(e), "hint": e.hint}), file=sys.stderr)
