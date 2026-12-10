@@ -7,7 +7,7 @@ Hackathon entry for Relate by Neo4j ("Context, connected"). Not an official Neo4
 ## Quick start (3 steps)
 1. `make setup`, then `. .venv/bin/activate` (Python 3.10+; creates an isolated environment and installs `relate-db` and `sovctx`).
 2. Open `explorer/standalone.html` in a browser (offline, no server, no key), or run `make app`.
-3. `sovctx why opinion:cap:9488519` shows one flag with its rule, path and evidence. `sovctx setup` shows what works with no keys.
+3. `sovctx why opinion:cap:9488519 --mode table` shows one flag with its rule, path and evidence (drop `--mode table` for JSON). `sovctx setup` shows what works with no keys.
 
 ![Canvas: cards on a dotted surface, one inspector, a disclaimer on every domain](demo/screens/canvas.png)
 
@@ -48,7 +48,7 @@ Python 3.10+ (tested locally on macOS with 3.15; CI checks 3.13 on Linux and mac
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e .              # relate-db, pyyaml; adds the `sovctx` command
-sovctx why opinion:cap:9488519         # one flag, its rule, path, strength and evidence
+sovctx why opinion:cap:9488519 --mode table   # one flag: rule, path, reason, strength
 make app                               # page + chat on http://127.0.0.1:8765, no model needed
 ```
 Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly in the tab). Screenshots are in `demo/screens/`.
