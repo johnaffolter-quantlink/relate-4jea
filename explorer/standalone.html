@@ -43,7 +43,7 @@ td.n,th.n{font-variant-numeric:tabular-nums;text-align:right}
 #boot{padding:16px;color:var(--mute)}
 /* applications */
 #app{display:none}
-.apphead{margin:0 0 24px}.apphead h2{font-size:var(--t-2xl);line-height:1.25;margin:0 0 8px}.apphead p{color:var(--mute);margin:0;max-width:72ch}
+.apphead h2{display:flex;align-items:center;gap:var(--s2)}.info-btn{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:var(--r-sm);background:transparent;color:var(--mute);cursor:pointer}.info-btn:hover,.info-btn[aria-expanded=true]{color:var(--ink);border-color:var(--ink2)}.info-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.apphead p.info-pop{display:none}.apphead{position:relative}.apphead p.info-pop.open{display:block;position:absolute;left:0;top:100%;z-index:30;max-width:min(64ch,100%);margin-top:var(--s2);padding:var(--s3) var(--s4);background:var(--raised);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-pop);color:var(--ink2)}.apphead{margin:0 0 24px}.apphead h2{font-size:var(--t-2xl);line-height:1.25;margin:0 0 8px}.apphead p{color:var(--mute);margin:0;max-width:72ch}
 .ctl{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin:16px 0 24px}
 .ctl label{display:flex;flex-direction:column;align-items:stretch;gap:8px;color:var(--ink2);font-size:var(--t-sm);font-weight:500;max-width:100%;min-width:0}.ctl label>span.stat{font-weight:400}.ctl button,.bar button{margin:0;height:36px}.ctl .chip,.bar .chip{margin:0}.ctl input[type=range]{height:36px}.ctl select,.ctl input{max-width:100%;min-width:0}
 select,input:not([type]),input[type=text],input[type=search],input[type=number],input[type=date]{height:36px;min-height:36px;min-width:0;font:400 var(--t-md) var(--ui);padding:0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink);max-width:100%}
@@ -4396,7 +4396,7 @@ function groundHtml(g){const ids=nodeIds();const lbl={high:'Grounded',part:'Part
  return '<details class="gr gr-'+g.state+'"><summary><b>'+lbl+'</b> <span>'+(g.state==='agg'?'aggregate':Math.round(g.score*100)+'/100')+'</span> <span class="stat">Why trust this</span></summary><p>'+esc(msg)+'</p>'+(g.refs.length?'<ul>'+g.refs.map(x=>'<li><code>'+esc(x)+'</code> '+esc(ids.get(x)||'')+'</li>').join('')+'</ul>':'')+'<p class="stat">Score is the share of returned rows whose id exists in the graph. Source: this store, as of '+esc(ASOF)+'. Numbers come from the query, never from a model.</p></details>'}
 
 /* ---------- Required disclaimers (legal, finance, health): visible on every page and card that shows that domain ---------- */
-const ASOF='2026-12-09';
+const ASOF='2026-12-10';
 const DISC={
  law:{t:'Legal information, not legal advice.',x:'No attorney-client relationship is formed. Court and statute data may be incomplete or out of date. Check official sources and talk to a licensed attorney before relying on anything here.'},
  finance:{t:'Not investment, tax or accounting advice.',x:'This is a reliance and risk signal only, not a prediction of returns. Data comes from public filings and may be incomplete or out of date.'},
@@ -5062,6 +5062,13 @@ function renderReplay(root){
  $('rp-play').onclick=()=>{if(timer){stop();return}if(step>=REPLAY[mode].length)step=0;$('rp-play').textContent='Pause';timer=setInterval(()=>{if(!$('rp-play')||step>=REPLAY[mode].length){stop();return}step++;draw()},matchMedia('(prefers-reduced-motion:reduce)').matches?1600:1100);step=Math.max(step,0);draw()};
  draw();if(!window.__rpAuto&&!matchMedia('(prefers-reduced-motion:reduce)').matches){window.__rpAuto=1;$('rp-play').click()}}
 
+// View intros live behind an info button by the title: the screen shows the view, the words are one tap away.
+// The Ask and Trace views keep their own layout.
+const INFO_SKIP=new Set(['answer','templates','lab','trace','why']);
+const INFO_ICON='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.2"/></svg>';
+function infoize(){if(INFO_SKIP.has(cur))return;document.querySelectorAll('#app .apphead').forEach((h,i)=>{const t=h.querySelector(':scope>h2'),p=h.querySelector(':scope>p:not(.stat)');if(!t||!p||t.querySelector('.info-btn'))return;const id=p.id||('info-'+cur+'-'+i);p.id=id;p.classList.add('info-pop');p.setAttribute('role','note');const b=document.createElement('button');b.type='button';b.className='info-btn';b.title='About this view';b.setAttribute('aria-label','About this view');b.setAttribute('aria-controls',id);b.setAttribute('aria-expanded','false');b.innerHTML=INFO_ICON;b.onclick=()=>{const o=p.classList.toggle('open');b.setAttribute('aria-expanded',String(o))};t.append(b)})}
+new MutationObserver(infoize).observe($('app'),{childList:true,subtree:true});
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('#app .info-pop.open').forEach(p=>{p.classList.remove('open');const b=document.querySelector(`[aria-controls="${p.id}"]`);b&&b.setAttribute('aria-expanded','false')})});
 addEventListener('hashchange',()=>{const k=location.hash.slice(1).split(/[-\/]/)[0];if((APPS[k]||DOM[k])&&k!==cur)go(k)});
 if($('foot'))$('foot').textContent='Information only, not legal, investment, tax or medical advice. Data is public and may be incomplete or out of date. As of '+ASOF+'. Check before relying.';
 $('nav-toggle').onclick=()=>{const open=document.body.classList.toggle('menu-open');$('nav-toggle').setAttribute('aria-expanded',String(open));if(open)$('nav').querySelector('.tabs [aria-selected=true]').focus()};
