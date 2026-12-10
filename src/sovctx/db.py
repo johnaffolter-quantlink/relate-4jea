@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import os
 import time
 from contextlib import contextmanager
 
-import relate
+os.environ.setdefault("DO_NOT_TRACK", "1")  # before the native module loads: no telemetry from a local store
+
+import relate  # noqa: E402
 
 
 @contextmanager

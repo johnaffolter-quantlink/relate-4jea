@@ -1,0 +1,21 @@
+{
+ "command": "python tools/measure_record.py headline",
+ "id": "20261210-headline",
+ "kind": "headline",
+ "machine": {
+  "os": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "relate": "1.6.0"
+ },
+ "shown": {
+  "flagged_of_total": "220 of 654",
+  "share": "34%"
+ },
+ "store_sha256_16": "ac6454f41d066cda",
+ "values": {
+  "flagged": 220,
+  "opinions": 654,
+  "share": 0.34
+ },
+ "what": "decisions that rest on a statute amended after they were decided"
+}

@@ -4,7 +4,7 @@
 
 | arm | tool calls | root causes taken twice | decisions touched by 2+ agents | unique decisions covered |
 |---|---|---|---|---|
-| no coordination (each agent picks from the top 14) | 0 | 10.9 of 24 | 62.0 | 90.1 |
+| no coordination (each agent picks from the top 14) | 0 | 10.85 of 24 | 62.0 | 90.1 |
 | graph-aware leases (`claim`, kind=edit) | 43.9 (19.9 refused) | 0 | 0 | 119.6 |
 | `plan` (disjoint units, one call) | 1 | 0 | 0 | 62.0 |
 

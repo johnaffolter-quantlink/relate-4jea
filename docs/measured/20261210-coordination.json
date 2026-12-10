@@ -1,0 +1,45 @@
+{
+ "command": "python tools/measure_record.py coordination",
+ "id": "20261210-coordination",
+ "kind": "coordination",
+ "machine": {
+  "os": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "relate": "1.6.0"
+ },
+ "shown": {
+  "agents": "3",
+  "claim_calls": "43.9",
+  "leases": "0 of 24",
+  "none": "10.85 of 24",
+  "seeds": "20"
+ },
+ "store_sha256_16": "ac6454f41d066cda",
+ "values": {
+  "leases": {
+   "decisions_touched_by_2plus_agents": 0.0,
+   "refused_claims": 19.9,
+   "root_causes_taken": 24.0,
+   "root_causes_twice": 0.0,
+   "tool_calls": 43.9,
+   "unique_decisions_covered": 119.6
+  },
+  "none": {
+   "decisions_touched_by_2plus_agents": 61.95,
+   "refused_claims": 0.0,
+   "root_causes_taken": 24.0,
+   "root_causes_twice": 10.85,
+   "tool_calls": 0.0,
+   "unique_decisions_covered": 90.1
+  },
+  "plan": {
+   "decisions_touched_by_2plus_agents": 0.0,
+   "refused_claims": 0.0,
+   "root_causes_taken": 24.0,
+   "root_causes_twice": 0.0,
+   "tool_calls": 1.0,
+   "unique_decisions_covered": 62.0
+  }
+ },
+ "what": "root causes taken twice by 3 simulated agents, 20 seeds"
+}

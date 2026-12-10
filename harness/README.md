@@ -20,7 +20,7 @@ Output follows Relate 1.6's agent contract (relatedb.ai/docs/guides/agents/drive
 |---|---|---|
 | tool calls | 73 | 14 |
 | tokens of tool results read | 65,912 | 2,338 |
-| cumulative input tokens | 115,942 | 32,991 (-72%) |
+| cumulative input tokens | 115,942 | 32,992 (-72%) |
 
 Code mode loses on a single lookup (T1: -47%), matching published findings that direct tools win for one-step questions. Keep both.
 

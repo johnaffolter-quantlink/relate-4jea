@@ -9,6 +9,18 @@ Hackathon entry for Relate by Neo4j ("Context, connected"). Not an official Neo4
 2. Open `explorer/standalone.html` in a browser (offline, no server, no key), or run `make app`.
 3. `sovctx why opinion:cap:9488519 --mode table` shows one flag with its rule, path and evidence (drop `--mode table` for JSON). `sovctx setup` shows what works with no keys.
 
+## What you can ask, and what happens
+| You ask | What happens | Proof you get |
+|---|---|---|
+| "What should I review first?" | `agenda` ranks flagged decisions, rules and forms by strength | rule, premises, strength |
+| "Why is this flagged?" | `why <id>` walks `RESTS_ON` to the amended support | path, amendment date, days later |
+| "What rests on this statute?" | `dependents` / blast radius across law and finance | counts and node ids |
+| "What did it say on 2015-01-01?" | `as-of <id> <date>` replays the event clock | dated `Event`s |
+| "Which law and tax rules share a statute?" | one Cypher over shared `Statute` nodes | Tex. Tax Code § 151.051: 10 decisions, 1 rule |
+| "Is this answer grounded?" | no rows means "Ungrounded", never a guess | the Cypher behind every answer |
+
+**Measured (small, author-written, labeled as such):** 220 of 654 decisions flagged; only 24 of 291 law flags have direct amendment history; agents with leases duplicate 0 of 24 root causes versus 10.9 without (20 seeds); code mode 73 calls to 14; SEC non-reliance pack precision 0.85, recall 0.73 against separate labels.
+
 ![Overview: the headline count and the graph behind it, decisions resting on a statute amended after them](demo/screens/overview.png)
 
 - **What:** every assertion is linked to what it rests on (`RESTS_ON`). When the support moves, everything above it is flagged, with the path as proof.
@@ -92,11 +104,11 @@ ORDER BY law_decisions DESC LIMIT 3   // Tex. Tax Code § 151.051: 10 decisions,
 
 | step | what the graph does for agents | measured |
 |---|---|---|
-| plan | leases and `plan` keep agents off each other's nodes | duplicate root causes 10.9 of 24, down to 0 (`bench/COORD.md`) |
+| plan | leases and `plan` keep agents off each other's nodes | duplicate root causes 10.85 of 24, down to 0 (`bench/COORD.md`) |
 | act | code mode: one short program over a read-only API instead of many tool calls | 73 calls to 14, input tokens down 72%, same answers (`harness/README.md`) |
 | remember | saved queries and findings, reused by intent; publish under leases | agent B: 0 duplicate findings (vs 3), 3 new statutes covered, 0 program tokens written (`make demo-agents`) |
 
-Finance is the independent proof. The 2024 SEC non-reliance pack (8-K Item 4.02, facts resting on filings the issuer later declared unreliable) scores precision 0.85 and recall 0.73 against separate labels (hammerlabs, CC BY 4.0), at filing level; the disagreements were not adjudicated.
+Finance is the independent proof. The 2024 SEC non-reliance pack (8-K Item 4.02, facts resting on filings the issuer later declared unreliable) scored precision 0.85 and recall 0.73 against separate labels (hammerlabs, CC BY 4.0), at filing level (reported by the author; the labeling script is not in this repo, so not reproducible here, see docs/MEASURED.md); the disagreements were not adjudicated.
 
 A second finance pack, `finance-holders-13f` (built from the public SEC Form 13F and Insider Transactions data sets; sources in [pack.json](packs/finance-holders-13f/pack.json); rebuild from sec.gov with `tools/sec_holders_store.py`, which reproduces the committed pack exactly), applies the same pattern to fund holdings: each position `RESTS_ON` its 13F report, and a later 13F-HR/A RESTATEMENT `OUTDATES` it. In 71 restated reports, 2,517 of 8,195 positions changed after filing; one listed 7.0 billion NVIDIA shares that the restatement put at 35.0 million (the shares column held dollars). Checked against the 13D/13G pack: 75 of 76 stakes in the window also appear in the 13F.
 
@@ -123,7 +135,7 @@ sovctx --db /tmp/a1.rl delta --out a1.delta.json           # only the agent's de
 sovctx --db store/sovctx.rl merge a1.delta.json            # one reconciler writes; idempotent; disputes stay open
 sovctx forecast "statute:Tex. Tax Code § 151.052" --agent me   # chance of another amendment, what would flip
 ```
-**Measured** (`bench/COORD.md`, 20 seeds, 3 simulated agents): uncoordinated agents duplicated 10.9 of 24 root causes; with leases, 0, at a cost of 44 claim calls. The forecast is a base-rate model (precision@20 0.45 against a 0.37 base rate). Agents are simulated and cost is counted in tool calls, not tokens. Merge rules: [`docs/FORKS.md`](docs/FORKS.md). Optional, off by default: `sovctx decide` (rules, then an optional local or hosted model; no key is committed) and `tools/improve.py` (SIM-style rounds, arXiv:2611.18856).
+**Measured** (`bench/COORD.md`, 20 seeds, 3 simulated agents): uncoordinated agents duplicated 10.85 of 24 root causes; with leases, 0, at a cost of 44 claim calls. The forecast is a base-rate model (precision@20 0.45 against a 0.37 base rate). Agents are simulated and cost is counted in tool calls, not tokens. Merge rules: [`docs/FORKS.md`](docs/FORKS.md). Optional, off by default: `sovctx decide` (rules, then an optional local or hosted model; no key is committed) and `tools/improve.py` (SIM-style rounds, arXiv:2611.18856).
 
 ## Data packs
 Twenty-one packs of public data (retracted papers, SEC non-reliance notices, CFR amendments, court forms, ClinVar reclassifications, geo and shared concepts) share the `RESTS_ON` shape. They load into a separate fresh build, not the committed store, because Relate's applied graph type pins endpoint labels. The offline page holds the committed store; `make app-union` serves the combined build.

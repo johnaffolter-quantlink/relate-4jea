@@ -1,0 +1,21 @@
+{
+ "command": "python tools/measure_record.py evidence",
+ "id": "20261210-evidence",
+ "kind": "evidence",
+ "machine": {
+  "os": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "relate": "1.6.0"
+ },
+ "shown": {
+  "direct_of_flags": "24 of 291"
+ },
+ "store_sha256_16": "ac6454f41d066cda",
+ "values": {
+  "by_basis": {
+   "corpus-history": 24,
+   "decision-data": 267
+  }
+ },
+ "what": "law flags with direct amendment history behind them"
+}

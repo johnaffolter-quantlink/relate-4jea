@@ -1,0 +1,1073 @@
+{
+ "sovctx_add_data": {
+  "core": false,
+  "description": "Check a pack folder against the six gates and load it. Dry run by default; a person confirms the load.",
+  "inputSchema": {
+   "properties": {
+    "dry_run": {
+     "type": "boolean"
+    },
+    "path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "type": "object"
+  },
+  "writes": true
+ },
+ "sovctx_agenda": {
+  "core": true,
+  "description": "Review queue ranked by strength; items with a final verdict are skipped. Use before acting on flagged nodes. domain optional.",
+  "inputSchema": {
+   "properties": {
+    "domain": {
+     "type": "string"
+    },
+    "limit": {
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_align_report": {
+  "core": false,
+  "description": "How many statutes are aligned to a public authority id, by jurisdiction.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_as_of": {
+  "core": true,
+  "description": "State of reliance on a statute as of an ISO date: decisions in scope, outdated by then, amendments still pending.",
+  "inputSchema": {
+   "properties": {
+    "date": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "date"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_ask": {
+  "core": false,
+  "description": "Answer a question over the context graph: citations and rare words pick anchors, structural words (amended, superseded, rests on) pick a bounded hop, only path evidence returns, with ids to cite.",
+  "inputSchema": {
+   "properties": {
+    "k": {
+     "type": "integer"
+    },
+    "question": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "question"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_at_risk": {
+  "core": true,
+  "description": "Nodes whose support went stale (RESTS_ON stale=true) and everything resting on them. domain: law|finance|health|assurance.",
+  "inputSchema": {
+   "properties": {
+    "domain": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_audit": {
+  "core": false,
+  "description": "With id: which committed call wrote that node and which reads returned it since. Without: failed calls with errors, and per-tool cost.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_bbox": {
+  "core": false,
+  "description": "Counties or states whose anchor point lies in a lat/lon box (Relate point.withinBBox).",
+  "inputSchema": {
+   "properties": {
+    "east": {
+     "type": "number"
+    },
+    "level": {
+     "type": "string"
+    },
+    "north": {
+     "type": "number"
+    },
+    "south": {
+     "type": "number"
+    },
+    "west": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "south",
+    "west",
+    "north",
+    "east"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_believed": {
+  "core": false,
+  "description": "What the review log believed about a node on a date (ISO): latest verdict per author, plus verdicts learned later. Record time, not valid time.",
+  "inputSchema": {
+   "properties": {
+    "date": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "date"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_blast": {
+  "core": false,
+  "description": "Rank decls by transitive dependents and claims reached.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_brief": {
+  "core": false,
+  "description": "Markdown reliance brief: top root causes with actions plus the strongest open flags. Hand this to a reviewer.",
+  "inputSchema": {
+   "properties": {
+    "domain": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_budget": {
+  "core": false,
+  "description": "Calls and tokens per session (tokens are recorded on each call's edge).",
+  "inputSchema": {
+   "properties": {
+    "session": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_calls": {
+  "core": false,
+  "description": "The newest tool calls of this agent session (newest first) with the node labels each touched. Failed calls show as rolled_back.",
+  "inputSchema": {
+   "properties": {
+    "n": {
+     "type": "integer"
+    },
+    "session": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_claim": {
+  "core": true,
+  "description": "Take a work lease on a node (kind review|edit|build) before working on it. Collisions are found through RESTS_ON/USES within 3 hops; blocking ones refuse the lease and name the holder.",
+  "inputSchema": {
+   "properties": {
+    "agent": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "intent": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string"
+    },
+    "ttl_min": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id",
+    "agent"
+   ],
+   "type": "object"
+  },
+  "writes": true
+ },
+ "sovctx_conflicts": {
+  "core": false,
+  "description": "Nodes where different agents recorded opposite verdicts (stay on the agenda as disputed).",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_context_get": {
+  "core": false,
+  "description": "Read a saved Context by id, or find them by tag, vertical or kind.",
+  "inputSchema": {
+   "properties": {
+    "find": {
+     "type": "object"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_context_save": {
+  "core": false,
+  "description": "Save an answer path as a Context: members with roles, edges and tags. Idempotent; returns its id.",
+  "inputSchema": {
+   "properties": {
+    "edges": {
+     "type": "array"
+    },
+    "kind": {
+     "type": "string"
+    },
+    "members": {
+     "type": "array"
+    },
+    "tags": {
+     "type": "array"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "title",
+    "members"
+   ],
+   "type": "object"
+  },
+  "writes": true
+ },
+ "sovctx_cypher": {
+  "core": false,
+  "description": "Read-only Cypher (writes rejected). Labels: Project Change Requirement Scenario Task Claim Decl LeanFile Axiom Dataset Note.",
+  "inputSchema": {
+   "properties": {
+    "statement": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "statement"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_decide": {
+  "core": false,
+  "description": "Ask the cheap-model cascade (rules, then a local OpenAI-compatible model, optionally Haiku) to PROPOSE a verdict for a flagged node. Never settles; a person or agent still reviews. stages comma-separated.",
+  "inputSchema": {
+   "properties": {
+    "allow_remote": {
+     "type": "boolean"
+    },
+    "dry_run": {
+     "type": "boolean"
+    },
+    "id": {
+     "type": "string"
+    },
+    "stages": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "writes": true
+ },
+ "sovctx_decisions": {
+  "core": false,
+  "description": "Court decisions by meaning and by words together (rank-fused), each with the statutes it rests on and the latest amendment after the decision date.",
+  "inputSchema": {
+   "properties": {
+    "k": {
+     "type": "integer"
+    },
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_dependents": {
+  "core": true,
+  "description": "Everything, in any domain, that rests on a node id (statute:..., study:..., decl:...).",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_derive": {
+  "core": false,
+  "description": "Counts of derived conclusions by rule, domain and evidence basis (how much is strongly evidenced).",
+  "inputSchema": {
+   "properties": {
+    "domain": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_domains": {
+  "core": false,
+  "description": "Node counts by domain (law, finance, health, assurance) and label.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_events": {
+  "core": false,
+  "description": "Amendments effective between two ISO dates, with decisions outdated.",
+  "inputSchema": {
+   "properties": {
+    "end": {
+     "type": "string"
+    },
+    "start": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "start",
+    "end"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_explain": {
+  "core": false,
+  "description": "Shortest path from a claim's proving decls to each axiom (GQL ANY SHORTEST).",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_find": {
+  "core": false,
+  "description": "Full-text search over decisions or statutes (works without a model), joined to the graph: how many supports each hit has and how many are stale. label: Opinion|Statute.",
+  "inputSchema": {
+   "properties": {
+    "label": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_forecast": {
+  "core": true,
+  "description": "Before editing a provision: chance it is amended again within N months (base rate from dated events), how many dependents would flip to stale, and lease collisions if agent is given.",
+  "inputSchema": {
+   "properties": {
+    "agent": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "months": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_geoid": {
+  "core": false,
+  "description": "Parse a Census GEOID (state 2, county 5, tract 11 digits...) and walk its ancestors and children.",
+  "inputSchema": {
+   "properties": {
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_hybrid": {
+  "core": false,
+  "description": "Vector search for claims, then proof/support counts via graph traversal.",
+  "inputSchema": {
+   "properties": {
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_impact": {
+  "core": false,
+  "description": "What depends on a Lean decl (decl:...): dependents and claims at risk.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_jurisdictions": {
+  "core": false,
+  "description": "Per state: decisions, flagged decisions, statutes.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_leases": {
+  "core": false,
+  "description": "Active leases: who is working on what, until when.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_lineage": {
+  "core": false,
+  "description": "Which committed call first wrote a node (a verdict or note id), the question that led to it, and which reads returned it since.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_nearby": {
+  "core": false,
+  "description": "Counties or states whose anchor point is within km of lat/lon (Relate point.distance).",
+  "inputSchema": {
+   "properties": {
+    "km": {
+     "type": "number"
+    },
+    "lat": {
+     "type": "number"
+    },
+    "level": {
+     "type": "string"
+    },
+    "lon": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "lat",
+    "lon"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_neighbors": {
+  "core": false,
+  "description": "1-hop neighbors of any node id.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_ontology": {
+  "core": false,
+  "description": "Cross-ontology crosswalk: mappings of a sovctx class to Lex Core, ELI, PROV-O, OWL-Time, GeoSPARQL, schema.org, and which classes share a target.",
+  "inputSchema": {
+   "properties": {
+    "term": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_plan": {
+  "core": true,
+  "description": "Split open root causes among named agents with no shared flagged node; returns ordered steps per agent. agents is a comma-separated list.",
+  "inputSchema": {
+   "properties": {
+    "agents": {
+     "type": "string"
+    },
+    "domain": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_proof": {
+  "core": false,
+  "description": "Proof trace for a claim (claim:...): decls, support, axioms.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_qpp": {
+  "core": false,
+  "description": "Everything that rests on a node within N hops, by one quantified path pattern (domain, kind, min/max hops).",
+  "inputSchema": {
+   "properties": {
+    "hops": {
+     "type": "integer"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_recall": {
+  "core": false,
+  "description": "Read notes attached to a node.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_recent": {
+  "core": false,
+  "description": "The newest tool calls across all sessions, with a stable tie-break.",
+  "inputSchema": {
+   "properties": {
+    "n": {
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_release": {
+  "core": false,
+  "description": "Release a lease with an outcome note.",
+  "inputSchema": {
+   "properties": {
+    "lease": {
+     "type": "string"
+    },
+    "outcome": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "lease"
+   ],
+   "type": "object"
+  },
+  "writes": true
+ },
+ "sovctx_remember": {
+  "core": false,
+  "description": "Write an agent note onto a node; traced like review.",
+  "inputSchema": {
+   "properties": {
+    "ask": {
+     "type": "string"
+    },
+    "author": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "text"
+   ],
+   "type": "object"
+  },
+  "writes": true
+ },
+ "sovctx_render": {
+  "core": false,
+  "description": "Emit a json-render spec (root, elements with props/children/refs/rels/slots, state) for kind brief|why|plan|receipt, using the element catalog; includes validation problems.",
+  "inputSchema": {
+   "properties": {
+    "agents": {
+     "type": "string"
+    },
+    "domain": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_resolve": {
+  "core": true,
+  "description": "Resolve a citation in any spelling to the statute node; when the rules find nothing, scored typo-tolerant candidates come back as `fuzzy` (band match or review, never merged).",
+  "inputSchema": {
+   "properties": {
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_rests_on": {
+  "core": false,
+  "description": "What a node rests on, transitively.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_review": {
+  "core": true,
+  "description": "Record a verdict (confirmed|dismissed|needs-info) with a reason on a flagged node. The call that wrote it is stored in the same statement (see calls, lineage).",
+  "inputSchema": {
+   "properties": {
+    "ask": {
+     "type": "string"
+    },
+    "author": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "reason": {
+     "type": "string"
+    },
+    "verdict": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "verdict",
+    "reason"
+   ],
+   "type": "object"
+  },
+  "writes": true
+ },
+ "sovctx_rights": {
+  "core": false,
+  "description": "Datasets and whether they may leave the machine.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_schema": {
+  "core": true,
+  "description": "Start here. Labels and relationship types in this graph with counts; then use sovctx_ontology for class mappings.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_search": {
+  "core": false,
+  "description": "Vector search over node text. kind: claim|requirement|task|change|decl.",
+  "inputSchema": {
+   "properties": {
+    "kind": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_selfmap": {
+  "core": false,
+  "description": "Map this repository into a graph (modules, tests, docs, specs, tools, packs, pages) and return the next fixes ranked by what depends on them; with `question`, answer where/who-uses/is-it-tested from the graph.",
+  "inputSchema": {
+   "properties": {
+    "n": {
+     "type": "integer"
+    },
+    "question": {
+     "type": "string"
+    },
+    "root": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_sim": {
+  "core": false,
+  "description": "Self-Improvement Memory: past parameter edits per recurring problem with rationale, predicted vs observed gain and evaluation context. Read before proposing a change to the reasoner.",
+  "inputSchema": {
+   "properties": {
+    "problem": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": true
+ },
+ "sovctx_stale": {
+  "core": false,
+  "description": "Dangling claims, unproved claims, open tasks, unreached theorems, odd axioms.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_stale_chains": {
+  "core": false,
+  "description": "Nodes that reach a stale link through fresh RESTS_ON steps (quantified path pattern with inline predicate). domain optional.",
+  "inputSchema": {
+   "properties": {
+    "domain": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_stale_near": {
+  "core": false,
+  "description": "Decisions and rules near a point that rest on later-amended law, via counties within km (point.distance).",
+  "inputSchema": {
+   "properties": {
+    "km": {
+     "type": "number"
+    },
+    "lat": {
+     "type": "number"
+    },
+    "lon": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "lat",
+    "lon"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_summary": {
+  "core": false,
+  "description": "Counts of nodes and relationships by label/type.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_template_ask": {
+  "core": false,
+  "description": "Agent-led: give a question; the best template is picked, its slots are filled from the question and the graph, and it runs. Missing slots come back as a form.",
+  "inputSchema": {
+   "properties": {
+    "question": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "question"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_template_run": {
+  "core": false,
+  "description": "Run a query template by id with slot values (a JSON object). Values are validated and bound; the statement passes the schema guard.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "values": {
+     "type": "object"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_templates": {
+  "core": false,
+  "description": "Query-template library: list every template with its slots, or one by id. Use before writing Cypher.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_timeline": {
+  "core": true,
+  "description": "This agent's own steps, newest first: last n, the next page (skip), or everything since an ISO cutoff (since_iso).",
+  "inputSchema": {
+   "properties": {
+    "n": {
+     "type": "integer"
+    },
+    "session": {
+     "type": "string"
+    },
+    "since_iso": {
+     "type": "string"
+    },
+    "skip": {
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_triage": {
+  "core": false,
+  "description": "Flags grouped by root cause (the provision or study that changed), ranked by strength x reach, with a concrete next action; shows cross-domain fixes. domain optional.",
+  "inputSchema": {
+   "properties": {
+    "domain": {
+     "type": "string"
+    },
+    "limit": {
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_why": {
+  "core": true,
+  "description": "Proof that a node lost footing: rule, premises, strength, evidence basis, prior verdicts, notes and the ontology classes it maps to.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ }
+}
