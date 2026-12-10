@@ -719,9 +719,12 @@ function renderChat(root){
   else{const tag=j.mode==='model'?`model ${esc(j.model)}`:j.mode==='action'?'guided action':'rules, no model';
    d.innerHTML=`<p><b>${esc(q)}</b></p><p>${esc(j.answer)}</p><p class="stat"><span class="tag">${tag}</span>${j.note?` ${esc(j.note)}`:''}</p>
    <details open><summary>Behind this answer (${j.steps.length} step${j.steps.length==1?'':'s'})</summary>${j.steps.map(s=>`<div style="margin:8px 0"><div><code>${esc(s.tool)}(${esc(JSON.stringify(s.args))})</code> ${s.why?`<span class="stat">${esc(s.why)}</span>`:''}</div>${(s.cypher||[]).map(c=>`<pre class="cy" tabindex="0">${esc(c.cypher)}${Object.keys(c.params).length?'\n// params '+esc(JSON.stringify(c.params)):''}</pre>`).join('')}<div class="stat">${s.row_count} row${s.row_count==1?'':'s'}${s.row_count>s.rows.length?`, first ${s.rows.length}`:''}</div>${tbl(s.rows)}</div>`).join('')}</details>`}
+  if(ok){const ids=[...new Set(j.steps.flatMap(s=>(s.rows||[]).map(r=>r&&typeof r==='object'&&typeof r.id==='string'&&!r.id.startsWith('ans:')?r.id:null).filter(Boolean)))].slice(0,8);
+   if(ids.length){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent='Open '+ids.length+' on the canvas';b.onclick=()=>{window.__cvAdd=ids;go('canvas')};d.appendChild(b)}
+   if(j.__ms!=null){const m=document.createElement('p');m.className='stat';m.textContent='Round trip '+j.__ms+' ms, measured in this browser, local store, cold cache not separated.';d.appendChild(m)}}
   log.prepend(d)}
  async function send(body,label){if(!online)return;$('ch-ask').disabled=true;
-  try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,history:hist})});const j=await r.json();show(label,j,r.ok);if(r.ok&&body.text){hist.push({role:'user',content:body.text},{role:'assistant',content:j.answer});hist=hist.slice(-6)}}
+  try{const t0=performance.now();const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,history:hist})});const j=await r.json();j.__ms=Math.round(performance.now()-t0);show(label,j,r.ok);if(r.ok&&body.text){hist.push({role:'user',content:body.text},{role:'assistant',content:j.answer});hist=hist.slice(-6)}}
   catch(e){show(label,{error:String(e.message||e)},false)}finally{$('ch-ask').disabled=false}}
  $('ch-f').onsubmit=e=>{e.preventDefault();const t=$('ch-q').value.trim();if(!t)return;const q=dom&&!new RegExp('\\b'+dom+'\\b','i').test(t)?`${t} (${dom})`:t;send({text:q},t);$('ch-q').value=''};
  $('ch-ex').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('ch-q').value=b.textContent;$('ch-f').requestSubmit()});
@@ -1039,7 +1042,7 @@ function renderCanvas(root){
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(saved&&saved.s){try{load(saved.s);S.vp=saved.vp||S.vp;hist=[snap()];draw()}catch(e){saved=null}}
  if(!saved||!Object.keys(S.cards).length){examples('law')}
- requestAnimationFrame(()=>{if(!(saved&&saved.vp))fit();if(window.__cvAdd){const id=window.__cvAdd;window.__cvAdd=null;act('add_node',{id:id})}});
+ requestAnimationFrame(()=>{if(!(saved&&saved.vp))fit();if(window.__cvAdd){const ids=[].concat(window.__cvAdd);window.__cvAdd=null;ids.forEach(id=>act('add_node',{id:id}));if(ids.length>1)layout()}});
 }
 
 /* ---------- Replay: two agents, one graph (from the saved harness run; static and offline) ---------- */
