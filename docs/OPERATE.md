@@ -38,7 +38,7 @@ Set per process (`--durability-mode` or `RELATE_DURABILITY_MODE`), not per store
   RELATE_DURABILITY_MODE=snapshot python3 tools/load_all_packs.py --out /tmp/sovctx-union.rl
   relate --database /tmp/u.rl --durability-mode snapshot --checkpoint-interval-secs 30 ...   # CLI form
   ```
-  Measured here: 21 packs, 41,686 nodes / 75,863 relationships either way, 31.6 s (`full`) vs 31.8 s (`snapshot`). No speedup at this size, because the loader commits in large batches. Keep `full` unless a load gets much bigger.
+  Measured at 21 packs (before the 22nd was added), 41,686 nodes / 75,863 relationships either way, 31.6 s (`full`) vs 31.8 s (`snapshot`). No speedup at this size, because the loader commits in large batches. Keep `full` unless a load gets much bigger.
 
 ## Persistence across providers: snapshot plus update log
 A Relate store is one file, and its own write-ahead log (WAL, set with the durability mode above) protects it on one machine.
