@@ -152,6 +152,8 @@ sovctx --db /tmp/a1.rl delta --out a1.delta.json           # only the agent's de
 sovctx --db store/sovctx.rl merge a1.delta.json            # one reconciler writes; idempotent; disputes stay open
 sovctx forecast "statute:Tex. Tax Code § 151.052" --agent me   # chance of another amendment, what would flip
 ```
+Merge follows the practices that make Yjs converge: every write is a new record with a unique id (nothing is edited or deleted), merging the same delta again adds nothing, the order of merges does not change the result, and an edge whose end has not arrived yet is reported and applied by a later merge. `tests/test_merge_converges.py` checks all four over every order of three agents' deltas, and fails when the existence check in `merge` is removed.
+
 **Measured** (`bench/COORD.md`, 20 seeds, 3 simulated agents): uncoordinated agents duplicated 10.85 of 24 root causes; with leases, 0, at a cost of 44 claim calls. The forecast is a base-rate model (precision@20 0.45 against a 0.37 base rate). Agents are simulated and cost is counted in tool calls, not tokens. Merge rules: [`docs/FORKS.md`](docs/FORKS.md). Optional, off by default: `sovctx decide` (rules, then an optional local or hosted model; no key is committed) and `tools/improve.py` (SIM-style rounds, arXiv:2611.18856).
 
 ## Start from scratch (5 steps, under 2 minutes)
