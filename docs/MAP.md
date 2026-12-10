@@ -1,3 +1,15 @@
+---
+title: Map: what is where and how it connects
+description: "What is where and how it connects"
+type: reference
+status: stable
+verified: 2026-12-10 on d7d0389
+prerequisites: []
+related:
+  - docs/EXTEND.md
+  - docs/TRACE.md
+  - docs/MEASURED.md
+---
 # Map: what is where and how it connects
 
 One idea: `(dependent)-[:RESTS_ON]->(support)` plus dated changes. Everything below is a way to load it, check it, show it or ask it.
@@ -47,3 +59,5 @@ Law (220 of 654 decisions flagged), finance (restatements, subsidiaries), health
 - tests: 415
 - page slots: finance 284, health 14, law 909
 <!-- facts:end -->
+
+See also: [EXTEND](EXTEND.md), [TRACE](TRACE.md), [MEASURED](MEASURED.md). Terms: [GLOSSARY](GLOSSARY.md).

@@ -1,3 +1,16 @@
+---
+title: Keep the store safe: version, upgrade, durability
+description: "Keep the store safe: version, upgrade, durability, any S3-compatible provider"
+type: how-to
+status: stable
+verified: 2026-12-10 on d7d0389
+prerequisites:
+  - docs/MAP.md
+related:
+  - docs/SERVE.md
+  - docs/DEPLOY.md
+  - docs/FORKS.md
+---
 # Keep the store safe: version, upgrade, durability
 
 ## We pin Relate 1.6.0
@@ -62,3 +75,5 @@ sovctx log-append ./backup a1.delta.json                   # an agent's work, as
 sovctx store-restore ./backup /tmp/restored.rl             # snapshot + replay; a hash mismatch is refused
 ```
 Checked with a folder and an in-memory S3 client (`tests/test_storage_providers.py`). Not checked: a real S3, R2 or GCS account.
+
+See also: [SERVE](SERVE.md), [DEPLOY](DEPLOY.md), [FORKS](FORKS.md). Terms: [GLOSSARY](GLOSSARY.md).

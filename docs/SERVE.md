@@ -1,3 +1,16 @@
+---
+title: Serve the store (MCP, HTTP, Bolt)
+description: "Serve the store over MCP, HTTP and Bolt"
+type: how-to
+status: stable
+verified: 2026-12-10 on d7d0389
+prerequisites:
+  - docs/MAP.md
+related:
+  - docs/OPERATE.md
+  - docs/DEPLOY.md
+  - docs/TRACE.md
+---
 # Serve the store (MCP, HTTP, Bolt)
 
 Everything here is optional. The main path for judges stays the single file: `explorer/standalone.html` or `make app`.
@@ -82,3 +95,5 @@ What we saw: no credential gives 401; a write on the read-only server gives HTTP
 ## Docker (optional, not run by us)
 
 `compose.yaml` serves the store read-only on Bolt, HTTP and MCP, ports bound to 127.0.0.1, `DO_NOT_TRACK=1`, auth required. There is no published Relate image: build one from the Relate source and tag it `relate:1.6.0` first. We have not run this file.
+
+See also: [OPERATE](OPERATE.md), [DEPLOY](DEPLOY.md), [TRACE](TRACE.md). Terms: [GLOSSARY](GLOSSARY.md).

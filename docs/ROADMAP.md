@@ -1,3 +1,14 @@
+---
+title: Roadmap
+description: "What is planned and not built"
+type: reference
+status: stable
+verified: 2026-12-10 on d7d0389
+prerequisites:
+  - docs/MAP.md
+related:
+  - docs/EXCLUDED.md
+---
 # Roadmap
 
 Ranked by expected score gain on the rubric (Relate and connected context 30, Functionality 25, Usefulness 20, Creativity 10, Docs and reproducibility 15). Done items are listed so QA can diff before and after.
@@ -25,3 +36,5 @@ Ranked by expected score gain on the rubric (Relate and connected context 30, Fu
 
 ## Not planned
 Anything that gives advice on a user's own situation; the tool shows what changed in public law and data.
+
+See also: [EXCLUDED](EXCLUDED.md). Terms: [GLOSSARY](GLOSSARY.md).

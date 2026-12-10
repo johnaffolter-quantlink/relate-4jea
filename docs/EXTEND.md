@@ -1,3 +1,16 @@
+---
+title: Extend sovctx: add data, link it, reach it from other systems
+description: "Add data, link it and reach it from other systems"
+type: how-to
+status: stable
+verified: 2026-12-10 on d7d0389
+prerequisites:
+  - docs/MAP.md
+related:
+  - docs/PLUGINS.md
+  - docs/SERVE.md
+  - docs/FORKS.md
+---
 # Extend sovctx: add data, link it, reach it from other systems
 
 ## 1. Add a source (about 5 minutes)
@@ -36,3 +49,5 @@ Rules: nodes are `MERGE`d on `id`, so re-running changes nothing; existing prope
 | A UI | `sovctx render brief|why|plan` emits a json-render spec (`{root, elements, state}`); the validator is `src/sovctx/render.py`. The UI element names are assumptions until checked against your UI schema. |
 | A browser, no install | `explorer/standalone.html` (Relate WASM). |
 | Another domain | New importer mapping + one ontology line in `ontology/sovctx.ogs.yaml` + a question in the page's domain list. |
+
+See also: [PLUGINS](PLUGINS.md), [SERVE](SERVE.md), [FORKS](FORKS.md). Terms: [GLOSSARY](GLOSSARY.md).

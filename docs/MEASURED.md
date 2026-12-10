@@ -1,3 +1,15 @@
+---
+title: Measured
+description: "Every number in the pitch, with the command that produced it"
+type: reference
+status: stable
+verified: 2026-12-10 on d7d0389
+prerequisites:
+  - docs/MAP.md
+related:
+  - docs/JUDGING.md
+  - docs/UX.md
+---
 # Measured
 
 Every number on this page is in the record it cites (`docs/measured/<id>.json`: command, machine, raw values, the strings
@@ -18,3 +30,5 @@ Tool calling against code mode over 7 scripted tasks, answers equal on all: 73 t
 
 ## Not recorded yet
 The SEC non-reliance precision and recall are reported by the author. The labeling script is not in this repo or its git history, so they are not reproducible here and the README says so.
+
+See also: [JUDGING](JUDGING.md), [UX](UX.md). Terms: [GLOSSARY](GLOSSARY.md).

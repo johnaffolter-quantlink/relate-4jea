@@ -1,3 +1,15 @@
+---
+title: How an answer was reached (trace)
+description: "How an answer was reached: seven gates and receipts"
+type: concept
+status: stable
+verified: 2026-12-10 on d7d0389
+prerequisites:
+  - docs/MAP.md
+related:
+  - docs/EXPERIENCES.md
+  - docs/MEASURED.md
+---
 # How an answer was reached (trace)
 
 Every answer can show its full path, one step at a time, with the check at each step.
@@ -51,3 +63,5 @@ Each candidate gets a probability. The rules decide; the scores show how close t
 - Running it first found real gaps, now fixed: the badge had no fact type for amendment counts, reach, as-of counts, state counts or an opinion's supports, and id claims carried no evidence row.
 
 Agents: MCP tool `sovctx_trace` (`save: true` stores it on the session in your working copy; `view: true` adds a json-render view). Reliance and risk signal only; not advice.
+
+See also: [EXPERIENCES](EXPERIENCES.md), [MEASURED](MEASURED.md). Terms: [GLOSSARY](GLOSSARY.md).

@@ -1,3 +1,15 @@
+---
+title: Judging map
+description: "Where each hackathon criterion is met in this repo"
+type: reference
+status: stable
+verified: 2026-12-10 on d7d0389
+prerequisites: []
+related:
+  - docs/MAP.md
+  - docs/MEASURED.md
+  - docs/EXCLUDED.md
+---
 # Judging map
 
 Where each judging criterion (hackathon rules, section 5) is answered in this repo, and what a judge can run to check it.
@@ -14,3 +26,5 @@ Every number is on [MEASURED.md](MEASURED.md) or comes from `tools/facts.py`.
 ## What we did not claim
 The SEC non-reliance precision and recall are reported by the author and not reproducible here. The flag does not check
 whether an amendment touched the cited subsection. Health data is synthetic. Agents in the coordination benchmark are simulated.
+
+See also: [MAP](MAP.md), [MEASURED](MEASURED.md), [EXCLUDED](EXCLUDED.md). Terms: [GLOSSARY](GLOSSARY.md).

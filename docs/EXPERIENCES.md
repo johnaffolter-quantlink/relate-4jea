@@ -1,3 +1,15 @@
+---
+title: Experiences: who, goal, steps, what appears when
+description: "Who does what, and what appears"
+type: concept
+status: stable
+verified: 2026-12-10 on d7d0389
+prerequisites:
+  - docs/MAP.md
+related:
+  - docs/TRACE.md
+  - docs/UX.md
+---
 # Experiences: who, goal, steps, what appears when
 
 Rule: show only what the current step needs. Config (keys, sources, filters) is one drawer, closed by default. Help is a dotted term or the Explain toggle. Next action is one button.
@@ -20,3 +32,5 @@ Show (the answer and graph path), Explain (plain sentence and glossary), Emulate
 
 ## Acceptance bar per step
 One primary action. Controls 32 px. Text on the 4/8 px scale. Nothing clipped at 1280 or 390.
+
+See also: [TRACE](TRACE.md), [UX](UX.md). Terms: [GLOSSARY](GLOSSARY.md).
