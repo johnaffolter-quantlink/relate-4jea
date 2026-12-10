@@ -98,7 +98,7 @@ Agent memory never edits the other two directly: a finding becomes a `Dispositio
 `src/sovctx/reason.py` derives each flag by rule, with premises and a strength. R1: the support moved after the dependent. R2: the support of a support moved (up to 4 hops, decay 0.7 per hop). R3: a rule's statute changed inside its review window. Strength: parsed amendment history 1.0, decision-data flag 0.6, review window 0.5, times 0.8 if over 10 years apart. 312 derivations, 21 strong (24 law flags have direct amendment history; three of those are over 10 years old and discounted). Model verdicts never settle the review queue; only human verdicts do.
 
 ## Setup and run
-Python 3.10+ (tested locally on macOS with 3.15; CI checks 3.13 on Linux and macOS).
+Python 3.10+ (tested locally on macOS with 3.15; CI checks 3.13 on Linux and macOS; a fresh clone was also installed and run end to end on Linux with Python 3.13 on 2026-12-10).
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
