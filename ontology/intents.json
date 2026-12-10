@@ -120,7 +120,7 @@
    ]
   },
   "blast_radius": {
-   "cues": "\\b(depend\\w*|cross-?referenc\\w*|lean(s|ing)? on|hinges? on|would break|be affected|affected if|references? it|affect\\w*|impact\\w*|blast|downstream|who relies|what relies|rests? on it|relying on|ripple)\\b",
+   "cues": "\\b(depend\\w*|cross-?referenc\\w*|lean(s|ing)? on|hinges? on|would break|be affected|affected if|references? it|affect\\w*|impact\\w*|blast|downstream|who relies|what relies|rests? on( it)?|relying on|ripple)\\b",
    "slots": [
     "statute"
    ],
