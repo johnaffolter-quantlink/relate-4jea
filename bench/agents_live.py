@@ -94,7 +94,7 @@ def think(ctx: dict, offline_ms: int, cfg) -> tuple[str, int]:
             text = (out["choices"][0]["message"].get("content") or "").strip()
             if text:
                 return text, int(out.get("usage", {}).get("total_tokens", 0))
-        except Exception as e:  # rate limits on free tiers: back off and retry
+        except Exception:  # rate limits on free tiers: back off and retry
             if attempt == 5:
                 raise
             time.sleep(2 * (attempt + 1) + random.random())
@@ -140,7 +140,7 @@ def desk(store: Path, mode: str, seed: int, offline_ms: int, kill_every: int):
     order = [g["root_cause"] for g in groups]
     rng = random.Random(seed)
     req_q = MP.Queue()
-    procs, reps, remaining, stats = {}, {}, {}, []
+    procs, reps, remaining = {}, {}, {}
     log = {
         "model_calls": 0,
         "wasted_calls": 0,
