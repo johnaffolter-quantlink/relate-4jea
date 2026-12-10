@@ -4507,7 +4507,7 @@ function renderSpace(root){
  let lens=(location.hash.split('/')[1]||'law');if(!LENS[lens])lens='law';let playing=null;
  root.innerHTML=`<div class="apphead"><h2>Space and time together</h2><p id="sp-intro"></p></div>
  <div class="ctl" role="group" aria-label="Domain lens">${Object.entries(LENS).map(([k,v])=>`<button class="chip" data-lens="${k}" aria-pressed="${k==='law'}">${v.name}</button>`).join('')}<span class="stat" id="sp-lensnote"></span></div>
- <div class="ctl" id="sp-c3"><label>As of <input type="range" id="sp-d" min="0" max="1" aria-label="As-of date"><output id="sp-o"></output></label>
+ <div class="ctl" id="sp-c3"><label>As of <span class="rng"><input type="range" id="sp-d" min="0" max="1" aria-label="As-of date"><output id="sp-o"></output></span></label>
  <button class="chip" id="sp-play" aria-label="Play through time">Play</button><span id="sp-jumps"></span></div>
  <details class="opt"><summary>View options</summary><div class="ctl"><label>Tilt <input type="range" id="sp-t" min="0" max="90" value="62" aria-label="Tilt"><output id="sp-to">62°</output></label><label>Spin <input type="range" id="sp-r" min="-180" max="180" value="-28" aria-label="Spin"><output id="sp-ro">-28°</output></label>
  <label><input type="checkbox" id="sp-ev" checked> changes</label><label><input type="checkbox" id="sp-dc" checked> dependents</label><button class="chip" id="sp-reset">Reset view</button></div></details>
@@ -4962,7 +4962,7 @@ function renderCanvas(root){
  function layout(){const ids=Object.keys(S.cards),d={};ids.forEach(i=>d[i]=0);
   for(let it=0;it<12;it++)S.links.forEach(l=>{if(!S.cards[l.a]||!S.cards[l.b])return;if(l.t==='AGENT'){d[l.b]=Math.max(d[l.b],d[l.a]+1)}else if(l.t==='AMENDS'){d[l.a]=Math.min(d[l.a],d[l.b]-1)}else d[l.a]=Math.max(d[l.a],d[l.b]+1)});
   const mn=Math.min(0,...Object.values(d)),cols={};ids.forEach(i=>{(cols[d[i]-mn]=cols[d[i]-mn]||[]).push(i)});
-  let cx=0;Object.keys(cols).sort((a,b)=>a-b).forEach(k=>{const L=cols[k].sort(),per=8,sub=Math.ceil(L.length/per);L.forEach((i,j)=>{const sc=Math.floor(j/per),r=j%per,rows=Math.min(per,L.length-sc*per);S.cards[i].x=cx+sc*(NW+30);S.cards[i].y=r*(NH+20)-(rows*(NH+20))/2});cx+=sub*(NW+30)+60});commit();fit()}
+  let cx=0;Object.keys(cols).sort((a,b)=>a-b).forEach(k=>{const L=cols[k].sort(),per=8,sub=Math.ceil(L.length/per);L.forEach((i,j)=>{const sc=Math.floor(j/per),r=j%per,rows=Math.min(per,L.length-sc*per);S.cards[i].x=cx+sc*(NW+30);S.cards[i].y=r*(NH+8)-(rows*(NH+8))/2});cx+=sub*(NW+30)+60});commit();fit()}
  function bbox(ids){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ids.forEach(i=>{const r=rect(S.cards[i]);x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)});return {x0,y0,x1,y1}}
  function fit(){const ids=Object.keys(S.cards);if(!ids.length){S.vp={x:60,y:60,k:1};draw();return}const b=bbox(ids),R=cv.getBoundingClientRect(),rw=R.width>700?R.width-340:R.width-40,k=Math.max(.25,Math.min(1.2,Math.min((rw-40)/(b.x1-b.x0),(R.height-185)/(b.y1-b.y0))));S.vp={k:k,x:(rw-(b.x1-b.x0)*k)/2+(R.width>700?20:0)-b.x0*k,y:70-b.y0*k+Math.max(0,(R.height-185-(b.y1-b.y0)*k)/2)};draw();persist()}
  const toW=(cx,cy)=>{const R=cv.getBoundingClientRect();return {x:(cx-R.left-S.vp.x)/S.vp.k,y:(cy-R.top-S.vp.y)/S.vp.k}};
