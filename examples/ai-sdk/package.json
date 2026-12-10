@@ -1,0 +1,17 @@
+{
+  "name": "sovctx-ai-sdk-tool",
+  "private": true,
+  "type": "module",
+  "description": "Read-only sovctx graph tools for the Vercel AI SDK, backed by Relate",
+  "scripts": {
+    "check": "node sovctx-tools.mjs",
+    "ask": "node sovctx-tools.mjs --ask"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "3.0.103",
+    "@relate/relate": "1.6.0",
+    "ai": "7.1.4",
+    "zod": "^4"
+  }
+}
