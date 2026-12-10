@@ -112,6 +112,7 @@ details.opt{margin:0px 0 8px}details.opt summary{cursor:pointer;color:var(--blue
 .cta{grid-column:2;grid-row:1/span 2;align-self:center;background:var(--ink);color:var(--paper);border:0;border-radius:var(--r-md);padding:8px 16px;font:500 var(--t-md) var(--ui);cursor:pointer}.cta:hover{filter:brightness(1.15)}.cta:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .lnk{background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;font:400 var(--t-md) var(--ui);padding:0}
 @media (max-width:700px){.hero{grid-template-columns:1fr}.hero-m{grid-column:1}.cta{grid-column:1;grid-row:auto;width:100%}}
+.cmdk{position:fixed;inset:0;z-index:200;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh;background:rgba(0,0,0,.35)}.cmdk[hidden]{display:none}.cmdk-box{width:min(560px,92vw);background:var(--raised);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden}.cmdk input{width:100%;box-sizing:border-box;padding:14px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:400 var(--t-md) var(--ui);outline:0}.cmdk ul{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}.cmdk li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:var(--r);color:var(--ink);cursor:pointer;font-size:var(--t-md)}.cmdk li small{color:var(--ink2);font-size:var(--t-sm)}.cmdk li[aria-selected=true]{background:var(--chip)}.cmdk-h{padding:8px 16px;color:var(--ink2);font-size:var(--t-sm)}
 .disc{margin:16px 0 24px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--sunken);color:var(--ink2);font:400 var(--t-sm)/1.5 var(--ui)}.disc p{margin:0 0 4px;max-width:90ch}.disc-v{margin:0px 0 0!important}.disc .disc-t b{font-weight:400}.disc .lnk{color:var(--ink2);font-size:var(--t-sm);font-weight:500}.disc .stat{color:var(--mute)}
 
 .cv-disc{position:absolute;left:14px;bottom:72px;max-width:min(640px,60%);font-size:var(--t-sm);line-height:1.35;color:var(--mute);z-index:3}.cv-disc span:not(.term){display:block}@media(max-width:900px){.cv-disc{display:none}}
@@ -1078,6 +1079,21 @@ addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('#a
 addEventListener('hashchange',()=>{const k=location.hash.slice(1).split(/[-\/]/)[0];if((APPS[k]||DOM[k])&&k!==cur)go(k)});
 if($('foot'))$('foot').textContent='Information only, not legal, investment, tax or medical advice. Data is public and may be incomplete or out of date. As of '+ASOF+'. Check before relying.';
 $('nav-toggle').onclick=()=>{const open=document.body.classList.toggle('menu-open');$('nav-toggle').setAttribute('aria-expanded',String(open));if(open)$('nav').querySelector('.tabs [aria-selected=true]').focus()};
+/* ---------- Command palette (Ctrl/Cmd+K): every view, plus ask-the-graph for whatever is typed ---------- */
+(function(){let box,inp,list,items=[],ix=0,back=null;
+ const views=()=>Object.entries(APPS).filter(([k])=>k!=='chat'||location.protocol!=='file:').map(([k,v])=>({t:v.name,s:'Go to',run:()=>go(k)}));
+ function paint(){const q=inp.value.trim(),l=q.toLowerCase();items=views().filter(i=>!l||i.t.toLowerCase().includes(l));
+  if(q)items.push({t:'Ask the graph: '+q,s:'Ask',run:()=>{go('answer');setTimeout(()=>{const f=$('door-q'),g=$('door-f');if(f&&g){f.value=q;g.requestSubmit()}},300)}});
+  ix=Math.min(ix,items.length-1);list.innerHTML=items.map((i,n)=>'<li role="option" id="cmdk-'+n+'" aria-selected="'+(n===ix)+'" data-n="'+n+'">'+esc(i.t)+'<small>'+esc(i.s)+'</small></li>').join('');inp.setAttribute('aria-activedescendant','cmdk-'+ix)}
+ function close(){if(!box||box.hidden)return;box.hidden=true;if(back&&back.focus)back.focus()}
+ function pick(n){const i=items[n];if(!i)return;close();i.run()}
+ function open(){if(!box){box=document.createElement('div');box.className='cmdk';box.hidden=true;box.innerHTML='<div class="cmdk-box" role="dialog" aria-modal="true" aria-label="Command palette"><input role="combobox" aria-expanded="true" aria-controls="cmdk-l" aria-label="Go to a view or ask the graph" placeholder="Go to a view, or type a question"><ul role="listbox"></ul><p class="cmdk-h">Enter to choose, Esc to close</p></div>';document.body.appendChild(box);inp=box.querySelector('input');list=box.querySelector('ul');list.id='cmdk-l';
+  inp.addEventListener('input',()=>{ix=0;paint()});
+  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();ix=Math.min(items.length-1,ix+1);paint()}else if(e.key==='ArrowUp'){e.preventDefault();ix=Math.max(0,ix-1);paint()}else if(e.key==='Enter'){e.preventDefault();pick(ix)}else if(e.key==='Escape'){e.preventDefault();close()}});
+  list.addEventListener('click',e=>{const li=e.target.closest('li');if(li)pick(+li.dataset.n)});box.addEventListener('mousedown',e=>{if(e.target===box)close()})}
+  back=document.activeElement;inp.value='';ix=0;box.hidden=false;paint();inp.focus()}
+ addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();box&&!box.hidden?close():open()}});
+ window.__cmdk={open:open}})();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('menu-open')){closeNav();$('nav-toggle').focus()}});
 addEventListener('click',e=>{if(document.body.classList.contains('menu-open')&&!$('nav').contains(e.target)&&e.target!==$('nav-toggle'))closeNav()});
 renderNav();$('dbar-b').onclick=()=>{const d=document.querySelector('.disc,.cv-disc');if(d)d.scrollIntoView({block:'center'});else alert('Information only, not legal, investment, tax or medical advice. Verify with official sources and a licensed professional.')};

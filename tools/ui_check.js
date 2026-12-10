@@ -35,6 +35,13 @@ const TABS = ['Overview', 'Ask', 'Review', 'Explore', 'Guides', 'Canvas'];
       check(r.tiny === 0, `${t}: ${r.tiny} elements under 11 px`);
       check(r.small === 0, `${t}: ${r.small} buttons under 28 px tall (inline links excluded)`);
     }
+    if (w > 800) {
+      await p.keyboard.press('Control+k');
+      const open = await p.evaluate(() => { const d = document.querySelector('.cmdk'); return !!d && !d.hidden && document.activeElement === d.querySelector('input'); });
+      check(open, 'Ctrl+K opens the command palette with the input focused');
+      await p.keyboard.press('Escape');
+      check(await p.evaluate(() => document.querySelector('.cmdk').hidden), 'Esc closes the command palette');
+    }
     check(errs.length === 0, 'page errors: ' + errs.slice(0, 2).join(' | '));
     await p.close();
   }
