@@ -9,64 +9,12 @@ Hackathon entry for Relate by Neo4j ("Context, connected"). Not an official Neo4
 2. Open `explorer/standalone.html` in a browser (offline, no server, no key), or run `make app`.
 3. `sovctx why opinion:cap:9488519 --mode table` shows one flag with its rule, path and evidence (drop `--mode table` for JSON). `sovctx setup` shows what works with no keys.
 
-![Canvas: cards on a dotted surface, one inspector, a disclaimer on every domain](demo/screens/canvas.png)
+![Overview: the headline count and the graph behind it, decisions resting on a statute amended after them](demo/screens/overview.png)
 
 - **What:** every assertion is linked to what it rests on (`RESTS_ON`). When the support moves, everything above it is flagged, with the path as proof.
 - **Why a graph:** a vector search finds cases that mention a statute. It cannot tell you a case rests on something amended three links away, or show you why.
 - **Context graph, two clocks:** the state clock says what is true now (`RESTS_ON`, `stale`). The event clock says what happened and who decided: amendment `Event`s, and reviewer `Disposition`s as decision traces (author, reason, evidence).
 - **Honest:** of 291 law flags, only 24 have direct amendment history behind them. The rest are marked weaker. "Flagged" means "check this", not "this is wrong".
-
-## One theme, four lenses
-Theme: **what has lost its footing?** One pattern, `(dependent)-[:RESTS_ON]->(support)`, plus a dated change on the support. Each lens stands alone, and they link in one store through the shared model.
-```
-                  (dependent) -[:RESTS_ON]-> (support) <-[:AMENDS]- (dated change)
-   Law                  Finance                  Health                    Agents and code
-   decisions, forms     tax rules, filings       papers, variants          claims, work leases
-   -> statutes          -> statutes, 8-Ks        -> retractions, ClinVar   -> proofs, forks, verdicts
-   \__________________ one store, one upper model, cross-domain links ___________________/
-```
-Linked end to end: a Texas tax statute carries law decisions and a finance rule at once, so one amendment flags both.
-```cypher
-MATCH (a)-[:RESTS_ON]->(s:Statute)<-[:RESTS_ON]-(b)
-WHERE a.domain = 'law' AND b.domain = 'finance'
-RETURN s.id AS statute, count(DISTINCT a) AS law_decisions, count(DISTINCT b) AS finance_rules
-ORDER BY law_decisions DESC LIMIT 3   // Tex. Tax Code § 151.051: 10 decisions, 1 rule
-```
-**Agents are the core.** They read and write this one graph through MCP; it is their shared working memory. Measured, each step useful alone and chainable:
-
-| step | what the graph does for agents | measured |
-|---|---|---|
-| plan | leases and `plan` keep agents off each other's nodes | duplicate root causes 10.9 of 24, down to 0 (`bench/COORD.md`) |
-| act | code mode: one short program over a read-only API instead of many tool calls | 73 calls to 14, input tokens down 72%, same answers (`harness/README.md`) |
-| remember | saved queries and findings, reused by intent; publish under leases | agent B: 0 duplicate findings (vs 3), 3 new statutes covered, 0 program tokens written (`make demo-agents`) |
-
-Finance is the independent proof. The 2024 SEC non-reliance pack (8-K Item 4.02, facts resting on filings the issuer later declared unreliable) scores precision 0.85 and recall 0.73 against separate labels (hammerlabs, CC BY 4.0), at filing level; the disagreements were not adjudicated.
-
-A second finance pack, `finance-holders-13f` (built from the public SEC Form 13F and Insider Transactions data sets; sources in [pack.json](packs/finance-holders-13f/pack.json); rebuild from sec.gov with `tools/sec_holders_store.py`, which reproduces the committed pack exactly), applies the same pattern to fund holdings: each position `RESTS_ON` its 13F report, and a later 13F-HR/A RESTATEMENT `OUTDATES` it. In 71 restated reports, 2,517 of 8,195 positions changed after filing; one listed 7.0 billion NVIDIA shares that the restatement put at 35.0 million (the shares column held dollars). Checked against the 13D/13G pack: 75 of 76 stakes in the window also appear in the 13F.
-
-## Setup and run
-Python 3.10+ (tested locally on macOS with 3.15; CI checks 3.13 on Linux and macOS).
-```bash
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -e .              # relate-db, pyyaml; adds the `sovctx` command
-sovctx why opinion:cap:9488519 --mode table   # one flag: rule, path, reason, strength
-make app                               # page + chat on http://127.0.0.1:8765, no model needed
-```
-Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly in the tab). Screenshots are in `demo/screens/`.
-
-## What it does
-- **Question box.** On Overview, type a plain question. A rule list stored as graph nodes (`Intent`, `IntentRule`, `Part`) picks the intent, and the answer view is composed from query templates and UI parts, with a Why this view note. Same router as `sovctx_ask` in the harness (136 of 136 questions agree).
-- **Ask, Review, Explore, Query lab, Chat.** Ask is plain-language questions. Review is what to check first, with the proof. Explore is the spacetime timeline with an as-of slider, a county map, paths and an entity graph. Query lab runs editable Cypher. Chat answers questions in words and shows the Cypher behind every answer.
-- **Chat works without a model.** Rules pick a read-only graph tool. With a local OpenAI-compatible server (Ollama, llama-server) a model calls those tools instead; remote endpoints need `SOVCTX_ALLOW_REMOTE=1`.
-- **Guided graph actions:** paths within 4 hops, blast radius, what it rests on, state as of a date, amendment timeline, forecast, vector search plus graph.
-- **Agents over MCP** (`mcp.json` after `pip install -e .`, or `mcp.example.json` with absolute paths when your client does not start in the repo; 12 core tools; `SOVCTX_TOOLS=all` lists 50). Writes (`review`, `claim`, `remember`) go to a private fork in `store/work/`, never the committed store.
-- **Agent working memory** (`harness/`, additive, not in the default MCP profile): `sovctx_ask` (intent, plan, verified answer), code mode, saved queries, findings and publish under leases. Run `make demo-agents`; details and three measured tables in [`harness/README.md`](harness/README.md).
-- Deploy is optional; the three steps above are all you need.
-- **Optional (outside the core app):** plugins and packs in [`docs/PLUGINS.md`](docs/PLUGINS.md); put it online with [`docs/DEPLOY.md`](docs/DEPLOY.md).
-- **Optional:** the Relate CLI (`curl -sSfL https://relatedb.ai/install.sh | bash`) adds `relate serve` and the protocols described in [`docs/SERVE.md`](docs/SERVE.md). The page and `pip install` path need nothing else.
-- **More data:** `make packs` loads 22 data packs (law, finance, health, geo) into one scratch store in about 50 s: 61,673 nodes, 136,521 edges. Map of every part: [`docs/MAP.md`](docs/MAP.md).
-- **Add your own data:** a CSV and a ten-line mapping import, align citations and flag stale support, dry run first: [`docs/EXTEND.md`](docs/EXTEND.md).
 
 ## Use case
 One relationship does the work, `(dependent)-[:RESTS_ON]->(support)`, so law, finance and health share every query. See [`USE-CASES.md`](USE-CASES.md).
@@ -106,6 +54,65 @@ Cypher style: uppercase keywords, one clause per line, UPPER_SNAKE relationships
 ### Why a flag is believable
 `src/sovctx/reason.py` derives each flag by rule, with premises and a strength. R1: the support moved after the dependent. R2: the support of a support moved (up to 4 hops, decay 0.7 per hop). R3: a rule's statute changed inside its review window. Strength: parsed amendment history 1.0, decision-data flag 0.6, review window 0.5, times 0.8 if over 10 years apart. 312 derivations, 21 strong (24 law flags have direct amendment history; three of those are over 10 years old and discounted). Model verdicts never settle the review queue; only human verdicts do.
 
+## Setup and run
+Python 3.10+ (tested locally on macOS with 3.15; CI checks 3.13 on Linux and macOS).
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e .              # relate-db, pyyaml; adds the `sovctx` command
+sovctx why opinion:cap:9488519 --mode table   # one flag: rule, path, reason, strength
+make app                               # page + chat on http://127.0.0.1:8765, no model needed
+```
+Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly in the tab). Screenshots are in `demo/screens/`.
+
+## Where the data lives
+
+- `store/sovctx.rl`: the committed Relate store (one file, one writer; agents work in forks).
+- `corpus/` and `data/`: public sources and extracts the store was built from.
+- `packs/`: small public-data packs, loaded into a fresh build (`make app-union`).
+- `explorer/standalone.html`: the offline page, with the store inside.
+
+## One theme, four lenses
+Theme: **what has lost its footing?** One pattern, `(dependent)-[:RESTS_ON]->(support)`, plus a dated change on the support. Each lens stands alone, and they link in one store through the shared model.
+```
+                  (dependent) -[:RESTS_ON]-> (support) <-[:AMENDS]- (dated change)
+   Law                  Finance                  Health                    Agents and code
+   decisions, forms     tax rules, filings       papers, variants          claims, work leases
+   -> statutes          -> statutes, 8-Ks        -> retractions, ClinVar   -> proofs, forks, verdicts
+   \__________________ one store, one upper model, cross-domain links ___________________/
+```
+Linked end to end: a Texas tax statute carries law decisions and a finance rule at once, so one amendment flags both.
+```cypher
+MATCH (a)-[:RESTS_ON]->(s:Statute)<-[:RESTS_ON]-(b)
+WHERE a.domain = 'law' AND b.domain = 'finance'
+RETURN s.id AS statute, count(DISTINCT a) AS law_decisions, count(DISTINCT b) AS finance_rules
+ORDER BY law_decisions DESC LIMIT 3   // Tex. Tax Code § 151.051: 10 decisions, 1 rule
+```
+**Agents are the core.** They read and write this one graph through MCP; it is their shared working memory. Measured, each step useful alone and chainable:
+
+| step | what the graph does for agents | measured |
+|---|---|---|
+| plan | leases and `plan` keep agents off each other's nodes | duplicate root causes 10.9 of 24, down to 0 (`bench/COORD.md`) |
+| act | code mode: one short program over a read-only API instead of many tool calls | 73 calls to 14, input tokens down 72%, same answers (`harness/README.md`) |
+| remember | saved queries and findings, reused by intent; publish under leases | agent B: 0 duplicate findings (vs 3), 3 new statutes covered, 0 program tokens written (`make demo-agents`) |
+
+Finance is the independent proof. The 2024 SEC non-reliance pack (8-K Item 4.02, facts resting on filings the issuer later declared unreliable) scores precision 0.85 and recall 0.73 against separate labels (hammerlabs, CC BY 4.0), at filing level; the disagreements were not adjudicated.
+
+A second finance pack, `finance-holders-13f` (built from the public SEC Form 13F and Insider Transactions data sets; sources in [pack.json](packs/finance-holders-13f/pack.json); rebuild from sec.gov with `tools/sec_holders_store.py`, which reproduces the committed pack exactly), applies the same pattern to fund holdings: each position `RESTS_ON` its 13F report, and a later 13F-HR/A RESTATEMENT `OUTDATES` it. In 71 restated reports, 2,517 of 8,195 positions changed after filing; one listed 7.0 billion NVIDIA shares that the restatement put at 35.0 million (the shares column held dollars). Checked against the 13D/13G pack: 75 of 76 stakes in the window also appear in the 13F.
+
+## What it does
+- **Question box.** On Overview, type a plain question. A rule list stored as graph nodes (`Intent`, `IntentRule`, `Part`) picks the intent, and the answer view is composed from query templates and UI parts, with a Why this view note. Same router as `sovctx_ask` in the harness (136 of 136 questions agree).
+- **Ask, Review, Explore, Query lab, Chat.** Ask is plain-language questions. Review is what to check first, with the proof. Explore is the spacetime timeline with an as-of slider, a county map, paths and an entity graph. Query lab runs editable Cypher. Chat answers questions in words and shows the Cypher behind every answer.
+- **Chat works without a model.** Rules pick a read-only graph tool. With a local OpenAI-compatible server (Ollama, llama-server) a model calls those tools instead; remote endpoints need `SOVCTX_ALLOW_REMOTE=1`.
+- **Guided graph actions:** paths within 4 hops, blast radius, what it rests on, state as of a date, amendment timeline, forecast, vector search plus graph.
+- **Agents over MCP** (`mcp.json` after `pip install -e .`, or `mcp.example.json` with absolute paths when your client does not start in the repo; 12 core tools; `SOVCTX_TOOLS=all` lists 50). Writes (`review`, `claim`, `remember`) go to a private fork in `store/work/`, never the committed store.
+- **Agent working memory** (`harness/`, additive, not in the default MCP profile): `sovctx_ask` (intent, plan, verified answer), code mode, saved queries, findings and publish under leases. Run `make demo-agents`; details and three measured tables in [`harness/README.md`](harness/README.md).
+- Deploy is optional; the three steps above are all you need.
+- **Optional (outside the core app):** plugins and packs in [`docs/PLUGINS.md`](docs/PLUGINS.md); put it online with [`docs/DEPLOY.md`](docs/DEPLOY.md).
+- **Optional:** the Relate CLI (`curl -sSfL https://relatedb.ai/install.sh | bash`) adds `relate serve` and the protocols described in [`docs/SERVE.md`](docs/SERVE.md). The page and `pip install` path need nothing else.
+- **More data:** `make packs` loads 22 data packs (law, finance, health, geo) into one scratch store in about 50 s: 61,673 nodes, 136,521 edges. Map of every part: [`docs/MAP.md`](docs/MAP.md).
+- **Add your own data:** a CSV and a ten-line mapping import, align citations and flag stale support, dry run first: [`docs/EXTEND.md`](docs/EXTEND.md).
+
 ## Multi-agent and multi-session development (leases, forks)
 Agents editing one project collide, redo work and forget decisions. The graph is the shared memory and the referee.
 ```bash
@@ -124,13 +131,6 @@ Twenty-one packs of public data (retracted papers, SEC non-reliance notices, CFR
 make app-union      # builds /tmp/sovctx-union.rl (about 1 minute), then serves the page and chat over it
 ```
 Counts, licenses and attribution: [`packs/README.md`](packs/README.md).
-
-## Where the data lives
-
-- `store/sovctx.rl`: the committed Relate store (one file, one writer; agents work in forks).
-- `corpus/` and `data/`: public sources and extracts the store was built from.
-- `packs/`: small public-data packs, loaded into a fresh build (`make app-union`).
-- `explorer/standalone.html`: the offline page, with the store inside.
 
 ## Start from scratch (5 steps, under 2 minutes)
 ```bash
