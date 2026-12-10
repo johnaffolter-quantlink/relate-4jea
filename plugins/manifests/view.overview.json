@@ -64,6 +64,24 @@
    "type": "button",
    "label": "Open",
    "what": "Opens the page named on the card."
+  },
+  {
+   "id": "ov-graph",
+   "type": "component",
+   "label": "Proof graph",
+   "what": "The statute with the most stale links, the decisions that rest on it and its amendments."
+  },
+  {
+   "id": "ovg-svg",
+   "type": "component",
+   "label": "Proof graph drawing",
+   "what": "Each dot opens that node in the entity explorer."
+  },
+  {
+   "id": "ovg-open",
+   "type": "button",
+   "label": "Open in Explorer",
+   "what": "Opens the statute in the entity explorer."
   }
  ]
 }
