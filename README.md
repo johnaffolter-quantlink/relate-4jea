@@ -13,6 +13,8 @@ make app                                      # then open http://127.0.0.1:8765 
 ```
 **The one story: change impact you can prove.** Search finds the start, the graph finds everything that relied on it, a reviewer decides. The replay prints `11 / 12 / 11` on a scratch copy of the store (the committed file is never written; a test pins it). Proven in this repo: that replay, the `why` path, the tests. Only claimed in the pitch: time saved for a real reviewer, and any market size.
 
+Pinned to `relate-db==1.6.0` (the version every statement here is linted and tested on).
+
 You will see a 2001 court decision that rests on a Texas statute amended 65 days later, with the Cypher path that proves it. In the app, ask "what rests on C.R.S. 5-12-102" (17 decisions), press Ctrl+K to jump anywhere, and open any answer's nodes on the Canvas. No install? Open `explorer/standalone.html`: Relate runs as WebAssembly in the tab. The store is the committed file `store/sovctx.rl`. Details: [Use case](#use-case), [How it uses Relate](#how-it-uses-relate), [Setup and run](#setup-and-run), [Where the data lives](#where-the-data-lives), [docs/JUDGING.md](docs/JUDGING.md).
 
 Hackathon entry for Relate by Neo4j ("Context, connected"). Not an official Neo4j product. Criteria map: [docs/JUDGING.md](docs/JUDGING.md).
