@@ -17,5 +17,5 @@
 **AI-assisted development:** built with Claude Code and Codex, including independent agent review; optional model stages need your own key (`ANTHROPIC_API_KEY` or a local OpenAI-compatible endpoint); the core flows need no key.
 **Built with:** relate, relate-wasm, python, cypher, mcp, neo4j, fastembed, openspec
 **Repo:** https://github.com/johnaffolter-quantlink/relate-4jea (topics `relate`, `relate-neo4j-hackathon`)
-**Video:** <1-2 min screen share following demo/DEMO.md>
+**Video:** TODO J: record your own 1-2 min screen share following demo/DEMO.md (the rules require it to be your own work), then paste the public link here. A silent 97 s rehearsal exists only as a pacing guide, not as the entry.
 **Status (fill before submit):** repo public? [ ] topics set? [ ] video recorded? [ ]
