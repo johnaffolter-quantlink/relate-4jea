@@ -174,14 +174,16 @@ def _dispositions(conn, target=None):
     )["rows"]
 
 
-def review(conn, target, verdict, reason, author="agent", derivation=None):
+def review(conn, target, verdict, reason, author="agent", derivation=None, at=None):
     """Record a verdict on a flagged node. Memory for agents: later agendas skip confirmed/dismissed items and show the reason."""
     if verdict not in VERDICTS:
         raise q.QueryError(f"verdict must be one of {VERDICTS}", "pass confirmed, dismissed or needs-info")
     if not reason or not reason.strip():
         raise q.QueryError("a reason is required", "say why, in one sentence; reasons are the audit trail")
     q.require(conn, target)
-    now = dt.datetime.now(dt.timezone.utc)
+    now = dt.datetime.now(dt.timezone.utc) if at is None else dt.datetime.fromisoformat(str(at).replace("Z", "+00:00"))  # at: record time of an imported verdict
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=dt.timezone.utc)
     did = f"disp:{now.strftime('%Y%m%dT%H%M%S%f')}"
     conn.execute(
         "MATCH (t {id: $t}) CREATE (d:Disposition {id: $i, verdict: $v, reason: $r, author: $a, at: $at, derivation: $dv})-[:DISPOSES]->(t)",

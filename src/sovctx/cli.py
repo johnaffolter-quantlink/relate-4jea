@@ -372,6 +372,12 @@ def main(argv=None):
     rv.add_argument("verdict", choices=list(rs_.VERDICTS))
     rv.add_argument("reason")
     rv.add_argument("--author", default="agent")
+    rv.add_argument("--at", default=None, help="record time (ISO) of a verdict made earlier; default now")
+    bl = sub.add_parser("believed", help="what the review log believed about a node on a date (record time)")
+    bl.add_argument("id")
+    bl.add_argument("date")
+    bt = sub.add_parser("belief-trail", help="every verdict on a node in record order")
+    bt.add_argument("id")
     im = sub.add_parser("import")
     im.add_argument("mapping")
     im.add_argument("--apply", action="store_true", help="write; default is a dry run")
@@ -555,7 +561,15 @@ def main(argv=None):
                     | {"applied": False, "hint": "add --apply to write (use a fork or a copy first)"}
                 )
             elif a.cmd == "review":
-                out = rs_.review(conn, a.id, a.verdict, a.reason, a.author)
+                out = rs_.review(conn, a.id, a.verdict, a.reason, a.author, at=a.at)
+            elif a.cmd == "believed":
+                from . import bitemporal
+
+                out = bitemporal.believed(conn, a.id, a.date)
+            elif a.cmd == "belief-trail":
+                from . import bitemporal
+
+                out = {"node": a.id, "trail": bitemporal.timeline(conn, a.id)}
             elif a.cmd == "remember":
                 out = q.remember(conn, a.id, a.text, a.author)
             else:

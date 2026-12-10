@@ -128,6 +128,20 @@ Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly i
 - **More data:** `make packs` loads 22 data packs (law, finance, health, geo) into one scratch store in about 50 s: 61,673 nodes, 136,521 edges. Map of every part: [`docs/MAP.md`](docs/MAP.md).
 - **Add your own data:** a CSV and a ten-line mapping import, align citations and flag stale support, dry run first: [`docs/EXTEND.md`](docs/EXTEND.md).
 
+## What was true, and what did the log believe?
+Two clocks on every answer. **Valid time** is when something held in the world: an amendment's effective date (`Event.start_d`). **Record time** is when the review log learned it: a verdict's `Disposition.at`. They differ whenever news is late, so "what was true on 1 Feb" and "what did the log believe on 1 Feb" are different questions with different answers. Nothing is deleted; a newer verdict supersedes by being later.
+```bash
+sovctx init my.rl                                   # three statutes with their amendments
+ID="statute:Tex. Tax Code § 151.051"
+sovctx --db my.rl review "$ID" needs-info "amendment notice filed" --author agent-a --at 2026-01-05
+sovctx --db my.rl review "$ID" confirmed "amended text governs"  --author agent-b --at 2026-02-01
+sovctx --db my.rl as-of  "$ID" 2026-01-20           # valid time: what had taken effect by then
+sovctx --db my.rl believed "$ID" 2026-01-20         # record time: needs-info (confirmed is learned later)
+sovctx --db my.rl believed "$ID" 2026-01-01         # no-verdict, with two verdicts listed as learned later
+sovctx --db my.rl belief-trail "$ID"                # every verdict in record order
+```
+`--at` backdates the record time of a verdict made earlier (an import); by default it is now. Checked by `tests/test_believed_cli.py`. The loaded amendments all carry the corpus load date as their record time, so the shipped store shows the valid-time axis for law and the record-time axis for verdicts; the log has no verdicts until agents write them.
+
 ## Multi-agent and multi-session development (leases, forks)
 Agents editing one project collide, redo work and forget decisions. The graph is the shared memory and the referee.
 ```bash
