@@ -345,6 +345,20 @@ def main(argv=None):
     fo.add_argument("--agent", required=True)
     dl = sub.add_parser("delta")
     dl.add_argument("--out", required=True)
+    stp = sub.add_parser("store-push", help="keep the store file on a folder or s3:// provider, addressed by its hash")
+    stp.add_argument("to")
+    stp.add_argument("--name", default="sovctx")
+    stl = sub.add_parser("store-pull", help="restore the store a provider's pointer names; refuses a hash mismatch")
+    stl.add_argument("frm")
+    stl.add_argument("out")
+    stl.add_argument("--name", default="sovctx")
+    lg = sub.add_parser("log-append", help="store a delta file as an immutable update in the provider's log")
+    lg.add_argument("to")
+    lg.add_argument("delta")
+    rs = sub.add_parser("store-restore", help="snapshot, then replay the provider's update log on top")
+    rs.add_argument("frm")
+    rs.add_argument("out")
+    rs.add_argument("--name", default="sovctx")
     mg = sub.add_parser("merge")
     mg.add_argument("delta")
     dc = sub.add_parser("delta-cypher")
@@ -429,6 +443,28 @@ def main(argv=None):
             return demo(a.db, a.lens)
         if a.cmd == "build":
             emit(build(Path(a.db), Path(a.corpus)), a.mode)
+            return 0
+        if a.cmd == "store-push":
+            from . import storage
+
+            emit(storage.push(Path(a.db), a.to, a.name), a.mode)
+            return 0
+        if a.cmd == "store-pull":
+            from . import storage
+
+            emit(storage.pull(a.frm, Path(a.out), a.name), a.mode)
+            return 0
+        if a.cmd == "log-append":
+            from . import storage
+
+            recs = [json.loads(line) for line in Path(a.delta).read_text().splitlines() if line.strip()]
+            emit({"update": storage.log_append(recs, a.to), "records": len(recs)}, a.mode)
+            return 0
+        if a.cmd == "store-restore":
+            from . import storage
+
+            ptr, n = storage.restore(a.frm, Path(a.out), a.name)
+            emit({"snapshot": ptr, "records_applied": n}, a.mode)
             return 0
         if a.cmd == "fork":
             emit(fk_.fork(Path(a.db), Path(a.out), a.agent), a.mode)

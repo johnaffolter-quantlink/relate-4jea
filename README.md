@@ -226,7 +226,10 @@ Finance is the independent proof. The 2024 SEC non-reliance pack (8-K Item 4.02,
 
 A second finance pack, `finance-holders-13f` (built from the public SEC Form 13F and Insider Transactions data sets; sources in [pack.json](packs/finance-holders-13f/pack.json); rebuild from sec.gov with `tools/sec_holders_store.py`, which reproduces the committed pack exactly), applies the same pattern to fund holdings: each position `RESTS_ON` its 13F report, and a later 13F-HR/A RESTATEMENT `OUTDATES` it. In 71 restated reports, 2,517 of 8,195 positions changed after filing; one listed 7.0 billion NVIDIA shares that the restatement put at 35.0 million (the shares column held dollars). Checked against the 13D/13G pack: 75 of 76 stakes in the window also appear in the 13F.
 
-### Data packs
+### Keep the store on any provider
+`sovctx store-push` and `store-restore` keep the single-file store, and an update log of agent deltas, on a folder or any `s3://` provider (S3, R2, GCS, B2, MinIO). The snapshot is stored by its hash and a mismatch is refused. How this lines up with Yjs and Relate's WAL: [docs/OPERATE.md](docs/OPERATE.md#persistence-across-providers-snapshot-plus-update-log). Tested against a folder and an in-memory S3 client, not a live account.
+
+## Data packs
 Twenty-two packs of public data (retracted papers, SEC non-reliance notices, CFR amendments, court forms, ClinVar reclassifications, geo and shared concepts) share the `RESTS_ON` shape. They load into a separate fresh build, not the committed store, because Relate's applied graph type pins endpoint labels. The offline page holds the committed store; `make app-union` serves the combined build.
 ```bash
 make app-union      # builds /tmp/sovctx-union.rl (about 1 minute), then serves the page and chat over it

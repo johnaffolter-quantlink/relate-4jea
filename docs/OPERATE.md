@@ -39,3 +39,26 @@ Set per process (`--durability-mode` or `RELATE_DURABILITY_MODE`), not per store
   relate --database /tmp/u.rl --durability-mode snapshot --checkpoint-interval-secs 30 ...   # CLI form
   ```
   Measured here: 21 packs, 41,686 nodes / 75,863 relationships either way, 31.6 s (`full`) vs 31.8 s (`snapshot`). No speedup at this size, because the loader commits in large batches. Keep `full` unless a load gets much bigger.
+
+## Persistence across providers: snapshot plus update log
+A Relate store is one file, and its own write-ahead log (WAL, set with the durability mode above) protects it on one machine.
+`sovctx.storage` carries it across machines and providers the way Yjs persistence providers do: a snapshot plus a log of updates.
+
+| Yjs idea | Here |
+|---|---|
+| Doc snapshot | the `.rl` file, stored under its SHA-256 (`objects/<hash>.rl`), plus `<name>.latest.json` |
+| Update | one agent's delta (`sovctx delta`), stored as `updates/<hash>.jsonl`; the same update twice is one update |
+| Update log | `updates.json`, a set that only grows |
+| Apply updates | `sovctx store-restore`: snapshot, then replay the log through `merge` (idempotent, order-free: `tests/test_merge_converges.py`) |
+| Compaction | `storage.compact`: new snapshot, `covers_updates` says where replay can start; nothing is deleted |
+| State vector | `fork.state_vector`: the ids a store holds |
+| Never edit, never delete | every verdict is a new record; a disposition id carries its writer, so two agents at one instant never share an id |
+| Relate WAL | Relate's own crash safety inside one process (`full` by default); the update log is the safety across processes and hosts |
+
+```bash
+sovctx --db store/sovctx.rl store-push ./backup            # a folder, a mounted disk, a synced folder
+sovctx --db store/sovctx.rl store-push s3://bucket/sovctx  # S3, or R2, GCS, B2, MinIO via SOVCTX_S3_ENDPOINT (pip install boto3)
+sovctx log-append ./backup a1.delta.json                   # an agent's work, as an immutable update
+sovctx store-restore ./backup /tmp/restored.rl             # snapshot + replay; a hash mismatch is refused
+```
+Checked with a folder and an in-memory S3 client (`tests/test_storage_providers.py`). Not checked: a real S3, R2 or GCS account.

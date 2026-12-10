@@ -14,6 +14,7 @@ Rules (R = rule id):
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 from pathlib import Path
 
@@ -186,7 +187,8 @@ def review(conn, target, verdict, reason, author="agent", derivation=None, at=No
     )  # at: record time of an imported verdict
     if now.tzinfo is None:
         now = now.replace(tzinfo=dt.timezone.utc)
-    did = f"disp:{now.strftime('%Y%m%dT%H%M%S%f')}"
+    # the id carries the writer, so two agents recording at the same instant never share one; the same write twice is one record
+    did = f"disp:{now.strftime('%Y%m%dT%H%M%S%f')}:{hashlib.sha256('|'.join([target, author, verdict, reason]).encode()).hexdigest()[:8]}"
     conn.execute(
         "MATCH (t {id: $t}) CREATE (d:Disposition {id: $i, verdict: $v, reason: $r, author: $a, at: $at, derivation: $dv})-[:DISPOSES]->(t)",
         {"t": target, "i": did, "v": verdict, "r": reason, "a": author, "at": now.isoformat(), "dv": derivation or ""},
