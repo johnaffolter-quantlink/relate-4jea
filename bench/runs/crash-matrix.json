@@ -1,0 +1,94 @@
+{
+ "runs": [
+  {
+   "layout": "rl",
+   "durability": "full",
+   "acknowledged_before_kill": 2000,
+   "writes_per_s": 2298,
+   "found_after_reopen": 2000,
+   "lost_acknowledged": 0,
+   "contiguous": true,
+   "all_acknowledged_kept": true
+  },
+  {
+   "layout": "rl",
+   "durability": "everysecond",
+   "acknowledged_before_kill": 2000,
+   "writes_per_s": 6669,
+   "found_after_reopen": 0,
+   "lost_acknowledged": 2000,
+   "contiguous": true,
+   "all_acknowledged_kept": false
+  },
+  {
+   "layout": "rl",
+   "durability": "snapshot",
+   "acknowledged_before_kill": 2000,
+   "writes_per_s": 7139,
+   "found_after_reopen": 0,
+   "lost_acknowledged": 2000,
+   "contiguous": true,
+   "all_acknowledged_kept": false
+  },
+  {
+   "layout": "dir",
+   "durability": "full",
+   "acknowledged_before_kill": 2000,
+   "writes_per_s": 2896,
+   "found_after_reopen": 2000,
+   "lost_acknowledged": 0,
+   "contiguous": true,
+   "all_acknowledged_kept": true
+  },
+  {
+   "layout": "dir",
+   "durability": "everysecond",
+   "acknowledged_before_kill": 2000,
+   "writes_per_s": 6609,
+   "found_after_reopen": 2000,
+   "lost_acknowledged": 0,
+   "contiguous": true,
+   "all_acknowledged_kept": true
+  },
+  {
+   "layout": "dir",
+   "durability": "snapshot",
+   "acknowledged_before_kill": 2000,
+   "writes_per_s": 6569,
+   "found_after_reopen": 2001,
+   "lost_acknowledged": 0,
+   "contiguous": true,
+   "all_acknowledged_kept": true
+  },
+  {
+   "layout": "dir-json",
+   "durability": "full",
+   "acknowledged_before_kill": 2000,
+   "writes_per_s": 3230,
+   "found_after_reopen": 2001,
+   "lost_acknowledged": 0,
+   "contiguous": true,
+   "all_acknowledged_kept": true
+  },
+  {
+   "layout": "dir-json",
+   "durability": "everysecond",
+   "acknowledged_before_kill": 2000,
+   "writes_per_s": 7486,
+   "found_after_reopen": 2000,
+   "lost_acknowledged": 0,
+   "contiguous": true,
+   "all_acknowledged_kept": true
+  },
+  {
+   "layout": "dir-json",
+   "durability": "snapshot",
+   "acknowledged_before_kill": 2000,
+   "writes_per_s": 7191,
+   "found_after_reopen": 2000,
+   "lost_acknowledged": 0,
+   "contiguous": true,
+   "all_acknowledged_kept": true
+  }
+ ]
+}
