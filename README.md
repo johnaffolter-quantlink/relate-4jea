@@ -2,6 +2,16 @@
 
 > **Is what you relied on still true? sovctx shows the decisions, rules and forms that rest on something that has since changed, and the path that proves it. Offline, from one Relate file.**
 
+## Judge in 60 seconds
+
+```bash
+git clone https://github.com/johnaffolter-quantlink/relate-4jea && cd relate-4jea
+python3 -m venv .venv && . .venv/bin/activate && python -m pip install -e .
+sovctx why opinion:cap:9488519 --mode table   # one flag: the rule, the path through the graph, the evidence
+make app                                      # then open http://127.0.0.1:8765 (no key, no model)
+```
+You will see a 2001 court decision that rests on a Texas statute amended 65 days later, with the Cypher path that proves it. In the app, ask "what rests on C.R.S. 5-12-102" (17 decisions), press Ctrl+K to jump anywhere, and open any answer's nodes on the Canvas. No install? Open `explorer/standalone.html`: Relate runs as WebAssembly in the tab. The store is the committed file `store/sovctx.rl`. Details: [Use case](#use-case), [How it uses Relate](#how-it-uses-relate), [Setup and run](#setup-and-run), [Where the data lives](#where-the-data-lives), [docs/JUDGING.md](docs/JUDGING.md).
+
 Hackathon entry for Relate by Neo4j ("Context, connected"). Not an official Neo4j product. Criteria map: [docs/JUDGING.md](docs/JUDGING.md).
 
 ## Quick start (3 steps)
