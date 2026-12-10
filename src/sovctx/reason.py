@@ -181,7 +181,9 @@ def review(conn, target, verdict, reason, author="agent", derivation=None, at=No
     if not reason or not reason.strip():
         raise q.QueryError("a reason is required", "say why, in one sentence; reasons are the audit trail")
     q.require(conn, target)
-    now = dt.datetime.now(dt.timezone.utc) if at is None else dt.datetime.fromisoformat(str(at).replace("Z", "+00:00"))  # at: record time of an imported verdict
+    now = (
+        dt.datetime.now(dt.timezone.utc) if at is None else dt.datetime.fromisoformat(str(at).replace("Z", "+00:00"))
+    )  # at: record time of an imported verdict
     if now.tzinfo is None:
         now = now.replace(tzinfo=dt.timezone.utc)
     did = f"disp:{now.strftime('%Y%m%dT%H%M%S%f')}"

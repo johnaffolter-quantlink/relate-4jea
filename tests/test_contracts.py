@@ -45,7 +45,9 @@ def test_measured_page_numbers_are_in_their_records(tmp_path):
 
     rec = tmp_path / "r"
     rec.mkdir()
-    (rec / "h.json").write_text(json.dumps({"id": "h", "store_sha256_16": integrity.store_hash(store), "shown": {"a": "220 of 654"}}))
+    (rec / "h.json").write_text(
+        json.dumps({"id": "h", "store_sha256_16": integrity.store_hash(store), "shown": {"a": "220 of 654"}})
+    )
     page = tmp_path / "p.md"
     page.write_text("<!-- measured: h -->\n220 of 654 flagged\n")
     assert chk.check(page, rec, store) == []
