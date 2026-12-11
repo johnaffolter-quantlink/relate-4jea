@@ -128,6 +128,14 @@ def replay_data():
     return out
 
 
+def app_js() -> str:
+    """The explorer runtime (explorer/app.js, built from explorer/src by `npm run build`), safe to inline."""
+    path = ROOT / "explorer" / "app.js"
+    if not path.exists():
+        raise FileNotFoundError("explorer/app.js is missing: run `npm install && npm run build`.")
+    return path.read_text().replace("</script", "<\\/script")
+
+
 def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standalone.html"):
     """Build one self-contained HTML that runs Relate WASM on the graph (vectors omitted). Needs the @relate/relate-wasm files in explorer/vendor/relate-wasm."""
     import base64
@@ -180,6 +188,7 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
         .replace("__REPLAY__", json.dumps(replay_data()))
         .replace("__ASOF__", __import__("datetime").date.today().isoformat())
         .replace("__SCHEMA__", json.dumps(schema_docs()).replace("</", "<\\/"))
+        .replace("__APP_JS__", app_js())
         .replace("__RELATE_JS__", js.replace("</script", "<\\/script"))
         .replace("__WASM_B64__", base64.b64encode((WASM_PKG / "relate_bg.wasm").read_bytes()).decode())
         .replace("__GRAPH__", json.dumps({"nodes": nodes, "rels": rels}, separators=(",", ":")).replace("</", "<\\/"))

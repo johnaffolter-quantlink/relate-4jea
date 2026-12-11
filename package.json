@@ -1,0 +1,19 @@
+{
+  "name": "sovctx-explorer",
+  "private": true,
+  "description": "Build and browser checks for the offline explorer (explorer/standalone.html). Python stays the product; this is tooling.",
+  "license": "MIT",
+  "scripts": {
+    "build": "node explorer/build.mjs",
+    "check:build": "node explorer/build.mjs --check"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "esbuild": "0.24.2",
+    "lib0": "0.2.99",
+    "lucide": "0.460.0",
+    "three": "0.170.0",
+    "y-indexeddb": "9.0.12",
+    "yjs": "13.6.21"
+  }
+}

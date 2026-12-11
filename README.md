@@ -114,6 +114,7 @@ Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly i
 - `corpus/` and `data/`: public sources and extracts the store was built from.
 - `packs/`: small public-data packs, loaded into a fresh build (`make app-union`).
 - `explorer/standalone.html`: the offline page, with the store inside.
+- Your canvas and your verdicts: a workspace in this browser (IndexedDB), saved as a `.sovws` file that Python agents read and add to with `sovctx ws`. See [`docs/WORKSPACE.md`](docs/WORKSPACE.md).
 
 ## What it does
 - **Question box.** On Overview, type a plain question. A rule list stored as graph nodes (`Intent`, `IntentRule`, `Part`) picks the intent, and the answer view is composed from query templates and UI parts, with a Why this view note. Same router as `sovctx_ask` in the harness (136 of 136 questions agree).
@@ -177,7 +178,7 @@ CLI, MCP and the Chat tab run the same functions with the same names and argumen
 ## Development
 `make test` (about 2 minutes), `make lint`, `make bench`, `bash demo/run_demo.sh`. CI runs the full suite on Linux and macOS, then browser checks on Linux. The nightly regression workflow runs without keys or new model calls and keeps scorecards. `make check` also runs guides and question-to-source navigation in the browser. Agent guide: [`AGENTS.md`](AGENTS.md). Design moves by TRIZ principle (segmentation, prior action, intermediary, dynamics, feedback): [`docs/TRIZ.md`](docs/TRIZ.md).
 
-The browser checks need Playwright, axe-core and Chrome: `npm install --no-save playwright @axe-core/playwright && npx playwright install chromium`. The layout check covers six widths in light and dark and confirms each view actually rendered; it does not prove every interaction. Before/after review: [`demo/RELEASE-REVIEW.md`](demo/RELEASE-REVIEW.md).
+The page's scripts are ES modules in `explorer/src/`, bundled into `explorer/app.js` by `npm install && npm run build` (`npm run check:build` fails if it is stale); `python -m sovctx.export wasm` inlines it. The browser checks also need Playwright and Chrome: `npm install --no-save playwright && npx playwright install chromium` (axe-core comes with `npm install`). The layout check covers six widths in light and dark and confirms each view actually rendered; it does not prove every interaction. Before/after review: [`demo/RELEASE-REVIEW.md`](demo/RELEASE-REVIEW.md).
 
 ## Beyond law: lenses and packs
 Optional. The entry is the law flow above; these show the same pattern elsewhere.
