@@ -1,5 +1,6 @@
 """The binding catalog: every template draws only catalog components, binds only queries, state and labels that exist,
 and every query is parameterized, bounded, and runs against the real store."""
+
 import json
 import re
 from pathlib import Path
@@ -90,7 +91,15 @@ def test_queries_run_on_the_real_store():
         for x in G["queries"]:
             r = q.run(c, x["cypher"], {p: sample[p] for p in x["params"]}, limit=x["limit"])
             assert "rows" in r, x["id"]
-            if x["id"] in ("q:headline", "q:amend_all_years", "q:lag_days", "q:relied", "q:year_bounds", "q:asof_counts", "q:decided_upto"):
+            if x["id"] in (
+                "q:headline",
+                "q:amend_all_years",
+                "q:lag_days",
+                "q:relied",
+                "q:year_bounds",
+                "q:asof_counts",
+                "q:decided_upto",
+            ):
                 assert r["rows"], x["id"]
 
 
