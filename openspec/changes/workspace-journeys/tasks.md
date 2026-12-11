@@ -9,3 +9,4 @@
 - [ ] 9 Playground page for components and visualisations (P1)
 - [ ] 10 Browser checks at three widths, both themes, axe, keyboard (P1)
 - [ ] 11 Agents and benchmark workspaces (P2)
+- [ ] 12 Hybrid: `proto` value for the local Relate container; `mesh` compose profile and relay; encrypted updates; peer handshake on `storeDigest` (P1; run on a machine with Docker)

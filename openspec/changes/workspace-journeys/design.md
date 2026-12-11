@@ -44,3 +44,27 @@ Also exported: CSV (a block's rows), Markdown (findings with citations), JSON re
 ## Universal logic
 Block run = pure function `(statement, params, storeDigest) -> {columns, rows, rowIds, ms}`; a receipt is its hash plus the
 decision. The same function runs in the browser (WASM), the CLI and the MCP tool, so a receipt checks anywhere.
+
+## Local plus mesh hybrid
+Three tiers, one document and one receipt format. Each tier is optional and adds to the one below; none is required.
+
+| Tier | Runs | Reads the graph from | Syncs the workspace via |
+| --- | --- | --- | --- |
+| 1 Local | the browser page, offline | bundled Relate WASM on `store/sovctx.rl` | BroadcastChannel between tabs; `.sovws` files |
+| 2 Local+ | tier 1 plus a Relate container for stores too big for WASM | Query API v2 on `127.0.0.1` (read-only, `RELATE_AUTH`) | same |
+| 3 Mesh | tier 1 or 2 plus a relay | each peer's own store, checked by `storeDigest` | y-protocols over WebSocket relay and/or WebRTC |
+
+- **Relay holds no meaning.** It forwards opaque update bytes per room and keeps a bounded log so a late peer can catch up.
+  Updates are encrypted in the browser (WebCrypto AES-GCM); the room key lives in the URL fragment and never reaches the relay.
+  The relay needs no Yjs, no store and no secrets, so it can run as a tiny container on a LAN or behind a TLS proxy.
+- **Peers agree on the store, not by copying it.** On connect each peer sends `{storeDigest, engine, version}`. Same digest:
+  receipts are comparable. Different digest: the workspace still syncs, receipts show "store differs", nothing is claimed as verified.
+- **Same query path everywhere.** `execute(proto, cypher, params)` already abstracts WASM, HTTP Query API v2 and MCP; tier 2 is a
+  new `proto` value, not a new code path. Bounded, parameterised, read-only statements only.
+- **Docker.** `compose.yaml` gains profiles: `relate` (existing service, unchanged defaults) and `mesh` (relay, loopback by
+  default). Neither starts without its profile. There is still no published Relate image; the owner builds `relate:1.6.0`.
+- **Failure behaviour.** Relay down: edits continue locally and queue as updates. Relay back: state vectors exchange, nothing is lost.
+  Tier 2 down: the page falls back to WASM and says so.
+
+Verification needs a container runtime. This session's sandbox has the Docker client but no daemon, so compose files and the
+relay are written but not run here; they are checked on a machine with a daemon (task 12).
