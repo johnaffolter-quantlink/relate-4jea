@@ -271,7 +271,8 @@
             "expand_out",
             "changes",
             "ripple",
-            "add_node"
+            "add_node",
+            "go-page"
           ],
           "required": true
         },

@@ -220,6 +220,33 @@ body>header{display:flex;align-items:center}
 .cv-rail{max-height:calc(100% - 80px);overflow-y:auto}
 .cv-range{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;font:var(--t-sm) var(--ui);color:var(--ink2)}.cv-range input{grid-column:1/-1;width:100%}.cv-range output{font-weight:600;color:var(--ink)}
 .ls-wrap{position:relative;padding:0;overflow:hidden}.ls-stage{position:relative;height:min(68vh,640px);min-height:380px;touch-action:none;cursor:grab;outline-offset:-2px}.ls-c{position:absolute;inset:0}.ls-tip{position:absolute;pointer-events:none;max-width:260px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-sm);padding:4px 8px;font-size:var(--t-sm);z-index:3}.ls-busy{position:absolute;left:12px;top:12px;font-size:var(--t-sm);color:var(--mute)}
+
+.bd{display:grid;grid-template-columns:220px minmax(0,1fr) 280px;gap:var(--s4);align-items:start}.bd.pv{grid-template-columns:minmax(0,1fr) 240px}.bd.pv .bd-side{display:none}
+.bd-side,.bd-insp{background:var(--card);border:1px solid var(--hair);border-radius:var(--r-md);padding:var(--s3);position:sticky;top:72px;max-height:calc(100vh - 88px);overflow:auto}
+.bd h3{font:600 var(--t-sm) var(--ui);margin:var(--s3) 0 var(--s2);text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.bd h3:first-child{margin-top:0}
+.bd-pal{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-bottom:var(--s4)}.bd-pi{text-align:left;cursor:grab;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r-sm);padding:var(--s2) var(--s3);font:500 var(--t-sm) var(--ui)}.bd-dec{display:grid;gap:var(--s2)}.bd-dq{margin:0;color:var(--ink2);font:var(--t-sm) var(--ui)}.bd-da{margin:0;font:600 var(--t-lg) var(--ui)}.bd-bar{display:grid;grid-template-columns:90px 1fr 40px;gap:var(--s2);align-items:center;font:var(--t-xs) var(--ui)}.bd-bar i{display:block;height:8px;background:var(--blue);border-radius:var(--r-sm)}
+.bd-src{display:grid;gap:2px;padding:var(--s2) var(--s3);margin:0 0 var(--s2);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);cursor:grab}.bd-src small{color:var(--mute);font-size:var(--t-xs);overflow-wrap:anywhere}.bd-src .chip{justify-self:start;margin-top:var(--s2)}
+.bd-src:focus-visible,.bd-b:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.bd-top{display:flex;gap:var(--s3);align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:var(--s2)}.bd-tabs{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+.bd-tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r-sm);padding:var(--s2) var(--s3);font:500 var(--t-sm) var(--ui);cursor:pointer}.bd-tab[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}.bd-add{font:var(--t-sm) var(--ui);padding:var(--s2);border:1px dashed var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--ink)}
+.bd-ops{display:flex;gap:var(--s2)}.bd-ops .chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}.bd-ops .chip:disabled,.bd-align .chip:disabled{opacity:.4;cursor:default}
+.bd-align{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center;margin-bottom:var(--s2);padding:var(--s2);background:var(--sunken);border-radius:var(--r-sm)}.bd-align[hidden]{display:none}.bd-sep{width:1px;align-self:stretch;background:var(--line);margin:0 var(--s1)}
+.bd-wrap{position:relative;border:1px solid var(--hair);border-radius:var(--r-md);background:var(--sunken);padding:var(--s3);min-height:420px}
+.bd-wires{position:absolute;left:0;top:0;pointer-events:none;z-index:3;overflow:visible}.bd-w{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 4;opacity:.55}.bd-w.on{stroke:var(--blue);stroke-dasharray:none;opacity:1;stroke-width:2}.bd-wd{fill:var(--blue)}
+.bd-stage{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:44px;gap:8px;min-height:calc(var(--bd-rows,8) * 52px);background-image:linear-gradient(to right,var(--hair) 1px,transparent 1px);background-size:calc((100% + 8px) / 12) 100%;outline:none}
+.bd-stage.preview{background-image:none;grid-auto-rows:minmax(44px,auto)}
+.bd-b{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;touch-action:none;cursor:grab;min-width:0}.bd-b.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}.bd-b.empty{border-style:dashed}.bd-b.drop{border-color:var(--blue);background:var(--wash)}
+.bd-stage.preview .bd-b{cursor:default;border-color:var(--hair)}.bd-body{padding:var(--s3);height:100%;overflow:auto;box-sizing:border-box}.bd-body .cv-stack{gap:var(--s2)}
+.bd-tag{position:absolute;right:var(--s2);top:2px;font:500 var(--t-xs) var(--ui);color:var(--mute);background:var(--card);padding:0 var(--s2);border-radius:var(--r-sm);pointer-events:none;max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bd-grip{position:absolute;right:0;bottom:0;width:14px;height:14px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--mute) 50%)}
+.bd-hint,.bd-empty{color:var(--mute);font:var(--t-sm) var(--ui);margin:0;display:grid;place-items:center;height:100%;text-align:center}.bd-empty{grid-column:1/-1;grid-row:2/5}
+.bd-g{position:absolute;pointer-events:none;background:var(--blue);opacity:.7;z-index:4}.bd-g.x{top:0;bottom:0;width:1px}.bd-g.y{left:0;right:0;height:1px}
+.bd-wrap.dragging-src .bd-b[class*=empty],.bd-wrap.dragging-src .bd-b{outline:1px dashed var(--blue)}
+.bd-f{display:grid;gap:2px;margin:0 0 var(--s3);font:500 var(--t-sm) var(--ui);border:0;padding:0}.bd-f input,.bd-f select,.bd-x textarea{font:var(--t-sm) var(--ui);padding:var(--s2);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink);width:100%;box-sizing:border-box}
+.bd-row{display:flex;gap:var(--s2);flex-wrap:wrap;margin:var(--s2) 0}.bd-geo{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);font:var(--t-xs) var(--ui)}.bd-geo input{width:100%;box-sizing:border-box;font:var(--t-sm) var(--ui);padding:var(--s2);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink)}
+.bd-ck{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}.bd-fix{text-align:left;white-space:normal}.bd-ck2{display:block;font-weight:400}
+@media(max-width:1100px){.bd,.bd.pv{grid-template-columns:minmax(0,1fr)}.bd-side,.bd-insp{position:static;max-height:none}.bd-pal{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:700px){.bd-stage.preview{grid-template-columns:1fr;grid-auto-rows:auto}.bd-stage.preview .bd-b{grid-column:1!important;grid-row:auto!important}.bd-pal{grid-template-columns:1fr 1fr}.bd-wires{display:none}}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header style="position:relative"><button class="chip theme explain-b" id="explain" aria-pressed="false" title="Show or hide explanations">&#9432; Explain</button><button class="chip theme" id="theme" aria-pressed="false">Dark</button><div class="brand"><i></i><strong>sovctx</strong><span class="brand-status">Local graph</span></div><h1>What has lost its footing?</h1><p class="lede">Decisions, rules and recommendations, linked to what they rest on, with the changes that moved the ground under them.</p><details class="how"><summary>How this page works</summary><p>A context graph of court decisions and the statutes they rest on, tax rules, and a synthetic clinical-guideline set, with amendment events, Census jurisdictions and authority-aligned citations. Browser results come from Cypher run by Relate WebAssembly in this tab. Optional HTTP queries and full local checks call the selected server and label its results separately.</p></details><button id="nav-toggle" type="button" aria-controls="primary-views" aria-expanded="false">Views</button></header>
@@ -1770,7 +1797,8 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
             "expand_out",
             "changes",
             "ripple",
-            "add_node"
+            "add_node",
+            "go-page"
           ],
           "required": true
         },
@@ -5397,11 +5425,526 @@ function renderLandscape(root){
  });
 }
 
-const APPS={answer:{name:'Ask',render:renderAnswer},canvas:{name:'Canvas',render:renderCanvas},schema:{name:'Model',render:renderSchema},replay:{name:'Replay',render:renderReplay},overview:{name:'Overview',render:renderOverview},chat:{name:'Chat',render:renderChat},timeline:{name:'Timeline',render:renderTimeline},spacetime:{name:'Spacetime',render:renderSpace},why:{name:'Review',render:renderWhy},map:{name:'Map',render:renderMap},align:{name:'Alignment',render:renderAlign},paths:{name:'Paths',render:renderPaths},graph:{name:'Explorer',render:renderGraph},landscape:{name:'Landscape',render:renderLandscape},lab:{name:'Query',render:renderQuery},trace:{name:'Trace',render:renderTrace},templates:{name:'Templates',render:renderTemplates},guides:{name:'Guides',render:renderGuides}};
+/* Builder: multi-page layouts made of blocks, each block bound to a data source from the graph.
+   Pure layout and binding rules live in BuilderCore and run under Node (tests/test_builder_js.py).
+   The view (renderBuilder) uses the page's Q, SOV, uiRender, uiEl, esc, $ and go.
+   WHY a grid and not free pixels: every block sits on a 12-column grid, so alignment is a property of the layout
+   rather than something the person has to nudge, and the same layout reflows to one column on a phone. */
+const BuilderCore = (() => {
+  const COLS = 12, MAXROWS = 200
+  const TYPES = {
+    heading: { label: 'Heading', w: 12, h: 1, props: { text: 'Page title' } },
+    text: { label: 'Text', w: 6, h: 2, props: { text: 'Write what this page shows.' } },
+    stat: { label: 'Number', w: 3, h: 2, props: { label: 'Count' }, needs: 'value' },
+    chart: { label: 'Bar chart', w: 6, h: 5, props: { title: 'Chart' }, needs: 'chart' },
+    table: { label: 'Table', w: 6, h: 5, props: { title: 'Table' }, needs: 'table' },
+    range: { label: 'Slider', w: 6, h: 2, props: { label: 'As-of year', state: 'asOf', min: 1980, max: 2026 } },
+    nav: { label: 'Page link', w: 3, h: 1, props: { label: 'Next page', page: '' } },
+    decision: { label: 'Decision', w: 6, h: 5, props: { title: 'Decision', kind: 'predicate', question: 'Is anything here out of date?', options: '', model: 'typesafe-ai/jev', answer: '' }, needs: 'table' },
+  }
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
+  const uid = (p) => p + Math.random().toString(36).slice(2, 8)
+
+  function fit(b) {
+    const o = { ...b }
+    o.w = clamp(Math.round(o.w), 1, COLS); o.h = clamp(Math.round(o.h), 1, 40)
+    o.x = clamp(Math.round(o.x), 0, COLS - o.w); o.y = clamp(Math.round(o.y), 0, MAXROWS)
+    return o
+  }
+  const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+  /** Move `b` down until it clears every other block. Never moves the others. */
+  function settle(blocks, b) {
+    let o = fit(b)
+    const others = blocks.filter((x) => x.id !== b.id)
+    for (let guard = 0; guard < MAXROWS && others.some((x) => overlap(o, x)); guard++) o = { ...o, y: o.y + 1 }
+    return o
+  }
+  /** First free spot for a new block of size w x h, scanning rows top to bottom. */
+  function freeSpot(blocks, w, h) {
+    for (let y = 0; y < MAXROWS; y++) for (let x = 0; x + w <= COLS; x++) if (!blocks.some((o) => overlap({ x, y, w, h }, o))) return { x, y }
+    return { x: 0, y: MAXROWS }
+  }
+  function align(blocks, ids, how) {
+    const pick = blocks.filter((b) => ids.includes(b.id))
+    if (pick.length < 2) return blocks
+    const L = Math.min(...pick.map((b) => b.x)), R = Math.max(...pick.map((b) => b.x + b.w)), T = Math.min(...pick.map((b) => b.y)), B = Math.max(...pick.map((b) => b.y + b.h))
+    return blocks.map((b) => {
+      if (!ids.includes(b.id)) return b
+      const o = { ...b }
+      if (how === 'left') o.x = L
+      else if (how === 'right') o.x = R - b.w
+      else if (how === 'hcenter') o.x = Math.round((L + R - b.w) / 2)
+      else if (how === 'top') o.y = T
+      else if (how === 'bottom') o.y = B - b.h
+      else if (how === 'vcenter') o.y = Math.round((T + B - b.h) / 2)
+      else throw new Error('unknown alignment ' + how)
+      return fit(o)
+    })
+  }
+  /** Even gaps between the selected blocks along one axis (needs three or more). */
+  function distribute(blocks, ids, axis) {
+    const pick = blocks.filter((b) => ids.includes(b.id))
+    if (pick.length < 3) return blocks
+    const k = axis === 'h' ? 'x' : 'y', s = axis === 'h' ? 'w' : 'h'
+    const sorted = [...pick].sort((a, b) => a[k] - b[k])
+    const span = sorted[sorted.length - 1][k] + sorted[sorted.length - 1][s] - sorted[0][k]
+    const free = span - sorted.reduce((a, b) => a + b[s], 0), gap = free / (sorted.length - 1)
+    const pos = {}; let at = sorted[0][k]
+    sorted.forEach((b) => { pos[b.id] = Math.round(at); at += b[s] + gap })
+    return blocks.map((b) => (pos[b.id] == null ? b : fit({ ...b, [k]: pos[b.id] })))
+  }
+  function matchSize(blocks, ids, dim) {
+    const first = blocks.find((b) => ids.includes(b.id))
+    if (!first) return blocks
+    return blocks.map((b) => (ids.includes(b.id) ? fit({ ...b, [dim]: first[dim] }) : b))
+  }
+  /** Lines a moving block lines up with: same left, right, centre, top, bottom or middle as another block. Grid units. */
+  function guides(blocks, moving) {
+    const out = []
+    blocks.filter((b) => b.id !== moving.id).forEach((b) => {
+      const xs = [['left', b.x, moving.x], ['right', b.x + b.w, moving.x + moving.w], ['centre', b.x + b.w / 2, moving.x + moving.w / 2]]
+      const ys = [['top', b.y, moving.y], ['bottom', b.y + b.h, moving.y + moving.h], ['middle', b.y + b.h / 2, moving.y + moving.h / 2]]
+      xs.forEach(([n, a, c]) => { if (a === c) out.push({ axis: 'x', at: a, kind: n, other: b.id }) })
+      ys.forEach(([n, a, c]) => { if (a === c) out.push({ axis: 'y', at: a, kind: n, other: b.id }) })
+    })
+    return out
+  }
+  /** Default shape for a block type given the columns a query returned. */
+  function suggestShape(type, cols, sample) {
+    const isNum = (c) => sample && typeof sample[c] === 'number'
+    const nums = cols.filter(isNum), cats = cols.filter((c) => !isNum(c))
+    if (type === 'stat') return nums.length ? { as: 'value', col: nums[0] } : cols.length ? { as: 'value', col: cols[0] } : null
+    if (type === 'chart') { const x = cats[0] || cols[0], y = nums.find((c) => c !== x) || nums[0]; return x && y ? { as: 'chart', x, y } : null }
+    if (type === 'table' || type === 'decision') return cols.length ? { as: 'table', cols: cols.slice(0, 6) } : null
+    return null
+  }
+  /** Which block types can show a source with these columns. */
+  function fitsSource(cols, sample) {
+    return ['stat', 'chart', 'table'].filter((t) => suggestShape(t, cols, sample))
+  }
+  const asBinding = (src) => {
+    const params = {}
+    Object.keys(src.params || {}).forEach((k) => { const v = src.params[k]; params[k] = typeof v === 'string' && v[0] === '$' ? { $state: v.slice(1) } : v })
+    const shape = src.shape
+    const as = shape.as === 'value' ? 'value:' + shape.col : shape.as === 'chart' ? 'chart:' + shape.x + ',' + shape.y : 'table:' + (shape.cols || []).join(',')
+    const o = { $q: src.id, as }
+    if (Object.keys(params).length) o.params = params
+    return o
+  }
+  /** One block to a catalog component tree (bindings left unresolved: the page resolves them). */
+  function blockSpec(b, pageNames) {
+    const p = b.props || {}
+    switch (b.type) {
+      case 'heading': return { type: 'Text', props: { text: p.text || '', size: 'title' } }
+      case 'text': return { type: 'Text', props: { text: p.text || '' } }
+      case 'range': return { type: 'Range', props: { state: p.state, label: p.label, min: Number(p.min), max: Number(p.max) } }
+      case 'nav': return { type: 'Button', props: { label: p.label || 'Open', action: 'go-page', id: p.page || '' } }
+      case 'stat': return { type: 'Kpis', props: { items: [{ label: p.label || '', value: b.src ? asBinding(b.src) : '–' }] } }
+      case 'chart': return { type: 'Stack', children: [{ type: 'Chart', props: { title: p.title || '', data: b.src ? asBinding(b.src) : [] } }] }
+      case 'table': return { type: 'Stack', children: [{ type: 'Text', props: { text: p.title || '', size: 'title' } }, { type: 'Table', props: b.src ? { columns: b.src.shape.cols, rows: asBinding(b.src) } : { columns: [], rows: [] } }] }
+      case 'decision': return { type: 'Text', props: { text: p.title || 'Decision' } }
+      default: throw new Error('unknown block type ' + b.type)
+    }
+  }
+  /** The request a decision model would receive for this block, in the /v1/decisions shape (predicate, choice or score).
+      Nothing is sent from here: the page stays offline, so the person copies it to their own call and pastes the answer back. */
+  function decisionRequest(block, rows) {
+    const p = block.props || {}, lines = String(p.options || '').split('\n').map((s) => s.trim()).filter(Boolean)
+    const q = { type: p.kind, name: 'decision', instructions: p.question || '' }
+    if (p.kind === 'choice') {
+      if (lines.length < 2) throw new Error('A choice needs at least two options, one per line (value: description).')
+      q.choices = lines.map((l) => { const i = l.indexOf(':'); return i < 0 ? { value: l } : { value: l.slice(0, i).trim(), description: l.slice(i + 1).trim() } })
+    } else if (p.kind === 'score') {
+      if (lines.length < 2) throw new Error('A score needs at least two levels, lowest first, one per line.')
+      q.levels = lines.map((l) => ({ label: l }))
+    } else if (p.kind !== 'predicate') throw new Error('Unknown question type ' + p.kind)
+    if (!q.instructions.trim()) throw new Error('Write the question to ask.')
+    return { model: p.model || 'typesafe-ai/jev', input: JSON.stringify(rows.slice(0, 20)), questions: [q] }
+  }
+  /** Read a pasted /v1/decisions response into lines a person can scan. Refuses anything that is not that shape. */
+  function decisionView(text) {
+    let d; try { d = JSON.parse(text) } catch (e) { throw new Error('The answer is not valid JSON.') }
+    if (!d || !Array.isArray(d.answers) || !d.answers.length) throw new Error('No answers in that response.')
+    return d.answers.map((a) => {
+      const pct = (x) => Math.round(Number(x) * 100) + '%'
+      if (a.type === 'predicate') return { name: a.name, text: pct(a.probability) + ' yes', bars: [{ label: 'yes', p: a.probability }, { label: 'no', p: 1 - a.probability }] }
+      if (a.type === 'choice') return { name: a.name, text: String(a.choice), bars: Object.keys(a.probabilities || {}).map((k) => ({ label: k, p: a.probabilities[k] })) }
+      if (a.type === 'score') return { name: a.name, text: 'score ' + Number(a.score).toFixed(2), bars: Object.keys(a.probabilities || {}).map((k) => ({ label: k, p: a.probabilities[k] })) }
+      throw new Error('Unknown answer type ' + a.type)
+    })
+  }
+  const newBlock = (type, at) => {
+    const t = TYPES[type]; if (!t) throw new Error('unknown block type ' + type)
+    return { id: uid('b-'), type, x: 0, y: 0, w: t.w, h: t.h, props: { ...t.props }, ...(at || {}) }
+  }
+  const STARTERS = {
+    blank: { name: 'Blank', blocks: () => [] },
+    dashboard: { name: 'Dashboard', blocks: () => [
+      { ...newBlock('heading'), x: 0, y: 0 }, { ...newBlock('range'), x: 0, y: 1, w: 12 },
+      { ...newBlock('stat'), x: 0, y: 3 }, { ...newBlock('stat'), x: 3, y: 3 }, { ...newBlock('stat'), x: 6, y: 3 }, { ...newBlock('stat'), x: 9, y: 3 },
+      { ...newBlock('chart'), x: 0, y: 5 }, { ...newBlock('table'), x: 6, y: 5 }] },
+    report: { name: 'Report', blocks: () => [
+      { ...newBlock('heading'), x: 0, y: 0 }, { ...newBlock('text'), x: 0, y: 1, w: 12 },
+      { ...newBlock('chart'), x: 0, y: 3, w: 12 }, { ...newBlock('table'), x: 0, y: 8, w: 12 }] },
+    twocol: { name: 'Two columns', blocks: () => [
+      { ...newBlock('heading'), x: 0, y: 0 }, { ...newBlock('chart'), x: 0, y: 1 }, { ...newBlock('chart'), x: 6, y: 1 }] },
+  }
+  const newPage = (name, starter) => ({ id: uid('p-'), name: name || 'Page', blocks: (STARTERS[starter || 'blank'] || STARTERS.blank).blocks() })
+  const newDoc = () => ({ v: 1, pages: [newPage('Page 1', 'dashboard')] })
+
+  /** Wires for the diagram: block <- source, and block -> page for page links. */
+  function wires(doc) {
+    const out = []
+    doc.pages.forEach((pg) => pg.blocks.forEach((b) => {
+      if (b.src) out.push({ kind: 'data', page: pg.id, block: b.id, source: b.src.id })
+      if (b.type === 'range') out.push({ kind: 'state', page: pg.id, block: b.id, state: b.props.state })
+      if (b.type === 'nav' && b.props.page) out.push({ kind: 'page', page: pg.id, block: b.id, to: b.props.page })
+    }))
+    return out
+  }
+  /** Problems a person should fix before presenting: broken page links, unknown sources, empty bindings. */
+  function validate(doc, sourceIds) {
+    const bad = [], pages = new Set(doc.pages.map((p) => p.id))
+    doc.pages.forEach((pg) => pg.blocks.forEach((b) => {
+      const at = pg.name + ' / ' + (TYPES[b.type] || {}).label
+      if (b.type === 'nav' && !pages.has(b.props.page)) bad.push({ page: pg.id, block: b.id, why: at + ' links to a page that does not exist' })
+      if (TYPES[b.type] && TYPES[b.type].needs && !b.src) bad.push({ page: pg.id, block: b.id, why: at + ' has no data source yet' })
+      if (b.src && sourceIds && !sourceIds.includes(b.src.id)) bad.push({ page: pg.id, block: b.id, why: at + ' uses ' + b.src.id + ', which is not in the graph' })
+      if (b.x < 0 || b.x + b.w > COLS) bad.push({ page: pg.id, block: b.id, why: at + ' sits outside the grid' })
+    }))
+    return bad
+  }
+  /** Reading order for one-column layouts: top to bottom, then left to right. */
+  const readingOrder = (blocks) => [...blocks].sort((a, b) => a.y - b.y || a.x - b.x).map((b) => b.id)
+  /** A parsed import must be a doc this builder wrote; refuse anything else instead of guessing. */
+  function parseDoc(text) {
+    let d; try { d = JSON.parse(text) } catch (e) { throw new Error('That is not valid JSON.') }
+    if (!d || d.v !== 1 || !Array.isArray(d.pages) || !d.pages.length) throw new Error('This is not a builder document (needs v:1 and at least one page).')
+    d.pages.forEach((p) => {
+      if (typeof p.id !== 'string' || !Array.isArray(p.blocks)) throw new Error('A page is malformed.')
+      p.blocks = p.blocks.filter((b) => TYPES[b.type]).map((b) => ({ ...b, ...fit(b) }))
+    })
+    return d
+  }
+  return { COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, blockSpec, decisionRequest, decisionView, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
+})()
+
+function renderBuilder(root) {
+  const B = BuilderCore, KEY = 'sovctx-builder-v1'
+  let doc, pageId, sel = new Set(), preview = false, drag = null, hist = [], fut = []
+  try { doc = B.parseDoc(localStorage.getItem(KEY)) } catch (e) { doc = B.newDoc() }
+  pageId = doc.pages[0].id
+  const page = () => doc.pages.find((p) => p.id === pageId) || doc.pages[0]
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(doc)) } catch (e) { /* storage blocked: the layout lives for this page only */ } }
+  const snap = () => { hist.push(JSON.stringify(doc)); if (hist.length > 60) hist.shift(); fut = [] }
+  const undo = () => { if (!hist.length) return; fut.push(JSON.stringify(doc)); doc = JSON.parse(hist.pop()); if (!doc.pages.some((p) => p.id === pageId)) pageId = doc.pages[0].id; sel.clear(); commit(false) }
+  const redo = () => { if (!fut.length) return; hist.push(JSON.stringify(doc)); doc = JSON.parse(fut.pop()); sel.clear(); commit(false) }
+
+  /* ---- sources: the queries in the graph, with the columns each returns ---- */
+  const SRC = new Map()
+  try {
+    Q('MATCH (q:UiQuery) RETURN q.id AS id, q.title AS title, q.cypher AS cypher, q.params AS params LIMIT 100').forEach((r) => {
+      let ps = []; try { ps = Array.isArray(r.params) ? r.params : JSON.parse(r.params || '[]') } catch (e) { ps = String(r.params || '').split(',').filter(Boolean) }
+      SRC.set(r.id, { id: r.id, title: r.title || r.id, cypher: r.cypher, params: ps })
+    })
+  } catch (e) { /* the graph has no sources: the panel says so */ }
+  const defaultParams = (s) => {
+    const o = {}
+    s.params.forEach((k) => { o[k] = k === 'y' ? '$asOf' : k === 'id' ? firstId() : '' })
+    return o
+  }
+  let FIRST = null
+  const firstId = () => { if (FIRST == null) { try { FIRST = Q('MATCH (s:Statute) RETURN s.id AS id LIMIT 1')[0].id } catch (e) { FIRST = '' } } return FIRST }
+  const probe = (id, params) => {
+    const s = SRC.get(id); if (!s) return { cols: [], rows: [] }
+    const p = {}; Object.keys(params || {}).forEach((k) => { const v = params[k]; p[k] = typeof v === 'string' && v[0] === '$' ? SOV.state.get(v.slice(1)) : v })
+    const rows = Q(s.cypher, p)
+    return { cols: rows.length ? Object.keys(rows[0]) : [], rows }
+  }
+  const makeSrc = (id, type, forcedParams) => {
+    const s = SRC.get(id), params = forcedParams || defaultParams(s)
+    let pr; try { pr = probe(id, params) } catch (e) { return { error: e.message } }
+    const shape = B.suggestShape(type, pr.cols, pr.rows[0])
+    return shape ? { src: { id, params, shape }, cols: pr.cols } : { error: 'This source returns ' + (pr.cols.join(', ') || 'no rows') + ', which a ' + B.TYPES[type].label.toLowerCase() + ' cannot show.' }
+  }
+
+  root.innerHTML = `<div class="apphead"><h2>Builder<\/h2><p>Compose pages from blocks, drag a data source onto a block to bind it, and preview the result. Layouts are saved in this browser.<\/p><\/div>
+  <div class="bd" id="bd"><aside class="bd-side" aria-label="Blocks and data sources">
+    <section><h3>Add a block<\/h3><div class="bd-pal" id="bd-pal"><\/div><\/section>
+    <section><h3>Data sources<\/h3><p class="stat" id="bd-srcn"><\/p><div class="bd-srcs" id="bd-srcs"><\/div><\/section><\/aside>
+   <div class="bd-mid"><div class="bd-top"><div class="bd-tabs" id="bd-tabs" role="tablist" aria-label="Pages"><\/div>
+     <div class="bd-ops"><button class="chip" id="bd-undo" type="button" title="Undo (Ctrl+Z)">Undo<\/button><button class="chip" id="bd-redo" type="button">Redo<\/button><button class="chip" id="bd-pv" type="button" aria-pressed="false">Preview<\/button><\/div><\/div>
+    <div class="bd-align" id="bd-align" role="toolbar" aria-label="Align and arrange"><\/div>
+    <div class="bd-wrap" id="bd-wrap"><svg class="bd-wires" id="bd-wires" aria-hidden="true"><\/svg><div class="bd-stage" id="bd-stage" tabindex="0" aria-label="Page layout. Select a block, then use arrow keys to move it and Shift with arrows to resize."><\/div><\/div>
+    <p class="stat" id="bd-msg" role="status" aria-live="polite"><\/p><\/div>
+   <aside class="bd-insp" id="bd-insp" aria-label="Block settings"><\/aside><\/div>`
+  const $b = (id) => root.querySelector('#' + id)
+  const stage = $b('bd-stage'), wrap = $b('bd-wrap'), svg = $b('bd-wires')
+  const say = (t) => { $b('bd-msg').textContent = t }
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e }
+  const btn = (label, fn, cls, title) => { const b = el('button', cls || 'chip', label); b.type = 'button'; if (title) b.title = title; b.onclick = fn; return b }
+
+  function commit(record) { if (record) snap(); save(); renderAll() }
+  const setBlocks = (blocks) => { page().blocks = blocks }
+
+  /* ---- left: block palette and data sources ---- */
+  function renderPalette() {
+    const pal = $b('bd-pal'); pal.textContent = ''
+    Object.keys(B.TYPES).forEach((k) => {
+      const t = B.TYPES[k], b = btn(t.label, () => addBlock(k), 'bd-pi', 'Add a ' + t.label.toLowerCase() + ' to this page')
+      b.draggable = true; b.ondragstart = (ev) => { ev.dataTransfer.setData('text/x-bd-type', k); ev.dataTransfer.effectAllowed = 'copy' }
+      pal.appendChild(b)
+    })
+    const sp = $b('bd-srcs'); sp.textContent = ''
+    $b('bd-srcn').textContent = SRC.size ? 'Drag one onto a number, chart or table. Or select a block and press Attach.' : 'This graph has no data sources.'
+    SRC.forEach((s) => {
+      const c = el('div', 'bd-src'); c.draggable = true; c.dataset.src = s.id; c.tabIndex = 0
+      c.appendChild(el('strong', null, s.title)); c.appendChild(el('small', null, s.id + (s.params.length ? ' · needs ' + s.params.join(', ') : '')))
+      c.ondragstart = (ev) => { ev.dataTransfer.setData('text/x-bd-src', s.id); ev.dataTransfer.effectAllowed = 'link'; wrap.classList.add('dragging-src') }
+      c.ondragend = () => wrap.classList.remove('dragging-src')
+      const at = btn('Attach', () => attachToSelection(s.id), 'chip', 'Bind the selected block to ' + s.title)
+      c.appendChild(at); sp.appendChild(c)
+    })
+  }
+
+  /* ---- pages ---- */
+  function renderTabs() {
+    const t = $b('bd-tabs'); t.textContent = ''
+    doc.pages.forEach((p) => {
+      const b = el('button', 'bd-tab', p.name); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', p.id === pageId)
+      b.onclick = () => { pageId = p.id; sel.clear(); renderAll() }
+      b.ondblclick = () => { if (preview) return; const n = prompt('Page name', p.name); if (n && n.trim()) { snap(); p.name = n.trim().slice(0, 40); commit(false) } }
+      t.appendChild(b)
+    })
+    if (preview) return
+    const add = el('select', 'bd-add'); add.setAttribute('aria-label', 'Add a page')
+    add.appendChild(Object.assign(el('option', null, '+ Page'), { value: '' }))
+    Object.keys(B.STARTERS).forEach((k) => add.appendChild(Object.assign(el('option', null, B.STARTERS[k].name), { value: k })))
+    add.onchange = () => { if (!add.value) return; snap(); const p = B.newPage('Page ' + (doc.pages.length + 1), add.value); doc.pages.push(p); pageId = p.id; sel.clear(); commit(false) }
+    t.appendChild(add)
+  }
+
+  /* ---- align toolbar ---- */
+  function renderAlign() {
+    const a = $b('bd-align'); a.textContent = ''; a.hidden = preview; if (preview) return
+    const ids = [...sel], n = ids.length
+    const op = (label, title, fn, min) => { const b = btn(label, fn, 'chip', title); b.disabled = n < (min || 1); a.appendChild(b) }
+    const run = (f) => () => { snap(); setBlocks(f(page().blocks, ids)); commit(false) }
+    op('Left', 'Align left edges', run((bl, i) => B.align(bl, i, 'left')), 2); op('Centre', 'Centre horizontally', run((bl, i) => B.align(bl, i, 'hcenter')), 2); op('Right', 'Align right edges', run((bl, i) => B.align(bl, i, 'right')), 2)
+    a.appendChild(el('span', 'bd-sep'))
+    op('Top', 'Align top edges', run((bl, i) => B.align(bl, i, 'top')), 2); op('Middle', 'Centre vertically', run((bl, i) => B.align(bl, i, 'vcenter')), 2); op('Bottom', 'Align bottom edges', run((bl, i) => B.align(bl, i, 'bottom')), 2)
+    a.appendChild(el('span', 'bd-sep'))
+    op('Space across', 'Even gaps left to right (3 or more)', run((bl, i) => B.distribute(bl, i, 'h')), 3); op('Space down', 'Even gaps top to bottom (3 or more)', run((bl, i) => B.distribute(bl, i, 'v')), 3)
+    op('Same width', 'Match the first selected block', run((bl, i) => B.matchSize(bl, i, 'w')), 2); op('Same height', 'Match the first selected block', run((bl, i) => B.matchSize(bl, i, 'h')), 2)
+    a.appendChild(el('span', 'bd-sep'))
+    op('Duplicate', 'Copy the selected blocks', () => { snap(); const bl = page().blocks.slice(); ids.forEach((id) => { const s = bl.find((b) => b.id === id); if (!s) return; const c = JSON.parse(JSON.stringify(s)); c.id = B.newBlock(s.type).id; Object.assign(c, B.freeSpot(bl, c.w, c.h)); bl.push(c); sel = new Set([c.id]) }); setBlocks(bl); commit(false) })
+    op('Delete', 'Remove the selected blocks', () => { snap(); setBlocks(page().blocks.filter((b) => !sel.has(b.id))); sel.clear(); commit(false) })
+  }
+
+  /* ---- the stage ---- */
+  const ctx = () => ({
+    state: SOV.state,
+    act: (action, p) => { if (action === 'go-page') { if (doc.pages.some((x) => x.id === p.id)) { pageId = p.id; sel.clear(); renderAll() } else say('That page link points at a page that was deleted.') } else if (typeof go === 'function' && action === 'focus') go('why', p.id) },
+  })
+  function drawBlock(b) {
+    const d = el('div', 'bd-b' + (sel.has(b.id) ? ' sel' : '') + (b.src || !B.TYPES[b.type].needs ? '' : ' empty'))
+    d.dataset.id = b.id; d.style.gridColumn = (b.x + 1) + ' / span ' + b.w; d.style.gridRow = (b.y + 1) + ' / span ' + b.h
+    let spec; try { spec = SOV.resolve(B.blockSpec(b)) } catch (e) { spec = { type: 'Callout', props: { text: e.message, tone: 'red' } } }
+    const body = el('div', 'bd-body')
+    if (B.TYPES[b.type].needs && !b.src && !preview) body.appendChild(el('p', 'bd-hint', 'Drop a data source here'))
+    else if (b.type === 'decision') body.appendChild(decisionBody(b))
+    else body.appendChild(uiRender(spec, ctx()))
+    d.appendChild(body)
+    if (preview) return d
+    const tag = el('span', 'bd-tag', B.TYPES[b.type].label + (b.src ? ' ← ' + (SRC.get(b.src.id) || { title: b.src.id }).title : '')); d.appendChild(tag)
+    const grip = el('span', 'bd-grip'); grip.title = 'Resize'; d.appendChild(grip)
+    d.setAttribute('role', 'group'); d.setAttribute('aria-label', B.TYPES[b.type].label + ' at column ' + (b.x + 1) + ', row ' + (b.y + 1))
+    d.ondragover = (ev) => { if ([...ev.dataTransfer.types].includes('text/x-bd-src') && B.TYPES[b.type].needs) { ev.preventDefault(); d.classList.add('drop') } }
+    d.ondragleave = () => d.classList.remove('drop')
+    d.ondrop = (ev) => { ev.preventDefault(); ev.stopPropagation(); d.classList.remove('drop'); const id = ev.dataTransfer.getData('text/x-bd-src'); if (id) attach(b.id, id) }
+    d.onpointerdown = (ev) => startDrag(ev, b, ev.target === grip ? 'resize' : 'move')
+    return d
+  }
+  function decisionBody(b) {
+    const w = el('div', 'bd-dec'); w.appendChild(el('strong', null, b.props.title)); w.appendChild(el('p', 'bd-dq', b.props.question))
+    let req = null, err = null
+    try { req = B.decisionRequest(b, probe(b.src.id, b.src.params).rows) } catch (e) { err = e.message }
+    if (err) { w.appendChild(el('p', 'cv-note red', err)); return w }
+    if (b.props.answer) {
+      try { B.decisionView(b.props.answer).forEach((a) => { w.appendChild(el('p', 'bd-da', a.text)); a.bars.forEach((x) => { const r = el('div', 'bd-bar'); r.appendChild(el('span', null, x.label)); const i = el('i'); i.style.width = Math.round(Math.max(0, Math.min(1, x.p)) * 100) + '%'; r.appendChild(i); r.appendChild(el('span', null, Math.round(x.p * 100) + '%')); w.appendChild(r) }) }) } catch (e) { w.appendChild(el('p', 'cv-note red', e.message)) }
+    } else w.appendChild(el('p', 'stat', 'No answer yet. Copy the request, run it against a decision model you have access to, and paste the response in the block settings.'))
+    if (!preview) { const c = btn('Copy request', () => { const s = JSON.stringify(req, null, 2); (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => say('Request copied. It has not been sent anywhere.'), () => say('Copy blocked. The request is in the block settings.')) }); c.onpointerdown = (e) => e.stopPropagation(); w.appendChild(c) }
+    return w
+  }
+  function renderStage() {
+    stage.textContent = ''; stage.classList.toggle('preview', preview)
+    const blocks = page().blocks
+    stage.style.setProperty('--bd-rows', Math.max(8, ...blocks.map((b) => b.y + b.h), 0) + (preview ? 0 : 3))
+    const order = B.readingOrder(blocks)
+    blocks.forEach((b) => { const d = drawBlock(b); d.style.order = order.indexOf(b.id); stage.appendChild(d) })
+    if (!blocks.length) stage.appendChild(el('p', 'bd-empty', preview ? 'This page is empty.' : 'An empty page. Add a block from the left, or drop a data source here to start from the data.'))
+    stage.ondragover = (ev) => { const ty = [...ev.dataTransfer.types]; if (!preview && (ty.includes('text/x-bd-type') || ty.includes('text/x-bd-src'))) ev.preventDefault() }
+    stage.ondrop = (ev) => {
+      if (preview) return; ev.preventDefault()
+      const at = cellAt(ev), t = ev.dataTransfer.getData('text/x-bd-type'), s = ev.dataTransfer.getData('text/x-bd-src')
+      if (t) addBlock(t, at)
+      else if (s) { const sp = SRC.get(s); if (!sp) return; const cols = (() => { try { return probe(s, defaultParams(sp)) } catch (e) { return { cols: [], rows: [] } } })(); const fits = B.fitsSource(cols.cols, cols.rows[0]); if (!fits.length) return say('No block can show ' + sp.title + '.'); const type = fits.includes('chart') ? 'chart' : fits[0]; addBlock(type, at, s) }
+    }
+  }
+  function cellAt(ev) {
+    const r = stage.getBoundingClientRect(), cw = (r.width - 8 * 11) / 12
+    return { x: Math.max(0, Math.min(11, Math.floor((ev.clientX - r.left) / (cw + 8)))), y: Math.max(0, Math.floor((ev.clientY - r.top + stage.scrollTop) / 52)) }
+  }
+  function addBlock(type, at, srcId) {
+    snap(); const b = B.newBlock(type), bl = page().blocks.slice()
+    Object.assign(b, at ? { x: at.x, y: at.y } : B.freeSpot(bl, b.w, b.h))
+    if (srcId) { const m = makeSrc(srcId, type); if (m.error) { say(m.error); hist.pop(); return } b.src = m.src; b.props.title = b.props.label = SRC.get(srcId).title }
+    bl.push(B.settle(bl, b)); setBlocks(bl); sel = new Set([b.id]); commit(false); say('Added a ' + B.TYPES[type].label.toLowerCase() + '.')
+  }
+  function attach(blockId, srcId) {
+    const b = page().blocks.find((x) => x.id === blockId); if (!b || !B.TYPES[b.type].needs) return
+    const m = makeSrc(srcId, b.type); if (m.error) return say(m.error)
+    snap(); b.src = m.src; b.props.title = b.props.label = SRC.get(srcId).title; sel = new Set([b.id]); commit(false); say('Bound to ' + SRC.get(srcId).title + '.')
+  }
+  function attachToSelection(srcId) {
+    const ids = [...sel]; if (ids.length !== 1) return say('Select one number, chart or table first.')
+    attach(ids[0], srcId)
+  }
+
+  /* ---- move and resize on the grid, with alignment guides ---- */
+  function startDrag(ev, b, mode) {
+    if (preview || ev.button !== 0) return
+    if (ev.target.closest('input,select,button,textarea,a')) return
+    if (ev.shiftKey) { sel.has(b.id) ? sel.delete(b.id) : sel.add(b.id); renderAll(); return }
+    if (!sel.has(b.id)) { sel = new Set([b.id]); renderInspector(); renderAlign(); stage.querySelectorAll('.bd-b').forEach((n) => n.classList.toggle('sel', sel.has(n.dataset.id))) }
+    const r = stage.getBoundingClientRect(), cw = (r.width - 88) / 12 + 8, rh = 52
+    drag = { mode, id: b.id, sx: ev.clientX, sy: ev.clientY, orig: JSON.parse(JSON.stringify(page().blocks)), cw, rh, moved: false, snapped: false }
+    stage.setPointerCapture && stage.setPointerCapture(ev.pointerId)
+    const mv = (e) => {
+      const dx = Math.round((e.clientX - drag.sx) / drag.cw), dy = Math.round((e.clientY - drag.sy) / drag.rh)
+      if (!drag.moved && !dx && !dy) return
+      drag.moved = true
+      let bl = drag.orig.map((o) => ({ ...o }))
+      const me = bl.find((o) => o.id === drag.id), group = sel.has(drag.id) ? [...sel] : [drag.id]
+      if (drag.mode === 'move') group.forEach((id) => { const o = bl.find((x) => x.id === id), z = drag.orig.find((x) => x.id === id); Object.assign(o, B.fit({ ...z, x: z.x + dx, y: z.y + dy })) })
+      else Object.assign(me, B.fit({ ...me, w: drag.orig.find((x) => x.id === me.id).w + dx, h: drag.orig.find((x) => x.id === me.id).h + dy }))
+      page().blocks = bl; drag.guides = B.guides(bl, bl.find((o) => o.id === drag.id))
+      renderStage(); drawGuides(drag.guides); drawWires()
+    }
+    const up = () => {
+      stage.removeEventListener('pointermove', mv); stage.removeEventListener('pointerup', up); stage.removeEventListener('pointercancel', up)
+      if (drag && drag.moved) { hist.push(JSON.stringify({ ...doc, pages: doc.pages.map((p) => (p.id === pageId ? { ...p, blocks: drag.orig } : p)) })); fut = []; save(); say('Moved. Guides showed what lines up.') }
+      drag = null; renderAll()
+    }
+    stage.addEventListener('pointermove', mv); stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up)
+  }
+  function drawGuides(gs) {
+    stage.querySelectorAll('.bd-g').forEach((n) => n.remove())
+    gs.forEach((g) => { const l = el('i', 'bd-g ' + g.axis); if (g.axis === 'x') l.style.left = 'calc((100% - 88px) / 12 * ' + g.at + ' + ' + (g.at * 8 - 4) + 'px)'; else l.style.top = g.at * 52 - 4 + 'px'; l.title = 'Lines up: ' + g.kind; stage.appendChild(l) })
+  }
+
+  /* ---- wires: which source feeds which block, which block links to which page ---- */
+  function drawWires() {
+    svg.textContent = ''
+    if (preview) return
+    const wr = wrap.getBoundingClientRect(); svg.setAttribute('width', wr.width); svg.setAttribute('height', wr.height)
+    const NS = 'http://www.w3.org/2000/svg'
+    B.wires(doc).filter((w) => w.page === pageId && w.kind === 'data').forEach((w) => {
+      const a = root.querySelector('.bd-src[data-src="' + w.source + '"]'), z = stage.querySelector('.bd-b[data-id="' + w.block + '"]')
+      if (!a || !z) return
+      const ar = a.getBoundingClientRect(), zr = z.getBoundingClientRect()
+      const x1 = ar.right - wr.left, y1 = ar.top + ar.height / 2 - wr.top, x2 = zr.left - wr.left, y2 = zr.top + 14 - wr.top, mx = Math.max(24, Math.abs(x2 - x1) / 2)
+      if (x2 < 0 || x1 > wr.width) return
+      const p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C' + (x1 + mx) + ' ' + y1 + ',' + (x2 - mx) + ' ' + y2 + ',' + x2 + ' ' + y2)
+      p.setAttribute('class', 'bd-w' + (sel.has(w.block) ? ' on' : '')); svg.appendChild(p)
+      const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('cx', x2); dot.setAttribute('cy', y2); dot.setAttribute('r', 4); dot.setAttribute('class', 'bd-wd'); svg.appendChild(dot)
+    })
+  }
+
+  /* ---- right: settings for the selected block, and the page and file ---- */
+  function renderInspector() {
+    const i = $b('bd-insp'); i.textContent = ''
+    if (preview) { i.appendChild(el('h3', null, 'Preview')); i.appendChild(el('p', 'stat', 'This is the page as a reader sees it. Sliders change the numbers. Page links move between pages. On a phone the blocks stack in reading order.')); const bad = B.validate(doc, [...SRC.keys()]); if (bad.length) { i.appendChild(el('h3', null, 'To fix')); bad.forEach((x) => i.appendChild(btn(x.why, () => { preview = false; pageId = x.page; sel = new Set([x.block]); $b('bd-pv').setAttribute('aria-pressed', 'false'); renderAll() }, 'chip bd-fix'))) } return }
+    const ids = [...sel], b = ids.length === 1 ? page().blocks.find((x) => x.id === ids[0]) : null
+    if (!b) {
+      i.appendChild(el('h3', null, ids.length ? ids.length + ' blocks selected' : 'This page'))
+      if (!ids.length) {
+        const f = el('label', 'bd-f', 'Name'), n = el('input'); n.value = page().name; n.maxLength = 40; n.onchange = () => { snap(); page().name = n.value.trim() || page().name; commit(false) }; f.appendChild(n); i.appendChild(f)
+        const row = el('div', 'bd-row'); row.appendChild(btn('Duplicate page', () => { snap(); const c = JSON.parse(JSON.stringify(page())); c.id = B.newPage().id; c.name = page().name + ' copy'; c.blocks.forEach((x) => { x.id = B.newBlock(x.type).id }); doc.pages.push(c); pageId = c.id; commit(false) }))
+        const del = btn('Delete page', () => { if (doc.pages.length < 2) return say('A document needs at least one page.'); if (!confirm('Delete "' + page().name + '"?')) return; snap(); doc.pages = doc.pages.filter((p) => p.id !== pageId); pageId = doc.pages[0].id; commit(false) }); row.appendChild(del); i.appendChild(row)
+        const bad = B.validate(doc, [...SRC.keys()]); i.appendChild(el('h3', null, 'Checks'))
+        i.appendChild(bad.length ? (() => { const u = el('ul', 'bd-ck'); bad.forEach((x) => { const l = el('li'); l.appendChild(btn(x.why, () => { pageId = x.page; sel = new Set([x.block]); renderAll() }, 'chip bd-fix')); u.appendChild(l) }); return u })() : el('p', 'stat', 'Every block is bound and every link lands.'))
+        const w = B.wires(doc); i.appendChild(el('h3', null, 'Connections')); i.appendChild(el('p', 'stat', w.filter((x) => x.kind === 'data').length + ' data bindings, ' + w.filter((x) => x.kind === 'page').length + ' page links, ' + w.filter((x) => x.kind === 'state').length + ' sliders sharing state across ' + doc.pages.length + ' pages.'))
+        const fx = el('details', 'bd-x'); fx.appendChild(el('summary', null, 'Export or import')); const ta = el('textarea'); ta.rows = 6; ta.value = JSON.stringify(doc); ta.setAttribute('aria-label', 'Builder document JSON'); fx.appendChild(ta)
+        const rr = el('div', 'bd-row'); rr.appendChild(btn('Load this JSON', () => { try { const d = B.parseDoc(ta.value); snap(); doc = d; pageId = d.pages[0].id; sel.clear(); commit(false); say('Loaded ' + d.pages.length + ' pages.') } catch (e) { say(e.message) } })); rr.appendChild(btn('Start over', () => { if (!confirm('Replace everything with a fresh document?')) return; snap(); doc = B.newDoc(); pageId = doc.pages[0].id; sel.clear(); commit(false) })); fx.appendChild(rr); i.appendChild(fx)
+      }
+      return
+    }
+    const T = B.TYPES[b.type]; i.appendChild(el('h3', null, T.label))
+    const field = (label, key, type, opts) => { const f = el('label', 'bd-f', label); const n = el(type === 'select' ? 'select' : 'input'); if (type === 'select') (opts || []).forEach(([v, t]) => n.appendChild(Object.assign(el('option', null, t), { value: v }))); else if (type) n.type = type; n.value = b.props[key] == null ? '' : b.props[key]; n.onchange = () => { snap(); b.props[key] = type === 'number' ? Number(n.value) : n.value; commit(false) }; f.appendChild(n); i.appendChild(f) }
+    if (['heading', 'text'].includes(b.type)) field('Text', 'text')
+    if (['stat', 'range'].includes(b.type)) field('Label', 'label')
+    if (['chart', 'table'].includes(b.type)) field('Title', 'title')
+    if (b.type === 'range') { field('Shared state', 'state', 'select', [['asOf', 'asOf (year)']]); field('From', 'min', 'number'); field('To', 'max', 'number') }
+    if (b.type === 'decision') {
+      field('Title', 'title'); field('Question type', 'kind', 'select', [['predicate', 'Yes or no'], ['choice', 'Choose one'], ['score', 'Score on a scale']]); field('Question', 'question'); field('Model', 'model')
+      const f = el('label', 'bd-f', 'Options (choice: value: description, score: lowest first, one per line)'); const ta = el('textarea'); ta.rows = 3; ta.value = b.props.options || ''; ta.onchange = () => { snap(); b.props.options = ta.value; commit(false) }; f.appendChild(ta); i.appendChild(f)
+      const g = el('label', 'bd-f', 'Pasted answer (the JSON a /v1/decisions call returned)'); const ga = el('textarea'); ga.rows = 3; ga.value = b.props.answer || ''; ga.onchange = () => { snap(); b.props.answer = ga.value; commit(false) }; g.appendChild(ga); i.appendChild(g)
+    }
+    if (b.type === 'nav') { field('Label', 'label'); field('Goes to', 'page', 'select', [['', 'Choose a page'], ...doc.pages.map((p) => [p.id, p.name])]) }
+    if (T.needs) {
+      i.appendChild(el('h3', null, 'Data source'))
+      const s = b.src && SRC.get(b.src.id)
+      const sw = el('label', 'bd-f', 'Source'); const sl = el('select'); sl.appendChild(Object.assign(el('option', null, 'None'), { value: '' })); SRC.forEach((x) => sl.appendChild(Object.assign(el('option', null, x.title), { value: x.id }))); sl.value = b.src ? b.src.id : ''
+      sl.onchange = () => { if (!sl.value) { snap(); delete b.src; commit(false) } else attach(b.id, sl.value) }; sw.appendChild(sl); i.appendChild(sw)
+      if (s && b.src) {
+        s.params.forEach((k) => { const f = el('label', 'bd-f', 'Parameter ' + k); const n = el('input'); n.value = b.src.params[k] == null ? '' : b.src.params[k]; n.placeholder = k === 'y' ? '$asOf follows the slider' : ''; n.onchange = () => { const m = makeSrc(b.src.id, b.type, { ...b.src.params, [k]: n.value }); if (m.error) return say(m.error); snap(); b.src = m.src; commit(false) }; f.appendChild(n); i.appendChild(f) })
+        let cols = []; try { cols = probe(b.src.id, b.src.params).cols } catch (e) { say(e.message) }
+        const sh = b.src.shape
+        const pick = (label, key, val) => { const f = el('label', 'bd-f', label); const n = el('select'); cols.forEach((c) => n.appendChild(Object.assign(el('option', null, c), { value: c }))); n.value = val; n.onchange = () => { snap(); sh[key] = n.value; commit(false) }; f.appendChild(n); i.appendChild(f) }
+        if (sh.as === 'value') pick('Show column', 'col', sh.col)
+        if (sh.as === 'chart') { pick('Labels', 'x', sh.x); pick('Bars', 'y', sh.y) }
+        if (sh.as === 'table') { const f = el('fieldset', 'bd-f'); f.appendChild(el('legend', null, 'Columns')); cols.forEach((c) => { const l = el('label', 'bd-ck2'); const k = el('input'); k.type = 'checkbox'; k.checked = sh.cols.includes(c); k.onchange = () => { snap(); sh.cols = cols.filter((x) => (x === c ? k.checked : sh.cols.includes(x))); if (!sh.cols.length) sh.cols = [c]; commit(false) }; l.appendChild(k); l.appendChild(document.createTextNode(' ' + c)); f.appendChild(l) }); i.appendChild(f) }
+        const cy = el('details', 'bd-x'); cy.appendChild(el('summary', null, 'The query behind it')); cy.appendChild(el('pre', 'cv-pre', s.cypher)); i.appendChild(cy)
+      }
+    }
+    i.appendChild(el('h3', null, 'Position'))
+    const g = el('div', 'bd-geo'); ['x', 'y', 'w', 'h'].forEach((k) => { const f = el('label', null, { x: 'Column', y: 'Row', w: 'Wide', h: 'Tall' }[k]); const n = el('input'); n.type = 'number'; n.value = k === 'x' || k === 'y' ? b[k] + 1 : b[k]; n.min = 1; n.onchange = () => { snap(); const v = Number(n.value) - (k === 'x' || k === 'y' ? 1 : 0); const bl = page().blocks.map((o) => (o.id === b.id ? B.settle(page().blocks, { ...o, [k]: v }) : o)); setBlocks(bl); commit(false) }; f.appendChild(n); g.appendChild(f) }); i.appendChild(g)
+  }
+
+  function renderAll() {
+    renderPalette(); renderTabs(); renderAlign(); renderStage(); renderInspector(); $b('bd').classList.toggle('pv', preview)
+    $b('bd-undo').disabled = !hist.length; $b('bd-redo').disabled = !fut.length
+    requestAnimationFrame(drawWires)
+  }
+  $b('bd-undo').onclick = undo; $b('bd-redo').onclick = redo
+  $b('bd-pv').onclick = () => { preview = !preview; sel.clear(); $b('bd-pv').setAttribute('aria-pressed', preview); $b('bd-pv').textContent = preview ? 'Edit' : 'Preview'; renderAll() }
+  stage.onpointerdown = (ev) => { if (ev.target === stage && !preview) { sel.clear(); renderAll() } }
+  const unsub = SOV.state.subscribe(() => { if (preview || page().blocks.some((b) => b.type === 'stat' || b.type === 'chart' || b.type === 'table')) { const a = document.activeElement; renderStage(); drawWires(); if (a && a.dataset && a.dataset.state) { const n = stage.querySelector('input[data-state="' + a.dataset.state + '"]'); if (n) n.focus() } } })
+  stage.onkeydown = (ev) => {
+    if (preview || ev.target.closest('input,select,textarea')) return
+    const mod = ev.metaKey || ev.ctrlKey
+    if (mod && ev.key.toLowerCase() === 'z') { ev.preventDefault(); ev.shiftKey ? redo() : undo(); return }
+    if (!sel.size) return
+    if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); snap(); setBlocks(page().blocks.filter((b) => !sel.has(b.id))); sel.clear(); commit(false); return }
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; if (!d) return
+    ev.preventDefault(); snap()
+    setBlocks(page().blocks.map((b) => (sel.has(b.id) ? B.settle(page().blocks, ev.shiftKey ? { ...b, w: b.w + d[0], h: b.h + d[1] } : { ...b, x: b.x + d[0], y: b.y + d[1] }) : b)))
+    commit(false)
+  }
+  window.addEventListener('resize', drawWires)
+  const obs = new MutationObserver(() => { if (!document.body.contains(root) || !root.querySelector('#bd')) { unsub(); window.removeEventListener('resize', drawWires); obs.disconnect() } })
+  obs.observe(root, { childList: true })
+  renderAll()
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = BuilderCore
+
+const APPS={answer:{name:'Ask',render:renderAnswer},canvas:{name:'Canvas',render:renderCanvas},builder:{name:'Builder',render:renderBuilder},schema:{name:'Model',render:renderSchema},replay:{name:'Replay',render:renderReplay},overview:{name:'Overview',render:renderOverview},chat:{name:'Chat',render:renderChat},timeline:{name:'Timeline',render:renderTimeline},spacetime:{name:'Spacetime',render:renderSpace},why:{name:'Review',render:renderWhy},map:{name:'Map',render:renderMap},align:{name:'Alignment',render:renderAlign},paths:{name:'Paths',render:renderPaths},graph:{name:'Explorer',render:renderGraph},landscape:{name:'Landscape',render:renderLandscape},lab:{name:'Query',render:renderQuery},trace:{name:'Trace',render:renderTrace},templates:{name:'Templates',render:renderTemplates},guides:{name:'Guides',render:renderGuides}};
 const ASK_MODES=['answer','templates','lab','trace','guides',...(location.protocol!=='file:'?['chat']:[])];
 const ASK_LENSES=['law','finance','health','assurance'];
-const PRIMARY=new Set(['ask','canvas','review']);const GROUPS=[['ask','Ask',[...ASK_MODES,...ASK_LENSES]],['canvas','Canvas',['canvas','landscape','graph','map','schema']],['review','Review',['why','overview','timeline','spacetime','align','paths','replay']]];
-const SUBNAME={answer:'Question',landscape:'Landscape',why:'Review',overview:'Overview',guides:'Guides',chat:'Chat',canvas:'Canvas',schema:'Model',law:'Law',finance:'Finance',health:'Health (synthetic)',assurance:'Proofs and specs',spacetime:'Space and time',map:'Map',timeline:'Timeline',align:'Alignment',paths:'Paths',graph:'Graph',replay:'Agent replay',lab:'Query',trace:'Trace',templates:'Templates'};
+const PRIMARY=new Set(['ask','canvas','review']);const GROUPS=[['ask','Ask',[...ASK_MODES,...ASK_LENSES]],['canvas','Canvas',['canvas','builder','landscape','graph','map','schema']],['review','Review',['why','overview','timeline','spacetime','align','paths','replay']]];
+const SUBNAME={answer:'Question',landscape:'Landscape',builder:'Builder',why:'Review',overview:'Overview',guides:'Guides',chat:'Chat',canvas:'Canvas',schema:'Model',law:'Law',finance:'Finance',health:'Health (synthetic)',assurance:'Proofs and specs',spacetime:'Space and time',map:'Map',timeline:'Timeline',align:'Alignment',paths:'Paths',graph:'Graph',replay:'Agent replay',lab:'Query',trace:'Trace',templates:'Templates'};
 const lastIn={},viewScroll={};
 const ICON=(()=>{const f=p=>'<svg class="ico" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';return{canvas:f('<rect x="2" y="2" width="5" height="4" rx="1"/><rect x="9" y="9" width="5" height="4" rx="1"/><path d="M7 4h2.5a1.5 1.5 0 0 1 1.5 1.5V9"/>'),overview:f('<path d="M2 7.5 8 2l6 5.5V14H2z"/>'),ask:f('<path d="M2.5 3h11v7h-6L4 13v-3H2.5z"/>'),review:f('<path d="M3 8.5l3 3 7-7"/>'),explore:f('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>'),lab:f('<path d="M6 2h4M7 2v4l-4 7h10L9 6V2"/>'),guides:f('<path d="M3 2.5h7a3 3 0 0 1 3 3v8H6a3 3 0 0 1-3-3z"/><path d="M6 6h4M6 9h3"/>')}})();
 function closeNav(){document.body.classList.remove('menu-open');$('nav-toggle').setAttribute('aria-expanded','false')}
@@ -6797,7 +7340,7 @@ function uiCheck(n){const sp=UI_SPEC[n.type],p=n.props||{},bad=[];if(!sp)return[
  for(const [k,d] of Object.entries(sp.props)){const v=p[k];if(v==null){if(d.required)bad.push('missing '+k);continue}
   if(d.type==='string'&&typeof v!=='string')bad.push(k+' must be text');else if(d.type==='array'&&!Array.isArray(v))bad.push(k+' must be a list');else if(d.type==='enum'&&d.values.indexOf(v)<0)bad.push(k+' must be one of '+d.values.join(', '))}
  if(!sp.slots.length&&(n.children||[]).length)bad.push(n.type+' takes no children');return bad}
-const UI_ACTIONS=['expand_in','expand_out','changes','ripple','add_node'];
+const UI_ACTIONS=['expand_in','expand_out','changes','ripple','add_node','go-page'];
 const KIND={Opinion:'Court decision',Statute:'Statute',Event:'Amendment',Rule:'Tax rule',Study:'Study',Recommendation:'Guideline',Jurisdiction:'Place',Form:'Court form',Bill:'Bill',Agent:'Agent'};const kindName=k=>(window.SOV&&SOV.labelFor&&SOV.labelFor(k,false,'kind'))||KIND[k]||k;
 function uiEl(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function uiRender(n,ctx){

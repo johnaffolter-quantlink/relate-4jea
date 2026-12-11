@@ -1,0 +1,95 @@
+"""The builder's layout and binding rules run under Node; the template is wired to inline the file."""
+import json, shutil, subprocess
+from pathlib import Path
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+node = pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+
+
+def run(js: str):
+    r = subprocess.run(["node", "-e", f"const B=require('{ROOT}/explorer/builder.js');{js}"], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+def test_placeholder_and_export_are_wired():
+    assert "__BUILDER_JS__" in (ROOT / "explorer/wasm_template.html").read_text()
+    assert "__BUILDER_JS__" in (ROOT / "src/sovctx/export.py").read_text()
+
+
+@node
+def test_settle_never_overlaps_and_stays_on_grid():
+    out = run("""const a={id:'a',x:0,y:0,w:6,h:2},b={id:'b',x:3,y:0,w:6,h:2};const s=B.settle([a,b],b);
+    console.log(JSON.stringify({y:s.y,clear:!B.overlap(a,s),wide:B.fit({id:'c',x:11,y:0,w:6,h:1}).x}))""")
+    assert out == {"y": 2, "clear": True, "wide": 6}
+
+
+@node
+def test_align_distribute_and_match():
+    out = run("""const bl=[{id:'a',x:0,y:0,w:2,h:1},{id:'b',x:3,y:2,w:2,h:1},{id:'c',x:10,y:4,w:2,h:1}];
+    const l=B.align(bl,['a','b','c'],'left').map(b=>b.x),r=B.align(bl,['a','b','c'],'right').map(b=>b.x),d=B.distribute(bl,['a','b','c'],'h').map(b=>b.x),
+    one=B.align(bl,['a'],'left'),w=B.matchSize([{...bl[0],w:5},bl[1]],['a','b'],'w').map(b=>b.w);
+    console.log(JSON.stringify({l,r,d,noop:one===bl,w}))""")
+    assert out["l"] == [0, 0, 0] and out["r"] == [10, 10, 10] and out["d"] == [0, 5, 10] and out["noop"] and out["w"] == [5, 5]
+
+
+@node
+def test_guides_name_what_lines_up():
+    out = run("""const bl=[{id:'a',x:0,y:0,w:4,h:2},{id:'b',x:6,y:0,w:4,h:2}];console.log(JSON.stringify(B.guides(bl,bl[1]).map(g=>g.axis+':'+g.kind)))""")
+    assert "y:top" in out and "y:bottom" in out and not any(g.startswith("x:left") for g in out)
+
+
+@node
+def test_source_shapes_follow_the_columns():
+    out = run("""const s={y:'2013',n:36};console.log(JSON.stringify({chart:B.suggestShape('chart',['y','n'],s),stat:B.suggestShape('stat',['y','n'],s),none:B.suggestShape('chart',['t'],{t:'x'}),fits:B.fitsSource(['t'],{t:'x'})}))""")
+    assert out["chart"] == {"as": "chart", "x": "y", "y": "n"} and out["stat"] == {"as": "value", "col": "n"}
+    assert out["none"] is None and out["fits"] == ["stat", "table"]
+
+
+@node
+def test_block_spec_binds_through_the_graph_binding_syntax():
+    out = run("""const b={...B.newBlock('stat'),src:{id:'q:amend_upto',params:{y:'$asOf'},shape:{as:'value',col:'n'}}};
+    console.log(JSON.stringify(B.blockSpec(b).props.items[0].value))""")
+    assert out == {"$q": "q:amend_upto", "as": "value:n", "params": {"y": {"$state": "asOf"}}}
+
+
+@node
+def test_validate_finds_broken_links_unbound_blocks_and_unknown_sources():
+    out = run("""const d=B.newDoc();const p=d.pages[0];p.blocks=[{...B.newBlock('nav'),props:{label:'x',page:'gone'}},{...B.newBlock('chart'),src:{id:'q:nope',params:{},shape:{as:'chart',x:'a',y:'b'}}},B.newBlock('table')];
+    console.log(JSON.stringify(B.validate(d,['q:headline']).map(x=>x.why)))""")
+    assert len(out) == 3 and "does not exist" in out[0] and "not in the graph" in out[1] and "no data source" in out[2]
+
+
+@node
+def test_wires_cover_data_state_and_page_links():
+    out = run("""const d=B.newDoc(),p2=B.newPage('Two');d.pages.push(p2);
+    d.pages[0].blocks=[{...B.newBlock('range')},{...B.newBlock('nav'),props:{label:'n',page:p2.id}},{...B.newBlock('stat'),src:{id:'q:headline',params:{},shape:{as:'value',col:'flagged'}}}];
+    console.log(JSON.stringify(B.wires(d).map(w=>w.kind).sort()))""")
+    assert out == ["data", "page", "state"]
+
+
+@node
+def test_import_refuses_what_it_did_not_write():
+    out = run("""const t=s=>{try{B.parseDoc(s);return 'ok'}catch(e){return e.message}};
+    console.log(JSON.stringify([t('nope'),t('{"v":2,"pages":[]}'),t(JSON.stringify({v:1,pages:[{id:'p',name:'P',blocks:[{id:'z',type:'evil',x:0,y:0,w:1,h:1},{id:'k',type:'text',x:40,y:0,w:99,h:1,props:{}}]}]}))]))""")
+    assert out[0].startswith("That is not") and out[1].startswith("This is not")
+
+
+@node
+def test_decision_request_matches_the_decisions_api_shape():
+    out = run("""const mk=(kind,options)=>({...B.newBlock('decision'),props:{kind,question:'Is it stale?',options,model:'typesafe-ai/jev'}});
+    const rows=[{id:'a'}];const t=f=>{try{return f()}catch(e){return e.message}};
+    console.log(JSON.stringify({p:B.decisionRequest(mk('predicate',''),rows),c:B.decisionRequest(mk('choice','keep: still good\\nreview: check it'),rows).questions[0].choices,
+     s:B.decisionRequest(mk('score','low\\nhigh'),rows).questions[0].levels,bad:t(()=>B.decisionRequest(mk('choice','one'),rows)),none:t(()=>B.decisionRequest({props:{kind:'predicate',question:' '}},rows))}))""")
+    assert out["p"]["questions"][0] == {"type": "predicate", "name": "decision", "instructions": "Is it stale?"} and out["p"]["input"] == '[{"id":"a"}]'
+    assert out["c"][0] == {"value": "keep", "description": "still good"} and out["s"] == [{"label": "low"}, {"label": "high"}]
+    assert out["bad"].startswith("A choice needs") and out["none"].startswith("Write the question")
+
+
+@node
+def test_decision_answer_is_read_not_guessed():
+    out = run("""const ok=B.decisionView(JSON.stringify({answers:[{type:'predicate',name:'refund',probability:0.98},{type:'choice',name:'r',choice:'billing',probabilities:{billing:1,shipping:0}},{type:'score',name:'q',score:2.97,probabilities:{'0':0,'3':0.98}}]}));
+    const t=s=>{try{B.decisionView(s);return 'ok'}catch(e){return e.message}};
+    console.log(JSON.stringify({texts:ok.map(a=>a.text),bad:[t('x'),t('{"answers":[]}'),t(JSON.stringify({answers:[{type:'box'}]}))]}))""")
+    assert out["texts"] == ["98% yes", "billing", "score 2.97"] and all(m != "ok" for m in out["bad"])
