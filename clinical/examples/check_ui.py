@@ -11,7 +11,7 @@ from playwright.async_api import async_playwright
 
 BASE = "http://127.0.0.1:8765/index.html?pyodide=http://127.0.0.1:8765/pyo/"
 AXE = open(os.environ.get("AXE", "node_modules/axe-core/axe.min.js")).read()
-TABS = ["summary", "reasoning", "timeline", "trace", "sources", "proofs"]
+TABS = ["summary", "reports", "systems", "predictions", "reasoning", "timeline", "trace", "sources", "proofs"]
 
 
 async def main():
@@ -23,8 +23,12 @@ async def main():
                 pg = await b.new_page(viewport={"width": w, "height": 1000}, color_scheme=theme)
                 pg.on("pageerror", lambda e: bad.append(f"page error: {e}"))
                 await pg.goto(BASE)
+                await pg.wait_for_timeout(800)
+                if await pg.evaluate("!!document.getElementById('engstart')") is not True:
+                    bad.append(f"{theme} {w}: no Start button; the engine must not start by itself")
+                await pg.click("#engstart")
                 await pg.wait_for_function(
-                    "document.getElementById('bottom').textContent.includes('ready')", timeout=60000
+                    "document.getElementById('bottom').textContent.includes('Live engine on')", timeout=90000
                 )
                 if "identical to the build" not in await pg.evaluate("document.getElementById('bottom').textContent"):
                     bad.append(f"{theme} {w}: live ledger head differs from the build")
@@ -40,9 +44,22 @@ async def main():
                         bad.append(f"{theme} {w} {tab}: {v}")
                     if sw > w:
                         bad.append(f"{theme} {w} {tab}: horizontal scroll {sw}px")
+                if w == 1440 and theme == "light":
+                    await pg.evaluate("location.hash='predictions'")
+                    await pg.wait_for_timeout(1500)
+                    await pg.click("#rerun")
+                    await pg.wait_for_function(
+                        "document.getElementById('page').textContent.includes('Actual:')", timeout=90000
+                    )
+                    txt = await pg.evaluate("document.getElementById('page').textContent")
+                    if "identical to the build" not in txt.split("Actual:", 1)[1][:400]:
+                        bad.append("in-browser trial re-run did not reproduce the build's chain head")
                 await pg.close()
         await b.close()
-    print("\n".join(bad) or "UI checks passed: 6 tabs x 3 widths x 2 themes, axe clean, live head matches")
+    print(
+        "\n".join(bad)
+        or "UI checks passed: 9 sections x 3 widths x 2 themes, axe clean, engine starts only on click, live head matches, in-browser trial re-run reproduces the build"
+    )
     sys.exit(1 if bad else 0)
 
 
