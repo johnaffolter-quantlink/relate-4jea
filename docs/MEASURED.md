@@ -29,5 +29,13 @@ Flagged decisions that interpret the amended statute: 52 of 220; the other 168 o
 `RESTS_ON` edge at import (`src/sovctx/domains.py`); this repo does not re-derive it. `sovctx agenda` and the guided check
 list interpreting decisions first.
 
+<!-- measured: 20261211-efficiency -->
+Rules first, model only when needed, over the benchmark questions and the guided-check chips with a mocked model that only counts calls: model calls 16 to 12 of 16; answered by rules 4 of 16, 4 correct, 0 wrong (1 of 13 benchmark, 3 of 3 chips; the chips name one case or statute and were written for the router); router time median 8.79 ms, p95 71.85 ms over 320 runs.
+Tool results sent to the model, bytes summed over those questions: 27,009 to 19,567 (-28%); results cut into invalid JSON: 3 of 16 to 0. Chat history, synthetic: 12,000 to 3,000 characters.
+MCP results with SOVCTX_COMPACT=1, bytes: sovctx_agenda 25,455 to 5,377 (-79%), sovctx_why 2,720 to 2,293 (-16%), sovctx_check 4,049 to 2,971 (-27%).
+One check call for the 9 citations in the sample brief against 9 why calls: MCP 302.8 ms and 4,049 bytes against 1139.0 ms and 10,085 bytes; CLI 399 ms and 2,438 bytes against 2,160 ms and 5,210 bytes.
+Agenda from the CLI: 2,168 bytes table against 52,585 bytes JSON. A repeated MCP agenda call: 100.0 ms to 0.02 ms with the in-process cache.
+No tokenizer encoding could be loaded offline here, so sizes are bytes and characters, not tokens; no model latency is claimed. Details: [EFFICIENCY.md](EFFICIENCY.md).
+
 ## Not recorded yet
 The SEC non-reliance precision and recall are reported by the author. The labeling script is not in this repo or its git history, so they are not reproducible here. They are quoted only in [LENSES.md](LENSES.md), which says so.

@@ -1,0 +1,500 @@
+{
+ "command": "python tools/measure_record.py efficiency",
+ "id": "20261211-efficiency",
+ "kind": "efficiency",
+ "machine": {
+  "os": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "relate": "1.6.0"
+ },
+ "shown": {
+  "agenda_cli": "2,168 bytes table against 52,585 bytes JSON",
+  "by_rules": "4 of 16, 4 correct, 0 wrong",
+  "cache": "100.0 ms to 0.02 ms",
+  "check_vs_why_cli": "399 ms and 2,438 bytes against 2,160 ms and 5,210 bytes",
+  "check_vs_why_mcp": "302.8 ms and 4,049 bytes against 1139.0 ms and 10,085 bytes",
+  "citations": "9",
+  "context_bytes": "27,009 to 19,567 (-28%)",
+  "history": "12,000 to 3,000",
+  "invalid_json": "3 of 16 to 0",
+  "mcp_agenda": "25,455 to 5,377 (-79%)",
+  "mcp_check": "4,049 to 2,971 (-27%)",
+  "mcp_why": "2,720 to 2,293 (-16%)",
+  "model_calls": "16 to 12 of 16",
+  "router_ms": "median 8.79 ms, p95 71.85 ms over 320 runs",
+  "split": "1 of 13 benchmark, 3 of 3 chips",
+  "tokenizer": "none (bytes and characters only)"
+ },
+ "store_sha256_16": "ac6454f41d066cda",
+ "values": {
+  "context": {
+   "after_invalid_json": 0,
+   "before_invalid_json": 3,
+   "history_chars_synthetic_20x2000": {
+    "after": 3000,
+    "before": 12000
+   },
+   "mcp": {
+    "sovctx_agenda": {
+     "compact": {
+      "bytes": 5377,
+      "chars": 5353
+     },
+     "compact_valid_json": true,
+     "full": {
+      "bytes": 25455,
+      "chars": 25455
+     }
+    },
+    "sovctx_check": {
+     "compact": {
+      "bytes": 2971,
+      "chars": 2955
+     },
+     "compact_valid_json": true,
+     "full": {
+      "bytes": 4049,
+      "chars": 4049
+     }
+    },
+    "sovctx_why": {
+     "compact": {
+      "bytes": 2293,
+      "chars": 2284
+     },
+     "compact_valid_json": true,
+     "full": {
+      "bytes": 2720,
+      "chars": 2720
+     }
+    }
+   },
+   "per_question": [
+    {
+     "after": {
+      "bytes": 702,
+      "chars": 686
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 1224,
+      "chars": 1224
+     },
+     "before_valid_json": true,
+     "full": {
+      "bytes": 1224,
+      "chars": 1224
+     },
+     "q": "Q1"
+    },
+    {
+     "after": {
+      "bytes": 2362,
+      "chars": 2361
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 3500,
+      "chars": 3500
+     },
+     "before_valid_json": false,
+     "full": {
+      "bytes": 12474,
+      "chars": 12474
+     },
+     "q": "Q2"
+    },
+    {
+     "after": {
+      "bytes": 1308,
+      "chars": 1308
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 1572,
+      "chars": 1572
+     },
+     "before_valid_json": true,
+     "full": {
+      "bytes": 1572,
+      "chars": 1572
+     },
+     "q": "Q3"
+    },
+    {
+     "after": {
+      "bytes": 1098,
+      "chars": 1098
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 1248,
+      "chars": 1248
+     },
+     "before_valid_json": true,
+     "full": {
+      "bytes": 1248,
+      "chars": 1248
+     },
+     "q": "Q4"
+    },
+    {
+     "after": {
+      "bytes": 1169,
+      "chars": 1169
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 1319,
+      "chars": 1319
+     },
+     "before_valid_json": true,
+     "full": {
+      "bytes": 1319,
+      "chars": 1319
+     },
+     "q": "Q5"
+    },
+    {
+     "after": {
+      "bytes": 29,
+      "chars": 29
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 59,
+      "chars": 59
+     },
+     "before_valid_json": true,
+     "full": {
+      "bytes": 59,
+      "chars": 59
+     },
+     "q": "Q6"
+    },
+    {
+     "after": {
+      "bytes": 274,
+      "chars": 274
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 380,
+      "chars": 380
+     },
+     "before_valid_json": true,
+     "full": {
+      "bytes": 380,
+      "chars": 380
+     },
+     "q": "Q7"
+    },
+    {
+     "after": {
+      "bytes": 3007,
+      "chars": 2995
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 3500,
+      "chars": 3500
+     },
+     "before_valid_json": false,
+     "full": {
+      "bytes": 11846,
+      "chars": 11846
+     },
+     "q": "Q8"
+    },
+    {
+     "after": {
+      "bytes": 702,
+      "chars": 686
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 1224,
+      "chars": 1224
+     },
+     "before_valid_json": true,
+     "full": {
+      "bytes": 1224,
+      "chars": 1224
+     },
+     "q": "Q9"
+    },
+    {
+     "after": {
+      "bytes": 705,
+      "chars": 705
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 1212,
+      "chars": 1212
+     },
+     "before_valid_json": true,
+     "full": {
+      "bytes": 1212,
+      "chars": 1212
+     },
+     "q": "Q10"
+    },
+    {
+     "after": {
+      "bytes": 354,
+      "chars": 354
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 449,
+      "chars": 449
+     },
+     "before_valid_json": true,
+     "full": {
+      "bytes": 449,
+      "chars": 449
+     },
+     "q": "Q11"
+    },
+    {
+     "after": {
+      "bytes": 726,
+      "chars": 710
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 1248,
+      "chars": 1248
+     },
+     "before_valid_json": true,
+     "full": {
+      "bytes": 1248,
+      "chars": 1248
+     },
+     "q": "Q12"
+    },
+    {
+     "after": {
+      "bytes": 2362,
+      "chars": 2361
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 3500,
+      "chars": 3500
+     },
+     "before_valid_json": false,
+     "full": {
+      "bytes": 12474,
+      "chars": 12474
+     },
+     "q": "Q13"
+    },
+    {
+     "after": {
+      "bytes": 2293,
+      "chars": 2284
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 2720,
+      "chars": 2720
+     },
+     "before_valid_json": true,
+     "full": {
+      "bytes": 2720,
+      "chars": 2720
+     },
+     "q": "Dept. of Revenue v. Cray"
+    },
+    {
+     "after": {
+      "bytes": 1072,
+      "chars": 1068
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 1212,
+      "chars": 1212
+     },
+     "before_valid_json": true,
+     "full": {
+      "bytes": 1212,
+      "chars": 1212
+     },
+     "q": "Williams v. Lara"
+    },
+    {
+     "after": {
+      "bytes": 1404,
+      "chars": 1404
+     },
+     "after_valid_json": true,
+     "before": {
+      "bytes": 2642,
+      "chars": 2642
+     },
+     "before_valid_json": true,
+     "full": {
+      "bytes": 2642,
+      "chars": 2642
+     },
+     "q": "C.R.S. \u00a7 5-12-102"
+    }
+   ],
+   "total_bytes": {
+    "after": 19567,
+    "before": 27009,
+    "full": 53303
+   }
+  },
+  "machine": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39, Python 3.13.18, 4 CPUs",
+  "routing": {
+   "answered_by_rules": 4,
+   "bench_by_rules": 1,
+   "bench_questions": 13,
+   "chip_questions": 3,
+   "model_calls_after": 12,
+   "model_calls_before": 16,
+   "questions": 16,
+   "router_ms_median": 8.79,
+   "router_ms_p95": 71.85,
+   "router_runs": 320,
+   "rows": [
+    {
+     "correct": null,
+     "q": "Q1",
+     "route": "model",
+     "tool": "sovctx_find",
+     "why": "no rule matched the question"
+    },
+    {
+     "correct": null,
+     "q": "Q2",
+     "route": "model",
+     "tool": "sovctx_at_risk",
+     "why": "the question asks to 'how many', which one tool's rows do not answer"
+    },
+    {
+     "correct": true,
+     "q": "Q3",
+     "route": "rules",
+     "tool": "sovctx_as_of",
+     "why": "rule sovctx_as_of with id statute:C.R.S. \u00a7 14-10-115"
+    },
+    {
+     "correct": null,
+     "q": "Q4",
+     "route": "model",
+     "tool": "sovctx_find",
+     "why": "no rule matched the question"
+    },
+    {
+     "correct": null,
+     "q": "Q5",
+     "route": "model",
+     "tool": "sovctx_find",
+     "why": "no rule matched the question"
+    },
+    {
+     "correct": null,
+     "q": "Q6",
+     "route": "model",
+     "tool": "sovctx_find",
+     "why": "no rule matched the question"
+    },
+    {
+     "correct": null,
+     "q": "Q7",
+     "route": "model",
+     "tool": "sovctx_dependents",
+     "why": "the question asks to 'and give', which one tool's rows do not answer"
+    },
+    {
+     "correct": null,
+     "q": "Q8",
+     "route": "model",
+     "tool": "sovctx_agenda",
+     "why": "the question asks to 'among', which one tool's rows do not answer"
+    },
+    {
+     "correct": null,
+     "q": "Q9",
+     "route": "model",
+     "tool": "sovctx_find",
+     "why": "no rule matched the question"
+    },
+    {
+     "correct": null,
+     "q": "Q10",
+     "route": "model",
+     "tool": "sovctx_domains",
+     "why": "the question asks to 'how many', which one tool's rows do not answer"
+    },
+    {
+     "correct": null,
+     "q": "Q11",
+     "route": "model",
+     "tool": "sovctx_find",
+     "why": "no rule matched the question"
+    },
+    {
+     "correct": null,
+     "q": "Q12",
+     "route": "model",
+     "tool": "sovctx_find",
+     "why": "no rule matched the question"
+    },
+    {
+     "correct": null,
+     "q": "Q13",
+     "route": "model",
+     "tool": "sovctx_at_risk",
+     "why": "the question asks to 'how many', which one tool's rows do not answer"
+    },
+    {
+     "correct": true,
+     "q": "Dept. of Revenue v. Cray",
+     "route": "rules",
+     "tool": "sovctx_why",
+     "why": "rule sovctx_why with id opinion:cap:11128710"
+    },
+    {
+     "correct": true,
+     "q": "Williams v. Lara",
+     "route": "rules",
+     "tool": "sovctx_why",
+     "why": "rule sovctx_why with id opinion:cap:9488519"
+    },
+    {
+     "correct": true,
+     "q": "C.R.S. \u00a7 5-12-102",
+     "route": "rules",
+     "tool": "sovctx_dependents",
+     "why": "rule sovctx_dependents with id statute:C.R.S. \u00a7 5-12-102"
+    }
+   ],
+   "rules_correct": 4,
+   "rules_wrong": 0
+  },
+  "time": {
+   "agenda_json_bytes": 52585,
+   "agenda_table_bytes": 2168,
+   "citations": 9,
+   "cli_9_why_bytes": 5210,
+   "cli_9_why_ms": 2160,
+   "cli_check_bytes": 2438,
+   "cli_check_ms": 399,
+   "mcp_9_why_bytes": 10085,
+   "mcp_9_why_ms": 1139.0,
+   "mcp_agenda_ms_cache_first": 110.4,
+   "mcp_agenda_ms_cache_hit_median": 0.02,
+   "mcp_agenda_ms_no_cache_median": 100.0,
+   "mcp_check_bytes": 4049,
+   "mcp_check_ms": 302.8
+  },
+  "tokenizer": null
+ },
+ "what": "rules-first routing, compact tool results and one check call instead of nine, on this machine, no model"
+}

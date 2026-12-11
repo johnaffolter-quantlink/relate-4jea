@@ -10,8 +10,11 @@ import argparse
 import json
 import os
 import sys
+import threading
+import time
 from pathlib import Path
 
+from . import compact as cp_
 from . import context as ctx_
 from . import cookbookapi as cb_
 from . import coord
@@ -239,6 +242,92 @@ WRITES = {
 }
 
 
+# Read tools whose answer depends only on the store file and the arguments (no clock, no leases, no model): safe to cache.
+CACHEABLE = frozenset(
+    {
+        "sovctx_schema",
+        "sovctx_summary",
+        "sovctx_domains",
+        "sovctx_agenda",
+        "sovctx_why",
+        "sovctx_check",
+        "sovctx_at_risk",
+        "sovctx_dependents",
+        "sovctx_rests_on",
+        "sovctx_timeline",
+        "sovctx_as_of",
+        "sovctx_resolve",
+        "sovctx_qpp",
+        "sovctx_stale_chains",
+        "sovctx_neighbors",
+        "sovctx_explain",
+    }
+)
+_CACHE: dict = {}
+CACHE_MAX = 64
+
+
+_CACHE_LOCK = threading.Lock()  # the HTTP server is threaded; the store itself is opened per call
+# A file written in the last 2 s is not cached: two writes in one clock tick can keep its size and mtime.
+RACY_NS = 2_000_000_000
+
+
+def _cache_key(path, name, args):
+    """(file, inode, size, mtime_ns, ctime_ns, tool, every argument as sorted JSON): any write to, or replacement of, the
+    file the call reads changes the key. None = do not cache."""
+    if name not in CACHEABLE or os.environ.get("SOVCTX_CACHE") == "0":
+        return None
+    try:
+        st = os.stat(path)
+        args_json = json.dumps(args, sort_keys=True, default=str)
+    except (OSError, TypeError, ValueError):
+        return None
+    return (str(path), st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns, name, args_json)
+
+
+def _cached_call(path, name, args):
+    """The tool's result and its JSON text, from the in-process cache when the same read ran on the same file before.
+    A result is stored only when the file's key is the same after the call as before it and the file is not freshly written."""
+    key = _cache_key(path, name, args)
+    if key is not None:
+        with _CACHE_LOCK:
+            hit = _CACHE.get(key)
+        if hit is not None:
+            return hit
+    with open_store(
+        path, read_only=name == "sovctx_cypher"
+    ) as conn:  # the engine refuses writes; no keyword list to bypass
+        out = call(conn, name, args)
+    hit = (out, json.dumps(out, default=str))
+    if key is not None and _cache_key(path, name, args) == key and time.time_ns() - key[3] > RACY_NS:
+        with _CACHE_LOCK:
+            while len(_CACHE) >= CACHE_MAX:
+                _CACHE.pop(next(iter(_CACHE)))
+            _CACHE[key] = hit
+    return hit
+
+
+FULL_PROP = {
+    "type": "boolean",
+    "description": "Results are compacted (SOVCTX_COMPACT=1): rows capped, `<key>_cut` counts what was left out. "
+    "true returns every row for this call.",
+}
+
+
+def _with_full(name, props):
+    """The tool's properties, plus `full` when compaction is on, so an agent can find the way back to every row."""
+    if os.environ.get("SOVCTX_COMPACT") != "1" or name in WRITES:
+        return props
+    return {**props, "full": FULL_PROP}
+
+
+def _text(out, full_text, full):
+    """Full JSON, or with SOVCTX_COMPACT=1 the compacted form (rows capped, nulls and repeats dropped, ids and proof kept)."""
+    if full or os.environ.get("SOVCTX_COMPACT") != "1":
+        return full_text
+    return cp_.dumps(cp_.compact(out, int(os.environ.get("SOVCTX_COMPACT_ROWS", "12")), 8000))
+
+
 def call(conn, name, a):
     f = {
         "sovctx_summary": lambda: q.summary(conn),
@@ -334,7 +423,7 @@ def handle(msg, db):
                 {
                     "name": n,
                     "description": d,
-                    "inputSchema": {"type": "object", "properties": p, "required": r},
+                    "inputSchema": {"type": "object", "properties": _with_full(n, p), "required": r},
                     "annotations": {
                         "readOnlyHint": n not in WRITES,
                         "destructiveHint": False,
@@ -356,13 +445,12 @@ def handle(msg, db):
                 "isError": True,
                 "content": [{"type": "text", "text": json.dumps({"error": "unknown tool", "hint": "see tools/list"})}],
             }
+        args = dict(p.get("arguments") or {})
+        full = bool(args.pop("full", False))  # with SOVCTX_COMPACT=1: every row for this one call
         try:
-            with open_store(
-                working_db(db, os.environ.get("SOVCTX_AGENT", "mcp"), p["name"] in WRITES),
-                read_only=p["name"] == "sovctx_cypher",  # the engine refuses writes; no keyword list to bypass
-            ) as conn:
-                out = call(conn, p["name"], p.get("arguments") or {})
-            return {"content": [{"type": "text", "text": json.dumps(out, default=str)}]}
+            path = working_db(db, os.environ.get("SOVCTX_AGENT", "mcp"), p["name"] in WRITES)
+            out, text = _cached_call(path, p["name"], args)
+            return {"content": [{"type": "text", "text": _text(out, text, full)}]}
         except q.QueryError as e:
             return {
                 "isError": True,

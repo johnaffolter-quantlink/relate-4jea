@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 export PYTHONPATH := src
-.PHONY: ui-check clinical help keys setup first agenda brief test lint bench demo app app-union bench bench-coord demo-agents browse cylint
+.PHONY: efficiency ui-check clinical help keys setup first agenda brief test lint bench demo app app-union bench bench-coord demo-agents browse cylint
 
 help:     ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/'
@@ -20,6 +20,8 @@ lint:     ## ruff check and format check
 	ruff check src tests tools harness && ruff format --check src tests tools harness
 bench:    ## benchmarks + regression check, about 1 min, no model or keys; ARGS=--live --full --accept
 	PYTHONPATH=src:harness/src python3 harness/bench/regress.py $(ARGS)
+efficiency: ## rules-first routing, compact context, check vs why, cache; rewrites docs/measured/<today>-efficiency.json, about 20 s
+	PYTHONPATH=src:harness/src python3 tools/measure_record.py efficiency
 bench-coord: ## collision benchmark only, about 3 min
 	python3 bench/coord_bench.py --seeds 20
 selfmap:  ## map this repo as a graph, print the next fixes (add ARGS='--ask "who imports queries"')

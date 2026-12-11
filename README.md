@@ -70,6 +70,7 @@ does not recompute them. Small and author-written.
 | Flagged decisions that interpret the amended statute; the rest only cite it | 52 of 220; 168 of 220 | `docs/measured/20261211-interprets.json` (2026-12-11) |
 | Root causes taken twice by 3 scripted agents (seeded picks, no model) over 20 seeds: no leases, then leases | 10.85 of 24, then 0 of 24 (by construction), at 43.9 claim calls | `docs/measured/20261210-coordination.json` (2026-12-10) |
 | Tool calling against code mode, 7 tasks, scripted agents (no model), answers equal | 73 to 14 calls; 115,942 to 32,992 input tokens (-72%) | `docs/measured/20261210-codemode.json` (2026-12-10) |
+| Rules first, model only when needed: 13 benchmark questions and 3 guided-check chips, model mocked to count calls ([docs/EFFICIENCY.md](docs/EFFICIENCY.md)) | 16 to 12 of 16 model calls; the 4 rule answers are correct, but 3 are chips written for the router (1 of 13 benchmark); a 9-citation brief: one `check` 399 ms against nine `why` 2,160 ms (CLI) | `docs/measured/20261211-efficiency.json` (2026-12-11) |
 
 The code-mode record was taken before the agent-steps tool stopped shadowing `sovctx_timeline` and before timeline rows
 gained a `repeal` field; it has not been re-measured, so today's tool-mode token counts may differ slightly.
