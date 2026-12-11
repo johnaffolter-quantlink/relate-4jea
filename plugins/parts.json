@@ -5,7 +5,13 @@
    "id": "nav",
    "type": "layer",
    "label": "View tabs",
-   "what": "Open Overview, Ask, Review, Explore, Guides or Canvas. Ask contains Question, Templates, Query and Trace."
+   "what": "Open Ask, Canvas or Review. Ask holds Question, Overview, Templates, Query, Trace, the Explore views and the lenses; Review holds the queue and agent replay."
+  },
+  {
+   "id": "pal-b",
+   "type": "action",
+   "label": "Search",
+   "what": "Opens search and commands (Ctrl/Cmd-K): every view, every query template, canvas actions and graph nodes."
   },
   {
    "id": "explain",

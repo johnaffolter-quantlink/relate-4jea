@@ -7,6 +7,7 @@ Devpost text print. `tools/check_measured.py` fails when a number in docs/MEASUR
     python tools/measure_record.py evidence|coordination|codemode   # from the store and the committed bench results
     python tools/measure_record.py store-hash     # sha256 of the committed store (see sovctx.integrity)
 """
+
 from __future__ import annotations
 
 import json
@@ -28,9 +29,18 @@ def write(kind: str, what: str, values: dict, shown: dict) -> Path:
 
     rid = f"{datetime.now(timezone.utc):%Y%m%d}-{kind}"
     rec = {
-        "id": rid, "kind": kind, "what": what, "command": " ".join(["python", "tools/measure_record.py", *sys.argv[1:]]),
-        "machine": {"os": platform.platform(), "python": platform.python_version(), "relate": getattr(relate, "__version__", None)},
-        "store_sha256_16": integrity.store_hash(STORE), "values": values, "shown": shown,
+        "id": rid,
+        "kind": kind,
+        "what": what,
+        "command": " ".join(["python", "tools/measure_record.py", *sys.argv[1:]]),
+        "machine": {
+            "os": platform.platform(),
+            "python": platform.python_version(),
+            "relate": getattr(relate, "__version__", None),
+        },
+        "store_sha256_16": integrity.store_hash(STORE),
+        "values": values,
+        "shown": shown,
     }
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"{rid}.json"
@@ -50,8 +60,12 @@ def headline() -> Path:
         total = one(cur, "MATCH (o:Opinion) RETURN count(o) AS n")
         flagged = one(cur, "MATCH (o:Opinion)-[r:RESTS_ON]->() WHERE r.stale = true RETURN count(DISTINCT o) AS n")
     vals = {"opinions": total, "flagged": flagged, "share": round(flagged / total, 2)}
-    return write("headline", "decisions that rest on a statute amended after they were decided", vals,
-                 {"flagged_of_total": f"{flagged} of {total}", "share": f"{round(100 * flagged / total)}%"})
+    return write(
+        "headline",
+        "decisions that rest on a statute amended after they were decided",
+        vals,
+        {"flagged_of_total": f"{flagged} of {total}", "share": f"{round(100 * flagged / total)}%"},
+    )
 
 
 def evidence() -> Path:
@@ -61,18 +75,30 @@ def evidence() -> Path:
         rows = reason.summarize(c)["by_rule_domain_basis"]
     law = {r["basis"]: r["n"] for r in rows if r["domain"] == "law" and r["rule"].startswith("R1")}
     direct, total = law.get("corpus-history", 0), sum(law.values())
-    return write("evidence", "law flags with direct amendment history behind them", {"by_basis": law},
-                 {"direct_of_flags": f"{direct} of {total}"})
+    return write(
+        "evidence",
+        "law flags with direct amendment history behind them",
+        {"by_basis": law},
+        {"direct_of_flags": f"{direct} of {total}"},
+    )
 
 
 def coordination() -> Path:
     """From bench/coord-results.json, which `python bench/coord_bench.py --seeds 20` wrote."""
     r = json.loads((REPO / "bench" / "coord-results.json").read_text())
     n, l = r["none"], r["leases"]
-    return write("coordination", "root causes taken twice by 3 simulated agents, 20 seeds", r,
-                 {"none": f"{n['root_causes_twice']:.2f} of {n['root_causes_taken']:.0f}",
-                  "leases": f"{l['root_causes_twice']:.0f} of {l['root_causes_taken']:.0f}",
-                  "claim_calls": f"{l['tool_calls']:.1f}", "seeds": "20", "agents": "3"})
+    return write(
+        "coordination",
+        "root causes taken twice by 3 simulated agents, 20 seeds",
+        r,
+        {
+            "none": f"{n['root_causes_twice']:.2f} of {n['root_causes_taken']:.0f}",
+            "leases": f"{l['root_causes_twice']:.0f} of {l['root_causes_taken']:.0f}",
+            "claim_calls": f"{l['tool_calls']:.1f}",
+            "seeds": "20",
+            "agents": "3",
+        },
+    )
 
 
 def codemode() -> Path:
@@ -81,9 +107,17 @@ def codemode() -> Path:
     tot = r["totals"]
     tool, code = tot["tool"], tot["code"]
     saved = round(100 * (1 - code["cumulative_input"] / tool["cumulative_input"]))
-    return write("codemode", "tool calling against code mode, 7 scripted tasks", r,
-                 {"calls": f"{tool['calls']} to {code['calls']}", "input_tokens": f"{tool['cumulative_input']:,} to "
-                  f"{code['cumulative_input']:,} (-{saved}%)", "answers_equal": str(r["all_equal"]), "tasks": str(len(r["tasks"]))})
+    return write(
+        "codemode",
+        "tool calling against code mode, 7 scripted tasks",
+        r,
+        {
+            "calls": f"{tool['calls']} to {code['calls']}",
+            "input_tokens": f"{tool['cumulative_input']:,} to {code['cumulative_input']:,} (-{saved}%)",
+            "answers_equal": str(r["all_equal"]),
+            "tasks": str(len(r["tasks"])),
+        },
+    )
 
 
 if __name__ == "__main__":
@@ -97,7 +131,11 @@ if __name__ == "__main__":
     elif cmd == "coordination":
         coordination()
     elif cmd == "store-hash":
-        write("store-hash", "content hash of the committed store", {"sha256_16": integrity.store_hash(STORE)},
-              {"hash": integrity.store_hash(STORE)})
+        write(
+            "store-hash",
+            "content hash of the committed store",
+            {"sha256_16": integrity.store_hash(STORE)},
+            {"hash": integrity.store_hash(STORE)},
+        )
     else:
         sys.exit(__doc__)

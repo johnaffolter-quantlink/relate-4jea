@@ -3,6 +3,7 @@
 `store/sovctx.rl.sha256` holds the first 16 hex of the file's SHA-256. `verify` raises ValueError when the file no longer
 matches, so a silently edited or half-written store cannot be mistaken for the one the README's numbers came from.
 """
+
 from __future__ import annotations
 
 import hashlib
