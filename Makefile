@@ -55,6 +55,7 @@ check: ## everything a judge can rerun: lint, tests, Cypher EXPLAIN, page build,
 	node tools/door_check.js
 	node tools/landscape_check.js --browser
 	node tools/builder_check.js --browser
+	node tools/lanes_check.js --browser
 	node tools/templates_check.js
 	node tools/question_check.js
 	node tools/a11y_check.js

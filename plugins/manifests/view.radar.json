@@ -1,0 +1,62 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "view.radar",
+ "kind": "view",
+ "title": "Radar",
+ "icon": "why",
+ "summary": "Amendments by jurisdiction and code book on one clock, with what needs review beside them. A Rust module in WebAssembly does the counting.",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "lanes"
+ },
+ "needs": {
+  "packs": [],
+  "ui": [
+   "Text",
+   "Table"
+  ]
+ },
+ "domains": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "disclaimer": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "walkthrough": [
+  {
+   "say": "Pick Needs review.",
+   "why": "Only lanes with a recent amendment that outdated decisions stay."
+  },
+  {
+   "say": "Hover a card in the inbox.",
+   "why": "Every other lane fades, so you see where it sits on the clock."
+  },
+  {
+   "say": "Hover a bar in the curve.",
+   "why": "Lanes with no amendment in that period fade."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
+ "parts": [
+  {
+   "id": "ln-filter",
+   "type": "button",
+   "label": "Filter",
+   "what": "All, watching, needs review or failed. Every part obeys it."
+  },
+  {
+   "id": "ln-span",
+   "type": "button",
+   "label": "Reach",
+   "what": "How far back the clock goes."
+  }
+ ]
+}

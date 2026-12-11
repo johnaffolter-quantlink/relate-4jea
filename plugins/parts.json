@@ -80,6 +80,12 @@
    "what": "Relate database compiled to WebAssembly. Runs in this tab."
   },
   {
+   "id": "lanes-wasm",
+   "type": "layer",
+   "label": "Radar engine (WebAssembly)",
+   "what": "A small Rust module that counts, filters and bins the Radar view. Runs in this tab; a JavaScript twin takes over where WebAssembly is missing."
+  },
+  {
    "id": "landscape-ui",
    "type": "layer",
    "label": "Landscape templates (data)",
