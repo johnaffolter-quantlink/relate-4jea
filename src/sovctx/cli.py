@@ -114,7 +114,7 @@ def why_text(w):
 
 
 AGENDA_TOP = 10
-HUMAN_FIRST = {"agenda", "why"}  # read by people first: a short table or proof unless --mode json
+HUMAN_FIRST = {"agenda", "why", "plugins"}  # read by people first: a short table or proof unless --mode json
 FIRST_CHANGE = (
     "MATCH (a {id: $a})<-[x:OUTDATES]-(e:Event)-[:AMENDS]->(b {id: $b}) "
     "RETURN coalesce(e.start_d, e.at) AS on ORDER BY x.lag_days LIMIT 1"
@@ -464,6 +464,7 @@ def main(argv=None):
     ad = sub.add_parser("add-data", help="check a pack folder, then load it (dry run unless --apply)")
     ad.add_argument("dir")
     ad.add_argument("--apply", action="store_true")
+    sub.add_parser("plugins", help="the core and every plugin, with the code that implements each")
     dp = sub.add_parser("deploy")
     dp.add_argument("--target", choices=["vercel", "cloudflare", "aws"], required=True)
     dp.add_argument("--build", action="store_true", help="also run the static build as a check")
@@ -478,6 +479,11 @@ def main(argv=None):
     if a.cmd == "agenda" and a.mode == "table" and not explicit_limit:
         a.limit = AGENDA_TOP
     try:
+        if a.cmd == "plugins":
+            from . import plugins as pl_
+
+            emit({"columns": ["tier", "id", "kind", "title", "what", "code"], "rows": pl_.rows()}, a.mode)
+            return 0
         if a.cmd == "deploy":
             from . import deploy as dpl
 

@@ -2,6 +2,10 @@
  "schema": "sovctx-plugin/0.1",
  "id": "tool.reliance",
  "kind": "tool",
+ "tier": "example",
+ "code": [
+  "src/sovctx/reliance.py"
+ ],
  "title": "Reliance receipt",
  "icon": "why",
  "summary": "Save what you relied on today. Ask later: is it still true?",
@@ -11,20 +15,61 @@
  "needs": {
   "packs": [],
   "ui": [],
-  "files": ["src/sovctx/reliance.py"]
+  "files": [
+   "src/sovctx/reliance.py"
+  ]
  },
- "domains": ["law", "finance", "health"],
- "disclaimer": ["law", "finance", "health"],
- "walkthrough": [
-  {"say": "Make a receipt for the item you are about to use.", "why": "It freezes what the item rests on, with a hash so edits show."},
-  {"say": "Recheck it later.", "why": "You get same, changed (with what changed) or tampered."},
-  {"say": "List the steady items.", "why": "No flag means nothing new on file, not proof the item is current."}
+ "domains": [
+  "law",
+  "finance",
+  "health"
  ],
- "runs": ["cli"],
+ "disclaimer": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "walkthrough": [
+  {
+   "say": "Make a receipt for the item you are about to use.",
+   "why": "It freezes what the item rests on, with a hash so edits show."
+  },
+  {
+   "say": "Recheck it later.",
+   "why": "You get same, changed (with what changed) or tampered."
+  },
+  {
+   "say": "List the steady items.",
+   "why": "No flag means nothing new on file, not proof the item is current."
+  }
+ ],
+ "runs": [
+  "cli"
+ ],
  "parts": [
-  {"id": "cli-receipt", "type": "button", "label": "sovctx receipt", "what": "Prints one receipt as JSON. Add --note to say why you relied on it."},
-  {"id": "cli-recheck", "type": "button", "label": "sovctx recheck", "what": "Compares a saved receipt with the graph now."},
-  {"id": "cli-relied", "type": "button", "label": "sovctx relied", "what": "Paste a citation, typos allowed. Get one verdict and how many items rest on it."},
-  {"id": "cli-steady", "type": "button", "label": "sovctx steady", "what": "Lists items with no flag on any support."}
+  {
+   "id": "cli-receipt",
+   "type": "button",
+   "label": "sovctx receipt",
+   "what": "Prints one receipt as JSON. Add --note to say why you relied on it."
+  },
+  {
+   "id": "cli-recheck",
+   "type": "button",
+   "label": "sovctx recheck",
+   "what": "Compares a saved receipt with the graph now."
+  },
+  {
+   "id": "cli-relied",
+   "type": "button",
+   "label": "sovctx relied",
+   "what": "Paste a citation, typos allowed. Get one verdict and how many items rest on it."
+  },
+  {
+   "id": "cli-steady",
+   "type": "button",
+   "label": "sovctx steady",
+   "what": "Lists items with no flag on any support."
+  }
  ]
 }

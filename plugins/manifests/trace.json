@@ -2,6 +2,10 @@
  "schema": "sovctx-plugin/0.1",
  "id": "trace",
  "kind": "view",
+ "tier": "core",
+ "code": [
+  "harness/src/sovharness/answer_trace.py"
+ ],
  "title": "Trace",
  "icon": "why",
  "summary": "Shows how one answer was reached, step by step, and which checks it passed.",

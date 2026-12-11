@@ -27,7 +27,8 @@ make setup && . .venv/bin/activate   # venv with relate-db 1.6.0; adds the sovct
 make first                           # one flagged decision with its proof
 make app                             # page + chat on http://127.0.0.1:8765, no model or key
 ```
-No terminal at all: open `explorer/standalone.html` in a browser (offline; Relate runs as WebAssembly in the tab).
+No terminal at all: open `explorer/standalone.html` in a browser (offline; Relate runs as WebAssembly in the tab). It opens
+on the guided check: what you relied on, the answer with its proof path and measured line, then what else rests on it.
 `sovctx agenda` prints the short table; `sovctx agenda --mode json` prints every field for agents.
 
 ![Overview: 220 of 654 decisions rest on a statute amended after the decision, and the graph behind one statute](demo/screens/overview.png)
@@ -62,6 +63,8 @@ committed store. Small and author-written; details in [docs/MEASURED.md](docs/ME
 ## The same check, other examples
 The rules are not specific to law. Tax rules resting on the same statutes, synthetic health order sets resting on a
 retracted study, a clinical lens, 21 public data packs and agent work all use `RESTS_ON`: [docs/LENSES.md](docs/LENSES.md).
+Each is a plugin beside one core, the guided check: one manifest in `plugins/manifests/`, listed with `sovctx plugins`
+([docs/PLUGINS.md](docs/PLUGINS.md)).
 
 ## More docs
 - [docs/REFERENCE.md](docs/REFERENCE.md): data model, how a flag is derived, the page tour, CLI, MCP and chat verbs, development, disclosures.

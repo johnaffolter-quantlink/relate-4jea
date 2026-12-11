@@ -2,6 +2,12 @@
  "schema": "sovctx-plugin/0.1",
  "id": "view.explore",
  "kind": "view",
+ "tier": "example",
+ "code": [
+  "src/sovctx/geo.py",
+  "src/sovctx/timeline.py",
+  "explorer/geo"
+ ],
  "title": "Explore",
  "icon": "spacetime",
  "summary": "See changes over time and on a map.",

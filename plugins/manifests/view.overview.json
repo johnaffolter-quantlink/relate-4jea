@@ -2,6 +2,10 @@
  "schema": "sovctx-plugin/0.1",
  "id": "view.overview",
  "kind": "view",
+ "tier": "example",
+ "code": [
+  "src/sovctx/reason.py"
+ ],
  "title": "Overview",
  "icon": "overview",
  "summary": "What has lost its footing, in one screen.",

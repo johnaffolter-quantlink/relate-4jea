@@ -2,6 +2,10 @@
  "schema": "sovctx-plugin/0.1",
  "id": "lens.health",
  "kind": "lens",
+ "tier": "example",
+ "code": [
+  "packs/health-retractions"
+ ],
  "title": "Health",
  "icon": "health",
  "summary": "Guidelines and variants that changed (synthetic data).",

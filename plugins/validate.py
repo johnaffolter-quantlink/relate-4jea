@@ -6,6 +6,7 @@ from pathlib import Path
 
 DOMAINS = {"law", "finance", "health"}
 KINDS = {"view", "lens", "tool"}
+TIERS = {"core", "example"}  # core: the guided check and its graph; example: every other way to use them
 
 
 def validate(root: Path, catalog: Path | None = None) -> list[str]:
@@ -27,6 +28,11 @@ def validate(root: Path, catalog: Path | None = None) -> list[str]:
             e("id must equal file name")
         if m.get("kind") not in KINDS:
             e("kind")
+        if m.get("tier") not in TIERS:
+            e("tier must be core or example")
+        for c in m.get("code", []):
+            if not (root.parent / c).exists():
+                e(f"code path missing: {c}")
         ids.add(m.get("id"))
         doms = set(m.get("domains", []))
         if not doms <= DOMAINS:

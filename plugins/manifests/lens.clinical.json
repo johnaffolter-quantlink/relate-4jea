@@ -2,6 +2,10 @@
  "schema": "sovctx-plugin/0.1",
  "id": "lens.clinical",
  "kind": "lens",
+ "tier": "example",
+ "code": [
+  "clinical"
+ ],
  "title": "Clinical",
  "icon": "spacetime/health",
  "summary": "A clinical-guideline set checked against retractions.",

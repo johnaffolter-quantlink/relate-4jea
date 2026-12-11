@@ -2,6 +2,11 @@
  "schema": "sovctx-plugin/0.1",
  "id": "lens.agents",
  "kind": "lens",
+ "tier": "example",
+ "code": [
+  "src/sovctx/coord.py",
+  "harness/src/sovharness"
+ ],
  "title": "Agents",
  "icon": "why",
  "summary": "How agents share review memory.",

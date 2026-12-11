@@ -2,6 +2,10 @@
  "schema": "sovctx-plugin/0.1",
  "id": "view.review",
  "kind": "view",
+ "tier": "core",
+ "code": [
+  "src/sovctx/reason.py"
+ ],
  "title": "Review",
  "icon": "why",
  "summary": "Which fix clears the most flags?",
