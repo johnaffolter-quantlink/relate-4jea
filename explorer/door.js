@@ -251,7 +251,7 @@ function chkSubject(id) {
       // a decision that only cites the amended statute is a re-check, not lost footing (same rule and strength; display only)
       proof = (!(p.interprets === false && node.label === 'Opinion')
         ? chkVerdict('bad', 'Lost its footing', esc(node.text) + ' rests on a source that changed after it. Check it before relying on it.', 'lost-footing')
-        : chkVerdict('warn', 'Re-check: cites the amended statute only', esc(node.text) + ' cites a statute amended after it but does not interpret it. Re-check that the part it relies on did not change.', 're-check')) +
+        : chkVerdict('warn', 'Re-check', esc(node.text) + ' only cites a statute that was amended after it; it does not interpret it. Re-check that the part it relies on did not change.', 're-check')) +
         chkPath([[kind, chkA(id, node.text) + dated], ['Rests on', chkA(p.support, p.stext) + chkReads(p.interprets)], ['Changed', changed, true]]
           .concat(rp ? [['Repealed', 'Entire section repealed ' + esc(rp.at) + ', <b>' + chkDays(rp.lag) + '</b> after the ' + (node.label === 'Opinion' ? 'decision' : 'item') + '. This graph does not show whether it was re-enacted elsewhere.', true]] : []),
           'Rule R1, stale support. ' + (b && b.src !== 'corpus-history' ? 'Weaker evidence: the change date comes from ' + chkSrc(b.src) + ', not statute history. ' : '') + (alsoStale ? alsoStale + ' more of its ' + rows.length + ' sources also changed after it.' : others ? 'Its other ' + others + (others === 1 ? ' source shows' : ' sources show') + ' no change after it in this graph.' : ''));

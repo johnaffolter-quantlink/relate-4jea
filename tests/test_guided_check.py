@@ -53,7 +53,7 @@ def test_example_chips_name_real_nodes():
 def test_cites_only_flag_reads_recheck_on_the_page():
     # step 2 keeps "Lost its footing" for a decision that interprets the amended statute (Cray, the example) and reads
     # "Re-check" for one that only cites it (Williams v. Lara); the CLI's why, check and receipt say the same
-    assert "'Lost its footing'" in DOOR and "'Re-check: cites the amended statute only'" in DOOR
+    assert "'Lost its footing'" in DOOR and "'Re-check'" in DOOR
     assert "p.interprets === false && node.label === 'Opinion'" in DOOR
 
 
