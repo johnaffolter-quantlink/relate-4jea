@@ -202,6 +202,11 @@ const BuilderCore = (() => {
       return { ...b, src: { id: x.id, params: { ...(x.params || {}) }, shape: JSON.parse(JSON.stringify(x.shape)) }, props: { ...b.props, label: x.label, title: x.label } }
     })
   }
+  /** Hop names in the order a person reads them, with the plain question each answers. */
+  const HOPS = [['kinds', 'Kinds', 'Every node and link type it reads is declared in the ontology'], ['params', 'Parameters', 'Every parameter is declared and the query only reads'],
+    ['fields', 'Fields', 'Every column comes from a declared property or a stated aggregate'], ['grain', 'Grain', 'Each dimension says what it groups by'],
+    ['unit', 'Unit', 'Each measure has a registered unit'], ['workload', 'Workload', 'Bounded by a LIMIT and measured on the real store']]
+  const gaps = (meta) => (meta ? HOPS.filter(([k]) => !meta.hops[k].ok).map(([k, n]) => ({ hop: k, name: n, why: meta.hops[k].why })) : [{ hop: 'all', name: 'Unknown', why: 'No description of this source was generated' }])
   /** Wires for the diagram: block <- source, and block -> page for page links. */
   function wires(doc) {
     const out = []
@@ -236,7 +241,7 @@ const BuilderCore = (() => {
     })
     return d
   }
-  return { COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
+  return { COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
 })()
 
 function renderBuilder(root) {
@@ -251,6 +256,8 @@ function renderBuilder(root) {
   const redo = () => { if (!fut.length) return; hist.push(JSON.stringify(doc)); doc = JSON.parse(fut.pop()); sel.clear(); commit(false) }
 
   /* ---- sources: the queries in the graph, with the columns each returns ---- */
+  const META = new Map()
+  try { JSON.parse($('sources-data').textContent).sources.forEach((s) => META.set(s.id, s)) } catch (e) { /* no generated descriptions: every source reads as undescribed */ }
   const SRC = new Map()
   try {
     Q('MATCH (q:UiQuery) RETURN q.id AS id, q.title AS title, q.cypher AS cypher, q.params AS params LIMIT 100').forEach((r) => {
@@ -311,6 +318,8 @@ function renderBuilder(root) {
     SRC.forEach((s) => {
       const c = el('div', 'bd-src'); c.draggable = true; c.dataset.src = s.id; c.tabIndex = 0
       c.appendChild(el('strong', null, s.title)); c.appendChild(el('small', null, s.id + (s.params.length ? ' · needs ' + s.params.join(', ') : '')))
+      const g = B.gaps(META.get(s.id)), dots = el('span', 'bd-hops'); dots.setAttribute('role', 'img'); dots.setAttribute('aria-label', g.length ? 'Gaps: ' + g.map((x) => x.name + ' (' + x.why + ')').join('; ') : 'Aligned with the ontology on every hop')
+      B.HOPS.forEach(([k, n]) => { const d = el('i', g.some((x) => x.hop === k || x.hop === 'all') ? 'gap' : 'ok'); d.title = n; dots.appendChild(d) }); dots.appendChild(el('em', null, g.length ? g.length + (g.length === 1 ? ' gap' : ' gaps') : 'aligned')); c.appendChild(dots)
       c.ondragstart = (ev) => { ev.dataTransfer.setData('text/x-bd-src', s.id); ev.dataTransfer.effectAllowed = 'link'; wrap.classList.add('dragging-src') }
       c.ondragend = () => wrap.classList.remove('dragging-src')
       const at = btn('Attach', () => attachToSelection(s.id), 'chip', 'Bind the selected block to ' + s.title)
@@ -518,6 +527,16 @@ function renderBuilder(root) {
         if (sh.as === 'value') pick('Show column', 'col', sh.col)
         if (sh.as === 'chart') { pick('Labels', 'x', sh.x); pick('Bars', 'y', sh.y) }
         if (sh.as === 'table') { const f = el('fieldset', 'bd-f'); f.appendChild(el('legend', null, 'Columns')); cols.forEach((c) => { const l = el('label', 'bd-ck2'); const k = el('input'); k.type = 'checkbox'; k.checked = sh.cols.includes(c); k.onchange = () => { snap(); sh.cols = cols.filter((x) => (x === c ? k.checked : sh.cols.includes(x))); if (!sh.cols.length) sh.cols = [c]; commit(false) }; l.appendChild(k); l.appendChild(document.createTextNode(' ' + c)); f.appendChild(l) }); i.appendChild(f) }
+        const m = META.get(b.src.id)
+        if (m) {
+          i.appendChild(el('h3', null, 'Alignment'))
+          const ul = el('ul', 'bd-hl'); B.HOPS.forEach(([k, n, q]) => { const h = m.hops[k], li = el('li', h.ok ? 'ok' : 'gap'); li.appendChild(el('strong', null, (h.ok ? '✓ ' : '✗ ') + n)); li.appendChild(el('small', null, h.ok ? q : h.why)); ul.appendChild(li) }); i.appendChild(ul)
+          i.appendChild(el('h3', null, 'Pipeline'))
+          const pl = el('ol', 'bd-pl'); m.pipeline.forEach((st) => { const li = el('li'); li.appendChild(el('strong', null, st.step)); li.appendChild(el('small', null, st.what + (st.reads ? ': ' + st.reads.join(', ') : ''))); pl.appendChild(li) }); i.appendChild(pl)
+          i.appendChild(el('h3', null, 'Fields'))
+          const ft = el('ul', 'bd-fl'); m.fields.forEach((f) => ft.appendChild(el('li', null, f.name + ' · ' + (f.type || '?') + ' · ' + f.role + (f.grain ? ' by ' + f.grain : '') + (f.unit ? ' · ' + f.unit : ' · no unit') + (f.origin ? ' · from ' + f.origin : '')))); i.appendChild(ft)
+          i.appendChild(el('p', 'stat', 'Workload: ' + (m.workload.read_only ? 'read only' : 'WRITES') + ', up to ' + m.workload.limit + ' rows, ' + m.workload.rows + ' on a sample run, ' + m.workload.ms + ' ms.'))
+        }
         const cy = el('details', 'bd-x'); cy.appendChild(el('summary', null, 'The query behind it')); cy.appendChild(el('pre', 'cv-pre', s.cypher)); i.appendChild(cy)
       }
     }

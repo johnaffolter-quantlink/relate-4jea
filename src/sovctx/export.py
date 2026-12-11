@@ -175,6 +175,7 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
         .replace("__THREE_JS__", (ROOT / "explorer" / "vendor" / "three" / "three.module.min.js").read_text().replace("</", "<\\/"))
         .replace("__DOOR_JS__", (ROOT / "explorer" / "door.js").read_text().replace("</", "<\\/"))
         .replace("__UI_GRAPH__", (ROOT / "ontology" / "ui-bindings.json").read_text().replace("</", "<\\/"))
+        .replace("__SOURCES__", (ROOT / "ontology" / "sources.json").read_text().replace("</", "<\\/"))
         .replace("__BUILDER_JS__", (ROOT / "explorer" / "builder.js").read_text().replace("</", "<\\/"))
         .replace("__WORKSPACE_JS__", (ROOT / "explorer" / "workspace.js").read_text().replace("</", "<\\/"))
         .replace("__QUESTION_JS__", (ROOT / "explorer" / "question.js").read_text().replace("</", "<\\/"))
