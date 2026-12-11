@@ -1,0 +1,25 @@
+BRIEF OF APPELLEE (excerpt)
+Example input for `sovctx check examples/brief.txt`. The decisions and statutes cited are real and in the committed
+store; the argument around them is illustrative.
+
+ARGUMENT
+
+I. The refund was properly limited to the capped exemption.
+
+The supreme court construed the refund and enterprise zone provisions, C.R.S. § 39-26-114 and C.R.S. § 39-30-106, in
+Colorado Department of Revenue v. Cray Computer Corp., 18 P.3d 1277 (Colo. 2001), holding that a taxpayer may receive
+the exemption for only $150,000 of the purchase price. The court of appeals applied the export exemption,
+Tex. Tax Code § 151.307, the same way in Macias v. Rylander, 40 S.W.3d 679 (Tex. App. 2001): goods not exported at or
+shortly after purchase did not qualify.
+
+II. Appellant has standing only as a taxpayer.
+
+A taxpayer may sue to enjoin the expenditure of public funds on an unlawful program. Williams v. Lara, 52 S.W.3d 171
+(Tex. 2001). That standing reaches the expenditure and no further; as Williams v. Lara explains, it rests on public funds
+being spent.
+
+III. The exemption is read as written.
+
+The court of appeals gave effect to the disjunctive structure of the exemption in Combs v. Chapal Zenray, Inc.,
+357 S.W.3d 751 (Tex. App. 2011). Compare the Tax Court's reading of its own jurisdiction in Henry Randolph Consulting v.
+Commissioner, 112 T.C. 1 (1999); the Bedrosian v. Commissioner opinions are not to the contrary.

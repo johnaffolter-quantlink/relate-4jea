@@ -17,6 +17,7 @@ from . import cookbookapi as cb_
 from . import coord
 from . import decide as dc_
 from . import geo as geo_
+from . import lookup as lk_
 from . import queries as q
 from . import reason as rs_
 from . import render as rd_
@@ -112,12 +113,12 @@ TOOLS = {
     ),
     "sovctx_jurisdictions": ("Per state: decisions, flagged decisions, statutes.", {}, []),
     "sovctx_why": (
-        "Proof that a node lost footing: rule, premises, strength, evidence basis, prior verdicts, notes and the ontology classes it maps to.",
+        "Proof that a decision or statute lost footing: rule, premises, the amendment that fired it, strength, evidence basis, reads (interprets or cites the amended statute), prior verdicts and notes. id: a node id, reporter citation (18 P.3d 1277), case name or statute citation; several matches return candidates.",
         {"id": S},
         ["id"],
     ),
     "sovctx_agenda": (
-        "Review queue ranked by strength; items with a final verdict are skipped. Use before acting on flagged nodes. domain optional.",
+        "Review queue: decisions that interpret the amended statute first, then by strength; items with a final verdict are skipped. Use before acting on flagged nodes. domain optional.",
         {"domain": S, "limit": {"type": "integer"}},
         [],
     ),
@@ -251,7 +252,7 @@ def call(conn, name, a):
         "sovctx_search": lambda: q.search(conn, a["text"], a.get("kind", "claim")),
         "sovctx_find": lambda: q.find(conn, a["text"], a.get("label", "Opinion")),
         "sovctx_hybrid": lambda: q.hybrid(conn, a["text"]),
-        "sovctx_why": lambda: rs_.explain(conn, a["id"]),
+        "sovctx_why": lambda: rs_.explain(conn, lk_.resolve_id(conn, a["id"])),  # id, citation or case name
         "sovctx_agenda": lambda: rs_.agenda(conn, a.get("domain"), int(a.get("limit", 20))),
         "sovctx_review": lambda: rs_.review(
             conn, a["id"], a["verdict"], a["reason"], "model:" + os.environ.get("SOVCTX_AGENT", "mcp")

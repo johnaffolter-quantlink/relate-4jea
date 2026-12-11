@@ -30,11 +30,11 @@ WHERE a.domain = 'law' AND b.domain = 'finance'
 RETURN s.id AS statute, count(DISTINCT a) AS law_decisions, count(DISTINCT b) AS finance_rules
 ORDER BY law_decisions DESC LIMIT 3   // Tex. Tax Code § 151.051: 10 decisions, 1 rule
 ```
-**Agents are the core.** They read and write this one graph through MCP; it is their shared working memory. Measured, each step useful alone and chainable:
+**Agents use the same graph.** They read and write it through MCP; it is their shared working memory. Measured with scripted agents (no model), each step useful alone and chainable:
 
 | step | what the graph does for agents | measured |
 |---|---|---|
-| plan | leases and `plan` keep agents off each other's nodes | duplicate root causes 10.85 of 24, down to 0 (`bench/COORD.md`) |
+| plan | leases and `plan` keep agents off each other's nodes | duplicate root causes 10.85 of 24, down to 0 by construction (a lease refuses a second claim), at 43.9 claim calls (`bench/COORD.md`) |
 | act | code mode: one short program over a read-only API instead of many tool calls | 73 calls to 14, input tokens down 72%, same answers (`harness/README.md`) |
 | remember | saved queries and findings, reused by intent; publish under leases | agent B: 0 duplicate findings (vs 3), 3 new statutes covered, 0 program tokens written (`make demo-agents`) |
 

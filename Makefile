@@ -1,15 +1,17 @@
 .DEFAULT_GOAL := help
 export PYTHONPATH := src
-.PHONY: ui-check clinical help keys setup first agenda test lint bench demo app app-union bench bench-coord demo-agents browse cylint
+.PHONY: ui-check clinical help keys setup first agenda brief test lint bench demo app app-union bench bench-coord demo-agents browse cylint
 
 help:     ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/'
 setup:    ## venv + install (adds the `sovctx` command)
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -e ".[dev]"
-first:    ## one answer with its proof (the committed store, no setup beyond setup)
-	python3 -m sovctx.cli why opinion:cap:9488519
-agenda:   ## what to review first: top 10 law flags as a short table (`sovctx agenda --mode json` for JSON)
+first:    ## one answer with its proof: a decision that interprets a statute amended 118 days later (committed store)
+	python3 -m sovctx.cli why "18 P.3d 1277"
+agenda:   ## what to review first: top 10 law flags, interpreting decisions first (`sovctx agenda --mode json` for JSON)
 	python3 -m sovctx.cli agenda --domain law
+brief:    ## check every citation in examples/brief.txt: lost footing or still stands, interprets or cites
+	python3 -m sovctx.cli check examples/brief.txt
 test:     ## about 90 seconds; add ARGS='-k "not build"'
 	PYTHONPATH=src:harness/src python3 -m pytest -q $(ARGS) tests harness/tests
 clinical: ## clinical lens: tests, then rebuild its explorer data (Lean optional)

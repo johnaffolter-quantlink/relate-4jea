@@ -2,13 +2,14 @@
 
 sovctx has one core and a set of plugins that show other ways to use it.
 
-**Core:** the guided check and the graph it reads. You say what you relied on, it shows the answer with its proof path
-and a measured line, then what else rests on the same support. Five plugins make it up: `view.ask` and `view.door`
-(the question box and the three steps), `trace` (how an answer was reached), `view.review` (which fix clears the most
-flags) and `lens.law` (decisions and the statutes they rest on, with rules R1 to R3 in `src/sovctx/reason.py`).
+**Core:** the guided check and the graph it reads, which is the job in the README: what to re-read first, why (with
+proof), then keep the check. Six plugins make it up: `view.ask` and `view.door` (the question box and the three steps),
+`trace` (how an answer was reached), `view.review` (which fix clears the most flags), `lens.law` (decisions and the
+statutes they rest on, with rules R1 to R3 in `src/sovctx/reason.py`) and `tool.reliance` (step three: `sovctx receipt`
+freezes what you relied on, `sovctx recheck` later says whether it is still true).
 
 **Examples:** every other view, lens or tool: Canvas, Landscape, Build, Radar, Explore, Query, Overview, the finance,
-health, clinical and agents lenses, the reliance receipt and deploy. Each uses the same `RESTS_ON` graph and rules.
+health, clinical and agents lenses, and deploy. Each uses the same `RESTS_ON` graph and rules.
 
 ```bash
 sovctx plugins              # core first, then examples, with the code paths that implement each
@@ -34,7 +35,7 @@ plugins a pack lists: add the id to `plugins/packs/all.json` (and to a domain pa
 | `walkthrough`, `runs`, `parts` | The guide's steps, where it runs (web, extension, pwa, cli) and its named page parts. |
 
 ## Add a plugin in three steps
-1. Copy a manifest close to yours (a lens: `lens.finance.json`; a tool: `tool.reliance.json`), set `tier` to
+1. Copy a manifest close to yours (a lens: `lens.finance.json`; a tool: `tool.deploy.json`), set `tier` to
    `example`, and list its id in `plugins/packs/all.json` so the guide and the extension show it.
 2. Keep its code under the paths you list in `code`. Data goes in a pack under `packs/` (see [EXTEND.md](EXTEND.md)).
 3. Run `python3 plugins/validate.py`. It prints `plugins ok`, or each problem: unknown kind or tier, a missing code

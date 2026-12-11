@@ -141,13 +141,13 @@ function doorPart(part, slots, trace) {
    The proof and the dependents are read straight from the graph (same rules as src/sovctx/reason.py: R1 stale support,
    R3 review window); the measured line comes from docs/measured records at build time, never from this tab. */
 const DOOR_MEASURED = __MEASURED__;
-const DOOR_EXAMPLE = 'opinion:cap:9488519';
+const DOOR_EXAMPLE = 'opinion:cap:11128710';
 const DOOR_CHIPS = [
-  ['Williams v. Lara', 'Is Williams v. Lara still good law?', 'opinion:cap:9488519'],
   ['Dept. of Revenue v. Cray', 'Is Colorado Department of Revenue v. Cray Computer Corp. still good law?', 'opinion:cap:11128710'],
+  ['Williams v. Lara', 'Is Williams v. Lara still good law?', 'opinion:cap:9488519'],
   ['C.R.S. § 5-12-102', 'What depends on C.R.S. 5-12-102?', 'statute:C.R.S. § 5-12-102'],
 ];
-const CHK_SUPPORTS = 'MATCH (a {id: $id})-[r:RESTS_ON]->(b) OPTIONAL MATCH (e:Event)-[:AMENDS]->(b) OPTIONAL MATCH (e)-[x:OUTDATES]->(a) WITH a, b, r, collect({ev: e.id, src: e.source, lag: x.lag_days, at: e.at}) AS evs RETURN coalesce(a.text, a.id) AS text, labels(a)[0] AS label, coalesce(a.decided, a.as_of) AS decided, b.id AS support, coalesce(b.text, b.id) AS stext, r.stale AS stale, r.review AS review, r.stale_reason AS why, r.review_reason AS rwhy, evs ORDER BY support';
+const CHK_SUPPORTS = 'MATCH (a {id: $id})-[r:RESTS_ON]->(b) OPTIONAL MATCH (e:Event)-[:AMENDS]->(b) OPTIONAL MATCH (e)-[x:OUTDATES]->(a) WITH a, b, r, collect({ev: e.id, src: e.source, lag: x.lag_days, at: e.at}) AS evs RETURN coalesce(a.text, a.id) AS text, labels(a)[0] AS label, coalesce(a.decided, a.as_of) AS decided, b.id AS support, coalesce(b.text, b.id) AS stext, r.stale AS stale, r.review AS review, r.interprets AS interprets, r.stale_reason AS why, r.review_reason AS rwhy, evs ORDER BY support';
 const CHK_NODE = 'MATCH (n {id: $id}) RETURN coalesce(n.text, n.id) AS text, labels(n)[0] AS label LIMIT 1';
 const CHK_AMENDS = 'MATCH (e:Event)-[:AMENDS]->(s {id: $id}) RETURN e.id AS ev, e.at AS at, e.source AS src ORDER BY at DESC LIMIT 200';
 const CHK_GAP = 'MATCH (e:Event)-[:AMENDS]->(s {id: $id}) MATCH (e)-[x:OUTDATES]->(a) RETURN a.id AS id, coalesce(a.text, a.id) AS text, labels(a)[0] AS label, coalesce(a.decided, a.as_of) AS decided, e.at AS at, e.source AS src, x.lag_days AS lag ORDER BY lag LIMIT 1';
@@ -175,7 +175,7 @@ function doorHtml(value, guided) {
   }
   return '<form class="door" id="door-f" role="search"><label for="door-q" class="door-l"><span class="chk-n" aria-hidden="true">1</span>What did you rely on?</label>' +
     '<p class="chk-hint" id="door-hint">A decision name, citation, statute or plain question.</p>' +
-    '<div class="door-r"><input id="door-q" type="text" autocomplete="off" aria-describedby="door-hint" placeholder="e.g. Williams v. Lara" value="' + esc(value || '') + '"><button class="run" id="door-go" type="submit">Check it</button></div>' +
+    '<div class="door-r"><input id="door-q" type="text" autocomplete="off" aria-describedby="door-hint" placeholder="e.g. 18 P.3d 1277 or Dept. of Revenue v. Cray" value="' + esc(value || '') + '"><button class="run" id="door-go" type="submit">Check it</button></div>' +
     '<div class="door-ex" id="door-ex"><span class="stat">Try</span>' + DOOR_CHIPS.map(([label, ask, id]) => '<button type="button" class="chip" data-ex="' + esc(ask) + '" title="' + esc(id) + '">' + esc(label) + '</button>').join('') + '</div></form>';
 }
 
@@ -193,6 +193,8 @@ function chkBind(el) {
 }
 function chkKind(label) { return ({ Opinion: 'Decision', Rule: 'Rule', Recommendation: 'Recommendation', Statute: 'Statute', Study: 'Study' })[label] || label || 'Item'; }
 function chkSrc(src) { return src === 'corpus-history' ? 'statute history in the corpus' : src === 'decision-data' ? 'the decision record' : src || 'the graph'; }
+/* Same words as `sovctx why`: interprets = the court construed the provision; cites = it only cited it. Law edges only. */
+function chkReads(v) { return v === true ? ' <span class="stat">(the decision interprets it)</span>' : v === false ? ' <span class="stat">(the decision only cites it)</span>' : ''; }
 function chkDays(n) { return n + (n === 1 ? ' day' : ' days'); }
 function chkBest(evs) {
   const after = (evs || []).filter((e) => e.ev && e.lag != null);
@@ -232,7 +234,7 @@ function chkSubject(id) {
   if (rows.length) {
     const kind = chkKind(node.label), dated = rows[0].decided ? ', decided ' + esc(rows[0].decided) : '';
     const stale = rows.filter((r) => r.stale).map((r) => ({ ...r, best: chkBest(r.evs) }));
-    stale.sort((a, b) => (a.best ? (a.best.src === 'corpus-history' ? 0 : 1) : 2) - (b.best ? (b.best.src === 'corpus-history' ? 0 : 1) : 2) || (a.best ? a.best.lag : 1e9) - (b.best ? b.best.lag : 1e9));
+    stale.sort((a, b) => (b.interprets ? 1 : 0) - (a.interprets ? 1 : 0) || (a.best ? (a.best.src === 'corpus-history' ? 0 : 1) : 2) - (b.best ? (b.best.src === 'corpus-history' ? 0 : 1) : 2) || (a.best ? a.best.lag : 1e9) - (b.best ? b.best.lag : 1e9));
     const review = rows.filter((r) => r.review);
     let proof;
     if (stale.length) {
@@ -240,7 +242,7 @@ function chkSubject(id) {
       const changed = b ? 'Amended ' + esc(b.at) + ', <b>' + chkDays(b.lag) + '</b> after the ' + (node.label === 'Opinion' ? 'decision' : 'item') + ' (' + esc(chkSrc(b.src)) + ')' : esc(p.why || 'Changed after it') + ' (recorded on the link)';
       const others = rows.length - 1, alsoStale = stale.length - 1;
       proof = chkVerdict('bad', 'Lost its footing', esc(node.text) + ' rests on a source that changed after it. Check it before relying on it.') +
-        chkPath([[kind, chkA(id, node.text) + dated], ['Rests on', chkA(p.support, p.stext)], ['Changed', changed, true]],
+        chkPath([[kind, chkA(id, node.text) + dated], ['Rests on', chkA(p.support, p.stext) + chkReads(p.interprets)], ['Changed', changed, true]],
           'Rule R1, stale support. ' + (b && b.src !== 'corpus-history' ? 'Weaker evidence: the change date comes from ' + chkSrc(b.src) + ', not statute history. ' : '') + (alsoStale ? alsoStale + ' more of its ' + rows.length + ' sources also changed after it.' : others ? 'Its other ' + others + (others === 1 ? ' source shows' : ' sources show') + ' no change after it in this graph.' : ''));
     } else if (review.length) {
       const p = review[0];
@@ -287,7 +289,7 @@ function chkSteps(page, slots, example) {
     proofEl.innerHTML = (example ? '<p class="chk-ex">Example until you ask. Your answer replaces it.</p>' : '') + r.proof + chkMeasured();
     restEl.innerHTML = r.rest;
   } else {
-    const why = slots && slots.candidates ? slots.candidates + ' decisions match those names. Add the citation, for example 52 S.W.3d 171.' : 'Name a decision, citation or statute in step 1 to get a verdict with its proof path. The evidence for your question is below.';
+    const why = slots && slots.candidates ? slots.candidates + ' decisions match those names. Add the citation, for example 18 P.3d 1277.' : 'Name a decision, citation or statute in step 1 to get a verdict with its proof path. The evidence for your question is below.';
     proofEl.innerHTML = '<p class="chk-say2">' + esc(why) + '</p>' + chkMeasured();
     restEl.innerHTML = '<p class="chk-say2">Other decisions, rules and recommendations on the same ground appear here once step 1 names one.</p>' + CHK_GOTO;
   }

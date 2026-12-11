@@ -20,7 +20,7 @@
  },
  "sovctx_agenda": {
   "core": true,
-  "description": "Review queue ranked by strength; items with a final verdict are skipped. Use before acting on flagged nodes. domain optional.",
+  "description": "Review queue: decisions that interpret the amended statute first, then by strength; items with a final verdict are skipped. Use before acting on flagged nodes. domain optional.",
   "inputSchema": {
    "properties": {
     "domain": {
@@ -1056,7 +1056,7 @@
  },
  "sovctx_why": {
   "core": true,
-  "description": "Proof that a node lost footing: rule, premises, strength, evidence basis, prior verdicts, notes and the ontology classes it maps to.",
+  "description": "Proof that a decision or statute lost footing: rule, premises, the amendment that fired it, strength, evidence basis, reads (interprets or cites the amended statute), prior verdicts and notes. id: a node id, reporter citation (18 P.3d 1277), case name or statute citation; several matches return candidates.",
   "inputSchema": {
    "properties": {
     "id": {

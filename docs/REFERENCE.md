@@ -28,7 +28,7 @@ Everything the one-screen README leaves out: the data model, how a flag is deriv
 - **Single file:** `store/sovctx.rl` (about 30 MB with embeddings). Inspectable, copyable, no server, so data stays on the machine. Cost: one opener at a time; `src/sovctx/db.py` queues and retries.
 - **Graph:** 3,023 nodes, 6,344 edges, 20 labels, 5 domains, `prov` on every edge. 606 dated amendment `Event`s chained by `NEXT`; 51 states and 376 counties with Census GEOIDs; 118 statutes aligned to a public authority id.
 - **Features used:** Ontology Graph Spec (`ontology/sovctx.ogs.yaml`, needs `RELATE_PREVIEW=ontology`); quantified path patterns with inline `WHERE`; typed `date`/`duration`; `point.distance`; vector and full-text indexes: `sovctx_find` (full-text, then count stale supports, no model needed) and `sovctx_decisions` (vector plus full-text fused by reciprocal rank, joined to later amendments); `shortestPath`; transactions; parameterized Cypher; Relate WASM in the browser; optionally the Relate CLI.
-- **Two Relate graphs in the browser tab:** the offline page (`explorer/wasm_template.html`) loads the Relate WASM engine and rebuilds the store with `UNWIND ... CREATE` on open. The Landscape view then starts a second, small `RelateDb` that holds the page's own templates, queries, state and labels as `UiTemplate`, `UiQuery`, `UiState` and `UiLabel` nodes with `BINDS_STATE` and `USES_QUERY` edges, and reads them back with Cypher (`explorer/landscape_view.js`, `uiGraph`).
+- **Two Relate graphs in the browser tab:** the offline page (`explorer/wasm_template.html`) loads the Relate WASM engine and rebuilds the store with `UNWIND ... CREATE` on open; the rest of the page reads its labels, queries and templates back from `Ui*` nodes seeded into that same graph (`explorer/workspace.js`, `seedUiGraph`). Only the Landscape view starts a second, small `RelateDb`: it holds Landscape's own templates, queries, state and labels as `UiTemplate`, `UiQuery`, `UiState` and `UiLabel` nodes with `BINDS_STATE` and `USES_QUERY` edges. Landscape reads its node and link queries from it, and its Bindings panel answers "which template binds this state key" with Cypher (`explorer/landscape_view.js`, `uiGraph`). If the second graph cannot start, Landscape reads the same definitions from the file.
 - **Relate's own MCP server** is optional and needs the CLI (`curl -sSfL https://relatedb.ai/install.sh | bash`). `mcp.json` ships only `sovctx`; `mcp.example.json` adds `relate serve --mcp stdio --read-only --safe` (tool `read_cypher`, parameter `statement`; checked with CLI 1.6.0). See [MCP.md](MCP.md).
 - **Serving, optional:** [SERVE.md](SERVE.md) shows Relate's MCP server beside ours (which to use when), the HTTP Query API with a curl example (220 flags), auth and read-only defaults, and an optional `compose.yaml`. [OPERATE.md](OPERATE.md): pinned to Relate 1.6.0, back up with `relate clone` before upgrading, durability modes.
 - **Bolt, optional:** `make browse` serves the store read-only over Bolt on 127.0.0.1:7687 (no auth, loopback only) for any Bolt driver, for example the Python `neo4j` driver. Hosted Neo4j Browser was refused in our test, so it is not a judge step.
@@ -82,7 +82,12 @@ Counts are from `ontology/schema.cypher` (3,023 nodes). Every node has a string 
 Agent memory never edits the other two directly: a finding becomes a `Disposition` only through `merge`.
 
 ## Why a flag is believable
-`src/sovctx/reason.py` derives each flag by rule, with premises and a strength. R1: the support moved after the dependent. R2: the support of a support moved (up to 4 hops, decay 0.7 per hop). R3: a rule's statute changed inside its review window. Strength: parsed amendment history 1.0, decision-data flag 0.6, review window 0.5, times 0.8 if over 10 years apart. 312 derivations. 24 law flags are strong evidence: the amendment that postdates the decision is parsed from the statute's own public history (basis `corpus-history`, `docs/measured/20261210-evidence.json`); the other 267 rest on the decision data's amendment year only. Three of the 24 are over 10 years apart and discounted to 0.8. Model verdicts never settle the review queue; only human verdicts do.
+`src/sovctx/reason.py` derives each flag by rule, with premises and a strength. What is fixed at build time and what is computed on read:
+- **Build time** (the import, `src/sovctx/domains.py`, `src/sovctx/events_geo.py`, `src/sovctx/importer.py`): `RESTS_ON` gets `stale: true` and a `stale_reason` when the support changed after the dependent (law: an amendment dated, or in a year, after the decision; health: a retracted study or a withdrawn or superseded recommendation); a finance rule's `RESTS_ON` gets `review: true` when its statute was amended in the review window before the snapshot; `OUTDATES` edges carry `lag_days`.
+- **Read time** (every `agenda` or `why` call from the CLI, chat or MCP; nothing derived is stored): R1 reads each `stale` edge and sets its strength from the amendment's source and lag. R3 reads each `review` edge. R2 runs a quantified path pattern, `(x) (()-[r:RESTS_ON]->()){1,4} (z)`, from every R1/R3 subject back to what rests on it, decaying 0.7 per hop.
+- **Where R2 applies:** law's graph is one hop deep (`Opinion` to `Statute`; nothing rests on an `Opinion`), so R2 adds no law flags. It adds 8 health flags (order sets resting on a recommendation whose study was retracted) and 1 finance flag (a computation resting on a rule under review). Check: `sovctx agenda --domain health --mode json` lists 11 R1 and 8 R2 items; `sovctx cypher "MATCH (a)-[:RESTS_ON]->(o:Opinion) RETURN count(*) AS n"` returns 0.
+
+Strength: parsed amendment history 1.0, decision-data flag 0.6, review window 0.5, times 0.8 if over 10 years apart. 312 derivations in the committed store: 302 R1 (291 law, 11 health), 9 R2, 1 R3. 24 law flags are strong evidence: the amendment that postdates the decision is parsed from the statute's own public history (basis `corpus-history`, `docs/measured/20261210-evidence.json`); the other 267 rest on the decision data's amendment year only. Three of the 24 are over 10 years apart and discounted to 0.8. Model verdicts never settle the review queue; only human verdicts do.
 
 ## What you can ask, and what happens
 | You ask | What happens | Proof you get |
@@ -141,7 +146,7 @@ sovctx --db /tmp/a1.rl delta --out a1.delta.json           # only the agent's de
 sovctx --db store/sovctx.rl merge a1.delta.json            # one reconciler writes; idempotent; disputes stay open
 sovctx forecast "statute:Tex. Tax Code § 151.052" --agent me   # chance of another amendment, what would flip
 ```
-**Measured** (`bench/COORD.md`, 20 seeds, 3 simulated agents): uncoordinated agents duplicated 10.85 of 24 root causes; with leases, 0, at a cost of 43.9 claim calls (`docs/measured/20261210-coordination.json`). The forecast is a base-rate model (precision@20 0.45 against a 0.37 base rate). Agents are simulated and cost is counted in tool calls, not tokens. Merge rules: [`docs/FORKS.md`](FORKS.md). Optional, off by default: `sovctx decide` (rules, then an optional local or hosted model; no key is committed) and `tools/improve.py` (SIM-style rounds, arXiv:2611.18856).
+**Measured** (`bench/COORD.md`, 20 seeds, 3 scripted agents making seeded picks, no model): uncoordinated agents duplicated 10.85 of 24 root causes; with leases, 0, which is true by construction because a lease refuses a second claim; the record measures the cost, 43.9 claim calls (`docs/measured/20261210-coordination.json`). The forecast is a base-rate model (precision@20 0.45 against a 0.37 base rate). Agents are simulated and cost is counted in tool calls, not tokens. Merge rules: [`docs/FORKS.md`](FORKS.md). Optional, off by default: `sovctx decide` (rules, then an optional local or hosted model; no key is committed) and `tools/improve.py` (SIM-style rounds, arXiv:2611.18856).
 
 ## Start from scratch (5 steps)
 ```bash
@@ -168,6 +173,23 @@ CLI, MCP and the Chat tab run the same functions with the same names and argumen
 | every use case | `demo law\|finance\|health\|geo\|agents\|all` | n/a | "Demo" buttons |
 
 `sovctx demo all` runs 28 checks plus the two-agent demo and exits 1 if any fails.
+
+### The chat API (`make app`)
+`POST /api/chat` takes a JSON object. The question goes in **`text`** (not `question`; a body with only `question` gets
+`400 empty question`). Optional: `history`, earlier turns as `[{"role": "user"|"assistant", "content": "..."}]` (the last
+six are passed to a model; the rules ignore them). Instead of `text`, a guided action sends `tool` and `args`, where `tool`
+is one of the read tools that `GET /api/chat/status` lists. The reply has `mode` (`router` with no model, `action` for a
+guided action, `model` when a local model answered), `answer`, and `steps`, each with the `tool`, `args`, `cypher` and
+`rows` behind the answer. The server listens on 127.0.0.1 only, needs `Content-Type: application/json` (else 415) and a body
+of at most 64 KiB.
+```bash
+make app    # in one terminal: page + chat API on http://127.0.0.1:8765
+curl -s -X POST http://127.0.0.1:8765/api/chat -H 'Content-Type: application/json' \
+  -d '{"text": "what should I review first in law?"}'
+curl -s -X POST http://127.0.0.1:8765/api/chat -H 'Content-Type: application/json' \
+  -d '{"tool": "sovctx_why", "args": {"id": "opinion:cap:9488519"}}'
+curl -s 'http://127.0.0.1:8765/api/trace?question=why%20was%20opinion:cap:9488519%20flagged'   # the answer trace takes question
+```
 
 ## Use it from anywhere
 - **Page:** `explorer/standalone.html` (offline, Relate WASM) or `make app` (page, chat and API on 127.0.0.1).

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def test_core_is_the_guided_check_and_its_graph():
     core = {m["id"] for m in plugins.load() if m["tier"] == "core"}
-    assert core == {"view.ask", "view.door", "trace", "view.review", "lens.law"}
+    assert core == {"view.ask", "view.door", "trace", "view.review", "lens.law", "tool.reliance"}
 
 
 def test_core_lists_first_and_every_plugin_names_existing_code():

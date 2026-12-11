@@ -90,7 +90,8 @@ def require(conn, id_):
     if not _exists(conn, id_):
         raise QueryError(
             f"no node with id {id_!r}",
-            f"ids look like claim:proofdemo:eq1, decl:ProofDemo.total_split, proj:costlemmas. Close matches: {_close(conn, id_)}",
+            "ids look like opinion:cap:9488519 or statute:Tex. Tax Code § 151.052; `sovctx why` and `sovctx receipt` also take "
+            f"a citation (52 S.W.3d 171) or a case name (Williams v. Lara). Close matches: {_close(conn, id_)}",
         )
 
 

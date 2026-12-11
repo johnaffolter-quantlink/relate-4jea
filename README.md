@@ -11,43 +11,48 @@ interpreted a statute that has been amended since, so its reasoning may rest on 
 
 | Step | You run | You get | You then |
 |---|---|---|---|
-| 1. What to re-read first | `sovctx agenda --domain law` | a ranked table: decision, the statute it rests on, when that statute changed, days later, strength | start at the top |
-| 2. Why, with proof | `sovctx why opinion:cap:9488519` | the `RESTS_ON` path, the dated amendment `Event`, the rule that fired | re-read the amended section against the holding |
-| 3. Keep the check | `sovctx receipt <id> > r.json`, later `sovctx recheck r.json` | "same", or what changed since you looked | recheck before filing; distinguish or drop the case |
+| 1. What to re-read first | `sovctx agenda` | a ranked table: decision, the statute it rests on, whether it interprets or only cites it, when that statute changed, days later, strength | start at the top |
+| 2. Why, with proof | `sovctx why "18 P.3d 1277"` (a citation, case name or id) | the `RESTS_ON` path, the dated amendment `Event` that fired the rule, interprets or cites | re-read the amended section against the holding |
+| 3. Keep the check | `sovctx receipt "18 P.3d 1277" > r.json`, later `sovctx recheck r.json` | "same", or what changed since you looked | recheck before filing; distinguish or drop the case |
+| Or: a whole brief | `sovctx check examples/brief.txt` (`-` reads pasted text) | one row per citation: lost footing or still stands, interprets or cites, several matches named | run step 2 on each flagged cite |
+
+Of the 220 flagged decisions, 52 interpret the amended statute and 168 only cite it, so `sovctx agenda` lists the
+interpreting ones first ([docs/measured/20261211-interprets.json](docs/measured/20261211-interprets.json), 2026-12-11).
 
 The time it saves: the store links 654 decisions to statutes over 2,065 `RESTS_ON` edges. By hand, each edge means opening
 that section's amendment history and comparing dates. Here one command ranks all of them in well under a second
 (`time sovctx agenda`). A flag means "check this", not "this is wrong": it does not know which subsection an amendment
-touched, so it over-flags compared with a citator. A research agent gets the same two steps as MCP tools
-(`sovctx_agenda`, `sovctx_why`; see [docs/MCP.md](docs/MCP.md)).
+touched, so it over-flags compared with a citator. Agents get steps 1 and 2 as MCP tools (`sovctx_agenda`, `sovctx_why`; [docs/MCP.md](docs/MCP.md)).
 
 ## Quick start (fresh clone, Python 3.10+)
 ```bash
 make setup && . .venv/bin/activate   # venv with relate-db 1.6.0; adds the sovctx and sovctx-mcp commands
-make first                           # one flagged decision with its proof
+make first                           # sovctx why "18 P.3d 1277": Dept. of Revenue v. Cray, with its proof
+make brief                           # sovctx check examples/brief.txt: every citation in a sample brief
+sovctx agenda                        # what to re-read first, interpreting decisions first
 make app                             # page + chat on http://127.0.0.1:8765, no model or key
 ```
-No terminal at all: open `explorer/standalone.html` in a browser (offline; Relate runs as WebAssembly in the tab). It opens
-on the guided check: what you relied on, the answer with its proof path and measured line, then what else rests on it.
+No terminal at all: open `explorer/standalone.html` in a browser (offline; Relate runs as WebAssembly in the tab).
 `sovctx agenda` prints the short table; `sovctx agenda --mode json` prints every field for agents.
 
-![Overview: 220 of 654 decisions rest on a statute amended after the decision, and the graph behind one statute](demo/screens/overview.png)
-<sub>Screenshot from the 2026-12-10 build; the side navigation has changed since, the counts have not.</sub>
+![Overview page: 220 of 654 decisions, 302 changed connections, 2 shared statutes, and the decisions resting on one statute](demo/screens/overview.png)
+<sub>Overview page from the 2026-12-10 build (the side navigation has changed since; the counts still match the store). Three counts:
+220 decisions carry 291 law flags, one per stale decision-to-statute edge; the page's 302 counts stale edges in every domain
+(291 law, 11 health); `sovctx agenda` lists 312 flags (those 302, plus 9 inherited by R2 and 1 review flag by R3).</sub>
 
 ## What's new here
-- **Staleness is a graph property.** `(dependent)-[:RESTS_ON]->(support)` plus dated `(:Event)-[:AMENDS]->(:Statute)`. Three deterministic rules (R1 stale support, R2 inherited over 1 to 4 hops by a quantified path pattern, R3 review window) derive every flag on read, with premises and a strength. `src/sovctx/reason.py`
-- **The whole graph is rebuilt in the browser tab.** `explorer/standalone.html` is one offline file carrying the Relate WASM engine and the store's nodes and edges, loaded with Cypher when the page opens. `explorer/wasm_template.html`
-- **The page keeps its own UI in a second Relate graph.** Templates, queries, state and labels become `UiTemplate`, `UiQuery`, `UiState` and `UiLabel` nodes linked by `BINDS_STATE` and `USES_QUERY`, read back with Cypher. `explorer/landscape_view.js` (`uiGraph`)
-- **Agents coordinate through leases stored in the graph.** Three simulated agents took 10.85 of 24 root causes twice without leases, 0 with them. `src/sovctx/coord.py`
-- **Code mode for agents.** One short program over a read-only graph API instead of many tool calls: 73 to 14 calls, 115,942 to 32,992 input tokens, same answers. `harness/src/sovharness/codemode.py`
-- **Deterministic first, models optional and local first.** Chat answers with rules that pick a read-only tool; a local OpenAI-compatible server on 127.0.0.1 is used if found; a remote model needs `SOVCTX_ALLOW_REMOTE=1` or `--allow-remote`. `src/sovctx/agent.py`, `src/sovctx/decide.py`
+- **Staleness is a graph path with a proof.** `(dependent)-[:RESTS_ON]->(support)` plus dated `(:Event)-[:AMENDS]->(:Statute)`. *Build time:* the import sets `stale` on a `RESTS_ON` edge whose support changed after the dependent (law: amended after the decision; health: a study retracted or a recommendation withdrawn or superseded), `review` on a finance rule whose statute changed in its review window, and `OUTDATES` edges with the lag in days. *Read time:* three deterministic rules turn those facts into flags with premises and a strength, storing nothing. R1 reads each stale edge and scores where its amendment date came from; R3 reads review edges; R2 follows a quantified path pattern 1 to 4 `RESTS_ON` hops back from those. Law's graph is one hop deep (decision to statute), so R2 adds nothing there; it fires for 8 health order sets and 1 finance computation. `src/sovctx/reason.py`
+- **Receipt, then recheck: is what I relied on still true?** `sovctx receipt <id>` freezes what one item rests on, with each support's last change and a content hash; `sovctx recheck r.json` later says same, changed (and what), or tampered. `src/sovctx/reliance.py`
+- **The whole graph in the browser tab.** `explorer/standalone.html` is one offline file carrying the Relate WASM engine and the store's nodes and edges, rebuilt with Cypher when the page opens. `explorer/wasm_template.html`
+- **The guided check.** The page opens on three steps: what you relied on, the answer with its proof path and measured line, then what else rests on the same support. `explorer/door.js`
+- **Deterministic first, models optional and local first.** Chat answers with rules that pick a read-only tool; a local OpenAI-compatible server on 127.0.0.1 is used if found; a remote model needs `SOVCTX_ALLOW_REMOTE=1`. `src/sovctx/agent.py`
+- **Agent tooling, measured with scripted agents (no model).** A lease in the graph refuses a second claim on a node or anything within 3 `RESTS_ON`/`USES` hops, so 0 duplicates is by construction; the benchmark measures the cost of removing them (43.9 claim calls). Code mode runs one short program over a read-only graph API instead of many tool calls; tokens are counted with `cl100k_base` over the JSON a model would read. `src/sovctx/coord.py`, `harness/src/sovharness/codemode.py`
+- **Landscape keeps its bindings in a second Relate graph.** The Landscape view (every node on one map) loads its own templates, queries, state and labels into a small separate in-tab graph, reads its node and link queries from it, and its Bindings panel lists which template binds each state key. `explorer/landscape_view.js` (`uiGraph`)
 
 ## How it uses Relate
 - **Embedded single file.** `relate.connect("store/sovctx.rl")` in-process; `src/sovctx/db.py` queues openers because a `.rl` file allows one at a time. 3,023 nodes, 6,344 edges. MCP agent writes go to forks in `store/work/`, never this file.
-- **Cypher does the reasoning.** Quantified path patterns for inherited staleness, typed `date` and `duration`, `point.distance` over jurisdictions, vector and full-text indexes, parameters everywhere. The page and chat show the Cypher behind every answer.
-- **Relate WASM in the tab.** The offline page runs the same Cypher on the same graph with no server.
-- **A second Relate graph for the UI.** The page's own bindings live in their own in-tab graph (above).
-- **Optional:** Relate's own MCP server, the HTTP Query API and read-only Bolt need the Relate CLI: [docs/SERVE.md](docs/SERVE.md).
+- **Cypher does the reasoning.** Quantified path patterns, typed `date` and `duration`, `point.distance`, vector and full-text indexes, parameters everywhere. The page and chat show the Cypher behind every answer.
+- **Relate WASM in the tab**, the same Cypher on the same graph with no server. **Optional:** Relate's MCP server, HTTP Query API and read-only Bolt need the Relate CLI ([docs/SERVE.md](docs/SERVE.md)).
 
 ## Measured
 Every number below is in the record it cites; `python3 tools/check_measured.py` prints `ok` when they all match the
@@ -57,23 +62,20 @@ committed store. Small and author-written; details in [docs/MEASURED.md](docs/ME
 |---|---|---|
 | Decisions resting on a statute amended after they were decided | 220 of 654 (34%) | `docs/measured/20261210-headline.json` (2026-12-10) |
 | Law flags with strong evidence: the amendment is parsed from the statute's own public history | 24 of 291 | `docs/measured/20261210-evidence.json` (2026-12-10) |
-| Root causes taken twice by 3 simulated agents over 20 seeds: no coordination, then leases | 10.85 of 24, then 0 of 24, at 43.9 claim calls | `docs/measured/20261210-coordination.json` (2026-12-10) |
-| Tool calling against code mode, 7 tasks, answers equal | 73 to 14 calls; 115,942 to 32,992 input tokens (-72%) | `docs/measured/20261210-codemode.json` (2026-12-10) |
+| Flagged decisions that interpret the amended statute; the rest only cite it | 52 of 220; 168 of 220 | `docs/measured/20261211-interprets.json` (2026-12-11) |
+| Root causes taken twice by 3 scripted agents (seeded picks, no model) over 20 seeds: no leases, then leases | 10.85 of 24, then 0 of 24 (by construction), at 43.9 claim calls | `docs/measured/20261210-coordination.json` (2026-12-10) |
+| Tool calling against code mode, 7 tasks, scripted agents (no model), answers equal | 73 to 14 calls; 115,942 to 32,992 input tokens (-72%) | `docs/measured/20261210-codemode.json` (2026-12-10) |
 
 ## The same check, other examples
-The rules are not specific to law. Tax rules resting on the same statutes, synthetic health order sets resting on a
-retracted study, a clinical lens, 21 public data packs and agent work all use `RESTS_ON`: [docs/LENSES.md](docs/LENSES.md).
-Each is a plugin beside one core, the guided check: one manifest in `plugins/manifests/`, listed with `sovctx plugins`
-([docs/PLUGINS.md](docs/PLUGINS.md)).
+Tax rules resting on the same statutes, synthetic health order sets resting on a retracted study, a clinical lens,
+21 public data packs and agent work all use `RESTS_ON` ([docs/LENSES.md](docs/LENSES.md)). Each is a plugin beside one
+core, the guided check with its three steps: a manifest in `plugins/manifests/`, listed by `sovctx plugins` ([docs/PLUGINS.md](docs/PLUGINS.md)).
 
 ## More docs
-- [docs/REFERENCE.md](docs/REFERENCE.md): data model, how a flag is derived, the page tour, CLI, MCP and chat verbs, development, disclosures.
-- [docs/MCP.md](docs/MCP.md): agents over MCP, `mcp.json`, Relate's optional MCP server.
-- [docs/MODELS.md](docs/MODELS.md): optional local or hosted models, and where keys go.
-- [docs/EXTEND.md](docs/EXTEND.md): import your own decisions from a CSV and a mapping file.
-- [docs/DEPLOY.md](docs/DEPLOY.md), [docs/SERVE.md](docs/SERVE.md), [docs/MAP.md](docs/MAP.md), [bench/README.md](bench/README.md).
-
-Development: `make test` (about 90 seconds), `make lint`, `make help` for every target.
+[docs/REFERENCE.md](docs/REFERENCE.md) (data model, how a flag is derived, page tour, CLI, MCP and chat API, disclosures),
+[docs/MCP.md](docs/MCP.md), [docs/MODELS.md](docs/MODELS.md) (optional models and keys), [docs/EXTEND.md](docs/EXTEND.md)
+(your own decisions from a CSV), [docs/DEPLOY.md](docs/DEPLOY.md), [docs/SERVE.md](docs/SERVE.md), [docs/MAP.md](docs/MAP.md),
+[bench/README.md](bench/README.md). Development: `make test` (about 90 seconds), `make lint`, `make help`.
 
 ## Not advice, and limits
 Legal information, not legal advice; check official sources and a licensed attorney before relying on anything here.

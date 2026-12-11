@@ -62,8 +62,9 @@ def test_agenda_text_is_a_short_table():
     ]
     t = agenda_text({"open": 30, "items": items}, 10)
     lines = t.splitlines()
-    assert lines[0] == "Review first: 10 of 30 open flags, strongest first."
-    assert lines[1].split() == ["#", "subject", "id", "rests", "on", "changed", "on", "lag", "days", "rule", "strength"]
+    assert lines[0].startswith("Review first: 10 of 30 open flags, decisions that interpret the amended statute first")
+    head = ["#", "subject", "id", "rests", "on", "reads", "changed", "on", "lag", "days", "rule", "strength"]
+    assert lines[1].split() == head
     assert len(lines) == 2 + 10 + 3
     assert "Tex. Tax Code § 151.052" in lines[2] and "2001-09-01" in lines[2] and "65" in lines[2]
     assert "long text" not in t

@@ -25,8 +25,8 @@ Writes (`sovctx_review`, `sovctx_claim`, `sovctx_remember`) are marked `readOnly
 
 ## Agent working memory (optional)
 `harness/` adds `sovctx_ask` (intent, plan, verified answer), code mode, saved queries, and findings published under leases.
-Run `make demo-agents`; details in [`harness/README.md`](../harness/README.md). Code mode's measured effect (73 to 14 calls,
-115,942 to 32,992 input tokens over 7 tasks) is in [MEASURED.md](MEASURED.md).
+Run `make demo-agents`; details in [`harness/README.md`](../harness/README.md). Code mode's measured effect with scripted agents, no model (73 to 14 calls,
+115,942 to 32,992 input tokens over 7 tasks), is in [MEASURED.md](MEASURED.md).
 
 ## Check it
 ```bash

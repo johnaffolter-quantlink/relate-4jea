@@ -13,13 +13,17 @@ graph holds.
 
 ## What it does
 For one user, a tax or appellate lawyer or their research agent, sovctx does one job in three steps:
-1. **What to re-read first.** `sovctx agenda --domain law` ranks the decisions whose statute changed after them: decision, statute, the date it changed, days later, strength.
-2. **Why, with proof.** `sovctx why <decision>` prints the `RESTS_ON` path, the dated amendment, and the rule that fired.
+1. **What to re-read first.** `sovctx agenda` ranks the decisions whose statute changed after them, those that interpret the amended statute first: decision, statute, interprets or cites, the date it changed, days later, strength.
+2. **Why, with proof.** `sovctx why "18 P.3d 1277"` takes a citation, case name or id and prints the `RESTS_ON` path, the dated amendment that fired the rule, and whether the decision interprets or only cites the statute. `sovctx check brief.txt` does the same for every citation in a brief, one row each.
 3. **Keep the check.** `sovctx receipt` freezes what was true when you looked; `sovctx recheck` says "same" or what changed before you file.
 
+Of the 220 flagged decisions, 52 interpret the amended statute and 168 only cite it, so the agenda lists the interpreting
+ones first (`docs/measured/20261211-interprets.json`, 2026-12-11).
+
 The committed store links 654 public-domain decisions to statutes over 2,065 `RESTS_ON` edges; 220 of the 654 (34%) rest on a
-statute amended after they were decided. Only 24 of the 291 law flags have the amendment in the statute's own public
-history; the rest rest on the decision data's amendment year, and the tool says so. A flag means "check this", not "this
+statute amended after they were decided. Those 220 carry 291 law flags, one per stale decision-to-statute edge (`sovctx agenda`
+lists 312 across all domains: 302 stale edges, 291 law and 11 health, plus 10 from R2 and R3). Only 24 of the 291 law flags
+have the amendment in the statute's own public history; the rest rely on the decision data's amendment year, and the tool says so. A flag means "check this", not "this
 is wrong". The same answers are available in an offline browser page, in a chat that shows the Cypher behind every answer,
 and to agents over MCP (12 core tools).
 
@@ -28,12 +32,13 @@ retracted study, a clinical lens (four synthetic patients; NHANES 2017–2018 pe
 population, with the rules run on a sample of 240 of those adults), and 21 public data packs. They are optional.
 
 ## What's new here
-- **Staleness is a graph property.** `RESTS_ON` plus dated `(:Event)-[:AMENDS]->(:Statute)`; deterministic rules R1, R2 (1 to 4 hops by a quantified path pattern) and R3 derive every flag on read with premises and a strength (`src/sovctx/reason.py`).
-- **The whole graph is rebuilt in the browser tab** from one offline HTML file carrying the Relate WASM engine (`explorer/wasm_template.html`).
-- **The page keeps its own UI in a second Relate graph**: templates, queries and state as nodes, read back with Cypher (`explorer/landscape_view.js`, `uiGraph`).
-- **Agents coordinate through leases stored in the graph**: duplicated root causes fell from 10.85 of 24 to 0 over 20 seeds (`docs/measured/20261210-coordination.json`).
-- **Code mode**: 73 to 14 tool calls and 115,942 to 32,992 input tokens (-72%) over 7 tasks, same answers (`docs/measured/20261210-codemode.json`).
+- **Staleness is a graph path with a proof.** `RESTS_ON` plus dated `(:Event)-[:AMENDS]->(:Statute)`. At build time the import marks a `RESTS_ON` edge `stale` when its support changed after the dependent (and `review` for a finance rule inside its review window); at read time deterministic rules R1 (stale edge), R3 (review edge) and R2 (inherited, 1 to 4 hops by a quantified path pattern) turn those facts into flags with premises and a strength, storing nothing (`src/sovctx/reason.py`). Law's graph is one hop deep, so R2 adds nothing for law; it fires for 8 health order sets and 1 finance computation.
+- **Receipt, then recheck: is what I relied on still true?** A receipt freezes what one item rests on, with a content hash; a recheck says same, changed (and what) or tampered (`src/sovctx/reliance.py`).
+- **The whole graph in the browser tab**, rebuilt from one offline HTML file carrying the Relate WASM engine (`explorer/wasm_template.html`).
+- **The guided check**: the page opens on what you relied on, the answer with its proof path, then what else rests on the same support (`explorer/door.js`).
 - **Deterministic first, models optional and local first**: rules answer by default, a local OpenAI-compatible server is next, and a remote model needs `--allow-remote` (`src/sovctx/agent.py`, `src/sovctx/decide.py`).
+- **Agent tooling, measured with scripted agents and no model.** Leases stored in the graph refuse a second claim on a node or its neighbours within 3 hops, so duplicated root causes fall from 10.85 of 24 to 0 by construction; the benchmark measures the cost, 43.9 claim calls over 20 seeds (`docs/measured/20261210-coordination.json`). Code mode: 73 to 14 tool calls and 115,942 to 32,992 input tokens (-72%) over 7 scripted tasks, same answers, tokens counted with `cl100k_base` (`docs/measured/20261210-codemode.json`).
+- **Landscape keeps its bindings in a second Relate graph**: that view loads its templates, queries, state and labels into a small separate in-tab graph, reads its queries from it, and lists which template binds each state key (`explorer/landscape_view.js`, `uiGraph`).
 
 ## How we built it
 Python on embedded Relate (`relate-db` 1.6.0): one file, `store/sovctx.rl`, opened in-process with `relate.connect`
@@ -51,7 +56,7 @@ checks against the committed store.
 
 ## Accomplishments we're proud of
 - One command answers the lawyer's question for every decision in the store, with a proof a person can read.
-- The full graph runs offline in a browser tab, and the page's own UI is a second graph it queries.
+- The full graph runs offline in a browser tab, and what a lawyer relied on can be frozen as a receipt and rechecked later (`sovctx recheck`).
 - In a small with/without-graph benchmark (13 questions, two trials per arm, author-written), graph agents answered 13 of 13 and file-only agents 11 of 13; the graph arm used more tool calls (`bench/README.md`, rescore with `python3 bench/score.py`).
 
 ## What we learned

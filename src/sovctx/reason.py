@@ -31,6 +31,13 @@ DEFAULTS = {
     "threshold": 0.0,
 }
 VERDICTS = ("confirmed", "dismissed", "needs-info")
+# RESTS_ON.interprets on a decision's edge to a statute: the court construed the provision, or only cited it.
+READS = {True: "interprets", False: "cites"}
+
+
+def reads_rank(d):
+    """Sort key: a decision that interprets the amended statute before one that only cites it, then everything else."""
+    return {"interprets": 0, "cites": 1}.get(d.get("reads"), 2)
 
 
 def params():
@@ -60,17 +67,24 @@ def _collect(conn, domain, limit):
         conn,
         f"MATCH (a)-[r:RESTS_ON {{stale: true}}]->(b) WHERE true {dom} "
         "OPTIONAL MATCH (e:Event)-[:AMENDS]->(b) OPTIONAL MATCH (e)-[x:OUTDATES]->(a) "
-        "WITH a, b, r, collect({src: e.source, lag: x.lag_days, ev: e.id}) AS evs "
-        "RETURN a.id AS id, a.domain AS domain, labels(a)[0] AS label, coalesce(a.text, a.id) AS text, b.id AS support, r.stale_reason AS why, evs",
+        "WITH a, b, r, collect({src: e.source, lag: x.lag_days, ev: e.id, at: toString(coalesce(e.start_d, e.at))}) AS evs "
+        "RETURN a.id AS id, a.domain AS domain, labels(a)[0] AS label, coalesce(a.text, a.id) AS text, b.id AS support, "
+        "r.stale_reason AS why, r.interprets AS interprets, evs",
         pr,
         limit,
     )["rows"]
     for r in rows:
-        evs = [e for e in r["evs"] if e.get("ev") and e.get("lag") is not None]
+        evs = sorted(
+            (e for e in r["evs"] if e.get("ev") and e.get("lag") is not None), key=lambda e: (e["lag"], e["ev"])
+        )
         best = max(evs, key=lambda e: 1 if e["src"] == "corpus-history" else 0) if evs else {}
         basis = best.get("src") or "recorded-flag"
         lag = min((e["lag"] for e in evs if e.get("lag") is not None), default=None)
         s = _strength(basis, lag, p)
+        # the events that fired the rule come first: the first change after the dependent (sets lag) and the one that sets
+        # the evidence basis; then a few more, nearest first
+        fired = [e for e in evs if e["lag"] == lag] + ([best] if best and best["lag"] != lag else [])
+        shown = fired + [e for e in evs if e not in fired][: max(0, 3 - len(fired))]
         did = f"R1:{r['id']}:{r['support']}"
         out[did] = {
             "id": did,
@@ -84,8 +98,19 @@ def _collect(conn, domain, limit):
             "lag_days": lag,
             "hops": 0,
             "support": r["support"],
+            "reads": READS.get(r["interprets"]) if r["label"] == "Opinion" else None,
             "premises": [{"edge": f"{r['id']} -RESTS_ON-> {r['support']}", "stale": True, "reason": r["why"]}]
-            + [{"event": e["ev"], "source": e["src"], "lag_days": e["lag"]} for e in evs[:3]],
+            + [
+                {
+                    "event": e["ev"],
+                    "source": e["src"],
+                    "lag_days": e["lag"],
+                    "on": (e.get("at") or "")[:10] or None,
+                    "fired": e in fired,
+                }
+                for e in shown
+            ],
+            "events_total": len(evs),
         }
     rv = q.run(
         conn,
@@ -191,7 +216,8 @@ def review(conn, target, verdict, reason, author="agent", derivation=None):
 
 
 def agenda(conn, domain=None, limit=20):
-    """Review queue: highest strength first, items with a final verdict removed, needs-info kept with its note."""
+    """Review queue: decisions that interpret the amended statute first, then highest strength; items with a final verdict
+    removed, needs-info kept with its note."""
     disp, byauthor = {}, {}
     for d in _dispositions(conn):
         disp[d["target"]] = d
@@ -209,7 +235,14 @@ def agenda(conn, domain=None, limit=20):
         d["last_disposition"] = last
         d["model_proposal"] = last if last and str(last["author"]).startswith("model:") else None
         items.append(d)
-    items.sort(key=lambda d: (-d["strength"], d["lag_days"] if d["lag_days"] is not None else 10**9, d["subject"]))
+    items.sort(
+        key=lambda d: (
+            reads_rank(d),
+            -d["strength"],
+            d["lag_days"] if d["lag_days"] is not None else 10**9,
+            d["subject"],
+        )
+    )
     return {"open": len(items), "settled": len(human), "items": items[:limit]}
 
 
@@ -225,11 +258,13 @@ def explain(conn, id_):
     from .export import alignment_terms
 
     mapped = next((t for t in alignment_terms() if t["term"] == node["label"]), None)
-    ds.sort(key=lambda d: -d["strength"])
+    ds.sort(key=lambda d: (reads_rank(d), -d["strength"], d.get("support") or ""))
+    reads = sorted({d["reads"] for d in ds if d.get("reads")}, key=lambda r: r != "interprets")
     return {
         "node": {"id": id_, **node},
         "verdict": "lost-footing" if ds else "no-derivation",
-        "strength": ds[0]["strength"] if ds else 0.0,
+        "strength": max((d["strength"] for d in ds), default=0.0),
+        "reads": reads[0] if reads else None,
         "derivations": ds,
         "dispositions": _dispositions(conn, id_),
         "notes": q.recall(conn, id_)["rows"],

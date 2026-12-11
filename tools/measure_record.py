@@ -5,6 +5,7 @@ Devpost text print. `tools/check_measured.py` fails when a number in docs/MEASUR
 
     python tools/measure_record.py headline       # flagged decisions, amendment-history share, from store/sovctx.rl
     python tools/measure_record.py evidence|coordination|codemode   # from the store and the committed bench results
+    python tools/measure_record.py interprets     # flagged decisions that interpret the amended statute vs only cite it
     python tools/measure_record.py store-hash     # sha256 of the committed store (see sovctx.integrity)
 """
 
@@ -83,6 +84,47 @@ def evidence() -> Path:
     )
 
 
+INTERPRETS = (
+    "MATCH (o:Opinion)-[r:RESTS_ON]->() WHERE r.stale = true "
+    "WITH o, max(CASE WHEN r.interprets THEN 1 ELSE 0 END) AS i RETURN i, count(o) AS n ORDER BY i"
+)
+INTERPRETS_EDGES = (
+    "MATCH (:Opinion)-[r:RESTS_ON]->() WHERE r.stale = true "
+    "RETURN sum(CASE WHEN r.interprets THEN 1 ELSE 0 END) AS i, count(r) AS n"
+)
+
+
+def interprets_values(cur) -> dict:
+    """A flagged decision interprets the amended statute when any stale RESTS_ON edge it has carries interprets = true."""
+    cur.execute(INTERPRETS)
+    by = {int(r["i"]): int(r["n"]) for r in cur.fetchall()}
+    cur.execute(INTERPRETS_EDGES)
+    e = cur.fetchall()[0]
+    return {
+        "flagged": by.get(0, 0) + by.get(1, 0),
+        "interprets": by.get(1, 0),
+        "cites_only": by.get(0, 0),
+        "stale_edges": int(e["n"]),
+        "interpreting_edges": int(e["i"]),
+        "cypher": [INTERPRETS, INTERPRETS_EDGES],
+    }
+
+
+def interprets() -> Path:
+    with db.open_store(str(STORE), read_only=True) as c:
+        v = interprets_values(c.cursor())
+    return write(
+        "interprets",
+        "flagged decisions that interpret the amended statute, against those that only cite it",
+        v,
+        {
+            "interprets_of_flagged": f"{v['interprets']} of {v['flagged']}",
+            "cites_only": f"{v['cites_only']} of {v['flagged']}",
+            "edges": f"{v['interpreting_edges']} of {v['stale_edges']}",
+        },
+    )
+
+
 def coordination() -> Path:
     """From bench/coord-results.json, which `python bench/coord_bench.py --seeds 20` wrote."""
     r = json.loads((REPO / "bench" / "coord-results.json").read_text())
@@ -126,6 +168,8 @@ if __name__ == "__main__":
         headline()
     elif cmd == "evidence":
         evidence()
+    elif cmd == "interprets":
+        interprets()
     elif cmd == "codemode":
         codemode()
     elif cmd == "coordination":

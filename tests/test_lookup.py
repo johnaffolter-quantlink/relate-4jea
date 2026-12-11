@@ -1,0 +1,142 @@
+"""Enter what a lawyer has: citation, case name or id; check a whole brief; interpreting flags first."""
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+import relate
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tools"))
+from sovctx import lookup as L  # noqa: E402
+from sovctx import queries as q  # noqa: E402
+from sovctx import reason as R  # noqa: E402
+
+WILLIAMS = "opinion:cap:9488519"
+CRAY = "opinion:cap:11128710"
+
+
+@pytest.fixture(scope="module")
+def conn(tmp_path_factory):
+    src = ROOT / "store" / "sovctx.rl"
+    if not src.exists():
+        pytest.skip("committed store not present")
+    dst = tmp_path_factory.mktemp("db") / "s.rl"
+    shutil.copy(src, dst)
+    c = relate.connect(str(dst))
+    yield c
+    c.close()
+
+
+@pytest.mark.parametrize(
+    "text,how",
+    [
+        (WILLIAMS, "id"),
+        ("52 S.W.3d 171", "reporter"),
+        ("52 SW3d 171", "reporter"),
+        ("Williams v. Lara, 52 S.W.3d 171 (Tex. 2001)", "reporter"),
+        ("Williams v. Lara", "case-name"),
+        ("williams vs lara", None),  # lower case is not a case name: never guessed
+    ],
+)
+def test_resolve_what_a_lawyer_types(conn, text, how):
+    r = L.resolve(conn, text)
+    if how is None:
+        assert r["id"] is None
+    else:
+        assert (r["id"], r["how"]) == (WILLIAMS, how)
+
+
+def test_resolve_statute_citation_and_ambiguous_name(conn):
+    assert L.resolve(conn, "C.R.S. 39-26-114")["id"] == "statute:C.R.S. § 39-26-114"
+    r = L.resolve(conn, "People v. Jones")
+    assert r["id"] is None and len(r["candidates"]) == 2
+    with pytest.raises(q.QueryError) as e:
+        L.resolve_id(conn, "People v. Jones")
+    assert len(e.value.candidates) == 2 and "338 P.3d 1128" in e.value.hint
+    with pytest.raises(q.QueryError) as e:
+        L.resolve_id(conn, "Nobody v. Nothing")
+    assert "18 P.3d 1277" in e.value.hint and "proofdemo" not in e.value.hint
+    for typo in ("Cray Computer", "Cray Computr"):  # suggested to pick, never resolved
+        with pytest.raises(q.QueryError) as e:
+            L.resolve_id(conn, typo)
+        assert [c["id"] for c in e.value.candidates] == [CRAY]
+
+
+def test_check_the_example_brief(conn):
+    out = L.check(conn, (ROOT / "examples" / "brief.txt").read_text())
+    by = {r["citation"]: r for r in out["rows"]}
+    assert by["18 P.3d 1277"]["node"] == CRAY
+    assert (by["18 P.3d 1277"]["status"], by["18 P.3d 1277"]["reads"]) == ("lost footing", "interprets")
+    assert by["18 P.3d 1277"]["changed_on"] == "2001-07-01" and by["18 P.3d 1277"]["lag_days"] == 118
+    assert (by["52 S.W.3d 171"]["status"], by["52 S.W.3d 171"]["reads"]) == ("lost footing", "cites")
+    assert by["357 S.W.3d 751"]["status"] == "still stands"
+    assert by["Bedrosian v. Commissioner"]["status"] == "several matches"
+    assert len(by["Bedrosian v. Commissioner"]["candidates"]) == 2
+    assert by["Tex. Tax Code § 151.307"]["node"] == "statute:Tex. Tax Code § 151.307"
+    assert all(r["node"] or r["status"] == "several matches" for r in out["rows"])  # every authority is in the store
+    assert (out["citations"], out["statutes"], out["lost_footing"], out["interprets"]) == (9, 3, 3, 2)
+    assert sum(1 for r in out["rows"] if r["node"] == WILLIAMS) == 1  # cited twice, one row
+    t = L.check_text(out)
+    assert t.splitlines()[2].startswith("18 P.3d 1277") and "interprets" in t.splitlines()[2]
+
+
+def test_why_lists_the_event_that_fired(conn):
+    w = R.explain(conn, CRAY)
+    d = next(x for x in w["derivations"] if x["support"] == "statute:C.R.S. § 39-26-114")
+    fired = [p for p in d["premises"] if p.get("fired")]
+    assert fired and fired[0]["on"] == "2001-07-01" and fired[0]["lag_days"] == d["lag_days"] == 118
+    assert w["reads"] == "interprets" and R.explain(conn, WILLIAMS)["reads"] == "cites"
+
+
+def test_agenda_ranks_interpreting_first_without_changing_counts(conn):
+    ag = R.agenda(conn, "law", 10**6)
+    assert ag["open"] == 291
+    ranks = [R.reads_rank(i) for i in ag["items"]]
+    assert ranks == sorted(ranks) and ag["items"][0]["reads"] == "interprets"
+    assert sum(1 for i in ag["items"] if i["reads"] == "interprets") == 64
+    flagged = {i["subject"] for i in ag["items"] if i["label"] == "Opinion"}
+    interp = {i["subject"] for i in ag["items"] if i["reads"] == "interprets"}
+    assert (len(flagged), len(interp), len(flagged - interp)) == (220, 52, 168)
+
+
+def test_interprets_record_matches_the_store(conn):
+    from measure_record import interprets_values
+
+    rec = json.loads((ROOT / "docs" / "measured" / "20261211-interprets.json").read_text())
+    v = interprets_values(conn.cursor())
+    assert {k: v[k] for k in rec["values"] if k != "cypher"} == {
+        k: x for k, x in rec["values"].items() if k != "cypher"
+    }
+
+
+def test_cli_why_and_check_take_citations():
+    if not (ROOT / "store" / "sovctx.rl").exists():
+        pytest.skip("committed store not present")
+
+    def run(*a, stdin=None):
+        return subprocess.run(
+            [sys.executable, "-m", "sovctx.cli", *a],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+            input=stdin,
+            env={"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"},
+        )
+
+    r = run("why", "52 S.W.3d 171")
+    assert r.returncode == 0 and r.stdout.startswith("Williams v. Lara") and "cites the amended statute" in r.stdout
+    r = run("why", "People v. Jones", "--mode", "json")
+    assert r.returncode == 1 and len(json.loads(r.stderr)["candidates"]) == 2
+    r = run("why", "People v. Jones")  # a person gets plain lines, one candidate each
+    assert r.returncode == 1 and "sovctx why 'opinion:cap:6906882'" in r.stderr and not r.stderr.startswith("{")
+    r = run("receipt", "18 P.3d 1277")  # README step 3 takes the citation too
+    assert r.returncode == 0 and json.loads(r.stdout)["item"]["id"] == CRAY
+    r = run("check", "-", "--mode", "json", stdin="See Williams v. Lara, 52 S.W.3d 171 (2001).")
+    assert json.loads(r.stdout)["rows"][0]["node"] == WILLIAMS
+    h = run("--help").stdout
+    assert "sovctx agenda" in h and "Other commands are for agents and development" in h
