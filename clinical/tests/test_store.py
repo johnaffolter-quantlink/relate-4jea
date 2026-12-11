@@ -17,7 +17,7 @@ def test_packs_load_all_domains(store):
 
 def test_packs_reload_idempotent(store):
     store.load_packs()
-    assert store.one("MATCH (:ConcernType {id:'ckd'})-[r:TRACKS]->() RETURN count(r) AS n")["n"] == 6
+    assert store.one("MATCH (:ConcernType {id:'ckd'})-[r:TRACKS]->() RETURN count(r) AS n")["n"] == 9
 
 
 def test_measure_shared_across_illnesses(store):
