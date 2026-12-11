@@ -20,5 +20,6 @@
  "harness/src/sovharness/intent_graph.py:03N90": "install links one Intent node to one View node, both matched by id; no cross product",
  "tools/knowable_pack.py:01N50": "reads a knowable store (Owner, Manager labels), not the sovctx store",
  "tools/knowable_pack.py:01N51": "reads a knowable store (HELD relationships), not the sovctx store",
- "explorer/workspace.js:01N50": "Ui* labels are seeded into the in-tab graph at boot (seedUiGraph); they are not in the stored database"
+ "explorer/workspace.js:01N50": "Ui* labels are seeded into the in-tab graph at boot (seedUiGraph); they are not in the stored database",
+ "tests/test_sources.py:01N50": "plants an undeclared label on purpose to prove the kinds hop fails"
 }
