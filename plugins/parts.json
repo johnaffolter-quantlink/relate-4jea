@@ -80,6 +80,12 @@
    "what": "Relate database compiled to WebAssembly. Runs in this tab."
   },
   {
+   "id": "threejs",
+   "type": "layer",
+   "label": "WebGL renderer (script)",
+   "what": "three.js, loaded only when the Landscape view draws with WebGL. Runs in this tab."
+  },
+  {
    "id": "wasmb64",
    "type": "layer",
    "label": "Graph engine (binary)",
