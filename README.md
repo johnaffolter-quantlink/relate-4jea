@@ -115,9 +115,9 @@ Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly i
 
 ### Optional model and keys (bring your own)
 Nothing above needs a key or a model: chat answers with rules that pick a read-only graph tool, and every answer shows its Cypher. A model is optional, and you supply your own:
-- **Local, open-weight (default):** an OpenAI-compatible server on your machine, such as Ollama. Set `SOVCTX_LLM_URL` (default `http://localhost:11434/v1`) and `SOVCTX_LLM_MODEL` (default `llama3.2`).
-- **Anthropic (hosted, opt-in):** only for the model that proposes a verdict on a flag: set `ANTHROPIC_API_KEY`, then `sovctx decide <id> --stages rules,anthropic --allow-remote --dry-run`. The model is `SOVCTX_ANTHROPIC_MODEL` (default `claude-haiku-5-5`). A proposal never settles a flag.
-- **Where keys go:** environment variables, or `sovctx setup`, which lists every provider with its steps and saves keys to `~/.config/sovctx/keys.env`, outside the project. No key is committed here.
+- **Local, open-weight (default):** an OpenAI-compatible server on your machine, such as Ollama or llama-server. Chat finds one on `127.0.0.1:11434` or `:8080` by itself; `sovctx decide` uses `SOVCTX_LLM_URL` (default `http://localhost:11434/v1`). The model is `SOVCTX_LLM_MODEL` (default `llama3.2`); `SOVCTX_LLM_KEY` is sent as a bearer token if set. Remote endpoints need `SOVCTX_ALLOW_REMOTE=1` (chat) or `--allow-remote` (`decide`).
+- **Anthropic (hosted, opt-in):** only for the model that proposes a verdict on a flag: set `ANTHROPIC_API_KEY`, then `sovctx decide <id> --stages rules,anthropic --allow-remote --dry-run`. Stages run cheapest first, so the model is asked only when the rules stage is below the confidence bar (`--stages anthropic` asks it directly). The model is `SOVCTX_ANTHROPIC_MODEL` (default `claude-haiku-5-5`). A proposal never settles a flag; `--dry-run` stores nothing.
+- **Where keys go:** environment variables. `sovctx setup` lists every provider with its steps, and `sovctx setup set anthropic` saves a key to `~/.config/sovctx/keys.env` (mode 600, outside the project). `sovctx decide` and chat read only the environment, so export a saved key first (`set -a; . ~/.config/sovctx/keys.env; set +a`). No key is committed here.
 
 ## Where the data lives
 
@@ -128,7 +128,7 @@ Nothing above needs a key or a model: chat answers with rules that pick a read-o
 
 ## What it does
 - **Question box.** On Overview, type a plain question. A rule list stored as graph nodes (`Intent`, `IntentRule`, `Part`) picks the intent, and the answer view is composed from query templates and UI parts, with a Why this view note. Same router as `sovctx_ask` in the harness (136 of 136 questions agree).
-- **Ask, Review, Explore, Query lab, Chat.** Ask is plain-language questions. Review is what to check first, with the proof. Explore is the spacetime timeline with an as-of slider, a county map, paths and an entity graph. Query lab runs editable Cypher. Chat answers questions in words and shows the Cypher behind every answer.
+- **Ask, Canvas, Review.** Ask holds plain-language questions, templates, the Query editor (editable Cypher), Trace, Guides and, under `make app`, Chat (words plus the Cypher behind every answer). Canvas holds the canvas, Landscape (every node and link on one canvas), Build (compose a page from the page's own parts), the entity graph, a county map and the model. Review holds what to check first with the proof, Radar (amendments by jurisdiction on one clock beside what needs review), Overview, the amendment timeline, space and time with an as-of slider, alignment, paths and agent replay.
 - **Chat works without a model.** Rules pick a read-only graph tool. With a local OpenAI-compatible server (Ollama, llama-server) a model calls those tools instead; remote endpoints need `SOVCTX_ALLOW_REMOTE=1`.
 - **Guided graph actions:** paths within 4 hops, blast radius, what it rests on, state as of a date, amendment timeline, forecast, vector search plus graph.
 - **Agents over MCP** (`mcp.json` after `pip install -e .`, or `mcp.example.json` with absolute paths when your client does not start in the repo; 12 core tools; `SOVCTX_TOOLS=all` lists 50). Writes (`review`, `claim`, `remember`) go to a private fork in `store/work/`, never the committed store.
