@@ -319,6 +319,38 @@
     ]
    },
    "slot_field": "disclaimer"
+  },
+  "Range": {
+   "props": {
+    "state": {
+     "type": "string",
+     "required": true
+    },
+    "label": {
+     "type": "string"
+    },
+    "min": {
+     "type": "string|number"
+    },
+    "max": {
+     "type": "string|number"
+    }
+   },
+   "slots": [],
+   "refs": [],
+   "relations": {
+    "parent": [
+     "*"
+    ],
+    "children": []
+   },
+   "state": {
+    "persisted": [
+     "value of the named $state"
+    ],
+    "derived": []
+   },
+   "slot_field": "controls[]"
   }
  },
  "card": {
@@ -360,5 +392,16 @@
    ],
    "stored_in": "localStorage sovctx-canvas-v2 (this browser only)"
   }
+ },
+ "$bindings": {
+  "note": "Any prop may be a binding instead of a literal. A binding is resolved before the component is checked and drawn, so the catalog still validates real values.",
+  "forms": {
+   "$q": "{ \"$q\": \"q:id\", \"params\": {...}, \"as\": \"rows|value:col|count|sum:col|peak:label,value|median:col|countlt:col,x|chart:label,value|table:cols|hist:col,size|join:value,label|col:name\", \"div\": n, \"fixed\": n, \"strip\": \"prefix\" } reads a named, parameterized, LIMITed query from the graph",
+   "$state": "{ \"$state\": \"name\", \"as\": \"text\" } reads shared state, which Range writes",
+   "$ref": "{ \"$ref\": \"selection\" } is the id of the selected card",
+   "$label": "{ \"$label\": \"Opinion\", \"plural\": true } is the display text from the graph",
+   "$tpl": "{ \"$tpl\": \"{{a}} of {{b}}\", \"with\": { \"a\": <binding>, \"b\": <binding> } } fills a text template"
+  },
+  "stored_in": "ontology/ui-bindings.json, seeded as UiLabel, UiQuery, UiState, UiTemplate and UiComponent nodes in the in-tab graph"
  }
 }

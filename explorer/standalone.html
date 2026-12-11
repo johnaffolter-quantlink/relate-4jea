@@ -211,6 +211,13 @@ body>header{display:flex;align-items:center}
 .cv-xtra{margin:6px 0}
 @media(max-width:700px){.cv-rail{left:8px;right:8px;top:52px;width:auto;flex-direction:row;overflow-x:auto}.cv-rail .cv-btn{width:auto;white-space:nowrap}.cv-rsep{width:1px;height:auto;margin:0 3px}.cv-mm{display:none}}
 @media (prefers-reduced-motion:reduce){.cv-card{transition:none}}
+.cv-card.ov{background:color-mix(in srgb,var(--ov) 70%,var(--card))}.cv-card.ov-dim{opacity:.3}
+.cv-strip{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);z-index:5;width:min(560px,calc(100% - 24px));display:grid;gap:4px;padding:8px 10px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-md);box-shadow:0 2px 8px rgba(26,24,20,.08)}
+.cv-strip[hidden],.cv-strip canvas[hidden],.cv-strip input[hidden]{display:none}.cv-strip canvas{width:100%;height:44px}.cv-strip input{width:100%}.cv-strip-n{margin:0;font:var(--t-sm) var(--ui);color:var(--ink2)}
+.cv-axis{position:absolute;left:0;top:0;pointer-events:none}.cv-lane{position:absolute;left:-260px;border-top:1px solid var(--line);font:600 var(--t-xs) var(--ui);color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+.cv-tick{position:absolute;top:-40px;border-left:1px dashed var(--hair)}.cv-tick span{position:absolute;top:0;left:4px;font:var(--t-xs) var(--ui);color:var(--mute)}
+.cv-rail{max-height:calc(100% - 80px);overflow-y:auto}
+.cv-range{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;font:var(--t-sm) var(--ui);color:var(--ink2)}.cv-range input{grid-column:1/-1;width:100%}.cv-range output{font-weight:600;color:var(--ink)}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header style="position:relative"><button class="chip theme explain-b" id="explain" aria-pressed="false" title="Show or hide explanations">&#9432; Explain</button><button class="chip theme" id="theme" aria-pressed="false">Dark</button><div class="brand"><i></i><strong>sovctx</strong><span class="brand-status">Local graph</span></div><h1>What has lost its footing?</h1><p class="lede">Decisions, rules and recommendations, linked to what they rest on, with the changes that moved the ground under them.</p><details class="how"><summary>How this page works</summary><p>A context graph of court decisions and the statutes they rest on, tax rules, and a synthetic clinical-guideline set, with amendment events, Census jurisdictions and authority-aligned citations. Browser results come from Cypher run by Relate WebAssembly in this tab. Optional HTTP queries and full local checks call the selected server and label its results separately.</p></details><button id="nav-toggle" type="button" aria-controls="primary-views" aria-expanded="false">Views</button></header>
@@ -1531,6 +1538,38 @@ export { initSync, __wbg_init as default };
     ]
    },
    "slot_field": "disclaimer"
+  },
+  "Range": {
+   "props": {
+    "state": {
+     "type": "string",
+     "required": true
+    },
+    "label": {
+     "type": "string"
+    },
+    "min": {
+     "type": "string|number"
+    },
+    "max": {
+     "type": "string|number"
+    }
+   },
+   "slots": [],
+   "refs": [],
+   "relations": {
+    "parent": [
+     "*"
+    ],
+    "children": []
+   },
+   "state": {
+    "persisted": [
+     "value of the named $state"
+    ],
+    "derived": []
+   },
+   "slot_field": "controls[]"
   }
  },
  "card": {
@@ -1572,9 +1611,19 @@ export { initSync, __wbg_init as default };
    ],
    "stored_in": "localStorage sovctx-canvas-v2 (this browser only)"
   }
+ },
+ "$bindings": {
+  "note": "Any prop may be a binding instead of a literal. A binding is resolved before the component is checked and drawn, so the catalog still validates real values.",
+  "forms": {
+   "$q": "{ \"$q\": \"q:id\", \"params\": {...}, \"as\": \"rows|value:col|count|sum:col|peak:label,value|median:col|countlt:col,x|chart:label,value|table:cols|hist:col,size|join:value,label|col:name\", \"div\": n, \"fixed\": n, \"strip\": \"prefix\" } reads a named, parameterized, LIMITed query from the graph",
+   "$state": "{ \"$state\": \"name\", \"as\": \"text\" } reads shared state, which Range writes",
+   "$ref": "{ \"$ref\": \"selection\" } is the id of the selected card",
+   "$label": "{ \"$label\": \"Opinion\", \"plural\": true } is the display text from the graph",
+   "$tpl": "{ \"$tpl\": \"{{a}} of {{b}}\", \"with\": { \"a\": <binding>, \"b\": <binding> } } fills a text template"
+  },
+  "stored_in": "ontology/ui-bindings.json, seeded as UiLabel, UiQuery, UiState, UiTemplate and UiComponent nodes in the in-tab graph"
  }
-}
-</script>
+}</script>
 <script type="application/json" id="guides-data">[{"id": "agents", "title": "Check which claims an agent can stand behind", "intro": "Claims rest on declarations, declarations on other declarations and axioms. Start from the claims, follow them to the proofs, then see what each proof uses.", "params": {}, "cells": [{"name": "claims", "title": "Which claims are proven, and by what?", "uses": [], "cypher": "MATCH (c:Claim)-[:PROVEN_BY]->(d:Decl)\nRETURN c.id AS claim, d.id AS proof ORDER BY claim, proof", "note": "A claim with a proof can be checked by anyone with Lean.", "expect": {"columns": ["claim", "proof"], "rows": [["claim:costlemmas:H-C1", "decl:CostLemmas.fresh_step"], ["claim:costlemmas:H-C2", "decl:CostLemmas.breakeven"], ["claim:costlemmas:H-C2", "decl:CostLemmas.cached_le_fresh_of_small"], ["claim:proofdemo:eq1", "decl:ProofDemo.dense_comm"], ["claim:proofdemo:eq1", "decl:ProofDemo.dense_swap"], ["claim:proofdemo:eq3_8", "decl:ProofDemo.cross_comm"], ["claim:proofdemo:eq3_8", "decl:ProofDemo.total_split"], ["claim:proofdemo:thm1", "decl:ProofDemo.total_comm"]]}}, {"name": "axioms", "title": "Which proofs use an axiom?", "uses": [], "cypher": "MATCH (d:Decl)-[:USES_AXIOM]->(a:Axiom)\nRETURN a.id AS axiom, count(DISTINCT d) AS declarations ORDER BY declarations DESC, axiom", "note": "An axiom is assumed, not proven. Fewer is better.", "expect": {"columns": ["axiom", "declarations"], "rows": [["axiom:propext", 6]]}}, {"name": "chain", "title": "What does each proven claim rest on, two steps down?", "uses": [], "cypher": "MATCH (c:Claim)-[:PROVEN_BY]->(d:Decl)-[:RESTS_ON]->(e:Decl)\nRETURN c.id AS claim, d.id AS proof, e.id AS rests_on ORDER BY claim, proof, rests_on LIMIT 20", "note": "This is the same RESTS_ON pattern as law, finance and health, applied to code.", "expect": {"columns": ["claim", "proof", "rests_on"], "rows": [["claim:costlemmas:H-C1", "decl:CostLemmas.fresh_step", "decl:CostLemmas.fresh"], ["claim:costlemmas:H-C2", "decl:CostLemmas.breakeven", "decl:CostLemmas.cached_le_fresh_of_small"], ["claim:costlemmas:H-C2", "decl:CostLemmas.cached_le_fresh_of_small", "decl:CostLemmas.cached"], ["claim:costlemmas:H-C2", "decl:CostLemmas.cached_le_fresh_of_small", "decl:CostLemmas.fresh"], ["claim:proofdemo:eq1", "decl:ProofDemo.dense_comm", "decl:ProofDemo.dense"], ["claim:proofdemo:eq1", "decl:ProofDemo.dense_comm", "decl:ProofDemo.dense_swap"], ["claim:proofdemo:eq3_8", "decl:ProofDemo.cross_comm", "decl:ProofDemo.cross"], ["claim:proofdemo:thm1", "decl:ProofDemo.total_comm", "decl:ProofDemo.cross_comm"], ["claim:proofdemo:thm1", "decl:ProofDemo.total_comm", "decl:ProofDemo.dense_comm"], ["claim:proofdemo:thm1", "decl:ProofDemo.total_comm", "decl:ProofDemo.total_split"]]}}], "verify": {"title": "Check the store has what these cells need", "cypher": "MATCH (n) WHERE n.domain = 'assurance'\nRETURN labels(n)[0] AS label, count(*) AS nodes ORDER BY label", "expect": {"columns": ["label", "nodes"], "rows": [["Axiom", 1], ["Claim", 7], ["Dataset", 1], ["Decl", 14], ["LeanFile", 4], ["Project", 3]]}}, "trouble": [["No rows from claims", "The store has no assurance data.", "Use the committed store."]]}, {"id": "finance", "title": "Find tax rules resting on a statute that changed", "intro": "Start from the six tax rules, see which statutes they rest on, then check which of those statutes have dated amendments. Every cell runs on this page against the real store.", "params": {}, "cells": [{"name": "rules", "title": "Which statutes do the tax rules rest on?", "uses": [], "cypher": "MATCH (r:Rule {domain: 'finance'})-[:RESTS_ON]->(s:Statute)\nRETURN r.id AS rule, s.id AS statute ORDER BY rule, statute", "note": "Each rule points at the statute it relies on. Rules that point at a source document instead are not listed.", "expect": {"columns": ["rule", "statute"], "rows": [["rule:salestax-filing:US-CO", "statute:C.R.S. \u00a7 39-26-105"], ["rule:salestax-filing:US-TX", "statute:Tex. Tax Code \u00a7 151.401"], ["rule:salestax-rate:US-CO", "statute:C.R.S. \u00a7 39-26-106"], ["rule:salestax-rate:US-TX", "statute:Tex. Tax Code \u00a7 151.051"]]}}, {"name": "amended", "title": "Which of those statutes were amended?", "uses": [], "cypher": "MATCH (r:Rule {domain: 'finance'})-[:RESTS_ON]->(s:Statute)<-[:AMENDS]-(e:Event)\nRETURN r.id AS rule, s.id AS statute, e.at AS amended, e.precision AS precision ORDER BY amended DESC, rule LIMIT 10", "note": "An amendment is a dated Event. The date can be as coarse as a year; the precision column says so. A recent amendment asks for a check, not a conclusion.", "expect": {"columns": ["rule", "statute", "amended", "precision"], "rows": [["rule:salestax-filing:US-CO", "statute:C.R.S. \u00a7 39-26-105", "2026-06-04", "day"], ["rule:salestax-filing:US-CO", "statute:C.R.S. \u00a7 39-26-105", "2025-08-28", "day"], ["rule:salestax-filing:US-CO", "statute:C.R.S. \u00a7 39-26-105", "2024-05-14", "day"], ["rule:salestax-rate:US-CO", "statute:C.R.S. \u00a7 39-26-106", "2024-05-14", "day"], ["rule:salestax-filing:US-CO", "statute:C.R.S. \u00a7 39-26-105", "2022-08-10", "day"], ["rule:salestax-filing:US-CO", "statute:C.R.S. \u00a7 39-26-105", "2022-06-03", "day"], ["rule:salestax-filing:US-CO", "statute:C.R.S. \u00a7 39-26-105", "2021-07-01", "day"], ["rule:salestax-filing:US-CO", "statute:C.R.S. \u00a7 39-26-105", "2021-06-14", "day"], ["rule:salestax-filing:US-CO", "statute:C.R.S. \u00a7 39-26-105", "2020-12-07", "day"], ["rule:salestax-filing:US-CO", "statute:C.R.S. \u00a7 39-26-105", "2019-10-01", "day"]]}}, {"name": "shared", "title": "Which statutes also carry court decisions?", "uses": [], "cypher": "MATCH (r:Rule {domain: 'finance'})-[:RESTS_ON]->(s:Statute)<-[:RESTS_ON]-(o:Opinion)\nRETURN s.id AS statute, count(DISTINCT r) AS tax_rules, count(DISTINCT o) AS decisions ORDER BY decisions DESC, statute", "note": "The same statute can hold up a tax rule and a court decision, so one amendment flags both lenses.", "expect": {"columns": ["statute", "tax_rules", "decisions"], "rows": [["statute:Tex. Tax Code \u00a7 151.051", 1, 10], ["statute:C.R.S. \u00a7 39-26-105", 1, 1]]}}], "verify": {"title": "Check the store has what these cells need", "cypher": "MATCH (n) WHERE n.domain = 'finance'\nRETURN labels(n)[0] AS label, count(*) AS nodes ORDER BY label", "expect": {"columns": ["label", "nodes"], "rows": [["Authority", 4], ["Computation", 3], ["Event", 35], ["Rule", 6], ["Source", 1], ["Statute", 4]]}}, "trouble": [["No rows from amended", "None of the rules rest on a statute with a dated amendment in this store.", "Load the finance packs with make packs for more rules."], ["Counts differ from the Overview", "The page was built from another store.", "Check the As of date in the footer."]]}, {"id": "health", "title": "Find recommendations resting on a retracted study", "intro": "Health data here is synthetic. Start from the order sets, follow them to the recommendations they use, then to the studies those rest on. A retraction flags everything above it.", "params": {}, "cells": [{"name": "flagged", "title": "Which recommendations rest on a retracted study?", "uses": [], "cypher": "MATCH (r:Recommendation)-[x:RESTS_ON {stale: true}]->(s:Study)\nRETURN r.id AS recommendation, s.id AS study, x.stale_reason AS why ORDER BY recommendation, study", "note": "A flag asks for a check. A retracted study may or may not change the advice.", "expect": {"columns": ["recommendation", "study", "why"], "rows": [["rec:SYNTH-GL-01-R3", "study:SYNTH-ST-007", "SYNTH-ST-007 is retracted"], ["rec:SYNTH-GL-02-R1", "study:SYNTH-ST-009", "SYNTH-ST-009 is retracted"], ["rec:SYNTH-GL-02-R3", "study:SYNTH-ST-014", "SYNTH-ST-014 is retracted"], ["rec:SYNTH-GL-05-R1", "study:SYNTH-ST-035", "SYNTH-ST-035 is retracted"], ["rec:SYNTH-GL-05-R1", "study:SYNTH-ST-036", "SYNTH-ST-036 is retracted"], ["rec:SYNTH-GL-05-R4", "study:SYNTH-ST-042", "SYNTH-ST-042 is retracted"]]}}, {"name": "ordersets", "title": "Which order sets are affected?", "uses": [], "cypher": "MATCH (o:OrderSet)-[:RESTS_ON]->(r:Recommendation)-[:RESTS_ON {stale: true}]->(:Study)\nRETURN o.id AS order_set, count(DISTINCT r) AS flagged_recommendations ORDER BY flagged_recommendations DESC, order_set", "note": "One retraction reaches the order sets two steps up.", "expect": {"columns": ["order_set", "flagged_recommendations"], "rows": [["orderset:SYNTH-OS-01", 1], ["orderset:SYNTH-OS-02", 1], ["orderset:SYNTH-OS-04", 1], ["orderset:SYNTH-OS-06", 1], ["orderset:SYNTH-OS-07", 1], ["orderset:SYNTH-OS-12", 1], ["orderset:SYNTH-OS-13", 1], ["orderset:SYNTH-OS-14", 1]]}}, {"name": "depth", "title": "How many order sets rest on each flagged study?", "uses": [], "cypher": "MATCH (o:OrderSet)-[:RESTS_ON]->(:Recommendation)-[:RESTS_ON {stale: true}]->(s:Study)\nRETURN s.id AS study, count(DISTINCT o) AS order_sets ORDER BY order_sets DESC, study", "note": "The biggest rows are the best places to start checking.", "expect": {"columns": ["study", "order_sets"], "rows": [["study:SYNTH-ST-007", 5], ["study:SYNTH-ST-042", 2], ["study:SYNTH-ST-035", 1], ["study:SYNTH-ST-036", 1]]}}], "verify": {"title": "Check the store has what these cells need", "cypher": "MATCH (n) WHERE n.domain = 'health'\nRETURN labels(n)[0] AS label, count(*) AS nodes ORDER BY label", "expect": {"columns": ["label", "nodes"], "rows": [["Guideline", 6], ["IcdCode", 6], ["OrderSet", 14], ["Recommendation", 24], ["Study", 47]]}}, "trouble": [["No rows from flagged", "The store has no retracted studies.", "Use the committed store, or load packs with make packs."], ["All studies start with SYNTH", "The committed health data is synthetic.", "Load health-clinvar-nutrigen with make packs for real ClinVar data."]]}, {"id": "law", "title": "Find court decisions resting on a changed statute", "intro": "Start from the headline count, then follow one statute to the decisions that rest on it. Every cell runs on this page against the real store.", "params": {"statute": "statute:C.R.S. \u00a7 5-12-102"}, "cells": [{"name": "headline", "title": "How many decisions need a check?", "uses": [], "cypher": "MATCH (o:Opinion)-[r:RESTS_ON]->(:Statute)\nRETURN count(DISTINCT o) AS decisions, count(DISTINCT CASE WHEN r.stale THEN o END) AS flagged", "note": "A decision is flagged when a statute it rests on was amended after the decision. A flag asks for a check; it does not say the decision is wrong.", "expect": {"columns": ["decisions", "flagged"], "rows": [[654, 220]]}}, {"name": "root-causes", "title": "Which amendments explain the most flags?", "uses": [], "cypher": "MATCH (e:Event)-[:AMENDS]->(s:Statute)<-[:RESTS_ON {stale: true}]-(o:Opinion)\nRETURN s.id AS statute, toString(e.start_d) AS amended, count(DISTINCT o) AS decisions\nORDER BY decisions DESC, statute, amended\nLIMIT 5", "note": "One change often explains many flags. Fix the root cause once.", "expect": {"columns": ["statute", "amended", "decisions"], "rows": [["statute:C.R.S. \u00a7 5-12-102", "2023-01-01", 17], ["statute:C.R.S. \u00a7 14-10-115", "2002-01-01", 11], ["statute:C.R.S. \u00a7 14-10-115", "2003-01-01", 11], ["statute:C.R.S. \u00a7 14-10-115", "2004-01-01", 11], ["statute:C.R.S. \u00a7 14-10-115", "2005-01-01", 11]]}}, {"name": "decisions", "title": "Which decisions rest on this statute?", "uses": ["statute"], "cypher": "MATCH (o:Opinion)-[r:RESTS_ON {stale: true}]->(s:Statute {id: $statute})\nRETURN o.id AS id, o.text AS decision\nORDER BY id\nLIMIT 5", "note": "Edit the statute above and run again.", "expect": {"columns": ["id", "decision"], "rows": [["opinion:cap:12565508", "Beren v. Goodyear (In re Estate of Beren), 412 P.3d 487 (2012)"], ["opinion:cap:12565532", "Boulders at Escalante LLC v. Otten Johnson Robinson Neff & Ragonetti PC, 412 P.3d 751 (2015)"], ["opinion:cap:12567526", "Marso v. Homeowners Realty, Inc., 418 P.3d 542 (2018)"], ["opinion:cap:12569677", "Munoz v. Am. Family Mut. Ins. Co., 425 P.3d 1128 (2018)"], ["opinion:cap:6868031", "Beren v. Beren, 349 P.3d 233 (2015)"]]}}, {"name": "reach", "title": "How far does the reliance reach?", "uses": ["statute"], "cypher": "MATCH (x) (()-[:RESTS_ON]->()){1,2} (z:Statute {id: $statute})\nRETURN count(DISTINCT x) AS dependents", "note": "A quantified path pattern follows RESTS_ON one or two hops.", "expect": {"columns": ["dependents"], "rows": [[17]]}}], "verify": {"title": "Check the store has what these cells need", "cypher": "MATCH (n) WHERE n:Statute OR n:Opinion OR n:Event\nRETURN labels(n)[0] AS label, count(*) AS nodes\nORDER BY label", "expect": {"columns": ["label", "nodes"], "rows": [["Event", 606], ["Opinion", 654], ["Statute", 1079]]}}, "trouble": [["No rows from decisions", "The statute id is misspelled or has no flagged decisions.", "Copy an id from the root-causes table, including the statute: prefix."], ["error: parameter not provided", "A cell needs a statute and the box is empty.", "Fill in the statute box."], ["Counts differ from the Overview", "The page was built from another store.", "Check the As of date in the footer."]]}]</script>
 <script type="application/json" id="tpl-data">{
  "version": 1,
@@ -2325,8 +2374,9 @@ async function boot(){
   for(let i=0;i<G.nodes[lab].length;i+=400){const r=JSON.parse(db.execute(`UNWIND $rows AS r CREATE (n:${lab}) SET n = r`,JSON.stringify({rows:G.nodes[lab].slice(i,i+400)})));if(r.error)throw new Error(r.error)}}
  for(const key of Object.keys(G.rels)){const [rel,sl,dl]=key.split('|');for(let i=0;i<G.rels[key].length;i+=400){const r=JSON.parse(db.execute(`UNWIND $rows AS r MATCH (a:${sl} {id: r.s}) MATCH (b:${dl} {id: r.d}) CREATE (a)-[e:${rel}]->(b) SET e = r.p`,JSON.stringify({rows:G.rels[key].slice(i,i+400)})));if(r.error)throw new Error(r.error)}}
  for(const [l,k] of [['Event','statute'],['Event','domain'],['Jurisdiction','level'],['Jurisdiction','geoid']]){const r=JSON.parse(db.execute(`CREATE INDEX FOR (n:${l}) ON (n.${k})`,null));if(r.error)throw new Error(r.error)}
+ seedUiGraph(db,UIG,UI_SPEC);
  for(const s of TYPED){const r=JSON.parse(db.execute(s,null));if(r.error)throw new Error(r.error)}
- const c=Q('MATCH (n) RETURN count(n) AS n')[0].n;
+ const c=Q('MATCH (n) WHERE n.ui IS NULL RETURN count(n) AS n')[0].n;
  $('stat').textContent=`Loaded ${c} nodes into Relate WASM in ${Math.round(performance.now()-t0)} ms`;
 }
 /* ---- navigation ---- */
@@ -2358,7 +2408,7 @@ function execute(proto,cy,prm,url){ // one interface for WASM, the HTTP Query AP
 function renderTemplates(root){
  if(FLOW.templateNode){root.appendChild(FLOW.templateNode);return}const host=document.createElement('div');root.appendChild(host);FLOW.templateNode=host;root=host;
  let cur=TPL[0],vals={};const names=['Statute','Opinion','Event','Rule','Study','Recommendation','Jurisdiction'];
- const toks=(()=>{try{return{labels:Q('MATCH (n) RETURN DISTINCT labels(n)[0] AS x ORDER BY x').map(r=>r.x),rels:Q('MATCH ()-[r]->() RETURN DISTINCT type(r) AS x ORDER BY x').map(r=>r.x)}}catch(e){return{labels:names,rels:['RESTS_ON','AMENDS','NEXT']}}})();
+ const toks=(()=>{try{return{labels:Q('MATCH (n) WHERE n.ui IS NULL RETURN DISTINCT labels(n)[0] AS x ORDER BY x').map(r=>r.x),rels:Q('MATCH ()-[r]->() RETURN DISTINCT type(r) AS x ORDER BY x').map(r=>r.x)}}catch(e){return{labels:names,rels:['RESTS_ON','AMENDS','NEXT']}}})();
  const defaults=t=>{const v={};t.slots.forEach(sl=>{if(sl.type==='derived')return;v[sl.name]=(t.example&&t.example[sl.name]!=null)?t.example[sl.name]:(sl.default!=null?sl.default:(sl.type==='enum'&&sl.required?sl.values[0]:''))});return v};
  const build=(t,v)=>{let cy=t.cypher;const prm={};t.slots.forEach(sl=>{const x=v[sl.name];cy=cy.replace('{{'+sl.name+'}}',sl.type==='enum'?(sl.values.includes(x)?x:sl.values[0]):String(Math.round(+x||sl.default||0)));if(sl.type==='derived'){if(sl.name==='seed'&&v.phrase){try{const r=Q('MATCH (s:Statute) WHERE toLower(s.text) CONTAINS toLower($p) RETURN s.id AS id ORDER BY id LIMIT 1',{p:v.phrase});prm.seed=r.length?r[0].id:null}catch(e){prm.seed=null}}else prm[sl.name]=null;return}prm[sl.name]=x===''||x==null?null:(sl.type==='int'||sl.type==='float'?+x:x)});return{cy:cy.replace(/ (WHERE|RETURN|ORDER BY|LIMIT)/g,'\n$1'),prm}};
  const check=(sl,x)=>{if(x===''||x==null)return sl.required?'Required.':'';if(sl.type==='int'||sl.type==='float'){const n=+x;if(Number.isNaN(n))return 'Enter a number.';if(sl.type==='int'&&!Number.isInteger(n))return 'Enter a whole number.';if(sl.min!=null&&n<sl.min)return 'At least '+sl.min+'.';if(sl.max!=null&&n>sl.max)return 'At most '+sl.max+'.'}if(sl.type==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(x))return 'Use YYYY-MM-DD.';if(sl.type==='id'&&!/^[a-z]+:/.test(x))return 'Start with a kind and a colon, such as statute:.';return ''};
@@ -4763,7 +4813,7 @@ function renderGraph(root,arg){
  <div class="grid2"><div class="panel" id="gx-detail"></div><div class="panel"><svg id="gx-svg" class="gx" viewBox="0 0 640 490" width="100%" role="group" aria-label="Neighborhood of the selected node"></svg><div class="legend" id="gx-leg"></div></div></div>`;
  const hist=[];
  function search(){const q=$('gx-q').value.trim();if(q.length<2){$('gx-res').innerHTML='';return}
-  const r=Q(`MATCH (n) WHERE NOT n:Meta AND (toLower(coalesce(n.text, '')) CONTAINS toLower($q) OR n.id CONTAINS $q) RETURN n.id AS id, labels(n)[0] AS l, coalesce(n.text, n.id) AS text LIMIT 12`,{q});
+  const r=Q(`MATCH (n) WHERE NOT n:Meta AND n.ui IS NULL AND (toLower(coalesce(n.text, '')) CONTAINS toLower($q) OR n.id CONTAINS $q) RETURN n.id AS id, labels(n)[0] AS l, coalesce(n.text, n.id) AS text LIMIT 12`,{q});
   $('gx-res').innerHTML=r.map(x=>`<span class="chip" data-id="${esc(x.id)}"><b>${esc(x.l)}</b> ${esc(String(x.text).slice(0,60))}</span>`).join('')||'<span class="stat">No match.</span>';
   $('gx-res').querySelectorAll('.chip').forEach(c=>c.onclick=()=>show(c.dataset.id))}
  function show(id){const n=Q(`MATCH (n {id: $i}) RETURN properties(n) AS p, labels(n)[0] AS l`,{i:id})[0];if(!n){$('gx-detail').innerHTML='<p class="stat">No such node.</p>';return}
@@ -4890,7 +4940,7 @@ function renderSchema(root){
   for(const m of t.matchAll(/\(:`(\w+)` =>\)-\[:`(\w+)` =>(?: \{([^}]*)\})?\]->\(:`(\w+)` =>\)/g))E.push({a:m[1],t:m[2],b:m[4],props:[...(m[3]||'').matchAll(/`(\w+)` :: (\w+)/g)].map(x=>x[1]+': '+x[2])});return {L,E}};
  const DEC=parseType(SCHEMA.type);
  const SHP=new Map();for(const line of SCHEMA.shapes.split('\n')){const m=line.match(/^sc:(\w+)Shape .*sh:targetClass sc:(\w+)/);if(!m)continue;SHP.set(m[2],[...line.matchAll(/sh:path sc:(\w+)((?: ; sh:\w+ [^;\]]+)*)/g)].map(x=>({p:x[1],min:(x[2].match(/minCount (\d+)/)||[])[1],max:(x[2].match(/maxCount (\d+)/)||[])[1]})))}
- const labels=Q(`MATCH (n) RETURN labels(n)[0] AS l, count(n) AS n ORDER BY n DESC, l`);
+ const labels=Q(`MATCH (n) WHERE n.ui IS NULL RETURN labels(n)[0] AS l, count(n) AS n ORDER BY n DESC, l`);
  const rels=Q(`MATCH (a)-[r]->(b) RETURN labels(a)[0] AS a, type(r) AS t, labels(b)[0] AS b, count(r) AS n, count(DISTINCT a) AS da, count(DISTINCT b) AS db ORDER BY n DESC, t, a, b`);
  const card=r=>r.da===r.n&&r.db===r.n?'one to one':r.da===r.n?'many to one':r.db===r.n?'one to many':'many to many';
  const one=q=>{try{return Q(q)[0]||{}}catch(e){return {}}};
@@ -4924,14 +4974,886 @@ function renderSchema(root){
 
 
 /* ---------- Canvas: cards on a dotted surface, one catalog, local save (single file, offline) ---------- */
-const UI_SPEC=JSON.parse(document.getElementById('ui-spec').textContent).components;const UI_CATALOG=Object.keys(UI_SPEC);
+const UIG={
+ "$schema": "sovctx-ui-bindings/0.1",
+ "note": "Labels, named queries, state and example templates for the explorer. Seeded into the in-tab graph at start as Ui* nodes, with BINDS, READS and USES edges derived from the templates. Bindings: {$q,params,as}, {$state}, {$ref}, {$label}, {$tpl,with}. Every query is parameterized and has a LIMIT.",
+ "labels": [
+  {
+   "id": "label:kind:Opinion",
+   "term": "Opinion",
+   "text": "Court decision",
+   "plural": "Court decisions",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Statute",
+   "term": "Statute",
+   "text": "Statute",
+   "plural": "Statutes",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Event",
+   "term": "Event",
+   "text": "Amendment",
+   "plural": "Amendments",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Rule",
+   "term": "Rule",
+   "text": "Tax rule",
+   "plural": "Tax rules",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Study",
+   "term": "Study",
+   "text": "Study",
+   "plural": "Studies",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Recommendation",
+   "term": "Recommendation",
+   "text": "Guideline",
+   "plural": "Guidelines",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Jurisdiction",
+   "term": "Jurisdiction",
+   "text": "Place",
+   "plural": "Places",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Form",
+   "term": "Form",
+   "text": "Court form",
+   "plural": "Court forms",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Bill",
+   "term": "Bill",
+   "text": "Bill",
+   "plural": "Bills",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Agent",
+   "term": "Agent",
+   "text": "Agent",
+   "plural": "Agents",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:tool:pointer",
+   "term": "pointer",
+   "text": "Pointer",
+   "plural": "Pointer",
+   "hint": "Select and drag cards (V)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:lasso",
+   "term": "lasso",
+   "text": "Lasso",
+   "plural": "Lasso",
+   "hint": "Draw a loop to select the cards inside it (L). Alt-drag also lassos",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:connect",
+   "term": "connect",
+   "text": "Connect",
+   "plural": "Connect",
+   "hint": "Drag from one card to another to link them (C)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:freeze",
+   "term": "freeze",
+   "text": "Freeze",
+   "plural": "Freeze",
+   "hint": "Freeze or unfreeze the selection so it cannot move or be deleted (F)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:group",
+   "term": "group",
+   "text": "Group",
+   "plural": "Group",
+   "hint": "Group the selected cards (G)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:ungroup",
+   "term": "ungroup",
+   "text": "Ungroup",
+   "plural": "Ungroup",
+   "hint": "Remove the groups the selection belongs to (Shift G)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:format",
+   "term": "format",
+   "text": "Format",
+   "plural": "Format",
+   "hint": "Colour or collapse the selected cards",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:run",
+   "term": "run",
+   "text": "Run",
+   "plural": "Run",
+   "hint": "Refresh the live evidence for the selection, or everything (R)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:stop",
+   "term": "stop",
+   "text": "Stop",
+   "plural": "Stop",
+   "hint": "Stop the run (Esc)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:review",
+   "term": "review",
+   "text": "Review",
+   "plural": "Review",
+   "hint": "Select the cards the last run found stale",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:overlay",
+   "term": "overlay",
+   "text": "Overlay",
+   "plural": "Overlay",
+   "hint": "Colour cards by staleness, age or a year",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:bytime",
+   "term": "bytime",
+   "text": "By time",
+   "plural": "By time",
+   "hint": "Lay the cards out along a time axis",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:zoomsel",
+   "term": "zoomsel",
+   "text": "Zoom to",
+   "plural": "Zoom to",
+   "hint": "Zoom to the selection (Z)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:keys",
+   "term": "keys",
+   "text": "Keys",
+   "plural": "Keys",
+   "hint": "Show keyboard shortcuts (?)",
+   "group": "tool"
+  },
+  {
+   "id": "label:layer:none",
+   "term": "none",
+   "text": "No overlay",
+   "plural": "No overlay",
+   "hint": "Plain cards",
+   "group": "layer"
+  },
+  {
+   "id": "label:layer:stale",
+   "term": "stale",
+   "text": "Stale supports",
+   "plural": "Stale supports",
+   "hint": "Redder means a larger share of what the card rests on is marked stale",
+   "group": "layer"
+  },
+  {
+   "id": "label:layer:age",
+   "term": "age",
+   "text": "Age of the decision",
+   "plural": "Age of the decision",
+   "hint": "Darker means a later date",
+   "group": "layer"
+  },
+  {
+   "id": "label:layer:asof",
+   "term": "asof",
+   "text": "As of a year",
+   "plural": "As of a year",
+   "hint": "Show what a later amendment had already outdated by the chosen year",
+   "group": "layer"
+  },
+  {
+   "id": "label:link:NOTE",
+   "term": "NOTE",
+   "text": "Note",
+   "plural": "Note",
+   "hint": "A dashed link that only records a thought",
+   "group": "link"
+  },
+  {
+   "id": "label:link:TRIGGERS",
+   "term": "TRIGGERS",
+   "text": "Triggers",
+   "plural": "Triggers",
+   "hint": "Running the first card then runs the second",
+   "group": "link"
+  },
+  {
+   "id": "label:link:FEEDS",
+   "term": "FEEDS",
+   "text": "Feeds",
+   "plural": "Feeds",
+   "hint": "The first card supplies evidence to the second",
+   "group": "link"
+  },
+  {
+   "id": "label:verdict:confirmed",
+   "term": "confirmed",
+   "text": "Confirm the flag",
+   "plural": "Confirm the flag",
+   "hint": "The flag is right; the decision needs attention",
+   "group": "verdict"
+  },
+  {
+   "id": "label:verdict:dismissed",
+   "term": "dismissed",
+   "text": "Dismiss",
+   "plural": "Dismiss",
+   "hint": "The flag does not apply",
+   "group": "verdict"
+  },
+  {
+   "id": "label:verdict:needs-info",
+   "term": "needs-info",
+   "text": "Needs information",
+   "plural": "Needs information",
+   "hint": "Cannot decide yet",
+   "group": "verdict"
+  },
+  {
+   "id": "label:state:asOf",
+   "term": "asOf",
+   "text": "As-of year",
+   "plural": "As-of years",
+   "hint": "Facts dated after this year are left out",
+   "group": "state"
+  }
+ ],
+ "queries": [
+  {
+   "id": "q:headline",
+   "title": "Decisions resting on amended law",
+   "cypher": "MATCH (o:Opinion) OPTIONAL MATCH (o)-[x:RESTS_ON {stale: true}]->(:Statute) WITH o, count(x) AS k RETURN count(o) AS total, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS flagged LIMIT 1",
+   "shape": "rows",
+   "params": [],
+   "limit": 1
+  },
+  {
+   "id": "q:states_flagged",
+   "title": "States with the most flagged decisions",
+   "cypher": "MATCH (j:Jurisdiction {level: 'state'}) OPTIONAL MATCH (o:Opinion)-[:IN_JURISDICTION]->(j) OPTIONAL MATCH (o)-[r:RESTS_ON {stale: true}]->(:Statute) WITH j, o, count(r) AS k WITH j, count(o) AS d, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS f WHERE d > 0 RETURN j.name AS state, d AS decisions, f AS flagged ORDER BY f DESC, state LIMIT 5",
+   "shape": "rows",
+   "params": [],
+   "limit": 5
+  },
+  {
+   "id": "q:amend_by_statute",
+   "title": "Amendments per year for one statute",
+   "cypher": "MATCH (e:Event)-[:AMENDS]->(s {id: $id}) RETURN substring(e.at, 0, 4) AS y, count(e) AS n ORDER BY y LIMIT 200",
+   "shape": "rows",
+   "params": [
+    "id"
+   ],
+   "limit": 200
+  },
+  {
+   "id": "q:amend_all_years",
+   "title": "Amendments per year, every statute",
+   "cypher": "MATCH (e:Event)-[:AMENDS]->(s) RETURN substring(e.at, 0, 4) AS y, count(e) AS n ORDER BY y LIMIT 200",
+   "shape": "rows",
+   "params": [],
+   "limit": 200
+  },
+  {
+   "id": "q:amend_sources",
+   "title": "Where the dated amendments come from",
+   "cypher": "MATCH (e:Event) RETURN e.source AS s, count(e) AS n ORDER BY n DESC LIMIT 10",
+   "shape": "rows",
+   "params": [],
+   "limit": 10
+  },
+  {
+   "id": "q:lag_days",
+   "title": "Days from a decision to the amendment that outdates it",
+   "cypher": "MATCH (:Event)-[x:OUTDATES]->(:Opinion) RETURN x.lag_days AS d LIMIT 5000",
+   "shape": "rows",
+   "params": [],
+   "limit": 5000
+  },
+  {
+   "id": "q:relied",
+   "title": "Statutes the most decisions rest on",
+   "cypher": "MATCH (d)-[r:RESTS_ON]->(s:Statute) RETURN s.id AS id, count(d) AS n, sum(CASE WHEN r.stale THEN 1 ELSE 0 END) AS st ORDER BY n DESC, id LIMIT 8",
+   "shape": "rows",
+   "params": [],
+   "limit": 8
+  },
+  {
+   "id": "q:year_bounds",
+   "title": "First and last dated amendment",
+   "cypher": "MATCH (e:Event)-[:AMENDS]->(s) RETURN min(substring(e.at, 0, 4)) AS lo, max(substring(e.at, 0, 4)) AS hi LIMIT 1",
+   "shape": "rows",
+   "params": [],
+   "limit": 1
+  },
+  {
+   "id": "q:amend_upto",
+   "title": "Amendments per year up to a year",
+   "cypher": "MATCH (e:Event)-[:AMENDS]->(s) WHERE substring(e.at, 0, 4) <= $y RETURN substring(e.at, 0, 4) AS y, count(e) AS n ORDER BY y LIMIT 200",
+   "shape": "rows",
+   "params": [
+    "y"
+   ],
+   "limit": 200
+  },
+  {
+   "id": "q:asof_counts",
+   "title": "What had happened by a year",
+   "cypher": "MATCH (e:Event)-[x:OUTDATES]->(o:Opinion) WHERE substring(e.at, 0, 4) <= $y RETURN count(DISTINCT o) AS outdated, count(e) AS amendments LIMIT 1",
+   "shape": "rows",
+   "params": [
+    "y"
+   ],
+   "limit": 1
+  },
+  {
+   "id": "q:decided_upto",
+   "title": "Decisions made by a year",
+   "cypher": "MATCH (o:Opinion) WHERE o.year <= $yi RETURN count(o) AS n LIMIT 1",
+   "shape": "rows",
+   "params": [
+    "yi"
+   ],
+   "limit": 1
+  }
+ ],
+ "states": [
+  {
+   "id": "state:asOf",
+   "name": "asOf",
+   "label": "label:state:asOf",
+   "default": {
+    "$q": "q:year_bounds",
+    "as": "value:hi"
+   },
+   "persist": true
+  }
+ ],
+ "templates": [
+  {
+   "id": "tpl:headline",
+   "title": "Which decisions lost their footing?",
+   "sub": "Decisions on later-amended statutes",
+   "order": 1,
+   "needs": "",
+   "spec": {
+    "type": "Stack",
+    "children": [
+     {
+      "type": "Text",
+      "props": {
+       "text": "Which decisions lost their footing?",
+       "size": "title"
+      }
+     },
+     {
+      "type": "Kpis",
+      "props": {
+       "items": [
+        {
+         "label": "decisions on later-amended statutes",
+         "value": {
+          "$q": "q:headline",
+          "as": "value:flagged"
+         }
+        },
+        {
+         "label": "decisions in the sample",
+         "value": {
+          "$q": "q:headline",
+          "as": "value:total"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "Badge",
+      "props": {
+       "text": "stale",
+       "tone": "red"
+      }
+     },
+     {
+      "type": "Callout",
+      "props": {
+       "text": {
+        "$tpl": "Flagged means a statute they rest on was amended after the decision: {{f}} of {{t}}. It does not mean the decision is wrong.",
+        "with": {
+         "f": {
+          "$q": "q:headline",
+          "as": "value:flagged"
+         },
+         "t": {
+          "$q": "q:headline",
+          "as": "value:total"
+         }
+        }
+       }
+      }
+     },
+     {
+      "type": "Disclaimer",
+      "props": {
+       "domain": "law"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tpl:states",
+   "title": "States with the most flagged decisions",
+   "sub": "Table of five states",
+   "order": 2,
+   "needs": "",
+   "spec": {
+    "type": "Stack",
+    "children": [
+     {
+      "type": "Text",
+      "props": {
+       "text": "States with the most flagged decisions",
+       "size": "title"
+      }
+     },
+     {
+      "type": "Table",
+      "props": {
+       "columns": [
+        "state",
+        "decisions",
+        "flagged"
+       ],
+       "rows": {
+        "$q": "q:states_flagged",
+        "as": "table:state,decisions,flagged"
+       }
+      }
+     },
+     {
+      "type": "Disclaimer",
+      "props": {
+       "domain": "law"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tpl:years",
+   "title": "Amendments per year for the selected statute",
+   "sub": "Select a statute card first",
+   "order": 3,
+   "needs": "selection",
+   "spec": {
+    "type": "Stack",
+    "children": [
+     {
+      "type": "Text",
+      "props": {
+       "text": "Amendments per year",
+       "size": "title"
+      }
+     },
+     {
+      "type": "Chart",
+      "props": {
+       "title": "Amendments per year",
+       "data": {
+        "$q": "q:amend_by_statute",
+        "as": "chart:y,n",
+        "params": {
+         "id": {
+          "$ref": "selection"
+         }
+        }
+       }
+      }
+     },
+     {
+      "type": "NodeRef",
+      "props": {
+       "id": {
+        "$ref": "selection"
+       }
+      }
+     },
+     {
+      "type": "Disclaimer",
+      "props": {
+       "domain": "law"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tpl:amend_years",
+   "title": "When did the statutes change?",
+   "sub": "Every dated amendment in the store",
+   "order": 4,
+   "needs": "",
+   "spec": {
+    "type": "Stack",
+    "children": [
+     {
+      "type": "Text",
+      "props": {
+       "text": "When did the statutes change?",
+       "size": "title"
+      }
+     },
+     {
+      "type": "Kpis",
+      "props": {
+       "items": [
+        {
+         "label": "dated amendments",
+         "value": {
+          "$q": "q:amend_all_years",
+          "as": "sum:n"
+         }
+        },
+        {
+         "label": "busiest year",
+         "value": {
+          "$q": "q:amend_all_years",
+          "as": "peak:y,n"
+         }
+        },
+        {
+         "label": "years with a change",
+         "value": {
+          "$q": "q:amend_all_years",
+          "as": "count"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "Chart",
+      "props": {
+       "title": "Amendments per year, every statute in the store",
+       "data": {
+        "$q": "q:amend_all_years",
+        "as": "chart:y,n"
+       }
+      }
+     },
+     {
+      "type": "Callout",
+      "props": {
+       "text": {
+        "$tpl": "By source: {{src}}. One year can combine a single bill that touches many sections.",
+        "with": {
+         "src": {
+          "$q": "q:amend_sources",
+          "as": "join:n,s"
+         }
+        }
+       }
+      }
+     },
+     {
+      "type": "Disclaimer",
+      "props": {
+       "domain": "law"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tpl:lag",
+   "title": "How long until a decision is outdated?",
+   "sub": "Median and spread of the wait",
+   "order": 5,
+   "needs": "",
+   "spec": {
+    "type": "Stack",
+    "children": [
+     {
+      "type": "Text",
+      "props": {
+       "text": "How long until a decision is outdated?",
+       "size": "title"
+      }
+     },
+     {
+      "type": "Kpis",
+      "props": {
+       "items": [
+        {
+         "label": "decision and amendment pairs",
+         "value": {
+          "$q": "q:lag_days",
+          "as": "count"
+         }
+        },
+        {
+         "label": "median wait",
+         "value": {
+          "$tpl": "{{m}} years",
+          "with": {
+           "m": {
+            "$q": "q:lag_days",
+            "as": "median:d",
+            "div": 365.25,
+            "fixed": 1
+           }
+          }
+         }
+        },
+        {
+         "label": "within one year",
+         "value": {
+          "$q": "q:lag_days",
+          "as": "countlt:d,1",
+          "div": 365.25
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "Chart",
+      "props": {
+       "title": "Years from the decision to the amendment that outdates it (2-year bins)",
+       "data": {
+        "$q": "q:lag_days",
+        "as": "hist:d,2",
+        "div": 365.25
+       }
+      }
+     },
+     {
+      "type": "Callout",
+      "props": {
+       "text": "A pair is a decision and a later amendment to a statute it rests on. Half of the pairs fall on each side of the median. It says an amendment happened, not that the holding changed."
+      }
+     },
+     {
+      "type": "Disclaimer",
+      "props": {
+       "domain": "law"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tpl:relied",
+   "title": "Statutes the most decisions rest on",
+   "sub": "Where an amendment matters most",
+   "order": 6,
+   "needs": "",
+   "spec": {
+    "type": "Stack",
+    "children": [
+     {
+      "type": "Text",
+      "props": {
+       "text": "Statutes the most decisions rest on",
+       "size": "title"
+      }
+     },
+     {
+      "type": "Table",
+      "props": {
+       "columns": [
+        "statute",
+        "rest on it",
+        "of them stale"
+       ],
+       "rows": {
+        "$q": "q:relied",
+        "as": "table:id,n,st",
+        "strip": "statute:"
+       }
+      }
+     },
+     {
+      "type": "Callout",
+      "props": {
+       "text": "A statute many decisions rest on is where an amendment matters most. Zero stale means no recorded amendment postdates those decisions."
+      }
+     },
+     {
+      "type": "Disclaimer",
+      "props": {
+       "domain": "law"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tpl:asof",
+   "title": "What was true as of a year?",
+   "sub": "Move the slider; every number is read again",
+   "order": 7,
+   "needs": "",
+   "spec": {
+    "type": "Stack",
+    "children": [
+     {
+      "type": "Text",
+      "props": {
+       "text": "What was true as of a year?",
+       "size": "title"
+      }
+     },
+     {
+      "type": "Range",
+      "props": {
+       "state": "asOf",
+       "label": {
+        "$label": "asOf"
+       },
+       "min": {
+        "$q": "q:year_bounds",
+        "as": "value:lo"
+       },
+       "max": {
+        "$q": "q:year_bounds",
+        "as": "value:hi"
+       }
+      }
+     },
+     {
+      "type": "Kpis",
+      "props": {
+       "items": [
+        {
+         "label": "outdating amendments by then",
+         "value": {
+          "$q": "q:asof_counts",
+          "as": "value:amendments",
+          "params": {
+           "y": {
+            "$state": "asOf",
+            "as": "text"
+           }
+          }
+         }
+        },
+        {
+         "label": "decisions outdated by then",
+         "value": {
+          "$q": "q:asof_counts",
+          "as": "value:outdated",
+          "params": {
+           "y": {
+            "$state": "asOf",
+            "as": "text"
+           }
+          }
+         }
+        },
+        {
+         "label": "decisions made by then",
+         "value": {
+          "$q": "q:decided_upto",
+          "as": "value:n",
+          "params": {
+           "yi": {
+            "$state": "asOf"
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "Chart",
+      "props": {
+       "title": {
+        "$tpl": "Amendments per year through {{y}}",
+        "with": {
+         "y": {
+          "$state": "asOf"
+         }
+        }
+       },
+       "data": {
+        "$q": "q:amend_upto",
+        "as": "chart:y,n",
+        "params": {
+         "y": {
+          "$state": "asOf",
+          "as": "text"
+         }
+        }
+       }
+      }
+     },
+     {
+      "type": "Callout",
+      "props": {
+       "text": "Decisions are counted from their year; amendments from their effective date. A decision is outdated once an amendment to a statute it rests on is dated after it."
+      }
+     },
+     {
+      "type": "Disclaimer",
+      "props": {
+       "domain": "law"
+      }
+     }
+    ]
+   }
+  }
+ ]
+};const UI_SPEC=JSON.parse(document.getElementById('ui-spec').textContent).components;const UI_CATALOG=Object.keys(UI_SPEC);
 function uiCheck(n){const sp=UI_SPEC[n.type],p=n.props||{},bad=[];if(!sp)return['unknown type '+n.type];
  for(const k of Object.keys(p))if(!(k in sp.props))bad.push('unknown prop '+k);
  for(const [k,d] of Object.entries(sp.props)){const v=p[k];if(v==null){if(d.required)bad.push('missing '+k);continue}
   if(d.type==='string'&&typeof v!=='string')bad.push(k+' must be text');else if(d.type==='array'&&!Array.isArray(v))bad.push(k+' must be a list');else if(d.type==='enum'&&d.values.indexOf(v)<0)bad.push(k+' must be one of '+d.values.join(', '))}
  if(!sp.slots.length&&(n.children||[]).length)bad.push(n.type+' takes no children');return bad}
 const UI_ACTIONS=['expand_in','expand_out','changes','ripple','add_node'];
-const KIND={Opinion:'Court decision',Statute:'Statute',Event:'Amendment',Rule:'Tax rule',Study:'Study',Recommendation:'Guideline',Jurisdiction:'Place',Form:'Court form',Bill:'Bill',Agent:'Agent'};const kindName=k=>KIND[k]||k;
+const KIND={Opinion:'Court decision',Statute:'Statute',Event:'Amendment',Rule:'Tax rule',Study:'Study',Recommendation:'Guideline',Jurisdiction:'Place',Form:'Court form',Bill:'Bill',Agent:'Agent'};const kindName=k=>(window.SOV&&SOV.labelFor&&SOV.labelFor(k,false,'kind'))||KIND[k]||k;
 function uiEl(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function uiRender(n,ctx){
  if(!n||UI_CATALOG.indexOf(n.type)<0){const u=uiEl('div','cv-note','Unsupported component: '+(n&&n.type));return u}
@@ -4942,9 +5864,13 @@ function uiRender(n,ctx){
  else if(n.type==='Text'){e=uiEl('p',p.size==='title'?'cv-title':'cv-text',p.text)}
  else if(n.type==='Kpis'){e=uiEl('div','cv-kpis');(p.items||[]).forEach(i=>{const d=uiEl('div');d.appendChild(uiEl('b',null,i.value));d.appendChild(uiEl('span',null,i.label));e.appendChild(d)})}
  else if(n.type==='Badge'){e=uiEl('span','cv-badge '+(p.tone||''),p.text)}
+ else if(n.type==='Range'){const lo=Number(p.min),hi=Number(p.max),cur=Number(SOV.state.get(p.state));e=uiEl('label','cv-range');const out=uiEl('output',null,String(cur));const inp=document.createElement('input');inp.type='range';inp.min=lo;inp.max=hi;inp.value=cur;inp.dataset.state=p.state;inp.setAttribute('aria-label',p.label||p.state);inp.oninput=()=>{out.textContent=inp.value};inp.onchange=()=>SOV.state.set(p.state,+inp.value);e.append(uiEl('span',null,p.label||p.state),out,inp)}
  else if(n.type==='Callout'){e=uiEl('div','cv-note '+(p.tone||''),p.text)}
  else if(n.type==='Chain'){e=uiEl('div','cv-chain');(p.steps||[]).forEach((s,i)=>{if(i)e.appendChild(uiEl('span','cv-arrow','→'));e.appendChild(uiEl('span','cv-step',s))})}
  else if(n.type==='Table'){e=uiEl('table','cv-table');const th=uiEl('tr');(p.columns||[]).forEach(c=>th.appendChild(uiEl('th',null,c)));e.appendChild(th);(p.rows||[]).forEach(r=>{const tr=uiEl('tr');r.forEach(v=>tr.appendChild(uiEl('td',typeof v==='number'?'n':null,v)));e.appendChild(tr)})}
+ else if(n.type==='Chart'&&(p.data||[]).length>14){const d=p.data,mx=Math.max(1,...d.map(x=>x.value)),Wd=250,Hd=96,bw=Wd/d.length,pk=d.reduce((a,x,i)=>x.value>d[a].value?i:a,0);const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 '+Wd+' '+(Hd+14));s.setAttribute('width','100%');s.setAttribute('role','img');s.setAttribute('aria-label',(p.title||'Chart')+': '+d.length+' bars from '+d[0].label+' to '+d[d.length-1].label+', highest '+d[pk].label+' ('+d[pk].value+')');
+  d.forEach((x,i)=>{const h=Math.max(1,(Hd-12)*x.value/mx),r=document.createElementNS(s.namespaceURI,'rect');r.setAttribute('x',i*bw+.5);r.setAttribute('y',Hd-h);r.setAttribute('width',Math.max(1,bw-1.5));r.setAttribute('height',h);r.setAttribute('fill',i===pk?'#8E2A1E':'#5B7BA6');const tt=document.createElementNS(s.namespaceURI,'title');tt.textContent=x.label+': '+x.value;r.appendChild(tt);s.appendChild(r)});
+  [[0,'start',d[0].label],[pk,pk<d.length/4?'start':pk>d.length*3/4?'end':'middle',d[pk].label+' ('+d[pk].value+')'],[d.length-1,'end',d[d.length-1].label]].forEach(a=>{const t=document.createElementNS(s.namespaceURI,'text');t.setAttribute('x',a[1]==='start'?a[0]*bw:a[1]==='end'?(a[0]+1)*bw:(a[0]+.5)*bw);t.setAttribute('y',Hd+11);t.setAttribute('text-anchor',a[1]);t.setAttribute('font-size','9');t.setAttribute('fill','currentColor');t.textContent=a[2];s.appendChild(t)});e=s}
  else if(n.type==='Chart'){const d=p.data||[],mx=Math.max(1,...d.map(x=>x.value)),W=250,bh=Math.max(10,Math.min(18,150/Math.max(1,d.length)));
   const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 '+W+' '+(d.length*(bh+6)+4));s.setAttribute('width','100%');s.setAttribute('role','img');s.setAttribute('aria-label',p.title||'Bar chart');
   d.forEach((x,i)=>{const r=document.createElementNS(s.namespaceURI,'rect');r.setAttribute('x',70);r.setAttribute('y',2+i*(bh+6));r.setAttribute('height',bh);r.setAttribute('width',Math.max(2,(W-110)*x.value/mx));r.setAttribute('fill','#5B7BA6');s.appendChild(r);
@@ -5015,7 +5941,7 @@ function renderCanvas(root){
  const toW=(cx,cy)=>{const R=cv.getBoundingClientRect();return {x:(cx-R.left-S.vp.x)/S.vp.k,y:(cy-R.top-S.vp.y)/S.vp.k}};
  /* ----- drawing ----- */
  function cardEl(c){let e=els[c.id];if(e)return e;e=uiEl('div','cv-card '+c.kind);e.dataset.id=c.id;e.tabIndex=0;e.setAttribute('role','button');
-  if(c.kind==='answer'){const body=uiEl('div','cv-body');body.appendChild(uiRender(c.spec,{act:(a,p)=>act(a,Object.assign({id:[...sel][0]},p))}));e.appendChild(body)}
+  if(c.kind==='answer'){if(c.bind){try{c.spec=SOV.resolve(c.bind)}catch(x){}}const body=uiEl('div','cv-body');body.appendChild(uiRender(c.spec,{act:(a,p)=>act(a,Object.assign({id:[...sel][0]},p))}));e.appendChild(body)}
   else{e.style.setProperty('--dc',DOMC[c.dom]||DOMC.law);const t=uiEl('div','cv-ct',c.text);const m=uiEl('div','cv-cm',kindName(c.label)+(c.kind==='agent'?'':' · '+(c.dom||'law')));e.appendChild(t);e.appendChild(m);e.title=c.text}
   if(c.kind==='answer')e.setAttribute('aria-label','Answer card');$('cv-c').appendChild(e);els[c.id]=e;return e}
  function side(c,t){const a=rect(c),b=rect(t),right=(b.x+b.w/2)>(a.x+a.w/2);return {x:right?a.x+a.w:a.x,y:a.y+a.h/2,r:right}}
@@ -5049,24 +5975,33 @@ function renderCanvas(root){
    const COLK={found:'#2F4A6B',lease:'#9A6A12',dup:'#8E2A1E',refused:'#8E2A1E',new:'#236E4A',skip:'#9a948a'};
    (REPLAY.memory||[]).forEach(s=>s.ev.forEach(e=>{const who=e[0],node=e[1],kind=e[2];if(!S.cards[node]){const n=fetchNode(node);if(!n)return;addCard(n,300,Object.keys(S.cards).length*40-60)}S.links.push({a:'agent:'+who,b:node,t:'AGENT',col:COLK[kind]||'#9aa3b2'})}));wire(Object.keys(S.cards));S.groups.push({id:'g'+(++gid),name:'Shared graph',ids:Object.keys(S.cards).filter(i=>S.cards[i].kind==='node')})}
   commit();layout()}
- function answer(kind){let spec;
-  if(kind==='headline'){const r=Q("MATCH (o:Opinion) OPTIONAL MATCH (o)-[x:RESTS_ON {stale: true}]->(:Statute) WITH o, count(x) AS k RETURN count(o) AS total, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS flagged")[0];
-   spec={type:'Stack',children:[{type:'Text',props:{text:'Which decisions lost their footing?',size:'title'}},{type:'Kpis',props:{items:[{label:'decisions on later-amended statutes',value:String(r.flagged)},{label:'decisions in the sample',value:String(r.total)}]}},{type:'Badge',props:{text:'stale',tone:'red'}},{type:'Callout',props:{text:'Flagged means amended after the decision; it is a lower bound and a re-check queue, not a legal conclusion.'}},{type:'Disclaimer',props:{domain:'law'}}]}}
-  else if(kind==='states'){const rows=Q("MATCH (j:Jurisdiction {level: 'state'}) OPTIONAL MATCH (o:Opinion)-[:IN_JURISDICTION]->(j) OPTIONAL MATCH (o)-[r:RESTS_ON {stale: true}]->(:Statute) WITH j, o, count(r) AS k WITH j, count(o) AS d, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS f WHERE d > 0 RETURN j.name AS state, d AS decisions, f AS flagged ORDER BY f DESC, state LIMIT 5");
-   spec={type:'Stack',children:[{type:'Text',props:{text:'States with the most flagged decisions',size:'title'}},{type:'Table',props:{columns:['state','decisions','flagged'],rows:rows.map(r=>[r.state,r.decisions,r.flagged])}},{type:'Disclaimer',props:{domain:'law'}}]}}
-  else if(kind==='years'){const id=[...sel][0];if(!id)return;const rows=Q("MATCH (e:Event)-[:AMENDS]->(s {id: $i}) RETURN substring(e.at, 0, 4) AS y, count(e) AS n ORDER BY y",{i:id});
-   spec={type:'Stack',children:[{type:'Text',props:{text:'Amendments per year',size:'title'}},{type:'Chart',props:{title:'Amendments per year',data:rows.map(r=>({label:r.y,value:r.n}))}},{type:'NodeRef',props:{id:id,label:S.cards[id].text.slice(0,40)}},{type:'Disclaimer',props:{domain:S.cards[id].dom}}]}}
-  const ex=Object.keys(S.cards),bb=ex.length?bbox(ex):{x0:0,y0:0,x1:0,y1:0};const c={id:'ans:'+(++aid),kind:'answer',spec:spec,x:Math.round((bb.x1+80)/GRID)*GRID,y:Math.round(bb.y0/GRID)*GRID};S.cards[c.id]=c;sel=new Set([c.id]);commit();paint();fit()}
+ function answerTpl(id){const t=SOV.template(id);if(!t){flash('That example is not in the graph: '+id);return}
+  if(t.needs==='selection'&&![...sel].some(i=>S.cards[i]&&S.cards[i].kind==='node')){flash('Select a statute card first.');return}
+  let bind;try{bind=SOV.pin(t.spec)}catch(e){flash(e.message||String(e));return}
+  const ex=Object.keys(S.cards),bb=ex.length?bbox(ex):{x0:0,y0:0,x1:0,y1:0};
+  const c={id:'ans:'+(++aid),kind:'answer',tpl:id,bind:bind,spec:SOV.resolve(bind),x:Math.round((bb.x1+80)/GRID)*GRID,y:Math.round(bb.y0/GRID)*GRID};S.cards[c.id]=c;sel=new Set([c.id]);commit();paint();fit()}
+ function answerInsp(el,c){
+  if(!c.bind){el.appendChild(uiEl('pre','cv-pre',JSON.stringify(c.spec,null,1)));return}
+  const bs=collectBindings(c.bind);el.appendChild(uiEl('p','cv-is','Every value below is read from the graph when the card opens, not saved with it.'));
+  const t=uiEl('table','cv-table cv-props');const th=uiEl('tr');['Where','Reads','From'].forEach(h=>th.appendChild(uiEl('th',null,h)));t.appendChild(th);
+  bs.filter(b=>b.kind==='query'||b.kind==='state'||b.kind==='label'||b.kind==='ref').forEach(b=>{const tr=uiEl('tr');tr.appendChild(uiEl('td',null,b.path.replace(/^spec\./,'').replace(/\.props/g,'')));tr.appendChild(uiEl('td',null,b.kind+(b.as?' ('+b.as+')':'')));tr.appendChild(uiEl('td',null,String(b.target)));t.appendChild(tr)});el.appendChild(t);
+  const bt=uiEl('button','cv-btn','Refresh from the graph');bt.type='button';bt.onclick=()=>rebind();el.appendChild(bt);
+  const d=uiEl('details');d.appendChild(uiEl('summary',null,'Template with bindings'));d.appendChild(uiEl('pre','cv-pre',JSON.stringify(c.bind,null,1)));el.appendChild(d)}
+ function rebind(){const f=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.state;let n=0;
+  Object.values(S.cards).forEach(c=>{if(c.kind!=='answer'||!c.bind)return;try{c.spec=SOV.resolve(c.bind)}catch(e){return}if(els[c.id]){els[c.id].remove();delete els[c.id]}n++});
+  if(!n)return;persist();draw();if(f)requestAnimationFrame(()=>requestAnimationFrame(()=>{const i=cv.querySelector('input[data-state="'+f+'"]');if(i)i.focus()}))}
+ SOV.canvasSelection=()=>[...sel].find(i=>S.cards[i]&&S.cards[i].kind==='node')||null;
+ if(window.__cvOff)window.__cvOff();window.__cvOff=SOV.state.subscribe(()=>rebind());
  function addMenu(){const q=$('cv-q').value.trim().toLowerCase(),pop=$('cv-p');pop.innerHTML='';pop.hidden=false;
   const add=(t,sub,fn)=>{const b=uiEl('button','cv-opt');b.type='button';b.appendChild(uiEl('b',null,t));b.appendChild(uiEl('span',null,sub));b.onclick=()=>{pop.hidden=true;$('cv-q').value='';fn()};pop.appendChild(b)};
   if(q.length>=2){let rows=[];try{rows=Q("MATCH (n) WHERE toLower(coalesce(n.text, n.name, n.id)) CONTAINS $q RETURN n.id AS id, labels(n)[0] AS label, coalesce(n.text, n.name, n.id) AS text, coalesce(n.domain, 'law') AS dom LIMIT 8",{q:q})}catch(e){}
    rows.forEach(r=>add(String(r.text).slice(0,70),kindName(r.label)+' · '+r.dom,()=>addExplain(r.id)));if(!rows.length)add('No match','Try a statute, decision or company name',()=>{})}
-  else{add('Answer: decisions on amended law','Headline card',()=>answer('headline'));add('Answer: states with most flagged decisions','Table card',()=>answer('states'));add('Add amendments per year','Chart for the selected statute',()=>answer('years'));add('Agents A and B','Claims, leases, collisions',()=>examples('agents'))}}
- $('cv-d').innerHTML='<span>Information only, not legal, investment, tax or medical advice. Check before relying. As of '+esc(ASOF)+'.</span>';$('cv-q').oninput=addMenu;$('cv-q').onfocus=addMenu;$('cv-head-b').onclick=()=>answer('headline');$('cv-q').onkeydown=e=>{if(e.key==='Escape'){$('cv-p').hidden=true;e.target.blur()}if(e.key==='Enter'){const f=$('cv-p').querySelector('.cv-opt');if(f)f.click()}};
+  else{SOV.templates().forEach(t=>add(t.title,t.sub,()=>answerTpl(t.id)));add('Agents A and B','Claims, leases, collisions',()=>examples('agents'))}}
+ $('cv-d').innerHTML='<span>Information only, not legal, investment, tax or medical advice. Check before relying. As of '+esc(ASOF)+'.</span>';$('cv-q').oninput=addMenu;$('cv-q').onfocus=addMenu;$('cv-head-b').onclick=()=>answerTpl('tpl:headline');$('cv-q').onkeydown=e=>{if(e.key==='Escape'){$('cv-p').hidden=true;e.target.blur()}if(e.key==='Enter'){const f=$('cv-p').querySelector('.cv-opt');if(f)f.click()}};
  document.addEventListener('pointerdown',e=>{if(!e.target.closest||!$('cv-p'))return;if(!e.target.closest('.cv-top'))$('cv-p').hidden=true});
  $('cv-b').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.dataset.b;
   if(k==='add')$('cv-q').focus();else if(k==='undo')undo();else if(k==='redo')redo();else if(k==='zo'||k==='zi'){const f=k==='zi'?1.2:1/1.2,R=cv.getBoundingClientRect(),cx=R.width/2,cy=R.height/2;zoomAt(cx,cy,f)}else if(k==='z'){S.vp.k=1;draw();persist()}else if(k==='fit')fit();
-  else if(k==='ex')menu(b,[['Law: stale chain',()=>examples('law')],['Finance: tax rules on shared statutes',()=>examples('finance')],['Health: retracted study',()=>examples('health')],['Agents A and B',()=>examples('agents')]]);
+  else if(k==='ex')menu(b,[...SOV.templates().map(t=>['Analysis: '+t.title,()=>answerTpl(t.id)]),['Law: stale chain',()=>examples('law')],['Finance: tax rules on shared statutes',()=>examples('finance')],['Health: retracted study',()=>examples('health')],['Agents A and B',()=>examples('agents')]]);
   else if(k==='al')menu(b,[['Align left',()=>align('left')],['Align top',()=>align('top')],['Center vertically',()=>align('mid')],['Even spacing',()=>align('even')]]);
   else if(k==='more')menu(b,[['Auto layout',()=>layout()],['Export layout (JSON file)',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([snap()],{type:'application/json'}));a.download='sovctx-canvas.json';a.click()}],['Import layout',()=>$('cv-f').click()],['Reset to the starting view',()=>examples('law')]]);else if(k==='grp'){S.groups.push({id:'g'+(++gid),name:'Group '+gid,ids:[...sel]});commit()}};
  $('cv-f').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{load(t);Object.keys(els).forEach(i=>{els[i].remove();delete els[i]});sel=new Set();commit();fit()}catch(x){$('cv-sv').textContent='Import failed: not a canvas file'}})};
@@ -5109,21 +6044,21 @@ function renderCanvas(root){
   if(ids.length>1){H(ids.length+' cards selected','Align, group or link them.');btn('Align left',()=>align('left'));btn('Even spacing',()=>align('even'));btn('Group',()=>{S.groups.push({id:'g'+(++gid),name:'Group '+gid,ids:ids});commit()});
    if(ids.length===2)btn('Link with a note',()=>{S.links.push({a:ids[0],b:ids[1],t:'NOTE'});commit()});btn('Remove from canvas',()=>{ids.forEach(i=>delete S.cards[i]);S.links=S.links.filter(l=>S.cards[l.a]&&S.cards[l.b]);sel=new Set();commit()});return}
   const c=S.cards[ids[0]];
-  if(c.kind==='answer'){H('Answer card','Drawn from a typed spec. Only catalog components render; buttons run read-only actions.');const pre=uiEl('pre','cv-pre',JSON.stringify(c.spec,null,1));el.appendChild(pre);btn('Remove',()=>{delete S.cards[c.id];sel=new Set();commit()});return}
+  if(c.kind==='answer'){H('Answer card','Drawn from a typed spec. Only catalog components render; buttons run read-only actions.');answerInsp(el,c);btn('Remove',()=>{delete S.cards[c.id];sel=new Set();commit()});return}
   if(c.kind==='agent'){H(c.text,'Agent lane. Colored links show what it did: found, lease, refused, duplicate or skipped.');btn('Remove',()=>{delete S.cards[c.id];S.links=S.links.filter(l=>S.cards[l.a]&&S.cards[l.b]);sel=new Set();commit()});return}
   H(c.text,kindName(c.label)+' · '+c.dom);
   if(DISC[c.dom]){const dt=document.createElement('details');dt.className='cv-dd';const sm=document.createElement('summary');sm.textContent=DISC[c.dom].t;dt.appendChild(sm);const d=document.createElement('div');d.innerHTML=discHtml([c.dom]);dt.appendChild(d.firstChild);el.appendChild(dt);bindDisc(el)}
   if(tools)tools.inspExtras(el,ids);const up=stat(c.id,'out'),dn=stat(c.id,'in'),bw=uiEl('p','cv-is');
   const bd=(t,tone)=>{const s=uiEl('span','cv-badge '+(tone||''),t);bw.appendChild(s);bw.appendChild(document.createTextNode(' '))};
   if(up.c)bd('rests on '+up.c+(up.s?', '+up.s+' stale':''),up.s?'red':'');if(dn.c)bd(dn.c+' rest on it'+(dn.s?', '+dn.s+' stale':''),dn.s?'red':'');if(!up.c&&!dn.c)bd('no RESTS_ON links','');el.appendChild(bw);
-  btn('Add what rests on it',()=>expand(c.id,'in'));btn('Add what it rests on',()=>expand(c.id,'out'));btn('Add dated changes',()=>expand(c.id,'chg'));btn('Simulate change',()=>ripple(c.id));if(c.label==='Statute')btn('Add amendments per year',()=>answer('years'));
+  btn('Add what rests on it',()=>expand(c.id,'in'));btn('Add what it rests on',()=>expand(c.id,'out'));btn('Add dated changes',()=>expand(c.id,'chg'));btn('Simulate change',()=>ripple(c.id));if(c.label==='Statute')btn('Add amendments per year',()=>answerTpl('tpl:years'));
   let p={};try{p=Q("MATCH (n {id: $i}) RETURN properties(n) AS p",{i:c.id})[0].p||{}}catch(e){}
   {el.appendChild(uiEl('p','cv-is','Provenance'));const pt=uiEl('table','cv-table cv-props');const rows=[['Source',p.source_id||p.source||p.court||p.basis||'this store'],['License',p.license||'public record, see packs/README.md'],['As of',String(p.available_at||p.date||p.effective||ASOF)],['Confidence',p.strength!=null?String(p.strength):(p.confidence!=null?String(p.confidence):'not scored')]];
    rows.forEach(rw=>{const tr=uiEl('tr');tr.appendChild(uiEl('th',null,rw[0]));tr.appendChild(uiEl('td',null,rw[1]));pt.appendChild(tr)});el.appendChild(pt);
    if(window.SOV&&SOV.ready){SOV.sel={id:c.id,source:'canvas'};const eh=uiEl('div','sov-ev');el.appendChild(eh);SOV.mountEvidence(eh,c.id,{compact:true})}}
   const ks=Object.keys(p).sort();if(ks.length){el.appendChild(uiEl('p','cv-is','Properties'));const t=uiEl('table','cv-table cv-props');ks.forEach(k=>{const tr=uiEl('tr');tr.appendChild(uiEl('th',null,k));tr.appendChild(uiEl('td',null,typeof p[k]==='object'?JSON.stringify(p[k]):String(p[k])));t.appendChild(tr)});el.appendChild(t)}
   btn('Remove from canvas',()=>{delete S.cards[c.id];S.links=S.links.filter(l=>S.cards[l.a]&&S.cards[l.b]);sel=new Set();commit()})}
- tools=installCanvasTools({S,cv,rect,toW,commit,draw,persist,getSel:()=>sel,setSel:v=>{sel=v},Q,go,fit,flash,GRID,menu,uiEl,bbox,zoomAt,addGroup:ids=>{S.groups.push({id:'g'+(++gid),name:'Group '+gid,ids:ids})}});
+ tools=installCanvasTools({labelFor:(t,p,g,f)=>SOV.labelFor(t,p,g,f),S,cv,W,rect,toW,commit,draw,persist,getSel:()=>sel,setSel:v=>{sel=v},Q,go,fit,flash,GRID,menu,uiEl,bbox,zoomAt,addGroup:ids=>{S.groups.push({id:'g'+(++gid),name:'Group '+gid,ids:ids})}});
  /* ----- start ----- */
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(saved&&saved.s){try{load(saved.s);S.vp=saved.vp||S.vp;hist=[snap()];draw()}catch(e){saved=null}}
@@ -5333,18 +6268,186 @@ function triggerRoots(ids, links) {
   return ids.filter((i) => !hit.has(i))
 }
 
+/* ---- analysis helpers (pure, unit tested) ---- */
+
+/** Counts of `values` per bin of width `size`, as [{label, value, from}] ordered by bin. Non-numbers are ignored. */
+function histogram(values, size) {
+  const nums = values.filter((v) => typeof v === 'number' && isFinite(v) && v >= 0)
+  const bins = new Map()
+  nums.forEach((v) => { const k = Math.floor(v / size) * size; bins.set(k, (bins.get(k) || 0) + 1) })
+  return [...bins.keys()].sort((a, b) => a - b).map((k) => ({ from: k, label: k + '-' + (k + size), value: bins.get(k) }))
+}
+
+function median(values) {
+  const v = values.filter((x) => typeof x === 'number' && isFinite(x)).sort((a, b) => a - b)
+  if (!v.length) return null
+  const m = v.length >> 1
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2
+}
+
+/**
+ * What a card looked like as of a year, from dated facts only.
+ * An opinion decided after the year is 'future'; one whose support was amended after it was decided and by the year is
+ * 'outdated'. Other cards with an amendment by the year are 'amended'. Nothing dated: 'undated'.
+ */
+function cardStateAsOf(card, eventYears, asOf) {
+  const ev = (eventYears || []).filter((y) => y != null)
+  if (card.label === 'Opinion' || card.label === 'Event' || card.label === 'Study') {
+    if (card.year == null) return 'undated'
+    if (card.year > asOf) return 'future'
+    if (card.label === 'Opinion' && ev.some((y) => y > card.year && y <= asOf)) return 'outdated'
+    return 'ok'
+  }
+  if (!ev.length) return 'undated'
+  return ev.some((y) => y <= asOf) ? 'amended' : 'ok'
+}
+
+/**
+ * Place cards on a time axis: x by year, one lane per kind, stacked tracks where cards would overlap. Undated cards go
+ * in a column left of the axis. Returns positions plus what the axis needs to draw itself.
+ */
+function timelineLayout(items, o) {
+  o = Object.assign({ px: 28, w: 192, h: 64, gap: 12, laneGap: 40, order: ['Statute', 'Opinion', 'Event'] }, o || {})
+  const dated = items.filter((i) => i.year != null), undated = items.filter((i) => i.year == null)
+  const lo = dated.length ? Math.min(...dated.map((i) => i.year)) : 0, hi = dated.length ? Math.max(...dated.map((i) => i.year)) : 0
+  const labels = [...new Set(items.map((i) => i.label))].sort((a, b) => { const x = o.order.indexOf(a), y = o.order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || a.localeCompare(b) })
+  const pos = {}, lanes = []
+  let y = 0
+  const undatedX = -(o.w + 80)
+  labels.forEach((lab) => {
+    const mine = items.filter((i) => i.label === lab)
+    const tracks = []
+    const place = (it, x) => {
+      let k = tracks.findIndex((end) => x >= end + 8)
+      if (k < 0) { k = tracks.length; tracks.push(-Infinity) }
+      tracks[k] = x + o.w; pos[it.id] = { x, y: y + k * (o.h + o.gap) }
+    }
+    mine.filter((i) => i.year != null).sort((a, b) => a.year - b.year || String(a.id).localeCompare(String(b.id))).forEach((i) => place(i, Math.round((i.year - lo) * o.px)))
+    const ud = mine.filter((i) => i.year == null)
+    ud.forEach((i, n) => { const k = Math.floor(n / 1); const track = Math.max(0, tracks.length) + k; pos[i.id] = { x: undatedX, y: y + (n) * (o.h + o.gap) } })
+    const rows = Math.max(tracks.length, ud.length, 1)
+    lanes.push({ label: lab, y, h: rows * (o.h + o.gap) })
+    y += rows * (o.h + o.gap) + o.laneGap
+  })
+  return { pos, lanes, axis: dated.length ? { lo, hi, px: o.px } : null, undated: undated.length }
+}
+
+/** Tick years for an axis: about `n` round steps between lo and hi. */
+function axisTicks(lo, hi, n) {
+  const span = Math.max(1, hi - lo), raw = span / (n || 8), steps = [1, 2, 5, 10, 20, 25, 50], step = steps.find((s) => s >= raw) || 100
+  const out = []
+  for (let y = Math.ceil(lo / step) * step; y <= hi; y += step) out.push(y)
+  if (!out.length || out[0] !== lo) out.unshift(lo)
+  return out
+}
+
+/* ---- generative UI bindings: pure resolver, tested under Node ----
+ * A prop may be a binding object instead of a literal. Resolved before the catalog check, so the catalog still validates
+ * real values. See ontology/ui-catalog.json "$bindings" and ontology/ui-bindings.json. */
+
+const isBinding = (v) => !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).some((k) => k[0] === '$')
+
+/** Turn query rows into the value a prop wants. `b` carries the binding's options (div, fixed, strip). */
+function shapeRows(rows, as, b) {
+  b = b || {}
+  const [kind, argStr] = String(as || 'rows').split(/:(.*)/s), args = (argStr || '').split(',').map((s) => s.trim()).filter(Boolean)
+  const div = b.div || 1, col = (r, c) => r[c]
+  const num = (c) => rows.map((r) => col(r, c)).filter((v) => typeof v === 'number' && isFinite(v))
+  const fix = (v) => (v == null ? v : b.fixed != null ? Number(v).toFixed(b.fixed) : v)
+  switch (kind) {
+    case 'rows': return rows
+    case 'count': return rows.length
+    case 'value': case 'first': return rows.length ? fix(rows[0][args[0]]) : null
+    case 'col': return rows.map((r) => r[args[0]])
+    case 'sum': return num(args[0]).reduce((a, v) => a + v, 0)
+    case 'peak': { if (!rows.length) return null; const m = rows.reduce((a, r) => (r[args[1]] > a[args[1]] ? r : a), rows[0]); return m[args[0]] + ' (' + m[args[1]] + ')' }
+    case 'median': { const m = median(num(args[0]).map((v) => v / div)); return m == null ? null : fix(m) }
+    case 'countlt': return num(args[0]).filter((v) => v / div < Number(args[1])).length
+    case 'chart': return rows.map((r) => ({ label: String(r[args[0]]), value: r[args[1]] }))
+    case 'table': return rows.map((r) => args.map((c) => { const v = r[c]; return b.strip && typeof v === 'string' && v.startsWith(b.strip) ? v.slice(b.strip.length) : v }))
+    case 'hist': return histogram(num(args[0]).map((v) => v / div), Number(args[1]) || 1).map((h) => ({ label: h.label, value: h.value }))
+    case 'join': return rows.map((r) => r[args[0]] + ' from ' + r[args[1]]).join(', ')
+    default: throw new Error('unknown shape ' + as)
+  }
+}
+
+/** env: { q(id, params) -> rows, state(name) -> value, ref(name) -> value|null, label(term, plural) -> text } */
+function resolveValue(v, env, depth) {
+  depth = depth || 0
+  if (depth > 12) throw new Error('bindings nest too deeply')
+  if (Array.isArray(v)) return v.map((x) => resolveValue(x, env, depth + 1))
+  if (!v || typeof v !== 'object') return v
+  if (!isBinding(v)) { const o = {}; Object.keys(v).forEach((k) => { o[k] = resolveValue(v[k], env, depth + 1) }); return o }
+  if ('$q' in v) return shapeRows(env.q(v.$q, resolveValue(v.params || {}, env, depth + 1)), v.as, v)
+  if ('$state' in v) { const x = env.state(v.$state); if (x == null) throw new Error('state ' + v.$state + ' has no value'); return v.as === 'text' ? String(x) : x }
+  if ('$ref' in v) { const x = env.ref(v.$ref); if (x == null) { if (v.optional) return null; throw new Error('Select a card first.') } return x }
+  if ('$label' in v) return env.label(v.$label, !!v.plural)
+  if ('$tpl' in v) { const w = {}; Object.keys(v.with || {}).forEach((k) => { w[k] = resolveValue(v.with[k], env, depth + 1) }); return String(v.$tpl).replace(/\{\{(\w+)\}\}/g, (m, k) => (k in w && w[k] != null ? String(w[k]) : '')) }
+  throw new Error('unknown binding ' + Object.keys(v).filter((k) => k[0] === '$').join(','))
+}
+
+/** Resolve a component tree. A node whose binding fails becomes a red Callout saying why, so one bad query cannot blank the card. */
+function resolveSpec(node, env) {
+  if (!node || typeof node !== 'object') return node
+  let props
+  try { props = resolveValue(node.props || {}, env) } catch (e) { return { type: 'Callout', props: { text: 'Cannot draw ' + node.type + ': ' + (e.message || e), tone: 'red' } } }
+  const out = { type: node.type, props }
+  if (node.children) out.children = node.children.map((c) => resolveSpec(c, env))
+  return out
+}
+
+/** Every binding in a template with where it sits, for writing its edges into the graph. */
+function collectBindings(spec, path, out) {
+  out = out || []; path = path || ''
+  const walk = (v, p) => {
+    if (Array.isArray(v)) { v.forEach((x, i) => walk(x, p + '[' + i + ']')); return }
+    if (!v || typeof v !== 'object') return
+    if (isBinding(v)) {
+      if ('$q' in v) out.push({ path: p, kind: 'query', target: v.$q, as: v.as || 'rows' })
+      if ('$state' in v) out.push({ path: p, kind: 'state', target: 'state:' + v.$state })
+      if ('$ref' in v) out.push({ path: p, kind: 'ref', target: v.$ref })
+      if ('$label' in v) out.push({ path: p, kind: 'label', target: v.$label })
+      if ('$tpl' in v) out.push({ path: p, kind: 'template', target: v.$tpl })
+      Object.keys(v).forEach((k) => { if (k[0] !== '$' && !['as', 'div', 'fixed', 'strip', 'params', 'with', 'plural', 'optional'].includes(k)) walk(v[k], p + '.' + k) })
+      if (v.params) walk(v.params, p + '.params')
+      if (v.with) walk(v.with, p + '.with')
+      return
+    }
+    Object.keys(v).forEach((k) => walk(v[k], p ? p + '.' + k : k))
+  }
+  if (spec && spec.type) {
+    const node = (n, p) => { walk(n.props || {}, p + '.props'); (n.children || []).forEach((c, i) => node(c, p + '.children[' + i + ']')) }
+    node(spec, path || 'spec')
+  }
+  return out
+}
+
+/** A copy of the spec with every {$ref} replaced by the id it names now, so a saved card keeps pointing at what it was made for. */
+function pinRefs(v, env) {
+  if (Array.isArray(v)) return v.map((x) => pinRefs(x, env))
+  if (!v || typeof v !== 'object') return v
+  if ('$ref' in v && isBinding(v)) { const x = env.ref(v.$ref); if (x == null) throw new Error('Select a card first.'); return x }
+  const o = {}; Object.keys(v).forEach((k) => { o[k] = pinRefs(v[k], env) }); return o
+}
+
+/** Component types a template draws, so USES edges can point at the catalog. */
+function componentTypes(spec, out) { out = out || new Set(); if (spec && spec.type) { out.add(spec.type); (spec.children || []).forEach((c) => componentTypes(c, out)) } return out }
+
+/** Node labels a query reads, from its pattern, for READS_KIND edges (label tokens in parentheses). */
+function queryKinds(cypher) { return [...new Set([...String(cypher).matchAll(/\(\s*\w*\s*:(\w+)/g)].map((m) => m[1]))] }
+
 const LINK_TYPES = [['NOTE', 'Note'], ['TRIGGERS', 'Triggers'], ['FEEDS', 'Feeds']]
 const TONES = ['amber', 'red', 'teal', 'blue']
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { canonicalJson, sovDigest, makeReceipt, verifyReceipt, rankCommands, yearOf, timelineModel, receiptsCsv, VERDICTS, CANVAS_MARK, pointInPolygon, cardsInPolygon, thinPoints, addLink, ungroupIds, planRun, triggerRoots, LINK_TYPES, TONES }
+  module.exports = { canonicalJson, sovDigest, makeReceipt, verifyReceipt, rankCommands, yearOf, timelineModel, receiptsCsv, VERDICTS, CANVAS_MARK, pointInPolygon, cardsInPolygon, thinPoints, addLink, ungroupIds, planRun, triggerRoots, LINK_TYPES, TONES, histogram, median, cardStateAsOf, timelineLayout, axisTicks, isBinding, shapeRows, resolveValue, resolveSpec, collectBindings, componentTypes, queryKinds, pinRefs }
 }
 
 /* ------------------------------------------------------------------ the page */
 
 /* ---- canvas tools: the part that touches the canvas. Called once from renderCanvas with its internals. ---- */
 function installCanvasTools(api) {
-  const { S, cv, rect, toW, commit, draw, persist, getSel, setSel, Q, go, fit, flash, GRID, menu, uiEl, bbox } = api
+  const { S, cv, W, rect, toW, commit, draw, persist, getSel, setSel, Q, go, fit, flash, GRID, menu, uiEl, bbox } = api
   const T = { mode: 'pointer', linkType: 'NOTE', runs: {}, token: 0, pending: null }
   const btn = (label, key, title) => { const b = uiEl('button', 'cv-btn cv-rb-btn', label); b.type = 'button'; b.dataset.t = key; b.title = title || label; b.setAttribute('aria-label', title || label); return b }
   const rail = uiEl('div', 'cv-rail'); rail.setAttribute('role', 'toolbar'); rail.setAttribute('aria-label', 'Canvas tools'); rail.setAttribute('aria-orientation', 'vertical')
@@ -5352,9 +6455,10 @@ function installCanvasTools(api) {
   const defs = [['Pointer', 'mode:pointer', 'Pointer (V)'], ['Lasso', 'mode:lasso', 'Lasso select (L). Alt-drag also lassos'], ['Connect', 'mode:connect', 'Connect two cards (C)'], '|',
     ['Freeze', 'freeze', 'Freeze or unfreeze the selection (F)'], ['Group', 'group', 'Group the selection (G)'], ['Ungroup', 'ungroup', 'Ungroup the selection (Shift G)'], ['Format', 'format', 'Colour and size of the selection'], '|',
     ['Run', 'run', 'Run the selection, or everything (R)'], ['Stop', 'stop', 'Stop the run (Esc)'], ['Review', 'review', 'Select what needs review'], '|',
-    ['Zoom to', 'zoomsel', 'Zoom to the selection (Z)'], ['Keys', 'keys', 'Keyboard shortcuts (?)']]
+    ['Overlay', 'overlay', 'Colour cards by staleness, age or a year'], ['By time', 'bytime', 'Lay the cards out along a time axis'], ['Zoom to', 'zoomsel', 'Zoom to the selection (Z)'], ['Keys', 'keys', 'Keyboard shortcuts (?)']]
   const btns = {}
-  defs.forEach((d) => { if (d === '|') { rail.appendChild(sep()); return } const b = btn(d[0], d[1], d[2]); btns[d[1]] = b; rail.appendChild(b) })
+  const lab = (group, term, text, hint) => { const x = api.labelFor && api.labelFor(term, false, group, true); return x ? [x.text, x.hint || x.text] : [text, hint || text] }
+  defs.forEach((d) => { if (d === '|') { rail.appendChild(sep()); return } const [txt, ttl] = lab('tool', d[1].replace('mode:', ''), d[0], d[2]); const b = btn(txt, d[1], ttl); btns[d[1]] = b; rail.appendChild(b) })
   cv.appendChild(rail)
   const lasso = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); lasso.setAttribute('class', 'cv-lasso'); lasso.setAttribute('aria-hidden', 'true'); lasso.hidden = true
   lasso.innerHTML = '<polygon class="cv-lp"/><line class="cv-ll" x1="0" y1="0" x2="0" y2="0" hidden/>'
@@ -5437,6 +6541,98 @@ function installCanvasTools(api) {
     S.links = next; commit(); flash('Connected: ' + T.linkType.toLowerCase() + '.')
   }
 
+
+  /* ---- overlay: facts per card (one batched read), then layers drawn from them ---- */
+  const FQ = {
+    props: 'MATCH (n) WHERE n.id IN $ids RETURN n.id AS id, labels(n)[0] AS label, n.year AS y, n.at AS at LIMIT 2000',
+    stale: 'MATCH (n)-[r:RESTS_ON]->() WHERE n.id IN $ids RETURN n.id AS id, count(r) AS c, sum(CASE WHEN r.stale = true THEN 1 ELSE 0 END) AS s LIMIT 2000',
+    ownEv: 'MATCH (e:Event)-[:AMENDS]->(n) WHERE n.id IN $ids RETURN n.id AS id, e.at AS at LIMIT 5000',
+    supEv: 'MATCH (n)-[:RESTS_ON]->(s)<-[:AMENDS]-(e:Event) WHERE n.id IN $ids RETURN n.id AS id, e.at AS at LIMIT 5000',
+  }
+  T.layer = 'none'; T.asOf = null; T.facts = {}; T.factsKey = ''; T.range = null
+  const nodeIds = () => Object.keys(S.cards).filter((i) => S.cards[i].kind === 'node')
+  function loadFacts() {
+    const ids = nodeIds(); T.factsKey = ids.slice().sort().join('|'); T.facts = {}
+    if (!ids.length) return
+    const f = T.facts; ids.forEach((i) => { f[i] = { label: S.cards[i].label, year: null, supports: 0, stale: 0, ev: [] } })
+    try {
+      Q(FQ.props, { ids }).forEach((r) => { const x = f[r.id]; if (x) x.year = r.y != null ? r.y : yearOf(r.at) })
+      Q(FQ.stale, { ids }).forEach((r) => { const x = f[r.id]; if (x) { x.supports = r.c || 0; x.stale = r.s || 0 } })
+      Q(FQ.ownEv, { ids }).concat(Q(FQ.supEv, { ids })).forEach((r) => { const x = f[r.id], y = yearOf(r.at); if (x && y != null) x.ev.push(y) })
+    } catch (e) { flash('Overlay data failed: ' + (e.message || e)) }
+    const ys = []; Object.values(f).forEach((x) => { if (x.year != null) ys.push(x.year); x.ev.forEach((y) => ys.push(y)) })
+    T.range = ys.length ? [Math.min(...ys), Math.max(...ys)] : null
+    if (T.range && (T.asOf == null || T.asOf < T.range[0] || T.asOf > T.range[1])) T.asOf = T.range[1]
+  }
+  const lerp = (a, b, k) => Math.round(a + (b - a) * k)
+  const ramp = (k) => 'rgb(' + lerp(255, 142, k) + ',' + lerp(245, 42, k) + ',' + lerp(232, 30, k) + ')'
+  function overlayStyle(c) {
+    const f = T.facts[c.id]; if (!f || T.layer === 'none') return null
+    if (T.layer === 'stale') { if (!f.supports) return { c: null, dim: false, note: 'rests on nothing' }; const k = Math.min(1, f.stale / Math.max(1, f.supports)); return { c: f.stale ? ramp(0.25 + 0.75 * k) : null, note: f.stale + ' of ' + f.supports + ' supports stale' } }
+    if (T.layer === 'age') { if (f.year == null || !T.range || T.range[0] === T.range[1]) return { c: null, note: 'undated' }; const k = (f.year - T.range[0]) / (T.range[1] - T.range[0]); return { c: 'rgb(' + lerp(214, 47, k) + ',' + lerp(228, 74, k) + ',' + lerp(240, 107, k) + ')', note: 'dated ' + f.year } }
+    if (T.layer === 'asof') {
+      const s = cardStateAsOf(f, f.ev, T.asOf)
+      return { c: s === 'outdated' ? ramp(0.8) : s === 'amended' ? 'rgb(245,215,150)' : null, dim: s === 'future', note: s + ' as of ' + T.asOf }
+    }
+    return null
+  }
+  const LAYERS = [['none', 'No overlay'], ['stale', 'Stale supports'], ['age', 'Age of the decision'], ['asof', 'As of a year']].map(([k, l]) => [k, lab('layer', k, l)[0]])
+  function pickLayer() {
+    menu(btns.overlay, LAYERS.map(([k, l]) => [(T.layer === k ? '✓ ' : '') + l, () => { T.layer = k; if (k !== 'none') loadFacts(); drawStrip(); draw() }]))
+  }
+  /* the year strip: dated changes as a histogram, a slider for "as of", and a legend for the layer */
+  const strip = uiEl('div', 'cv-strip'); strip.hidden = true; strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'Overlay controls')
+  const sCanvas = document.createElement('canvas'); sCanvas.width = 520; sCanvas.height = 44; sCanvas.setAttribute('aria-hidden', 'true')
+  const sRange = document.createElement('input'); sRange.type = 'range'; sRange.setAttribute('aria-label', 'As-of year')
+  const sNote = uiEl('p', 'cv-strip-n'); sNote.setAttribute('aria-live', 'polite')
+  strip.append(sCanvas, sRange, sNote); cv.appendChild(strip)
+  sRange.oninput = () => { T.asOf = +sRange.value; drawStrip(); draw() }
+  function drawStrip() {
+    strip.hidden = T.layer === 'none'
+    if (strip.hidden) return
+    const f = Object.values(T.facts)
+    if (T.layer !== 'asof') {
+      sCanvas.hidden = true; sRange.hidden = true
+      sNote.textContent = T.layer === 'stale' ? 'Redder means a larger share of what the card rests on is marked stale. ' + f.filter((x) => x.stale).length + ' of ' + f.length + ' cards have at least one.' : (T.range ? 'Darker means a later date, from ' + T.range[0] + ' to ' + T.range[1] + '. ' + f.filter((x) => x.year == null).length + ' undated.' : 'No dated cards on the canvas.')
+      return
+    }
+    sCanvas.hidden = false; sRange.hidden = false
+    if (!T.range) { sCanvas.hidden = true; sRange.hidden = true; sNote.textContent = 'No dated cards on the canvas.'; return }
+    const [lo, hi] = T.range; sRange.min = lo; sRange.max = hi; sRange.value = T.asOf
+    const cs = getComputedStyle(cv), ink = cs.getPropertyValue('--ink2').trim() || '#555', blue = cs.getPropertyValue('--blue').trim() || '#2F4A6B', red = cs.getPropertyValue('--red').trim() || '#8E2A1E'
+    const g = sCanvas.getContext('2d'), Wd = sCanvas.width, Hd = sCanvas.height; g.clearRect(0, 0, Wd, Hd)
+    const counts = {}; f.forEach((x) => x.ev.forEach((y) => { counts[y] = (counts[y] || 0) + 1 }))
+    const span = Math.max(1, hi - lo), mx = Math.max(1, ...Object.values(counts)), bw = Math.max(2, Wd / (span + 1) - 1)
+    for (let y = lo; y <= hi; y++) { const n = counts[y] || 0; if (!n) continue; const h = Math.max(2, (n / mx) * (Hd - 6)); g.fillStyle = y <= T.asOf ? red : ink; g.globalAlpha = y <= T.asOf ? 0.9 : 0.35; g.fillRect(((y - lo) / (span + 1)) * Wd, Hd - h, bw, h) }
+    g.globalAlpha = 1; g.fillStyle = blue; g.fillRect(((T.asOf - lo + 0.5) / (span + 1)) * Wd - 1, 0, 2, Hd)
+    const st = { future: 0, outdated: 0, amended: 0, ok: 0, undated: 0 }; f.forEach((x) => { st[cardStateAsOf(x, x.ev, T.asOf)]++ })
+    sNote.textContent = 'As of ' + T.asOf + ': ' + st.outdated + ' decisions outdated by a later amendment, ' + st.amended + ' statutes amended, ' + st.future + ' not yet decided, ' + st.ok + ' unaffected.'
+  }
+
+  /* ---- time axis layout ---- */
+  const axisEl = uiEl('div', 'cv-axis'); axisEl.setAttribute('aria-hidden', 'true'); W.appendChild(axisEl)
+  function drawAxis(L) {
+    axisEl.textContent = ''
+    if (!L) return
+    L.lanes.forEach((ln) => { const d = uiEl('div', 'cv-lane', ln.label); d.style.cssText = 'top:' + (ln.y - 22) + 'px;width:' + (L.axis ? (L.axis.hi - L.axis.lo) * L.axis.px + 260 : 260) + 'px'; axisEl.appendChild(d) })
+    if (L.axis) {
+      const bottom = L.lanes.length ? L.lanes[L.lanes.length - 1].y + L.lanes[L.lanes.length - 1].h : 0
+      axisTicks(L.axis.lo, L.axis.hi, 10).forEach((y) => { const d = uiEl('div', 'cv-tick'); d.style.cssText = 'left:' + (y - L.axis.lo) * L.axis.px + 'px;height:' + (bottom + 40) + 'px'; d.appendChild(uiEl('span', null, String(y))); axisEl.appendChild(d) })
+    }
+  }
+  function byTime() {
+    const ids = nodeIds(); if (!ids.length) { flash('Add cards first.'); return }
+    if (T.factsKey !== ids.slice().sort().join('|')) loadFacts()
+    const items = ids.map((i) => ({ id: i, label: S.cards[i].label, year: T.facts[i] ? T.facts[i].year : null }))
+    const L = timelineLayout(items, { w: 192, h: 64 })
+    const keep = Object.keys(S.cards).filter((i) => S.cards[i].kind !== 'node')
+    ids.forEach((i) => { const c = S.cards[i]; if (c.locked) return; c.x = L.pos[i].x; c.y = L.pos[i].y })
+    // answer and agent cards stay out of the way, to the right of the timeline
+    let rx = L.axis ? (L.axis.hi - L.axis.lo) * L.axis.px + 260 : 260; keep.forEach((i, n) => { if (!S.cards[i].locked) { S.cards[i].x = rx; S.cards[i].y = n * 160 } })
+    drawAxis(L); commit(); fit()
+    flash('Placed by year' + (L.undated ? '; ' + L.undated + ' undated card' + (L.undated === 1 ? '' : 's') + ' in the left column' : '') + '. Frozen cards stayed put.')
+  }
+
   /* ---- freeze, group, ungroup, format ---- */
   function freeze() {
     const ids = sel(); if (!ids.length) { flash('Select cards to freeze.'); return }
@@ -5515,7 +6711,7 @@ function installCanvasTools(api) {
     const k = b.dataset.t
     if (k.startsWith('mode:')) setMode(k.slice(5)); else if (k === 'freeze') freeze(); else if (k === 'group') group(); else if (k === 'ungroup') ungroup()
     else if (k === 'format') format(); else if (k === 'run') run(); else if (k === 'stop') { if (!stop()) flash('Nothing is running.') } else if (k === 'review') review()
-    else if (k === 'zoomsel') zoomSel(); else if (k === 'keys') keys()
+    else if (k === 'overlay') pickLayer(); else if (k === 'bytime') byTime(); else if (k === 'zoomsel') zoomSel(); else if (k === 'keys') keys()
   })
   // arrow keys inside the rail move between its buttons
   rail.addEventListener('keydown', (e) => {
@@ -5525,7 +6721,7 @@ function installCanvasTools(api) {
   })
   // connect type picker lives in the rail while connecting
   const typeSel = document.createElement('select'); typeSel.className = 'cv-rtype'; typeSel.setAttribute('aria-label', 'Link type')
-  LINK_TYPES.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; typeSel.appendChild(o) })
+  LINK_TYPES.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; const [tx, hi] = lab('link', v, l); o.textContent = tx; o.title = hi; typeSel.appendChild(o) })
   typeSel.onchange = () => { T.linkType = typeSel.value }
   rail.insertBefore(typeSel, btns['mode:connect'].nextSibling)
 
@@ -5583,6 +6779,9 @@ function installCanvasTools(api) {
     e.classList.toggle('collapsed', !!c.collapsed)
     TONES.forEach((tn) => e.classList.toggle('tone-' + tn, c.tone === tn))
     e.classList.toggle('link-from', T.pending === c.id)
+    const ov = c.kind === 'node' ? overlayStyle(c) : null
+    e.classList.toggle('ov', !!(ov && ov.c)); e.classList.toggle('ov-dim', !!(ov && ov.dim)); if (ov && ov.c) e.style.setProperty('--ov', ov.c); else e.style.removeProperty('--ov')
+    if (ov) e.dataset.ov = ov.note; else e.removeAttribute('data-ov')
     const r = T.runs[c.id]; let b = e.querySelector(':scope>.cv-rb')
     if (!r || c.kind === 'answer') { if (b) b.remove(); e.removeAttribute('data-run'); return }
     if (!b) { b = uiEl('span', 'cv-rb'); e.appendChild(b) }
@@ -5598,6 +6797,7 @@ function installCanvasTools(api) {
     btns.format.disabled = !ids.length; btns.zoomsel.disabled = !Object.keys(S.cards).length
     btns.run.disabled = !!T.running; btns.stop.disabled = !T.running; btns.run.textContent = T.running ? 'Running' : 'Run'
     typeSel.hidden = T.mode !== 'connect'
+    if (T.layer !== 'none') { const k = nodeIds().slice().sort().join('|'); if (k !== T.factsKey) { loadFacts(); drawStrip(); draw() } }
     if (!mmRaf) mmRaf = requestAnimationFrame(drawMini)
   }
   function inspExtras(el, ids) {
@@ -5616,6 +6816,39 @@ function installCanvasTools(api) {
   return { paintCard, sync, inspExtras, afterPaint: () => { if (!mmRaf) mmRaf = requestAnimationFrame(drawMini) }, state: T }
 }
 
+/* ---- the binding graph: seed Ui* nodes into the in-tab graph, then read labels, queries and templates back from it ---- */
+const UI_REL = [['UiLabel', 'labels'], ['UiQuery', 'queries'], ['UiState', 'states'], ['UiTemplate', 'templates']]
+function seedUiGraph(db, UIG, UISPEC) {
+  const run = (cy, p) => { const r = JSON.parse(db.execute(cy, p == null ? null : JSON.stringify(p))); if (r.error) throw new Error(r.error); return r }
+  const nodes = {
+    UiComponent: Object.keys(UISPEC).map((n) => ({ id: 'ui:' + n, name: n, props: JSON.stringify(UISPEC[n].props), slots: JSON.stringify(UISPEC[n].slots || []), ui: true })),
+    UiLabel: UIG.labels.map((l) => ({ id: l.id, term: l.term, text: l.text, plural: l.plural, hint: l.hint, grp: l.group, ui: true })),
+    UiQuery: UIG.queries.map((q) => ({ id: q.id, title: q.title, cypher: q.cypher, shape: q.shape, limit: q.limit, params: JSON.stringify(q.params), ui: true })),
+    UiState: UIG.states.map((s) => ({ id: s.id, name: s.name, default_json: JSON.stringify(s.default), persist: !!s.persist, ui: true })),
+    UiTemplate: UIG.templates.map((x) => ({ id: x.id, title: x.title, sub: x.sub, ord: x.order, needs: x.needs, spec_json: JSON.stringify(x.spec), ui: true })),
+  }
+  const rels = {}
+  const edge = (rel, sl, dl, s, d, p) => { (rels[rel + '|' + sl + '|' + dl] = rels[rel + '|' + sl + '|' + dl] || []).push({ s, d, p: p || {} }) }
+  const labelId = (term) => { const l = UIG.labels.find((x) => x.term === term); return l && l.id }
+  const queryIds = new Set(UIG.queries.map((q) => q.id)), stateIds = new Set(UIG.states.map((s) => s.id))
+  UIG.templates.forEach((x) => {
+    componentTypes(x.spec).forEach((c) => { if (UISPEC[c]) edge('USES', 'UiTemplate', 'UiComponent', x.id, 'ui:' + c) })
+    collectBindings(x.spec).forEach((b) => {
+      if (b.kind === 'query' && queryIds.has(b.target)) edge('BINDS', 'UiTemplate', 'UiQuery', x.id, b.target, { path: b.path, as: b.as })
+      else if (b.kind === 'state' && stateIds.has(b.target)) edge('READS', 'UiTemplate', 'UiState', x.id, b.target, { path: b.path })
+      else if (b.kind === 'label' && labelId(b.target)) edge('LABELED', 'UiTemplate', 'UiLabel', x.id, labelId(b.target), { path: b.path })
+    })
+  })
+  UIG.queries.forEach((q) => queryKinds(q.cypher).forEach((k) => { const id = 'label:kind:' + k; if (UIG.labels.some((l) => l.id === id)) edge('READS_KIND', 'UiQuery', 'UiLabel', q.id, id) }))
+  UIG.states.forEach((s) => { if (s.label && UIG.labels.some((l) => l.id === s.label)) edge('LABELS', 'UiState', 'UiLabel', s.id, s.label); if (s.default && s.default.$q && queryIds.has(s.default.$q)) edge('DEFAULTS_FROM', 'UiState', 'UiQuery', s.id, s.default.$q) })
+  Object.keys(nodes).forEach((lab) => {
+    run('CREATE INDEX FOR (n:' + lab + ') ON (n.id)')
+    for (let i = 0; i < nodes[lab].length; i += 200) run('UNWIND $rows AS r CREATE (n:' + lab + ') SET n = r', { rows: nodes[lab].slice(i, i + 200) })
+  })
+  Object.keys(rels).forEach((key) => { const [rel, sl, dl] = key.split('|'); run('UNWIND $rows AS r MATCH (a:' + sl + ' {id: r.s}) MATCH (b:' + dl + ' {id: r.d}) CREATE (a)-[e:' + rel + ']->(b) SET e = r.p', { rows: rels[key] }) })
+  return { nodes: Object.values(nodes).reduce((a, l) => a + l.length, 0), edges: Object.values(rels).reduce((a, l) => a + l.length, 0) }
+}
+
 const SOV = {}
 function installWorkspace() {
   window.SOV = SOV
@@ -5627,6 +6860,57 @@ function installWorkspace() {
     byNode(id) { return store.all().filter((r) => r.node === id) },
     mirror(r) { const m = CANVAS_MARK[r.verdict]; try { const o = JSON.parse(localStorage.getItem(CANVAS_KEY) || '{}'); if (m) o[r.node] = m; else delete o[r.node]; localStorage.setItem(CANVAS_KEY, JSON.stringify(o)) } catch (e) { /* storage blocked: the receipt still exists */ } },
   }
+
+
+  /* ---- labels, state, queries and templates, all read back from the graph ---- */
+  let LABELS = null
+  const labelTable = () => {
+    if (LABELS) return LABELS
+    LABELS = new Map()
+    try { Q('MATCH (l:UiLabel) RETURN l.term AS term, l.grp AS g, l.text AS text, l.plural AS plural, l.hint AS hint LIMIT 500').forEach((r) => { LABELS.set(r.g + ':' + r.term, r); if (!LABELS.has(r.term)) LABELS.set(r.term, r) }) } catch (e) { LABELS = new Map() }
+    return LABELS
+  }
+  /** Display text for a term from the graph; `full` returns {text, plural, hint}. Falls back to the term, never throws. */
+  SOV.labelFor = (term, plural, group, full) => {
+    const r = labelTable().get((group ? group + ':' : '') + term) || (group ? null : labelTable().get(term))
+    if (full) return r ? { text: r.text, plural: r.plural, hint: r.hint } : null
+    return r ? (plural ? r.plural : r.text) : null
+  }
+  const SKEY = 'sovctx-state-v1', stateSubs = new Set(), values = {}
+  try { Object.assign(values, JSON.parse(localStorage.getItem(SKEY) || '{}')) } catch (e) { /* blocked storage: state lives for this page only */ }
+  const noState = (n) => { throw new Error('state ' + n + ' needs itself to default') }
+  SOV.state = {
+    get(name) {
+      if (values[name] !== undefined) return values[name]
+      let d = null
+      try { d = JSON.parse(Q('MATCH (s:UiState {name: $n}) RETURN s.default_json AS d LIMIT 1', { n: name })[0].d) } catch (e) { return null }
+      const v = isBinding(d) ? resolveValue(d, { q: queryRows, state: noState, ref: () => null, label: (t, p) => SOV.labelFor(t, p) || t }) : d
+      values[name] = v == null ? v : (isNaN(Number(v)) ? v : Number(v)); return values[name]
+    },
+    set(name, v) { values[name] = v; try { localStorage.setItem(SKEY, JSON.stringify(values)) } catch (e) { /* not persisted */ } stateSubs.forEach((f) => f(name, v)) },
+    subscribe(f) { stateSubs.add(f); return () => stateSubs.delete(f) },
+  }
+  const QCACHE = new Map()
+  function queryRows(id, params) {
+    let c = QCACHE.get(id)
+    if (c === undefined) { const r = Q('MATCH (q:UiQuery {id: $id}) RETURN q.cypher AS c LIMIT 1', { id }); if (!r.length) throw new Error('No query ' + id + ' in the graph'); c = r[0].c; QCACHE.set(id, c) }
+    return Q(c, params)
+  }
+  SOV.canvasSelection = () => null
+  const makeEnv = () => {
+    const cache = new Map()
+    return {
+      q: (id, params) => { const k = id + JSON.stringify(params || {}); if (!cache.has(k)) cache.set(k, queryRows(id, params)); return cache.get(k) },
+      state: (n) => SOV.state.get(n),
+      ref: (n) => (n === 'selection' ? SOV.canvasSelection() || SOV.sel.id || null : null),
+      label: (t, p) => SOV.labelFor(t, p) || t,
+    }
+  }
+  SOV.env = makeEnv
+  SOV.resolve = (spec) => resolveSpec(spec, makeEnv())
+  SOV.pin = (spec) => pinRefs(spec, makeEnv())
+  SOV.templates = () => { try { return Q('MATCH (t:UiTemplate) RETURN t.id AS id, t.title AS title, t.sub AS sub, t.needs AS needs, t.ord AS ord ORDER BY t.ord LIMIT 50') } catch (e) { return [] } }
+  SOV.template = (id) => { try { const r = Q('MATCH (t:UiTemplate {id: $id}) RETURN t.spec_json AS s, t.needs AS needs, t.title AS title LIMIT 1', { id })[0]; return r ? { spec: JSON.parse(r.s), needs: r.needs, title: r.title } : null } catch (e) { return null } }
 
   /* ---- selection: one id, who set it, and a way back ---- */
   const subs = new Set(), trail = []
@@ -5758,7 +7042,7 @@ function installWorkspace() {
         SOV.refreshReceipts && SOV.refreshReceipts()
       } catch (e) { msg.textContent = e.message || String(e); reason.focus() }
     }; row.append(b) }
-    save('confirmed', 'Confirm the flag'); save('dismissed', 'Dismiss'); save('needs-info', 'Needs information')
+    ['confirmed', 'dismissed', 'needs-info'].forEach((v) => { const l = SOV.labelFor(v, false, 'verdict', true); save(v, l ? l.text : v) })
     form.append(reason, row, msg)
     s.append(form, el('p', 'stat', 'Saved in this browser with the evidence above and a hash. The store is not changed.'))
     host.append(s)

@@ -170,18 +170,186 @@ function triggerRoots(ids, links) {
   return ids.filter((i) => !hit.has(i))
 }
 
+/* ---- analysis helpers (pure, unit tested) ---- */
+
+/** Counts of `values` per bin of width `size`, as [{label, value, from}] ordered by bin. Non-numbers are ignored. */
+function histogram(values, size) {
+  const nums = values.filter((v) => typeof v === 'number' && isFinite(v) && v >= 0)
+  const bins = new Map()
+  nums.forEach((v) => { const k = Math.floor(v / size) * size; bins.set(k, (bins.get(k) || 0) + 1) })
+  return [...bins.keys()].sort((a, b) => a - b).map((k) => ({ from: k, label: k + '-' + (k + size), value: bins.get(k) }))
+}
+
+function median(values) {
+  const v = values.filter((x) => typeof x === 'number' && isFinite(x)).sort((a, b) => a - b)
+  if (!v.length) return null
+  const m = v.length >> 1
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2
+}
+
+/**
+ * What a card looked like as of a year, from dated facts only.
+ * An opinion decided after the year is 'future'; one whose support was amended after it was decided and by the year is
+ * 'outdated'. Other cards with an amendment by the year are 'amended'. Nothing dated: 'undated'.
+ */
+function cardStateAsOf(card, eventYears, asOf) {
+  const ev = (eventYears || []).filter((y) => y != null)
+  if (card.label === 'Opinion' || card.label === 'Event' || card.label === 'Study') {
+    if (card.year == null) return 'undated'
+    if (card.year > asOf) return 'future'
+    if (card.label === 'Opinion' && ev.some((y) => y > card.year && y <= asOf)) return 'outdated'
+    return 'ok'
+  }
+  if (!ev.length) return 'undated'
+  return ev.some((y) => y <= asOf) ? 'amended' : 'ok'
+}
+
+/**
+ * Place cards on a time axis: x by year, one lane per kind, stacked tracks where cards would overlap. Undated cards go
+ * in a column left of the axis. Returns positions plus what the axis needs to draw itself.
+ */
+function timelineLayout(items, o) {
+  o = Object.assign({ px: 28, w: 192, h: 64, gap: 12, laneGap: 40, order: ['Statute', 'Opinion', 'Event'] }, o || {})
+  const dated = items.filter((i) => i.year != null), undated = items.filter((i) => i.year == null)
+  const lo = dated.length ? Math.min(...dated.map((i) => i.year)) : 0, hi = dated.length ? Math.max(...dated.map((i) => i.year)) : 0
+  const labels = [...new Set(items.map((i) => i.label))].sort((a, b) => { const x = o.order.indexOf(a), y = o.order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || a.localeCompare(b) })
+  const pos = {}, lanes = []
+  let y = 0
+  const undatedX = -(o.w + 80)
+  labels.forEach((lab) => {
+    const mine = items.filter((i) => i.label === lab)
+    const tracks = []
+    const place = (it, x) => {
+      let k = tracks.findIndex((end) => x >= end + 8)
+      if (k < 0) { k = tracks.length; tracks.push(-Infinity) }
+      tracks[k] = x + o.w; pos[it.id] = { x, y: y + k * (o.h + o.gap) }
+    }
+    mine.filter((i) => i.year != null).sort((a, b) => a.year - b.year || String(a.id).localeCompare(String(b.id))).forEach((i) => place(i, Math.round((i.year - lo) * o.px)))
+    const ud = mine.filter((i) => i.year == null)
+    ud.forEach((i, n) => { const k = Math.floor(n / 1); const track = Math.max(0, tracks.length) + k; pos[i.id] = { x: undatedX, y: y + (n) * (o.h + o.gap) } })
+    const rows = Math.max(tracks.length, ud.length, 1)
+    lanes.push({ label: lab, y, h: rows * (o.h + o.gap) })
+    y += rows * (o.h + o.gap) + o.laneGap
+  })
+  return { pos, lanes, axis: dated.length ? { lo, hi, px: o.px } : null, undated: undated.length }
+}
+
+/** Tick years for an axis: about `n` round steps between lo and hi. */
+function axisTicks(lo, hi, n) {
+  const span = Math.max(1, hi - lo), raw = span / (n || 8), steps = [1, 2, 5, 10, 20, 25, 50], step = steps.find((s) => s >= raw) || 100
+  const out = []
+  for (let y = Math.ceil(lo / step) * step; y <= hi; y += step) out.push(y)
+  if (!out.length || out[0] !== lo) out.unshift(lo)
+  return out
+}
+
+/* ---- generative UI bindings: pure resolver, tested under Node ----
+ * A prop may be a binding object instead of a literal. Resolved before the catalog check, so the catalog still validates
+ * real values. See ontology/ui-catalog.json "$bindings" and ontology/ui-bindings.json. */
+
+const isBinding = (v) => !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).some((k) => k[0] === '$')
+
+/** Turn query rows into the value a prop wants. `b` carries the binding's options (div, fixed, strip). */
+function shapeRows(rows, as, b) {
+  b = b || {}
+  const [kind, argStr] = String(as || 'rows').split(/:(.*)/s), args = (argStr || '').split(',').map((s) => s.trim()).filter(Boolean)
+  const div = b.div || 1, col = (r, c) => r[c]
+  const num = (c) => rows.map((r) => col(r, c)).filter((v) => typeof v === 'number' && isFinite(v))
+  const fix = (v) => (v == null ? v : b.fixed != null ? Number(v).toFixed(b.fixed) : v)
+  switch (kind) {
+    case 'rows': return rows
+    case 'count': return rows.length
+    case 'value': case 'first': return rows.length ? fix(rows[0][args[0]]) : null
+    case 'col': return rows.map((r) => r[args[0]])
+    case 'sum': return num(args[0]).reduce((a, v) => a + v, 0)
+    case 'peak': { if (!rows.length) return null; const m = rows.reduce((a, r) => (r[args[1]] > a[args[1]] ? r : a), rows[0]); return m[args[0]] + ' (' + m[args[1]] + ')' }
+    case 'median': { const m = median(num(args[0]).map((v) => v / div)); return m == null ? null : fix(m) }
+    case 'countlt': return num(args[0]).filter((v) => v / div < Number(args[1])).length
+    case 'chart': return rows.map((r) => ({ label: String(r[args[0]]), value: r[args[1]] }))
+    case 'table': return rows.map((r) => args.map((c) => { const v = r[c]; return b.strip && typeof v === 'string' && v.startsWith(b.strip) ? v.slice(b.strip.length) : v }))
+    case 'hist': return histogram(num(args[0]).map((v) => v / div), Number(args[1]) || 1).map((h) => ({ label: h.label, value: h.value }))
+    case 'join': return rows.map((r) => r[args[0]] + ' from ' + r[args[1]]).join(', ')
+    default: throw new Error('unknown shape ' + as)
+  }
+}
+
+/** env: { q(id, params) -> rows, state(name) -> value, ref(name) -> value|null, label(term, plural) -> text } */
+function resolveValue(v, env, depth) {
+  depth = depth || 0
+  if (depth > 12) throw new Error('bindings nest too deeply')
+  if (Array.isArray(v)) return v.map((x) => resolveValue(x, env, depth + 1))
+  if (!v || typeof v !== 'object') return v
+  if (!isBinding(v)) { const o = {}; Object.keys(v).forEach((k) => { o[k] = resolveValue(v[k], env, depth + 1) }); return o }
+  if ('$q' in v) return shapeRows(env.q(v.$q, resolveValue(v.params || {}, env, depth + 1)), v.as, v)
+  if ('$state' in v) { const x = env.state(v.$state); if (x == null) throw new Error('state ' + v.$state + ' has no value'); return v.as === 'text' ? String(x) : x }
+  if ('$ref' in v) { const x = env.ref(v.$ref); if (x == null) { if (v.optional) return null; throw new Error('Select a card first.') } return x }
+  if ('$label' in v) return env.label(v.$label, !!v.plural)
+  if ('$tpl' in v) { const w = {}; Object.keys(v.with || {}).forEach((k) => { w[k] = resolveValue(v.with[k], env, depth + 1) }); return String(v.$tpl).replace(/\{\{(\w+)\}\}/g, (m, k) => (k in w && w[k] != null ? String(w[k]) : '')) }
+  throw new Error('unknown binding ' + Object.keys(v).filter((k) => k[0] === '$').join(','))
+}
+
+/** Resolve a component tree. A node whose binding fails becomes a red Callout saying why, so one bad query cannot blank the card. */
+function resolveSpec(node, env) {
+  if (!node || typeof node !== 'object') return node
+  let props
+  try { props = resolveValue(node.props || {}, env) } catch (e) { return { type: 'Callout', props: { text: 'Cannot draw ' + node.type + ': ' + (e.message || e), tone: 'red' } } }
+  const out = { type: node.type, props }
+  if (node.children) out.children = node.children.map((c) => resolveSpec(c, env))
+  return out
+}
+
+/** Every binding in a template with where it sits, for writing its edges into the graph. */
+function collectBindings(spec, path, out) {
+  out = out || []; path = path || ''
+  const walk = (v, p) => {
+    if (Array.isArray(v)) { v.forEach((x, i) => walk(x, p + '[' + i + ']')); return }
+    if (!v || typeof v !== 'object') return
+    if (isBinding(v)) {
+      if ('$q' in v) out.push({ path: p, kind: 'query', target: v.$q, as: v.as || 'rows' })
+      if ('$state' in v) out.push({ path: p, kind: 'state', target: 'state:' + v.$state })
+      if ('$ref' in v) out.push({ path: p, kind: 'ref', target: v.$ref })
+      if ('$label' in v) out.push({ path: p, kind: 'label', target: v.$label })
+      if ('$tpl' in v) out.push({ path: p, kind: 'template', target: v.$tpl })
+      Object.keys(v).forEach((k) => { if (k[0] !== '$' && !['as', 'div', 'fixed', 'strip', 'params', 'with', 'plural', 'optional'].includes(k)) walk(v[k], p + '.' + k) })
+      if (v.params) walk(v.params, p + '.params')
+      if (v.with) walk(v.with, p + '.with')
+      return
+    }
+    Object.keys(v).forEach((k) => walk(v[k], p ? p + '.' + k : k))
+  }
+  if (spec && spec.type) {
+    const node = (n, p) => { walk(n.props || {}, p + '.props'); (n.children || []).forEach((c, i) => node(c, p + '.children[' + i + ']')) }
+    node(spec, path || 'spec')
+  }
+  return out
+}
+
+/** A copy of the spec with every {$ref} replaced by the id it names now, so a saved card keeps pointing at what it was made for. */
+function pinRefs(v, env) {
+  if (Array.isArray(v)) return v.map((x) => pinRefs(x, env))
+  if (!v || typeof v !== 'object') return v
+  if ('$ref' in v && isBinding(v)) { const x = env.ref(v.$ref); if (x == null) throw new Error('Select a card first.'); return x }
+  const o = {}; Object.keys(v).forEach((k) => { o[k] = pinRefs(v[k], env) }); return o
+}
+
+/** Component types a template draws, so USES edges can point at the catalog. */
+function componentTypes(spec, out) { out = out || new Set(); if (spec && spec.type) { out.add(spec.type); (spec.children || []).forEach((c) => componentTypes(c, out)) } return out }
+
+/** Node labels a query reads, from its pattern, for READS_KIND edges (label tokens in parentheses). */
+function queryKinds(cypher) { return [...new Set([...String(cypher).matchAll(/\(\s*\w*\s*:(\w+)/g)].map((m) => m[1]))] }
+
 const LINK_TYPES = [['NOTE', 'Note'], ['TRIGGERS', 'Triggers'], ['FEEDS', 'Feeds']]
 const TONES = ['amber', 'red', 'teal', 'blue']
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { canonicalJson, sovDigest, makeReceipt, verifyReceipt, rankCommands, yearOf, timelineModel, receiptsCsv, VERDICTS, CANVAS_MARK, pointInPolygon, cardsInPolygon, thinPoints, addLink, ungroupIds, planRun, triggerRoots, LINK_TYPES, TONES }
+  module.exports = { canonicalJson, sovDigest, makeReceipt, verifyReceipt, rankCommands, yearOf, timelineModel, receiptsCsv, VERDICTS, CANVAS_MARK, pointInPolygon, cardsInPolygon, thinPoints, addLink, ungroupIds, planRun, triggerRoots, LINK_TYPES, TONES, histogram, median, cardStateAsOf, timelineLayout, axisTicks, isBinding, shapeRows, resolveValue, resolveSpec, collectBindings, componentTypes, queryKinds, pinRefs }
 }
 
 /* ------------------------------------------------------------------ the page */
 
 /* ---- canvas tools: the part that touches the canvas. Called once from renderCanvas with its internals. ---- */
 function installCanvasTools(api) {
-  const { S, cv, rect, toW, commit, draw, persist, getSel, setSel, Q, go, fit, flash, GRID, menu, uiEl, bbox } = api
+  const { S, cv, W, rect, toW, commit, draw, persist, getSel, setSel, Q, go, fit, flash, GRID, menu, uiEl, bbox } = api
   const T = { mode: 'pointer', linkType: 'NOTE', runs: {}, token: 0, pending: null }
   const btn = (label, key, title) => { const b = uiEl('button', 'cv-btn cv-rb-btn', label); b.type = 'button'; b.dataset.t = key; b.title = title || label; b.setAttribute('aria-label', title || label); return b }
   const rail = uiEl('div', 'cv-rail'); rail.setAttribute('role', 'toolbar'); rail.setAttribute('aria-label', 'Canvas tools'); rail.setAttribute('aria-orientation', 'vertical')
@@ -189,9 +357,10 @@ function installCanvasTools(api) {
   const defs = [['Pointer', 'mode:pointer', 'Pointer (V)'], ['Lasso', 'mode:lasso', 'Lasso select (L). Alt-drag also lassos'], ['Connect', 'mode:connect', 'Connect two cards (C)'], '|',
     ['Freeze', 'freeze', 'Freeze or unfreeze the selection (F)'], ['Group', 'group', 'Group the selection (G)'], ['Ungroup', 'ungroup', 'Ungroup the selection (Shift G)'], ['Format', 'format', 'Colour and size of the selection'], '|',
     ['Run', 'run', 'Run the selection, or everything (R)'], ['Stop', 'stop', 'Stop the run (Esc)'], ['Review', 'review', 'Select what needs review'], '|',
-    ['Zoom to', 'zoomsel', 'Zoom to the selection (Z)'], ['Keys', 'keys', 'Keyboard shortcuts (?)']]
+    ['Overlay', 'overlay', 'Colour cards by staleness, age or a year'], ['By time', 'bytime', 'Lay the cards out along a time axis'], ['Zoom to', 'zoomsel', 'Zoom to the selection (Z)'], ['Keys', 'keys', 'Keyboard shortcuts (?)']]
   const btns = {}
-  defs.forEach((d) => { if (d === '|') { rail.appendChild(sep()); return } const b = btn(d[0], d[1], d[2]); btns[d[1]] = b; rail.appendChild(b) })
+  const lab = (group, term, text, hint) => { const x = api.labelFor && api.labelFor(term, false, group, true); return x ? [x.text, x.hint || x.text] : [text, hint || text] }
+  defs.forEach((d) => { if (d === '|') { rail.appendChild(sep()); return } const [txt, ttl] = lab('tool', d[1].replace('mode:', ''), d[0], d[2]); const b = btn(txt, d[1], ttl); btns[d[1]] = b; rail.appendChild(b) })
   cv.appendChild(rail)
   const lasso = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); lasso.setAttribute('class', 'cv-lasso'); lasso.setAttribute('aria-hidden', 'true'); lasso.hidden = true
   lasso.innerHTML = '<polygon class="cv-lp"/><line class="cv-ll" x1="0" y1="0" x2="0" y2="0" hidden/>'
@@ -274,6 +443,98 @@ function installCanvasTools(api) {
     S.links = next; commit(); flash('Connected: ' + T.linkType.toLowerCase() + '.')
   }
 
+
+  /* ---- overlay: facts per card (one batched read), then layers drawn from them ---- */
+  const FQ = {
+    props: 'MATCH (n) WHERE n.id IN $ids RETURN n.id AS id, labels(n)[0] AS label, n.year AS y, n.at AS at LIMIT 2000',
+    stale: 'MATCH (n)-[r:RESTS_ON]->() WHERE n.id IN $ids RETURN n.id AS id, count(r) AS c, sum(CASE WHEN r.stale = true THEN 1 ELSE 0 END) AS s LIMIT 2000',
+    ownEv: 'MATCH (e:Event)-[:AMENDS]->(n) WHERE n.id IN $ids RETURN n.id AS id, e.at AS at LIMIT 5000',
+    supEv: 'MATCH (n)-[:RESTS_ON]->(s)<-[:AMENDS]-(e:Event) WHERE n.id IN $ids RETURN n.id AS id, e.at AS at LIMIT 5000',
+  }
+  T.layer = 'none'; T.asOf = null; T.facts = {}; T.factsKey = ''; T.range = null
+  const nodeIds = () => Object.keys(S.cards).filter((i) => S.cards[i].kind === 'node')
+  function loadFacts() {
+    const ids = nodeIds(); T.factsKey = ids.slice().sort().join('|'); T.facts = {}
+    if (!ids.length) return
+    const f = T.facts; ids.forEach((i) => { f[i] = { label: S.cards[i].label, year: null, supports: 0, stale: 0, ev: [] } })
+    try {
+      Q(FQ.props, { ids }).forEach((r) => { const x = f[r.id]; if (x) x.year = r.y != null ? r.y : yearOf(r.at) })
+      Q(FQ.stale, { ids }).forEach((r) => { const x = f[r.id]; if (x) { x.supports = r.c || 0; x.stale = r.s || 0 } })
+      Q(FQ.ownEv, { ids }).concat(Q(FQ.supEv, { ids })).forEach((r) => { const x = f[r.id], y = yearOf(r.at); if (x && y != null) x.ev.push(y) })
+    } catch (e) { flash('Overlay data failed: ' + (e.message || e)) }
+    const ys = []; Object.values(f).forEach((x) => { if (x.year != null) ys.push(x.year); x.ev.forEach((y) => ys.push(y)) })
+    T.range = ys.length ? [Math.min(...ys), Math.max(...ys)] : null
+    if (T.range && (T.asOf == null || T.asOf < T.range[0] || T.asOf > T.range[1])) T.asOf = T.range[1]
+  }
+  const lerp = (a, b, k) => Math.round(a + (b - a) * k)
+  const ramp = (k) => 'rgb(' + lerp(255, 142, k) + ',' + lerp(245, 42, k) + ',' + lerp(232, 30, k) + ')'
+  function overlayStyle(c) {
+    const f = T.facts[c.id]; if (!f || T.layer === 'none') return null
+    if (T.layer === 'stale') { if (!f.supports) return { c: null, dim: false, note: 'rests on nothing' }; const k = Math.min(1, f.stale / Math.max(1, f.supports)); return { c: f.stale ? ramp(0.25 + 0.75 * k) : null, note: f.stale + ' of ' + f.supports + ' supports stale' } }
+    if (T.layer === 'age') { if (f.year == null || !T.range || T.range[0] === T.range[1]) return { c: null, note: 'undated' }; const k = (f.year - T.range[0]) / (T.range[1] - T.range[0]); return { c: 'rgb(' + lerp(214, 47, k) + ',' + lerp(228, 74, k) + ',' + lerp(240, 107, k) + ')', note: 'dated ' + f.year } }
+    if (T.layer === 'asof') {
+      const s = cardStateAsOf(f, f.ev, T.asOf)
+      return { c: s === 'outdated' ? ramp(0.8) : s === 'amended' ? 'rgb(245,215,150)' : null, dim: s === 'future', note: s + ' as of ' + T.asOf }
+    }
+    return null
+  }
+  const LAYERS = [['none', 'No overlay'], ['stale', 'Stale supports'], ['age', 'Age of the decision'], ['asof', 'As of a year']].map(([k, l]) => [k, lab('layer', k, l)[0]])
+  function pickLayer() {
+    menu(btns.overlay, LAYERS.map(([k, l]) => [(T.layer === k ? '✓ ' : '') + l, () => { T.layer = k; if (k !== 'none') loadFacts(); drawStrip(); draw() }]))
+  }
+  /* the year strip: dated changes as a histogram, a slider for "as of", and a legend for the layer */
+  const strip = uiEl('div', 'cv-strip'); strip.hidden = true; strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'Overlay controls')
+  const sCanvas = document.createElement('canvas'); sCanvas.width = 520; sCanvas.height = 44; sCanvas.setAttribute('aria-hidden', 'true')
+  const sRange = document.createElement('input'); sRange.type = 'range'; sRange.setAttribute('aria-label', 'As-of year')
+  const sNote = uiEl('p', 'cv-strip-n'); sNote.setAttribute('aria-live', 'polite')
+  strip.append(sCanvas, sRange, sNote); cv.appendChild(strip)
+  sRange.oninput = () => { T.asOf = +sRange.value; drawStrip(); draw() }
+  function drawStrip() {
+    strip.hidden = T.layer === 'none'
+    if (strip.hidden) return
+    const f = Object.values(T.facts)
+    if (T.layer !== 'asof') {
+      sCanvas.hidden = true; sRange.hidden = true
+      sNote.textContent = T.layer === 'stale' ? 'Redder means a larger share of what the card rests on is marked stale. ' + f.filter((x) => x.stale).length + ' of ' + f.length + ' cards have at least one.' : (T.range ? 'Darker means a later date, from ' + T.range[0] + ' to ' + T.range[1] + '. ' + f.filter((x) => x.year == null).length + ' undated.' : 'No dated cards on the canvas.')
+      return
+    }
+    sCanvas.hidden = false; sRange.hidden = false
+    if (!T.range) { sCanvas.hidden = true; sRange.hidden = true; sNote.textContent = 'No dated cards on the canvas.'; return }
+    const [lo, hi] = T.range; sRange.min = lo; sRange.max = hi; sRange.value = T.asOf
+    const cs = getComputedStyle(cv), ink = cs.getPropertyValue('--ink2').trim() || '#555', blue = cs.getPropertyValue('--blue').trim() || '#2F4A6B', red = cs.getPropertyValue('--red').trim() || '#8E2A1E'
+    const g = sCanvas.getContext('2d'), Wd = sCanvas.width, Hd = sCanvas.height; g.clearRect(0, 0, Wd, Hd)
+    const counts = {}; f.forEach((x) => x.ev.forEach((y) => { counts[y] = (counts[y] || 0) + 1 }))
+    const span = Math.max(1, hi - lo), mx = Math.max(1, ...Object.values(counts)), bw = Math.max(2, Wd / (span + 1) - 1)
+    for (let y = lo; y <= hi; y++) { const n = counts[y] || 0; if (!n) continue; const h = Math.max(2, (n / mx) * (Hd - 6)); g.fillStyle = y <= T.asOf ? red : ink; g.globalAlpha = y <= T.asOf ? 0.9 : 0.35; g.fillRect(((y - lo) / (span + 1)) * Wd, Hd - h, bw, h) }
+    g.globalAlpha = 1; g.fillStyle = blue; g.fillRect(((T.asOf - lo + 0.5) / (span + 1)) * Wd - 1, 0, 2, Hd)
+    const st = { future: 0, outdated: 0, amended: 0, ok: 0, undated: 0 }; f.forEach((x) => { st[cardStateAsOf(x, x.ev, T.asOf)]++ })
+    sNote.textContent = 'As of ' + T.asOf + ': ' + st.outdated + ' decisions outdated by a later amendment, ' + st.amended + ' statutes amended, ' + st.future + ' not yet decided, ' + st.ok + ' unaffected.'
+  }
+
+  /* ---- time axis layout ---- */
+  const axisEl = uiEl('div', 'cv-axis'); axisEl.setAttribute('aria-hidden', 'true'); W.appendChild(axisEl)
+  function drawAxis(L) {
+    axisEl.textContent = ''
+    if (!L) return
+    L.lanes.forEach((ln) => { const d = uiEl('div', 'cv-lane', ln.label); d.style.cssText = 'top:' + (ln.y - 22) + 'px;width:' + (L.axis ? (L.axis.hi - L.axis.lo) * L.axis.px + 260 : 260) + 'px'; axisEl.appendChild(d) })
+    if (L.axis) {
+      const bottom = L.lanes.length ? L.lanes[L.lanes.length - 1].y + L.lanes[L.lanes.length - 1].h : 0
+      axisTicks(L.axis.lo, L.axis.hi, 10).forEach((y) => { const d = uiEl('div', 'cv-tick'); d.style.cssText = 'left:' + (y - L.axis.lo) * L.axis.px + 'px;height:' + (bottom + 40) + 'px'; d.appendChild(uiEl('span', null, String(y))); axisEl.appendChild(d) })
+    }
+  }
+  function byTime() {
+    const ids = nodeIds(); if (!ids.length) { flash('Add cards first.'); return }
+    if (T.factsKey !== ids.slice().sort().join('|')) loadFacts()
+    const items = ids.map((i) => ({ id: i, label: S.cards[i].label, year: T.facts[i] ? T.facts[i].year : null }))
+    const L = timelineLayout(items, { w: 192, h: 64 })
+    const keep = Object.keys(S.cards).filter((i) => S.cards[i].kind !== 'node')
+    ids.forEach((i) => { const c = S.cards[i]; if (c.locked) return; c.x = L.pos[i].x; c.y = L.pos[i].y })
+    // answer and agent cards stay out of the way, to the right of the timeline
+    let rx = L.axis ? (L.axis.hi - L.axis.lo) * L.axis.px + 260 : 260; keep.forEach((i, n) => { if (!S.cards[i].locked) { S.cards[i].x = rx; S.cards[i].y = n * 160 } })
+    drawAxis(L); commit(); fit()
+    flash('Placed by year' + (L.undated ? '; ' + L.undated + ' undated card' + (L.undated === 1 ? '' : 's') + ' in the left column' : '') + '. Frozen cards stayed put.')
+  }
+
   /* ---- freeze, group, ungroup, format ---- */
   function freeze() {
     const ids = sel(); if (!ids.length) { flash('Select cards to freeze.'); return }
@@ -352,7 +613,7 @@ function installCanvasTools(api) {
     const k = b.dataset.t
     if (k.startsWith('mode:')) setMode(k.slice(5)); else if (k === 'freeze') freeze(); else if (k === 'group') group(); else if (k === 'ungroup') ungroup()
     else if (k === 'format') format(); else if (k === 'run') run(); else if (k === 'stop') { if (!stop()) flash('Nothing is running.') } else if (k === 'review') review()
-    else if (k === 'zoomsel') zoomSel(); else if (k === 'keys') keys()
+    else if (k === 'overlay') pickLayer(); else if (k === 'bytime') byTime(); else if (k === 'zoomsel') zoomSel(); else if (k === 'keys') keys()
   })
   // arrow keys inside the rail move between its buttons
   rail.addEventListener('keydown', (e) => {
@@ -362,7 +623,7 @@ function installCanvasTools(api) {
   })
   // connect type picker lives in the rail while connecting
   const typeSel = document.createElement('select'); typeSel.className = 'cv-rtype'; typeSel.setAttribute('aria-label', 'Link type')
-  LINK_TYPES.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; typeSel.appendChild(o) })
+  LINK_TYPES.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; const [tx, hi] = lab('link', v, l); o.textContent = tx; o.title = hi; typeSel.appendChild(o) })
   typeSel.onchange = () => { T.linkType = typeSel.value }
   rail.insertBefore(typeSel, btns['mode:connect'].nextSibling)
 
@@ -420,6 +681,9 @@ function installCanvasTools(api) {
     e.classList.toggle('collapsed', !!c.collapsed)
     TONES.forEach((tn) => e.classList.toggle('tone-' + tn, c.tone === tn))
     e.classList.toggle('link-from', T.pending === c.id)
+    const ov = c.kind === 'node' ? overlayStyle(c) : null
+    e.classList.toggle('ov', !!(ov && ov.c)); e.classList.toggle('ov-dim', !!(ov && ov.dim)); if (ov && ov.c) e.style.setProperty('--ov', ov.c); else e.style.removeProperty('--ov')
+    if (ov) e.dataset.ov = ov.note; else e.removeAttribute('data-ov')
     const r = T.runs[c.id]; let b = e.querySelector(':scope>.cv-rb')
     if (!r || c.kind === 'answer') { if (b) b.remove(); e.removeAttribute('data-run'); return }
     if (!b) { b = uiEl('span', 'cv-rb'); e.appendChild(b) }
@@ -435,6 +699,7 @@ function installCanvasTools(api) {
     btns.format.disabled = !ids.length; btns.zoomsel.disabled = !Object.keys(S.cards).length
     btns.run.disabled = !!T.running; btns.stop.disabled = !T.running; btns.run.textContent = T.running ? 'Running' : 'Run'
     typeSel.hidden = T.mode !== 'connect'
+    if (T.layer !== 'none') { const k = nodeIds().slice().sort().join('|'); if (k !== T.factsKey) { loadFacts(); drawStrip(); draw() } }
     if (!mmRaf) mmRaf = requestAnimationFrame(drawMini)
   }
   function inspExtras(el, ids) {
@@ -453,6 +718,39 @@ function installCanvasTools(api) {
   return { paintCard, sync, inspExtras, afterPaint: () => { if (!mmRaf) mmRaf = requestAnimationFrame(drawMini) }, state: T }
 }
 
+/* ---- the binding graph: seed Ui* nodes into the in-tab graph, then read labels, queries and templates back from it ---- */
+const UI_REL = [['UiLabel', 'labels'], ['UiQuery', 'queries'], ['UiState', 'states'], ['UiTemplate', 'templates']]
+function seedUiGraph(db, UIG, UISPEC) {
+  const run = (cy, p) => { const r = JSON.parse(db.execute(cy, p == null ? null : JSON.stringify(p))); if (r.error) throw new Error(r.error); return r }
+  const nodes = {
+    UiComponent: Object.keys(UISPEC).map((n) => ({ id: 'ui:' + n, name: n, props: JSON.stringify(UISPEC[n].props), slots: JSON.stringify(UISPEC[n].slots || []), ui: true })),
+    UiLabel: UIG.labels.map((l) => ({ id: l.id, term: l.term, text: l.text, plural: l.plural, hint: l.hint, grp: l.group, ui: true })),
+    UiQuery: UIG.queries.map((q) => ({ id: q.id, title: q.title, cypher: q.cypher, shape: q.shape, limit: q.limit, params: JSON.stringify(q.params), ui: true })),
+    UiState: UIG.states.map((s) => ({ id: s.id, name: s.name, default_json: JSON.stringify(s.default), persist: !!s.persist, ui: true })),
+    UiTemplate: UIG.templates.map((x) => ({ id: x.id, title: x.title, sub: x.sub, ord: x.order, needs: x.needs, spec_json: JSON.stringify(x.spec), ui: true })),
+  }
+  const rels = {}
+  const edge = (rel, sl, dl, s, d, p) => { (rels[rel + '|' + sl + '|' + dl] = rels[rel + '|' + sl + '|' + dl] || []).push({ s, d, p: p || {} }) }
+  const labelId = (term) => { const l = UIG.labels.find((x) => x.term === term); return l && l.id }
+  const queryIds = new Set(UIG.queries.map((q) => q.id)), stateIds = new Set(UIG.states.map((s) => s.id))
+  UIG.templates.forEach((x) => {
+    componentTypes(x.spec).forEach((c) => { if (UISPEC[c]) edge('USES', 'UiTemplate', 'UiComponent', x.id, 'ui:' + c) })
+    collectBindings(x.spec).forEach((b) => {
+      if (b.kind === 'query' && queryIds.has(b.target)) edge('BINDS', 'UiTemplate', 'UiQuery', x.id, b.target, { path: b.path, as: b.as })
+      else if (b.kind === 'state' && stateIds.has(b.target)) edge('READS', 'UiTemplate', 'UiState', x.id, b.target, { path: b.path })
+      else if (b.kind === 'label' && labelId(b.target)) edge('LABELED', 'UiTemplate', 'UiLabel', x.id, labelId(b.target), { path: b.path })
+    })
+  })
+  UIG.queries.forEach((q) => queryKinds(q.cypher).forEach((k) => { const id = 'label:kind:' + k; if (UIG.labels.some((l) => l.id === id)) edge('READS_KIND', 'UiQuery', 'UiLabel', q.id, id) }))
+  UIG.states.forEach((s) => { if (s.label && UIG.labels.some((l) => l.id === s.label)) edge('LABELS', 'UiState', 'UiLabel', s.id, s.label); if (s.default && s.default.$q && queryIds.has(s.default.$q)) edge('DEFAULTS_FROM', 'UiState', 'UiQuery', s.id, s.default.$q) })
+  Object.keys(nodes).forEach((lab) => {
+    run('CREATE INDEX FOR (n:' + lab + ') ON (n.id)')
+    for (let i = 0; i < nodes[lab].length; i += 200) run('UNWIND $rows AS r CREATE (n:' + lab + ') SET n = r', { rows: nodes[lab].slice(i, i + 200) })
+  })
+  Object.keys(rels).forEach((key) => { const [rel, sl, dl] = key.split('|'); run('UNWIND $rows AS r MATCH (a:' + sl + ' {id: r.s}) MATCH (b:' + dl + ' {id: r.d}) CREATE (a)-[e:' + rel + ']->(b) SET e = r.p', { rows: rels[key] }) })
+  return { nodes: Object.values(nodes).reduce((a, l) => a + l.length, 0), edges: Object.values(rels).reduce((a, l) => a + l.length, 0) }
+}
+
 const SOV = {}
 function installWorkspace() {
   window.SOV = SOV
@@ -464,6 +762,57 @@ function installWorkspace() {
     byNode(id) { return store.all().filter((r) => r.node === id) },
     mirror(r) { const m = CANVAS_MARK[r.verdict]; try { const o = JSON.parse(localStorage.getItem(CANVAS_KEY) || '{}'); if (m) o[r.node] = m; else delete o[r.node]; localStorage.setItem(CANVAS_KEY, JSON.stringify(o)) } catch (e) { /* storage blocked: the receipt still exists */ } },
   }
+
+
+  /* ---- labels, state, queries and templates, all read back from the graph ---- */
+  let LABELS = null
+  const labelTable = () => {
+    if (LABELS) return LABELS
+    LABELS = new Map()
+    try { Q('MATCH (l:UiLabel) RETURN l.term AS term, l.grp AS g, l.text AS text, l.plural AS plural, l.hint AS hint LIMIT 500').forEach((r) => { LABELS.set(r.g + ':' + r.term, r); if (!LABELS.has(r.term)) LABELS.set(r.term, r) }) } catch (e) { LABELS = new Map() }
+    return LABELS
+  }
+  /** Display text for a term from the graph; `full` returns {text, plural, hint}. Falls back to the term, never throws. */
+  SOV.labelFor = (term, plural, group, full) => {
+    const r = labelTable().get((group ? group + ':' : '') + term) || (group ? null : labelTable().get(term))
+    if (full) return r ? { text: r.text, plural: r.plural, hint: r.hint } : null
+    return r ? (plural ? r.plural : r.text) : null
+  }
+  const SKEY = 'sovctx-state-v1', stateSubs = new Set(), values = {}
+  try { Object.assign(values, JSON.parse(localStorage.getItem(SKEY) || '{}')) } catch (e) { /* blocked storage: state lives for this page only */ }
+  const noState = (n) => { throw new Error('state ' + n + ' needs itself to default') }
+  SOV.state = {
+    get(name) {
+      if (values[name] !== undefined) return values[name]
+      let d = null
+      try { d = JSON.parse(Q('MATCH (s:UiState {name: $n}) RETURN s.default_json AS d LIMIT 1', { n: name })[0].d) } catch (e) { return null }
+      const v = isBinding(d) ? resolveValue(d, { q: queryRows, state: noState, ref: () => null, label: (t, p) => SOV.labelFor(t, p) || t }) : d
+      values[name] = v == null ? v : (isNaN(Number(v)) ? v : Number(v)); return values[name]
+    },
+    set(name, v) { values[name] = v; try { localStorage.setItem(SKEY, JSON.stringify(values)) } catch (e) { /* not persisted */ } stateSubs.forEach((f) => f(name, v)) },
+    subscribe(f) { stateSubs.add(f); return () => stateSubs.delete(f) },
+  }
+  const QCACHE = new Map()
+  function queryRows(id, params) {
+    let c = QCACHE.get(id)
+    if (c === undefined) { const r = Q('MATCH (q:UiQuery {id: $id}) RETURN q.cypher AS c LIMIT 1', { id }); if (!r.length) throw new Error('No query ' + id + ' in the graph'); c = r[0].c; QCACHE.set(id, c) }
+    return Q(c, params)
+  }
+  SOV.canvasSelection = () => null
+  const makeEnv = () => {
+    const cache = new Map()
+    return {
+      q: (id, params) => { const k = id + JSON.stringify(params || {}); if (!cache.has(k)) cache.set(k, queryRows(id, params)); return cache.get(k) },
+      state: (n) => SOV.state.get(n),
+      ref: (n) => (n === 'selection' ? SOV.canvasSelection() || SOV.sel.id || null : null),
+      label: (t, p) => SOV.labelFor(t, p) || t,
+    }
+  }
+  SOV.env = makeEnv
+  SOV.resolve = (spec) => resolveSpec(spec, makeEnv())
+  SOV.pin = (spec) => pinRefs(spec, makeEnv())
+  SOV.templates = () => { try { return Q('MATCH (t:UiTemplate) RETURN t.id AS id, t.title AS title, t.sub AS sub, t.needs AS needs, t.ord AS ord ORDER BY t.ord LIMIT 50') } catch (e) { return [] } }
+  SOV.template = (id) => { try { const r = Q('MATCH (t:UiTemplate {id: $id}) RETURN t.spec_json AS s, t.needs AS needs, t.title AS title LIMIT 1', { id })[0]; return r ? { spec: JSON.parse(r.s), needs: r.needs, title: r.title } : null } catch (e) { return null } }
 
   /* ---- selection: one id, who set it, and a way back ---- */
   const subs = new Set(), trail = []
@@ -595,7 +944,7 @@ function installWorkspace() {
         SOV.refreshReceipts && SOV.refreshReceipts()
       } catch (e) { msg.textContent = e.message || String(e); reason.focus() }
     }; row.append(b) }
-    save('confirmed', 'Confirm the flag'); save('dismissed', 'Dismiss'); save('needs-info', 'Needs information')
+    ['confirmed', 'dismissed', 'needs-info'].forEach((v) => { const l = SOV.labelFor(v, false, 'verdict', true); save(v, l ? l.text : v) })
     form.append(reason, row, msg)
     s.append(form, el('p', 'stat', 'Saved in this browser with the evidence above and a hash. The store is not changed.'))
     host.append(s)
