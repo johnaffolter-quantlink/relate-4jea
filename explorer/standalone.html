@@ -4805,7 +4805,7 @@ const DOOR_CHIPS = [
 ];
 const CHK_SUPPORTS = 'MATCH (a {id: $id})-[r:RESTS_ON]->(b) OPTIONAL MATCH (e:Event)-[:AMENDS]->(b) OPTIONAL MATCH (e)-[x:OUTDATES]->(a) WITH a, b, r, collect({ev: e.id, src: e.source, lag: x.lag_days, at: e.at, txt: e.evidence}) AS evs RETURN coalesce(a.text, a.id) AS text, labels(a)[0] AS label, coalesce(a.decided, a.as_of) AS decided, b.id AS support, coalesce(b.text, b.id) AS stext, r.stale AS stale, r.review AS review, r.interprets AS interprets, r.stale_reason AS why, r.review_reason AS rwhy, evs ORDER BY support';
 const CHK_NODE = 'MATCH (n {id: $id}) RETURN coalesce(n.text, n.id) AS text, labels(n)[0] AS label LIMIT 1';
-const CHK_AMENDS = 'MATCH (e:Event)-[:AMENDS]->(s {id: $id}) RETURN e.id AS ev, e.at AS at, e.source AS src ORDER BY at DESC LIMIT 200';
+const CHK_AMENDS = 'MATCH (e:Event)-[:AMENDS]->(s {id: $id}) RETURN e.id AS ev, e.at AS at, e.source AS src, e.evidence AS txt ORDER BY at DESC LIMIT 200';
 const CHK_GAP = 'MATCH (e:Event)-[:AMENDS]->(s {id: $id}) MATCH (e)-[x:OUTDATES]->(a) RETURN a.id AS id, coalesce(a.text, a.id) AS text, labels(a)[0] AS label, coalesce(a.decided, a.as_of) AS decided, e.at AS at, e.source AS src, x.lag_days AS lag ORDER BY lag LIMIT 1';
 const CHK_DEPS = 'MATCH (x)-[r:RESTS_ON]->(b) WHERE b.id IN $ids AND x.id <> $id RETURN x.id AS id, coalesce(x.text, x.id) AS text, labels(x)[0] AS label, r.stale AS stale, r.review AS review ORDER BY id LIMIT 500';
 const CHK_UP = 'MATCH (x)-[:RESTS_ON]->(a {id: $id}) RETURN x.id AS id, coalesce(x.text, x.id) AS text, labels(x)[0] AS label ORDER BY id LIMIT 200';
@@ -4873,8 +4873,9 @@ function chkMeasured() {
 function chkQueries(list, params) {
   return '<details class="door-cy"><summary>Queries behind this proof<\/summary><pre class="cy">' + esc(list.join('\n\n') + '\n// ' + JSON.stringify(params)) + '<\/pre><\/details>';
 }
-function chkVerdict(tone, badge, text) {
-  return '<p class="chk-verdict"><span class="chk-badge ' + tone + '">' + esc(badge) + '<\/span><span class="chk-say">' + text + '<\/span><\/p>';
+/* reading: the same key as `sovctx why`, `check`, the receipt and MCP (lost-footing, re-check, review-window). */
+function chkVerdict(tone, badge, text, reading) {
+  return '<p class="chk-verdict"' + (reading ? ' data-reading="' + reading + '"' : '') + '><span class="chk-badge ' + tone + '">' + esc(badge) + '<\/span><span class="chk-say">' + text + '<\/span><\/p>';
 }
 function chkDepsList(deps, more) {
   if (!deps.length) return '';
@@ -4905,14 +4906,14 @@ function chkSubject(id) {
       const others = rows.length - 1, alsoStale = stale.length - 1, rp = chkRepeal(p.evs);
       // a decision that only cites the amended statute is a re-check, not lost footing (same rule and strength; display only)
       proof = (!(p.interprets === false && node.label === 'Opinion')
-        ? chkVerdict('bad', 'Lost its footing', esc(node.text) + ' rests on a source that changed after it. Check it before relying on it.')
-        : chkVerdict('warn', 'Re-check: cites the amended statute only', esc(node.text) + ' cites a statute amended after it but does not interpret it. Re-check that the part it relies on did not change.')) +
+        ? chkVerdict('bad', 'Lost its footing', esc(node.text) + ' rests on a source that changed after it. Check it before relying on it.', 'lost-footing')
+        : chkVerdict('warn', 'Re-check: cites the amended statute only', esc(node.text) + ' cites a statute amended after it but does not interpret it. Re-check that the part it relies on did not change.', 're-check')) +
         chkPath([[kind, chkA(id, node.text) + dated], ['Rests on', chkA(p.support, p.stext) + chkReads(p.interprets)], ['Changed', changed, true]]
           .concat(rp ? [['Repealed', 'Entire section repealed ' + esc(rp.at) + ', <b>' + chkDays(rp.lag) + '<\/b> after the ' + (node.label === 'Opinion' ? 'decision' : 'item') + '. This graph does not show whether it was re-enacted elsewhere.', true]] : []),
           'Rule R1, stale support. ' + (b && b.src !== 'corpus-history' ? 'Weaker evidence: the change date comes from ' + chkSrc(b.src) + ', not statute history. ' : '') + (alsoStale ? alsoStale + ' more of its ' + rows.length + ' sources also changed after it.' : others ? 'Its other ' + others + (others === 1 ? ' source shows' : ' sources show') + ' no change after it in this graph.' : ''));
     } else if (review.length) {
       const p = review[0];
-      proof = chkVerdict('warn', 'In a review window', esc(node.text) + ' rests on a source with a change close to its date. Read the change before relying on it.') +
+      proof = chkVerdict('warn', 'In a review window', esc(node.text) + ' rests on a source with a change close to its date. Read the change before relying on it.', 'review-window') +
         chkPath([[kind, chkA(id, node.text) + dated], ['Rests on', chkA(p.support, p.stext)], ['Window', esc(p.rwhy || 'An amendment falls near the decision date'), true]], 'Rule R3, review window.');
     } else {
       proof = chkVerdict('ok', 'Still stands', esc(node.text) + ' rests on ' + rows.length + (rows.length === 1 ? ' source' : ' sources') + ' and none changed after it in this graph.') +
@@ -4935,9 +4936,12 @@ function chkSubject(id) {
     const deps = chkUniq(Q(CHK_DEPS, { ids: [id], id }));
     const flagged = deps.filter((d) => d.stale).length;
     const latest = amends.length ? amends[0].at : null;
-    const say = esc(node.text) + (amends.length ? ' has ' + amends.length + (amends.length === 1 ? ' amendment' : ' amendments') + ' in this graph, latest ' + esc(latest) + '. ' : ' has no amendment in this graph. ') +
+    // same test as `sovctx check` and `sovctx why` on a statute: repealed when its latest change repeals the section
+    const repealed = amends.length && /entire section repealed|section (?:is |was )?repealed/i.test(amends[0].txt || '');
+    const say = esc(node.text) + (repealed ? ' was repealed in full on ' + esc(latest) + ' (' + amends.length + ' amendments in this graph). This graph does not show whether it was re-enacted elsewhere. '
+      : amends.length ? ' has ' + amends.length + (amends.length === 1 ? ' amendment' : ' amendments') + ' in this graph, latest ' + esc(latest) + '. ' : ' has no amendment in this graph. ') +
       '<b>' + flagged + '<\/b> of <b>' + deps.length + '<\/b> items resting on it predate a later amendment.';
-    let proof = chkVerdict(flagged ? 'bad' : 'ok', flagged ? 'Dependents lost footing' : 'No dependent flagged', say);
+    let proof = chkVerdict(repealed || flagged ? 'bad' : 'ok', repealed ? 'Repealed' : flagged ? 'Dependents flagged' : 'No dependent flagged', say);
     proof += gap ? chkPath([[chkKind(gap.label), chkA(gap.id, gap.text) + (gap.decided ? ', decided ' + esc(gap.decided) : '')], ['Rests on', chkA(id, node.text)], ['Changed', 'Amended ' + esc(gap.at) + ', <b>' + chkDays(gap.lag) + '<\/b> later (' + esc(chkSrc(gap.src)) + ')', true]], 'Shortest gap between a dependent and a later amendment. Rule R1, stale support.' + (gap.src !== 'corpus-history' ? ' Weaker evidence: the change date comes from ' + chkSrc(gap.src) + ', not statute history.' : '')) : '';
     proof += chkQueries([CHK_AMENDS, CHK_GAP, CHK_DEPS], { id, ids: [id] });
     const rest = (deps.length ? '<p class="chk-say2"><b>' + deps.length + '<\/b> ' + (deps.length === 1 ? 'item rests' : 'items rest') + ' on ' + esc(node.text) + ', <b>' + flagged + '<\/b> flagged.<\/p>' + chkDepsList(deps, 'in the Review queue') : '<p class="chk-say2">Nothing in this graph rests on ' + esc(node.text) + '.<\/p>') + CHK_GOTO;

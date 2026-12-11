@@ -31,11 +31,11 @@
     },
     {
       "id": "03-verdict",
-      "seconds": 20,
+      "seconds": 24,
       "caption": "Colorado Dept. of Revenue v. Cray, decided 2001-03-05: lost its footing.",
       "setup": [{ "goto": "#answer" }, { "ask": "18 P.3d 1277" }],
       "steps": [
-        { "expect": "#chk-proof .chk-badge", "text": "Lost its footing" },
+        { "expect": "#chk-proof .chk-verdict[data-reading=\"lost-footing\"] .chk-badge", "text": "Lost its footing" },
         { "spotlight": "#chk-proof .chk-verdict" },
         { "pause": 3500 },
         { "expect": "#chk-proof .chk-path", "text": "2001-03-05" },
@@ -45,6 +45,9 @@
         { "spotlight": "#chk-proof .chk-path" },
         { "caption": "It rests on C.R.S. § 39-26-114, amended 2001-07-01: 118 days later." },
         { "pause": 4500 },
+        { "expect": "#chk-proof .chk-path", "text": "Entire section repealed 2004-07-01" },
+        { "caption": "Then the whole section was repealed, 2004-07-01. The graph does not show a re-enactment." },
+        { "pause": 3500 },
         { "open": "#chk-proof details.door-cy" },
         { "spotlight": "#chk-proof details.door-cy" },
         { "caption": "Every step of the proof path is read from the graph by the Cypher shown here." },

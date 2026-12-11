@@ -87,9 +87,20 @@ Agent memory never edits the other two directly: a finding becomes a `Dispositio
 - **Read time** (every `agenda` or `why` call from the CLI, chat or MCP; nothing derived is stored): R1 reads each `stale` edge and sets its strength from the amendment's source and lag. R3 reads each `review` edge. R2 runs a quantified path pattern, `(x) (()-[r:RESTS_ON]->()){1,4} (z)`, from every R1/R3 subject back to what rests on it, decaying 0.7 per hop.
 - **Where R2 applies:** law's graph is one hop deep (`Opinion` to `Statute`; nothing rests on an `Opinion`), so R2 adds no law flags. It adds 8 health flags (order sets resting on a recommendation whose study was retracted) and 1 finance flag (a computation resting on a rule under review). Check: `sovctx agenda --domain health --mode json` lists 11 R1 and 8 R2 items; `sovctx cypher "MATCH (a)-[:RESTS_ON]->(o:Opinion) RETURN count(*) AS n"` returns 0.
 
-What a person reads: a flag on a decision that interprets the amended statute says "lost footing"; one that only cites it says "re-check: cites the amended statute only" (`why`, `check`, `receipt` and the guided check). Same rule, strength and counts; JSON keeps `verdict: lost-footing` and adds `verdict_text`. `why` lists every amendment after the decision, a repeal included, and collapses only the ones before it.
+What a person reads: a flag on a decision that interprets the amended statute says "lost footing"; one that only cites it says "re-check: cites the amended statute only" (`why`, `check`, `receipt` and the guided check). Same rule, strength and counts. `why` lists every amendment after the decision, a repeal included, and collapses only the ones before it. `why` on a statute prints its amendments, a repeal, and the flagged decisions resting on it, interpreting ones first.
 
-Strength: parsed amendment history 1.0, decision-data flag 0.6, review window 0.5, times 0.8 if over 10 years apart. 312 derivations in the committed store: 302 R1 (291 law, 11 health), 9 R2, 1 R3. 24 law flags are strong evidence: the amendment that postdates the decision is parsed from the statute's own public history (basis `corpus-history`, `docs/measured/20261210-evidence.json`); the other 267 rest on the decision data's amendment year only. Three of the 24 are over 10 years apart and discounted to 0.8. Model verdicts never settle the review queue; only human verdicts do.
+Two fields in the JSON, so an agent never has to parse words:
+
+| Field | Where | Values | Meaning |
+|---|---|---|---|
+| `reading` | `why` / `sovctx_why`, each `check` / `sovctx_check` row, `receipt`, each `agenda` item, the page (`data-reading` on the verdict) | `lost-footing`, `re-check`, `review-window`, or `null` | what to tell a person. `re-check`: a decision that only cites the amended statute. `review-window`: only R3 fired (finance). `null`: no rule fires (a statute, or a decision that still stands) |
+| `verdict` | `why` / `sovctx_why` | `lost-footing`, `no-derivation` | the rule outcome: `lost-footing` whenever any rule fires, whatever the reading. Kept for the code-mode benchmark and older callers; use `reading` |
+
+`verdict_text` (`why`) and `verdict` (`check` rows, `receipt`) are the same reading in words. A `check` row's `status` is `lost footing`, `re-check`, `still stands`, `several matches`, `not in the graph`, or `amended` for a statute; the counts are `decisions`, `flagged` (`lost_footing` + `re_check`), `still_stands`, `not_in_graph`, `several_matches` and `statutes`, and the CLI's first line prints the same numbers.
+
+Strength: parsed amendment history 1.0, decision-data flag 0.6, review window 0.5, times 0.8 if over 10 years apart.
+
+Flag counts, and why three totals appear: 220 decisions carry 291 law flags, one per stale decision-to-statute edge (`sovctx agenda --domain law`). Without `--domain`, `sovctx agenda` lists 312 derivations in the committed store: 302 R1 (291 law, 11 health), 9 R2, 1 R3. The Overview page's "changed connections" is the 302 stale edges in every domain. 24 law flags are strong evidence: the amendment that postdates the decision is parsed from the statute's own public history (basis `corpus-history`, `docs/measured/20261210-evidence.json`); the other 267 rest on the decision data's amendment year only. Three of the 24 are over 10 years apart and discounted to 0.8. Model verdicts never settle the review queue; only human verdicts do.
 
 ## What you can ask, and what happens
 | You ask | What happens | Proof you get |

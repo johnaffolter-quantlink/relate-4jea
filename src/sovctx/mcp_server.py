@@ -113,12 +113,12 @@ TOOLS = {
     ),
     "sovctx_jurisdictions": ("Per state: decisions, flagged decisions, statutes.", {}, []),
     "sovctx_why": (
-        "Proof for a flag on a decision or statute: rule, premises (every amendment after the decision, a repeal marked), the amendment that fired it, strength, evidence basis, reads (interprets or cites the amended statute), verdict_text (lost footing, or re-check when it only cites the amended statute), repealed (statutes it rests on repealed after it), prior verdicts and notes. id: a node id, reporter citation (18 P.3d 1277), case name or statute citation; several matches return candidates.",
+        "Proof for a flag on a decision or statute: rule, premises (every amendment after the decision, a repeal marked), the amendment that fired it, strength, evidence basis, reads (interprets or cites the amended statute), reading (what to tell a person: lost-footing, or re-check when the decision only cites the amended statute; null when no rule fires) with verdict_text in words, verdict (the rule outcome: lost-footing whenever a rule fires, else no-derivation), repealed (statutes it rests on repealed after it), prior verdicts and notes. For a statute: statute (its amendments, a repeal, and the flagged decisions resting on it, interpreting first). id: a node id, reporter citation (18 P.3d 1277), case name or statute citation; several matches return candidates.",
         {"id": S},
         ["id"],
     ),
     "sovctx_check": (
-        "Every citation in a brief (reporter citations, case names, statute citations), one row each: the node it matched, status (lost footing, still stands, several matches, not in the graph; a statute shows amended), interprets or cites, verdict (a cites-only flag reads re-check; a statute whose latest change repeals the section reads repealed), the first change after the decision, the lag in days and repealed_on (a section repealed in full after the decision). Same as `sovctx check -`. text: the brief's text.",
+        "Every citation in a brief (reporter citations, case names, statute citations), one row each: the node it matched, status (lost footing, re-check, still stands, several matches, not in the graph; a statute shows amended), reading (lost-footing or re-check for a flagged decision, else null), interprets or cites, verdict in words (a statute whose latest change repeals the section reads repealed), the first change after the decision, the lag in days and repealed_on (a section repealed in full after the decision). Counts: decisions, flagged = lost_footing + re_check, still_stands; statutes. Same as `sovctx check -`. text: the brief's text.",
         {"text": S},
         ["text"],
     ),

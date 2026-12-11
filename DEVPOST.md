@@ -13,16 +13,16 @@ graph holds.
 
 ## What it does
 For one user, a tax or appellate lawyer or their research agent, sovctx does one job in three steps:
-1. **What to re-read first.** `sovctx agenda` ranks the decisions whose statute changed after them, those that interpret the amended statute first: decision, statute, interprets or cites, the date it changed, days later, strength.
-2. **Why, with proof.** `sovctx why "18 P.3d 1277"` takes a citation, case name or id and prints the `RESTS_ON` path, the dated amendment that fired the rule, and whether the decision interprets or only cites the statute: "lost footing" when it interprets it, "re-check: cites the amended statute only" when it only cites it. A repeal of the section after the decision gets its own line. `sovctx check brief.txt` does the same for every citation in a brief, one row each.
+1. **What to re-read first.** `sovctx agenda --domain law` ranks the decisions whose statute changed after them, those that interpret the amended statute first: decision, statute, interprets or cites, the date it changed, days later, strength.
+2. **Why, with proof.** `sovctx why "18 P.3d 1277"` takes a citation, case name or id and prints the `RESTS_ON` path, the dated amendment that fired the rule, and whether the decision interprets or only cites the statute: "lost footing" when it interprets it, "re-check: cites the amended statute only" when it only cites it. A repeal of the section after the decision gets its own line; `why` on a statute prints its amendments, a repeal, and the flagged decisions resting on it. `sovctx check examples/brief.txt` does the same for every citation in a brief, one row each: 9 citations, 6 decisions (2 lost footing, 1 re-check, 2 still standing, 1 with several matches) and 3 statutes. Agents read the same answer as one field, `reading` (`lost-footing` or `re-check`).
 3. **Keep the check.** `sovctx receipt` freezes what was true when you looked; `sovctx recheck` says "same" or what changed before you file.
 
 Of the 220 flagged decisions, 52 interpret the amended statute and 168 only cite it, so the agenda lists the interpreting
 ones first (`docs/measured/20261211-interprets.json`, 2026-12-11).
 
 The committed store links 654 public-domain decisions to statutes over 2,065 `RESTS_ON` edges; 220 of the 654 (34%) rest on a
-statute amended after they were decided. Those 220 carry 291 law flags, one per stale decision-to-statute edge (`sovctx agenda`
-lists 312 across all domains: 302 stale edges, 291 law and 11 health, plus 10 from R2 and R3). Only 24 of the 291 law flags
+statute amended after they were decided. Those 220 carry 291 law flags, one per stale decision-to-statute edge (counts for
+the other domains: `docs/REFERENCE.md`). Only 24 of the 291 law flags
 have the amendment in the statute's own public history; the rest rely on the decision data's amendment year, and the tool says so. A flag means "check this", not "this
 is wrong". The same answers are available in an offline browser page, in a chat that shows the Cypher behind every answer,
 and to agents over MCP (12 core tools).
@@ -58,7 +58,7 @@ store. It does not recompute them.
 ## Accomplishments we're proud of
 - One command answers the lawyer's question for every decision in the store, with a proof a person can read.
 - The full graph runs offline in a browser tab, and what a lawyer relied on can be frozen as a receipt and rechecked later (`sovctx recheck`).
-- In a small with/without-graph benchmark (13 questions, two trials per arm, author-written), graph agents answered 13 of 13 and file-only agents 11 of 13; the graph arm used more tool calls (`bench/README.md`, rescore with `python3 bench/score.py`).
+- In a small with/without-graph benchmark (13 questions, two trials per arm, author-written), graph agents answered 13 of 13 and file-only agents 11 of 13; the graph arm used more tool calls (`bench/README.md`; rescore with `python3 bench/score.py bench/runs/files-t*.json bench/runs/graph-t*.json`).
 
 ## What we learned
 The relationship is the product: once `RESTS_ON` and a dated change are in the graph, law, tax and health share every query.

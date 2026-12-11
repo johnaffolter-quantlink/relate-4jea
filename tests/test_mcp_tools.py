@@ -55,6 +55,19 @@ def test_check_tool_reads_a_brief_and_stays_out_of_core():
     assert len(m.CORE) == 12 and "sovctx_check" in m.TOOLS and "sovctx_check" not in m.CORE
     with open_store(m.DEFAULT_DB) as conn:
         out = m.call(conn, "sovctx_check", {"text": "See Williams v. Lara, 52 S.W.3d 171 (2001)."})
-    assert [(r["node"], r["verdict"]) for r in out["rows"]] == [
-        ("opinion:cap:9488519", "re-check: cites the amended statute only")
+    assert [(r["node"], r["status"], r["reading"], r["verdict"]) for r in out["rows"]] == [
+        ("opinion:cap:9488519", "re-check", "re-check", "re-check: cites the amended statute only")
     ]
+    assert (out["flagged"], out["lost_footing"], out["re_check"]) == (1, 0, 1)
+
+
+def test_why_tool_reading_matches_the_words():
+    with open_store(m.DEFAULT_DB) as conn:
+        w = m.call(conn, "sovctx_why", {"id": "Williams v. Lara"})
+        c = m.call(conn, "sovctx_why", {"id": "18 P.3d 1277"})
+    assert (w["verdict"], w["reading"], w["verdict_text"]) == (
+        "lost-footing",
+        "re-check",
+        "re-check: cites the amended statute only",
+    )
+    assert (c["reading"], c["verdict_text"]) == ("lost-footing", "lost footing")

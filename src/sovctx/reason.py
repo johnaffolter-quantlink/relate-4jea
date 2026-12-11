@@ -50,12 +50,37 @@ def _event_premise(e, fired):
     return out
 
 
-def verdict_text(flagged, reads=None):
+def verdict_text(flagged, reads=None, window=False):
     """The verdict a person reads. A flag on a decision that only cites the amended statute is a re-check, not lost
-    footing; strengths and counts are the same either way (display only)."""
+    footing; strengths and counts are the same either way (display only). window: only R3 fired (a review window)."""
     if not flagged:
         return "no rule fires"
+    if window:
+        return "in a review window"
     return CITES_ONLY if reads == "cites" else "lost footing"
+
+
+def reading(flagged, reads=None, window=False):
+    """The reading of a flag, as one key that why, check, receipt, MCP and the page share: 'lost-footing' (it
+    interprets the amended statute, or the flag is not on a decision), 're-check' (a decision that only cites it),
+    'review-window' (only R3 fired: a change near the item's date, finance), or None when no rule fires. `verdict`
+    stays the rule outcome ('lost-footing' whenever a rule fires)."""
+    if not flagged:
+        return None
+    if window:
+        return "review-window"
+    return "re-check" if reads == "cites" else "lost-footing"
+
+
+def _window(ds):
+    """True when every derivation is an R3 review window, or R2 inherited from one (nothing stale)."""
+
+    def win(d):
+        rule = str(d.get("rule", ""))
+        base = next((p.get("derived") for p in d.get("premises") or [] if p.get("derived")), "")
+        return rule.startswith("R3") or (rule.startswith("R2") and str(base).startswith("R3:"))
+
+    return bool(ds) and all(win(d) for d in ds)
 
 
 _repeal = q.repeal_kind  # 'section', 'part' or None, from an amendment's evidence text
@@ -251,6 +276,7 @@ def agenda(conn, domain=None, limit=20):
         if d["subject"] in human and d["subject"] not in disputed:
             continue
         d = dict(d)
+        d["reading"] = reading(True, d.get("reads"), _window([d]))  # 're-check' for a cites-only decision
         d["disputed"] = d["subject"] in disputed
         d["last_disposition"] = last
         d["model_proposal"] = last if last and str(last["author"]).startswith("model:") else None
@@ -280,12 +306,22 @@ def explain(conn, id_):
     mapped = next((t for t in alignment_terms() if t["term"] == node["label"]), None)
     ds.sort(key=lambda d: (reads_rank(d), -d["strength"], d.get("support") or ""))
     reads = sorted({d["reads"] for d in ds if d.get("reads")}, key=lambda r: r != "interprets")
+    st = _statute_view(conn, id_) if node["label"] == "Statute" else None
     return {
         "node": {"id": id_, **node},
+        # the rule outcome: 'lost-footing' whenever a rule fires on this node, else 'no-derivation'
         "verdict": "lost-footing" if ds else "no-derivation",
-        "verdict_text": verdict_text(bool(ds), reads[0] if reads else None),
+        # what to tell a person: 'lost-footing' or 're-check' (a decision that only cites the amended statute); None
+        # when no rule fires. The same key and values as `sovctx check`, the receipt and the page.
+        "reading": reading(bool(ds), reads[0] if reads else None, _window(ds)),
+        # in words: a statute says what happened to it; an item no rule fires on 'still stands', as in check and the page
+        "verdict_text": (st["verdict"] if st else "still stands")
+        if not ds
+        else verdict_text(True, reads[0] if reads else None, _window(ds)),
         "strength": max((d["strength"] for d in ds), default=0.0),
         "reads": reads[0] if reads else None,
+        # a statute is not flagged itself: its own amendments, a repeal, and the flagged decisions that rest on it
+        **({"statute": st} if st else {}),
         # a repeal of a statute it rests on, after the decision, is the first thing a reader needs: lifted from the premises
         "repealed": [
             {"statute": d.get("support"), "on": p.get("on"), "lag_days": p.get("lag_days"), "repeal": p["repeal"]}
@@ -297,6 +333,72 @@ def explain(conn, id_):
         "dispositions": _dispositions(conn, id_),
         "notes": q.recall(conn, id_)["rows"],
         "ontology": mapped["matches"] if mapped else [],
+    }
+
+
+def _statute_view(conn, id_, shown=20):
+    """A statute's own history and the flagged decisions that rest on it, interpreting ones first."""
+    from . import lookup
+
+    row = lookup._statute_row(conn, id_)  # same status, latest change and repeal date as `sovctx check`
+    ev = q.run(
+        conn,
+        "MATCH (e:Event)-[:AMENDS]->(s:Statute {id: $i}) RETURN toString(e.start_d) AS on ORDER BY on",
+        {"i": id_},
+        500,
+    )["rows"]
+    rests = q.run(
+        conn,
+        "MATCH (o)-[:RESTS_ON]->(s:Statute {id: $i}) "
+        "RETURN count(DISTINCT CASE WHEN o:Opinion THEN o END) AS d, count(DISTINCT o) AS n",
+        {"i": id_},
+        1,
+    )["rows"]
+    best = {}
+    for d in derive(conn):
+        if d.get("support") != id_ or not d["rule"].startswith(("R1", "R3")):
+            continue
+        cur = best.get(d["subject"])
+        if cur is None or (reads_rank(d), -d["strength"]) < (reads_rank(cur), -cur["strength"]):
+            best[d["subject"]] = d
+    deps = []
+    for d in sorted(
+        best.values(),
+        key=lambda d: (
+            reads_rank(d),
+            -d["strength"],
+            d["lag_days"] if d["lag_days"] is not None else 10**9,
+            d["subject"],
+        ),
+    ):
+        evs = [p for p in d.get("premises") or [] if "event" in p]
+        first = next((p for p in evs if p.get("lag_days") == d["lag_days"]), None)
+        rep = [p.get("on") or "" for p in evs if p.get("repeal") == "section"]
+        deps.append(
+            {
+                "id": d["subject"],
+                "text": d["text"],
+                "reads": d.get("reads"),
+                "reading": reading(True, d.get("reads"), _window([d])),
+                "verdict_text": verdict_text(True, d.get("reads"), _window([d])),
+                "changed_on": (first or {}).get("on") or "",
+                "lag_days": d["lag_days"],
+                "repealed_on": max(rep) if rep else "",
+                "rule": d["rule"],
+                "strength": d["strength"],
+            }
+        )
+    return {
+        "verdict": row["verdict"],  # repealed, amended or no change on file
+        "amendments": len(ev),
+        "first_change": str(ev[0]["on"])[:10] if ev else "",
+        "latest_change": row["changed_on"],
+        "repealed_on": row["repealed_on"],
+        "rests_on_it": rests[0]["n"] if rests else 0,  # every item with a RESTS_ON edge to it
+        "decisions": rests[0]["d"] if rests else 0,  # of those, court decisions
+        "flagged": len(deps),
+        "interprets": sum(1 for x in deps if x["reads"] == "interprets"),
+        "dependents": deps[:shown],
     }
 
 

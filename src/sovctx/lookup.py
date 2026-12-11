@@ -229,9 +229,12 @@ def _opinion_row(conn, nid):
         first = q.run(conn, FIRST_CHANGE, {"a": nid, "b": sup}, 1)["rows"]
         # a whole section repealed after the decision: the date of the repeal (the latest one if several)
         rep = [p.get("on") or "" for d in ds for p in d.get("premises") or [] if p.get("repeal") == "section"]
+        rd = R.reading(True, reads)  # 'lost-footing', or 're-check' when the decision only cites the amended statute
         return {
-            "status": "lost footing",
-            "verdict": R.verdict_text(True, reads),  # what a person reads: a cites-only flag is a re-check
+            "status": "lost footing" if rd == "lost-footing" else "re-check",
+            "reading": rd,
+            "flagged": True,
+            "verdict": R.verdict_text(True, reads),  # the same words `sovctx why` prints
             "reads": reads,
             "changed_on": str(first[0]["on"])[:10] if first else "",
             "lag_days": first[0]["lag"]
@@ -244,6 +247,8 @@ def _opinion_row(conn, nid):
     reads = ("interprets" if r[0]["i"] else "cites") if r and r[0]["n"] else ""
     return {
         "status": "still stands",
+        "reading": None,
+        "flagged": False,
         "verdict": "still stands",
         "reads": reads,
         "changed_on": "",
@@ -265,6 +270,8 @@ def _statute_row(conn, nid):
     last = str(evs[-1]["on"])[:10] if evs else ""
     return {
         "status": st,
+        "reading": None,  # a statute is not flagged itself; `sovctx why` on it lists the flagged decisions resting on it
+        "flagged": False,
         # the status counts it as amended; a person reads "repealed" when its latest change on file repeals the section
         "verdict": "repealed" if rep and rep[-1] == last else st,
         "reads": "",
@@ -296,6 +303,8 @@ def check(conn, text: str) -> dict:
         elif hits:
             row |= {
                 "status": "several matches",
+                "reading": None,
+                "flagged": False,
                 "verdict": "several matches",
                 "reads": "",
                 "changed_on": "",
@@ -306,6 +315,8 @@ def check(conn, text: str) -> dict:
         else:
             row |= {
                 "status": "not in the graph",
+                "reading": None,
+                "flagged": False,
                 "verdict": "not in the graph",
                 "reads": "",
                 "changed_on": "",
@@ -321,13 +332,15 @@ def check(conn, text: str) -> dict:
             uniq.append(r)
     n = {
         s: sum(1 for r in uniq if r["status"] == s)
-        for s in ("lost footing", "still stands", "not in the graph", "several matches")
+        for s in ("lost footing", "re-check", "still stands", "not in the graph", "several matches")
     }
     return {
         "citations": len(uniq),
+        "decisions": len(uniq) - sum(1 for r in uniq if r["kind"] == "statute"),
+        "flagged": n["lost footing"] + n["re-check"],
+        # reading 'lost-footing': the decision interprets a statute amended after it; 're-check': it only cites one
         "lost_footing": n["lost footing"],
-        "interprets": sum(1 for r in uniq if r["status"] == "lost footing" and r["reads"] == "interprets"),
-        "cites_only": sum(1 for r in uniq if r["status"] == "lost footing" and r["reads"] != "interprets"),
+        "re_check": n["re-check"],
         "still_stands": n["still stands"],
         "not_in_graph": n["not in the graph"],
         "several_matches": n["several matches"],
@@ -344,10 +357,10 @@ def check(conn, text: str) -> dict:
 
 def check_text(out) -> str:
     """The check as a table a person can scan, interpreting losses first."""
-    rank = {"lost footing": 0, "several matches": 1, "not in the graph": 2, "amended": 3, "still stands": 4}
+    rank = {"lost footing": 0, "re-check": 1, "several matches": 2, "not in the graph": 3, "still stands": 5}
     rows = sorted(
         out["rows"],
-        key=lambda r: (rank.get(r["status"], 5), r.get("reads") != "interprets", r["citation"]),
+        key=lambda r: (rank.get(r["status"], 4), r.get("reads") != "interprets", r["citation"]),
     )
     cols = ["citation", "matched", "status", "reads", "changed on", "lag days", "repealed"]
     cells = [
@@ -363,18 +376,19 @@ def check_text(out) -> str:
         for r in rows
     ]
     cells = [[c if len(c) <= 44 else c[:43] + "…" for c in row] for row in cells]
-    cases = out["citations"] - out["statutes"]
     amended = sum(1 for r in out["rows"] if r["kind"] == "statute" and r["status"] == "amended")
     lines = [
-        f"{cases} decision(s) cited: {out['lost_footing']} flagged ({out['interprets']} lost footing, interpreting the "
-        f"amended statute; {out.get('cites_only', out['lost_footing'] - out['interprets'])} to re-check, citing it only), "
-        f"{out['still_stands']} still standing, "
+        f"{out['citations']} citation(s): {out['decisions']} decision(s) and {out['statutes']} statute(s). "
+        f"Decisions: {out['lost_footing']} lost footing (it interprets a statute amended after it), "
+        f"{out['re_check']} to re-check (it only cites one), {out['still_stands']} still standing, "
         f"{out['not_in_graph']} not in the graph, {out['several_matches']} with several matches. "
-        f"{out['statutes']} statute(s) cited, {amended} with amendments on file."
+        f"Statutes: {amended} with amendments on file"
     ]
-    rep = sum(1 for r in out["rows"] if r.get("repealed_on"))
-    if rep:
-        lines[0] += f" {rep} row(s) touch a section repealed in full: see the repealed column."
+    st_rep = sum(1 for r in out["rows"] if r["kind"] == "statute" and r.get("verdict") == "repealed")
+    dec_rep = sum(1 for r in out["rows"] if r["kind"] != "statute" and r.get("repealed_on"))
+    lines[0] += f", {st_rep} of them repealed in full." if st_rep else "."
+    if dec_rep:
+        lines[0] += f" {dec_rep} decision(s) rest on a section repealed in full after them: see the repealed column."
     if cells:
         w = [max(len(c), *(len(row[i]) for row in cells)) for i, c in enumerate(cols)]
         lines.append("  ".join(c.ljust(n) for c, n in zip(cols, w)).rstrip())

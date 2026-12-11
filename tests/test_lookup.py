@@ -73,20 +73,28 @@ def test_check_the_example_brief(conn):
     assert by["18 P.3d 1277"]["node"] == CRAY
     assert (by["18 P.3d 1277"]["status"], by["18 P.3d 1277"]["reads"]) == ("lost footing", "interprets")
     assert by["18 P.3d 1277"]["changed_on"] == "2001-07-01" and by["18 P.3d 1277"]["lag_days"] == 118
-    assert (by["52 S.W.3d 171"]["status"], by["52 S.W.3d 171"]["reads"]) == ("lost footing", "cites")
+    assert (by["52 S.W.3d 171"]["status"], by["52 S.W.3d 171"]["reads"]) == ("re-check", "cites")
+    assert [by[c]["reading"] for c in ("18 P.3d 1277", "52 S.W.3d 171", "357 S.W.3d 751")] == [
+        "lost-footing",
+        "re-check",
+        None,
+    ]
     assert by["357 S.W.3d 751"]["status"] == "still stands"
     assert by["Bedrosian v. Commissioner"]["status"] == "several matches"
     assert len(by["Bedrosian v. Commissioner"]["candidates"]) == 2
     assert by["Tex. Tax Code § 151.307"]["node"] == "statute:Tex. Tax Code § 151.307"
     assert all(r["node"] or r["status"] == "several matches" for r in out["rows"])  # every authority is in the store
-    assert (out["citations"], out["statutes"], out["lost_footing"], out["interprets"]) == (9, 3, 3, 2)
+    assert (out["citations"], out["decisions"], out["statutes"]) == (9, 6, 3)
+    assert (out["flagged"], out["lost_footing"], out["re_check"], out["still_stands"]) == (3, 2, 1, 2)
     assert sum(1 for r in out["rows"] if r["node"] == WILLIAMS) == 1  # cited twice, one row
     t = L.check_text(out)
     assert t.splitlines()[2].startswith("18 P.3d 1277") and "interprets" in t.splitlines()[2]
+    # the CLI's first line says the same counts as the JSON
+    assert t.startswith("9 citation(s): 6 decision(s) and 3 statute(s). Decisions: 2 lost footing")
+    assert "1 to re-check (it only cites one), 2 still standing" in t.splitlines()[0]
     # display verdict: interpreting keeps "lost footing", cites-only reads as a re-check; counts stay the same
     assert by["18 P.3d 1277"]["verdict"] == "lost footing"
     assert by["52 S.W.3d 171"]["verdict"] == R.CITES_ONLY == "re-check: cites the amended statute only"
-    assert out["cites_only"] == 1
     row = next(x for x in t.splitlines() if x.startswith("52 S.W.3d 171"))
     assert R.CITES_ONLY in row and "lost footing" not in row
 
@@ -97,13 +105,14 @@ def test_why_and_receipt_say_recheck_for_cites_only(conn):
 
     w = R.explain(conn, WILLIAMS)
     assert w["verdict"] == "lost-footing" and w["strength"] == 1.0  # stored verdict and strength unchanged
-    assert w["verdict_text"] == R.CITES_ONLY
+    assert w["verdict_text"] == R.CITES_ONLY and w["reading"] == "re-check"
     t = why_text(w)
-    assert f"Verdict: {R.CITES_ONLY} (strength 1.0)" in t and "lost footing" not in t
+    assert f"Verdict: {R.CITES_ONLY} (evidence strength 1.0)" in t and "lost footing" not in t
     c = R.explain(conn, CRAY)
-    assert c["verdict_text"] == "lost footing"
-    assert "Verdict: lost footing (strength 1.0); it interprets the amended statute" in why_text(c)
+    assert c["verdict_text"] == "lost footing" and c["reading"] == "lost-footing"
+    assert "Verdict: lost footing (evidence strength 1.0); it interprets the amended statute" in why_text(c)
     assert receipt(conn, WILLIAMS, "2026-12-11")["verdict"] == R.CITES_ONLY
+    assert receipt(conn, WILLIAMS, "2026-12-11")["reading"] == "re-check"
     assert receipt(conn, CRAY, "2026-12-11")["verdict"] == "lost footing"
 
 
@@ -215,3 +224,40 @@ def test_locked_store_says_another_process_has_it(tmp_path):
     err = json.loads(r.stderr)
     assert r.returncode == 1 and err["error"].startswith("the store is open in another process")
     assert "Cypher" not in err["hint"]
+
+
+def test_why_on_a_statute_gives_its_history_and_the_decisions_resting_on_it(conn):
+    from sovctx.cli import why_text
+    from sovctx.reliance import receipt
+
+    w = R.explain(conn, "statute:C.R.S. § 39-26-114")
+    assert (w["verdict"], w["reading"], w["verdict_text"]) == ("no-derivation", None, "repealed")
+    st = w["statute"]
+    assert (st["amendments"], st["first_change"], st["repealed_on"], st["flagged"]) == (
+        7,
+        "2000-07-01",
+        "2004-07-01",
+        1,
+    )
+    assert st["dependents"][0]["id"] == CRAY and st["dependents"][0]["reading"] == "lost-footing"
+    t = why_text(w)
+    assert "No rule fires" not in t and "no-derivation" not in t
+    assert "Status: repealed. 7 amendment(s) on file, 2000-07-01 to 2004-07-01." in t
+    assert "REPEALED: entire section, 2004-07-01." in t
+    assert f"lost footing: Colorado Department of Revenue v. Cray Computer Corp., 18 P.3d 1277 (2001) ({CRAY})" in t
+    r = receipt(conn, "statute:C.R.S. § 39-26-114", "2026-12-11")
+    assert r["status"] == "check-first" and r["say"].startswith("Repealed in full on 2004-07-01")
+
+
+def test_why_says_direct_for_a_one_edge_proof(conn):
+    from sovctx.cli import why_text
+
+    t = why_text(R.explain(conn, WILLIAMS))
+    assert "Proof R1 stale-support, direct, basis corpus-history, cites it:" in t and "hop(s)" not in t
+
+
+def test_timeline_prints_a_repeated_session_law_note_once(conn):
+    rows = q.timeline(conn, "statute:C.R.S. § 39-26-114")["events"]["rows"]
+    ev = {r["at"]: r["evidence"] for r in rows}
+    assert ev["2000-07-01"].startswith("L. 2000:") and ev["2000-08-02"] == "(same source as 2000-07-01)"
+    assert ev["2003-08-06"] == "(same source as 2003-03-05)" and ev["2004-07-01"].startswith("L. 2004:")

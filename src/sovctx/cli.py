@@ -95,12 +95,15 @@ def why_text(w):
     """A flag as a short proof a person can read: verdict, then each rule with its path and reason."""
     n = w.get("node") or {}
     lines = [f"{n.get('text', n.get('id', ''))}  [{n.get('label', '')}, {n.get('domain', '')}]"]
+    st = w.get("statute")
     if w.get("derivations"):
         said = w.get("verdict_text") or rs_.verdict_text(True, w.get("reads"))
         reads = f"; it {w['reads']} the amended statute" if w.get("reads") and said != rs_.CITES_ONLY else ""
-    else:
-        said, reads = w.get("verdict", ""), ""
-    lines.append(f"Verdict: {said} (strength {w.get('strength', '')}){reads}")
+        lines.append(f"Verdict: {said} (evidence strength {w.get('strength', '')}){reads}")
+    elif not st:
+        lines.append(f"Verdict: {w.get('verdict_text') or 'still stands'}")
+    if st:  # a statute is not flagged itself: say what happened to it, then what rests on it
+        lines += _statute_lines(w, st)
     for r in w.get("repealed") or []:  # a repeal after the decision outranks every other change: say it first
         what = "entire section" if r.get("repeal") == "section" else "in part"
         st = str(r.get("statute") or "").removeprefix("statute:")
@@ -110,7 +113,9 @@ def why_text(w):
         )
     for d in w.get("derivations") or []:
         how = f", {d['reads']} it" if d.get("reads") else ""
-        lines.append(f"Proof {d.get('rule', '')}, {d.get('hops', 0)} hop(s), basis {d.get('basis', '')}{how}:")
+        h = d.get("hops") or 0
+        path = "direct" if not h else f"{h + 1} edges, inherited over {h} hop{'s' if h > 1 else ''}"
+        lines.append(f"Proof {d.get('rule', '')}, {path}, basis {d.get('basis', '')}{how}:")
         for p in d.get("premises") or []:
             if "edge" in p:
                 lines.append(f"  path    {p['edge']}")
@@ -128,12 +133,43 @@ def why_text(w):
             lines.append(
                 f"  ...     {before} earlier amendment(s), before the decision: sovctx timeline '{sup}' --mode table"
             )
-    if not w.get("derivations"):
-        lines.append("No rule fires: nothing it rests on changed after it.")
+    if not w.get("derivations") and not st:
+        lines.append(
+            "No rule fires: nothing it rests on changed after it in this graph. That is not proof it is good law."
+        )
     for x in w.get("dispositions") or []:
         lines.append(f"Reviewed: {x}")
     lines.append("JSON for agents: add --mode json.")
     return "\n".join(lines)
+
+
+def _statute_lines(w, st, shown=10):
+    """A statute's why: its amendments and repeal, then the flagged decisions that rest on it, interpreting ones first."""
+    sid = str((w.get("node") or {}).get("id") or "")
+    n = st.get("amendments") or 0
+    if not n:
+        out = ["Status: no change on file."]
+    else:
+        span = f"{st['first_change']} to {st['latest_change']}" if n > 1 else st["latest_change"]
+        out = [f"Status: {st['verdict']}. {n} amendment(s) on file, {span}."]
+    if st.get("repealed_on"):
+        out.append(
+            f"REPEALED: entire section, {st['repealed_on']}. This graph does not show whether it was re-enacted elsewhere."
+        )
+    flagged, total, dec = st.get("flagged") or 0, st.get("rests_on_it") or 0, st.get("decisions") or 0
+    other = f" and {total - dec} other item(s)" if total > dec else ""
+    out.append(
+        f"Rests on it: {dec} decision(s){other}; {flagged} flagged ({st.get('interprets', 0)} interpreting it, "
+        f"{flagged - st.get('interprets', 0)} citing it only)."
+    )
+    for d in (st.get("dependents") or [])[:shown]:
+        lag = f", {d['lag_days']} days later" if d.get("lag_days") is not None else ""
+        rp = f"; repealed {d['repealed_on']}" if d.get("repealed_on") else ""
+        out.append(f"  {d['verdict_text']}: {d['text']} ({d['id']}); changed {d.get('changed_on') or '?'}{lag}{rp}")
+    if flagged > shown:
+        out.append(f"  ... {flagged - shown} more: sovctx why '{sid}' --mode json")
+    out.append(f"Every amendment: sovctx timeline '{sid}' --mode table")
+    return out
 
 
 EPILOG = """the job, in three steps:

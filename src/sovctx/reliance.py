@@ -50,6 +50,18 @@ def _sentence(text: str, status: str, supports: list, strength: float) -> str:
     return f"Something this rests on may have changed after you relied on it (signal {strength:.2f} of 1).{when} Re-read the source before you reuse it."
 
 
+def _statute_sentence(st: dict) -> str:
+    """A statute's receipt: its own history, a repeal first, and how many flagged decisions rest on it."""
+    n, flagged = st["amendments"], st.get("flagged") or 0
+    rests = f" {flagged} flagged decision(s) rest on it: sovctx why on this statute lists them." if flagged else ""
+    if st.get("repealed_on"):
+        return (
+            f"Repealed in full on {st['repealed_on']} ({n} amendment(s) on file). This graph does not show whether it "
+            f"was re-enacted elsewhere.{rests}"
+        )
+    return f"{n} amendment(s) on file, latest {st['latest_change']}. Re-read the current text before you rely on it.{rests}"
+
+
 def receipt(conn, id_: str, today: str | None = None, note: str = "") -> dict:
     """Freeze one item. `today` is injectable so tests and replays are deterministic."""
     ex = R.explain(conn, id_)
@@ -70,7 +82,9 @@ def receipt(conn, id_: str, today: str | None = None, note: str = "") -> dict:
             for r in own
         ]
     supports.sort(key=lambda s: s["id"])
-    status = _status(ex["derivations"])
+    st = ex.get("statute") or {}
+    # a statute repealed in full is not flagged by a rule, but it is the first thing to check before relying on it
+    status = "check-first" if st.get("repealed_on") else _status(ex["derivations"])
     body = {
         "schema": SCHEMA,
         "as_of": today or dt.date.today().isoformat(),
@@ -78,10 +92,14 @@ def receipt(conn, id_: str, today: str | None = None, note: str = "") -> dict:
         "status": status,
         # what a person reads: lost footing, or a re-check when the decision only cites the amended statute
         "verdict": ex.get("verdict_text") or R.verdict_text(bool(ex["derivations"]), ex.get("reads")),
+        # 'lost-footing' or 're-check' (the same key as why, check, MCP and the page); None when no rule fires
+        "reading": ex.get("reading"),
         "strength": ex["strength"],
         "supports": supports,
         "rules": sorted({d["rule"] for d in ex["derivations"]}),
-        "say": _sentence(node["text"], status, supports, ex["strength"]),
+        "say": _statute_sentence(st)
+        if st.get("amendments")
+        else _sentence(node["text"], status, supports, ex["strength"]),
         "note": note,
         "disclaimer": DISCLAIMER.get(node.get("domain") or "", "A signal to re-read the source, not advice."),
     }

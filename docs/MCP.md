@@ -23,10 +23,16 @@ id or citation and returns every amendment on file, each row marked when it repe
 
 **Extra tool: `sovctx_check`** (listed with `SOVCTX_TOOLS=all`; callable by name without it, since it only reads). Same as
 `sovctx check -`: pass the brief as `text`, get one row per citation (reporter citation, case name or statute citation)
-with the node it matched, `status`, `reads` (interprets or cites), `verdict` (`lost footing`, or
-`re-check: cites the amended statute only` when the decision only cites the amended statute; `repealed` for a statute whose
-latest change repeals the section), the first change after the decision, the lag in days and `repealed_on`; several
-matches come back as `candidates`.
+with the node it matched, `status` (`lost footing`, `re-check`, `still stands`, ...), `reading` (`lost-footing` or
+`re-check` for a flagged decision, else `null`), `reads` (interprets or cites), `verdict` in words (`lost footing`, or
+`re-check: cites the amended statute only`; `repealed` for a statute whose latest change repeals the section), the first
+change after the decision, the lag in days and `repealed_on`; several matches come back as `candidates`. Counts:
+`decisions`, `flagged` = `lost_footing` + `re_check`, `still_stands`, `statutes`.
+
+`sovctx_why` returns `reading` (`lost-footing`, `re-check`, `review-window` or `null`) for what to tell a person, and
+`verdict` for the rule outcome (`lost-footing` whenever a rule fires, so it stays `lost-footing` for a cites-only
+decision). Read `reading`. On a statute it adds `statute`: its amendments, a repeal, and the flagged decisions resting on
+it, interpreting first. Both fields: [REFERENCE.md](REFERENCE.md#why-a-flag-is-believable).
 ```json
 {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"sovctx_check","arguments":{"text":"See Williams v. Lara, 52 S.W.3d 171 (2001)."}}}
 ```

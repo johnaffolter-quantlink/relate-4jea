@@ -615,8 +615,15 @@ def timeline(conn, id_, limit=200):
         {"i": id_},
         limit,
     )
+    first = {}
     for r in ev["rows"]:  # the repeal is read from the whole evidence text, which can be longer than the excerpt shown
-        r["repeal"] = repeal_kind(r.pop("full"))
+        full = r.pop("full")
+        r["repeal"] = repeal_kind(full)
+        # one session-law note often lists several effective dates: print it once, then point back to it
+        if full and full in first:
+            r["evidence"] = f"(same source as {first[full]})"
+        elif full:
+            first[full] = r["at"]
     if ev["columns"]:
         ev["columns"] = [c for c in ev["columns"] if c != "full"] + ["repeal"]
     a = run(

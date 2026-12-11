@@ -11,36 +11,38 @@ interpreted a statute that has been amended since, so its reasoning may rest on 
 
 | Step | You run | You get | You then |
 |---|---|---|---|
-| 1. What to re-read first | `sovctx agenda` | a ranked table: decision, the statute it rests on, whether it interprets or only cites it, when that statute changed, days later, strength | start at the top |
+| 1. What to re-read first | `sovctx agenda --domain law` | a ranked table: decision, the statute it rests on, whether it interprets or only cites it, when that statute changed, days later, strength | start at the top |
 | 2. Why, with proof | `sovctx why "18 P.3d 1277"` (a citation, case name or id) | the `RESTS_ON` path, the dated amendment `Event` that fired the rule, interprets or cites, and a `REPEALED` line when the section was later repealed (Cray's was, in 2004) | re-read the amended section against the holding |
 | 3. Keep the check | `sovctx receipt "18 P.3d 1277" > r.json`, later `sovctx recheck r.json` | "same", or what changed since you looked | recheck before filing; distinguish or drop the case |
-| Or: a whole brief | `sovctx check examples/brief.txt` (`-` reads pasted text) | one row per citation: lost footing (it interprets the amended statute), re-check (it only cites it) or still stands; several matches named | run step 2 on each flagged cite |
+| Or: a whole brief | `sovctx check examples/brief.txt` (`-` reads pasted text) | one row per citation: lost footing (it interprets the amended statute), re-check (it only cites it) or still stands; several matches named; for a statute, amended or repealed | run step 2 on each flagged cite |
 
-Of the 220 flagged decisions, 52 interpret the amended statute and 168 only cite it, so `sovctx agenda` lists the
-interpreting ones first ([docs/measured/20261211-interprets.json](docs/measured/20261211-interprets.json), 2026-12-11).
+220 decisions carry 291 law flags (one per decision-to-statute link whose statute changed after the decision). Of the
+220, 52 interpret the amended statute and 168 only cite it, so `sovctx agenda` lists the interpreting ones first ([docs/measured/20261211-interprets.json](docs/measured/20261211-interprets.json), 2026-12-11).
 
 The time it saves: the store links 654 decisions to statutes over 2,065 `RESTS_ON` edges. By hand, each edge means opening
 that section's amendment history and comparing dates. Here one command ranks all of them in well under a second
 (`time sovctx agenda`). A flag means "check this", not "this is wrong": it does not know which subsection an amendment
 touched, so it over-flags compared with a citator. What differs from a citator's statutory-history check: this is a local
 graph you can query with Cypher, each flag carries its proof path and the rule that fired, and it runs offline, in the
-browser tab too. Agents get steps 1 and 2 as MCP tools (`sovctx_agenda`, `sovctx_why`; [docs/MCP.md](docs/MCP.md)).
+browser tab too. Agents get steps 1 and 2 as MCP tools (`sovctx_agenda`, `sovctx_why`; [docs/MCP.md](docs/MCP.md)); each answer carries
+`reading`, `lost-footing` or `re-check`, the same reading the CLI and the page print.
 
 ## Quick start (fresh clone, Python 3.10+)
 ```bash
 make setup && . .venv/bin/activate   # venv with relate-db 1.6.0; adds the sovctx and sovctx-mcp commands
 make first                           # sovctx why "18 P.3d 1277": Dept. of Revenue v. Cray, with its proof
 make brief                           # sovctx check examples/brief.txt: every citation in a sample brief
-sovctx agenda                        # what to re-read first, interpreting decisions first
+sovctx agenda --domain law           # what to re-read first: 10 of 291 law flags, interpreting decisions first
 make app                             # page + chat on http://127.0.0.1:8765, no model or key
 ```
 No terminal at all: open `explorer/standalone.html` in a browser (offline; Relate runs as WebAssembly in the tab).
-`sovctx agenda` prints the short table; `sovctx agenda --mode json` prints every field for agents.
+`make brief` reads 9 citations: 6 decisions (2 lost footing, 1 re-check, 2 still standing, 1 with several matches) and
+3 statutes, one repealed in full. Add `--mode json` to any of these for every field an agent needs.
 
-![Overview page: 220 of 654 decisions, 302 changed connections, 2 shared statutes, and the decisions resting on one statute](demo/screens/overview.png)
-<sub>The Overview page from the 2026-12-10 build; the page now opens on the guided check, and Overview is one of its views. Three counts:
-220 decisions carry 291 law flags, one per stale decision-to-statute edge; the page's 302 counts stale edges in every domain
-(291 law, 11 health); `sovctx agenda` lists 312 flags (those 302, plus 9 inherited by R2 and 1 review flag by R3).</sub>
+![Overview page: 220 of 654 decisions flagged, and the decisions resting on one statute](demo/screens/overview.png)
+<sub>The Overview page from the 2026-12-10 build; the page now opens on the guided check, and Overview is one of its views.
+Its "changed connections" count includes the health examples; counts by domain are in
+[docs/REFERENCE.md](docs/REFERENCE.md#why-a-flag-is-believable).</sub>
 
 ## What's new here
 - **Staleness is a graph path with a proof.** `(dependent)-[:RESTS_ON]->(support)` plus dated `(:Event)-[:AMENDS]->(:Statute)`. *Build time:* the import sets `stale` on a `RESTS_ON` edge whose support changed after the dependent (law: amended after the decision; health: a study retracted or a recommendation withdrawn or superseded), `review` on a finance rule whose statute changed in its review window, and `OUTDATES` edges with the lag in days. *Read time:* three deterministic rules turn those facts into flags with premises and a strength, storing nothing. R1 reads each stale edge and scores where its amendment date came from; R3 reads review edges; R2 follows a quantified path pattern 1 to 4 `RESTS_ON` hops back from those. Law's graph is one hop deep (decision to statute), so R2 adds nothing there; it fires for 8 health order sets and 1 finance computation. `src/sovctx/reason.py`
