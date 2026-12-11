@@ -60,7 +60,7 @@ mark{background:color-mix(in srgb,var(--review) 35%,transparent);color:inherit}
 </style>
 <div class="app">
 <nav class="irail" aria-label="Sections" id="tabs"></nav>
-<nav class="rail" aria-label="People"><div class="brand">localguide<span>Not clinical advice. Synthetic patients and de-identified NHANES respondents.</span></div>
+<nav class="rail" aria-label="People"><div class="brand">localguide<span>Not medical advice. Synthetic patients and de-identified NHANES respondents.</span></div>
  <div class="coh"><label class="sm dim" for="cohort">Cohort</label><select id="cohort"><option value="synthetic">Synthetic patients, 4 years (4)</option><option value="real">NHANES 2017–2018, real and de-identified</option></select><input id="q" type="search" placeholder="Filter respondents or flags" aria-label="Filter people" hidden></div>
  <div id="pts"></div>
  <p class="note" id="built"></p></nav>
@@ -68,7 +68,7 @@ mark{background:color-mix(in srgb,var(--review) 35%,transparent);color:inherit}
 <style>.asof{display:flex;flex-direction:column;gap:6px}.asof .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.asof b{font:600 18px var(--sans)}.asof input[type=range]{width:100%;accent-color:var(--accent);height:28px}.asof .ctl{display:flex;gap:6px}.asof .ctl button{min-width:40px}
 .chips{margin-top:6px;font-size:13.5px;color:var(--ink2);max-width:80ch;line-height:1.7}.cond{border-radius:0;font-size:12.5px;border:1px solid var(--line);padding:1px 10px;background:var(--soft)}</style>
 <header class="head">
- <div><h1 id="pname"></h1><div class="chips" id="conds"></div><details class="how"><summary>How this page works</summary><p>Each patient's record is read into base facts, then layered rules classify, combine and apply policy, each conclusion carrying its own proof. The engine is this project's Python, running in this tab; it re-checks every proof and chains them by hash. The build compiled the latest proofs with Lean 4. Synthetic patients, demonstration thresholds, not clinical advice. Nothing is sent anywhere.</p></details></div>
+ <div><h1 id="pname"></h1><div class="chips" id="conds"></div><details class="how"><summary>How this page works</summary><p>Each patient's record is read into base facts, then layered rules classify, combine and apply policy, each conclusion carrying its own proof. The engine is this project's Python, running in this tab; it re-checks every proof and chains them by hash. The build compiled the latest proofs with Lean 4. Synthetic patients, demonstration thresholds, not medical advice. Nothing is sent anywhere.</p></details></div>
  <div class="asof"><div class="top"><span class="sm dim">Reasoning as of</span><b id="asofv"></b></div>
   <input type="range" id="asof" min="0" max="0" step="1" aria-label="As-of date">
   <div class="ctl"><button class="btn" id="prev" aria-label="Previous report">←</button><button class="btn" id="play" aria-label="Play through time">Play</button><button class="btn" id="next" aria-label="Next report">→</button><span class="sm dim" id="asofnote" style="align-self:center"></span></div></div>
