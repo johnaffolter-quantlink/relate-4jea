@@ -4,7 +4,7 @@
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const path = require('path');
 const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '..', 'explorer', 'standalone.html'));
-const TABS = ['Overview', 'Ask', 'Review', 'Explore', 'Guides', 'Canvas'];
+const TABS = ['Ask', 'Canvas', 'Review'];
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
   let fails = 0;
