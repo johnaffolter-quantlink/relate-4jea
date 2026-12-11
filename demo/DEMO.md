@@ -15,3 +15,7 @@ Open `explorer/standalone.html` full screen. Terminal ready in the repo root wit
 
 ## Optional extra step: an agent from scratch
 `python3 demo/agent_from_scratch.py` (about 10 s): a fresh agent lists the MCP tools, loads the skill file, guides and query templates, runs agenda, why and review on a scratch copy, and shows its own recorded call. Real MCP calls, no model. A captioned recording is in the project files (agent-from-scratch.mp4, 29 s).
+
+### Agent loop (plan, recurse, filter, rerank, act, next step)
+
+`python3 demo/agent_loop.py --rounds 3` runs real MCP calls on a scratch copy: it reads the agenda, filters weak flags, recurses over dependents, reranks by strength x blast radius, records a review, then re-reads the agenda to choose again. No model is called; set `SOVCTX_LLM_URL` to add one.
