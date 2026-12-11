@@ -345,6 +345,20 @@ def main(argv=None):
     fo.add_argument("--agent", required=True)
     dl = sub.add_parser("delta")
     dl.add_argument("--out", required=True)
+    stp = sub.add_parser("store-push", help="keep the store file on a folder or s3:// provider, addressed by its hash")
+    stp.add_argument("to")
+    stp.add_argument("--name", default="sovctx")
+    stl = sub.add_parser("store-pull", help="restore the store a provider's pointer names; refuses a hash mismatch")
+    stl.add_argument("frm")
+    stl.add_argument("out")
+    stl.add_argument("--name", default="sovctx")
+    lg = sub.add_parser("log-append", help="store a delta file as an immutable update in the provider's log")
+    lg.add_argument("to")
+    lg.add_argument("delta")
+    rs = sub.add_parser("store-restore", help="snapshot, then replay the provider's update log on top")
+    rs.add_argument("frm")
+    rs.add_argument("out")
+    rs.add_argument("--name", default="sovctx")
     mg = sub.add_parser("merge")
     mg.add_argument("delta")
     dc = sub.add_parser("delta-cypher")
@@ -372,6 +386,12 @@ def main(argv=None):
     rv.add_argument("verdict", choices=list(rs_.VERDICTS))
     rv.add_argument("reason")
     rv.add_argument("--author", default="agent")
+    rv.add_argument("--at", default=None, help="record time (ISO) of a verdict made earlier; default now")
+    bl = sub.add_parser("believed", help="what the review log believed about a node on a date (record time)")
+    bl.add_argument("id")
+    bl.add_argument("date")
+    bt = sub.add_parser("belief-trail", help="every verdict on a node in record order")
+    bt.add_argument("id")
     im = sub.add_parser("import")
     im.add_argument("mapping")
     im.add_argument("--apply", action="store_true", help="write; default is a dry run")
@@ -423,6 +443,28 @@ def main(argv=None):
             return demo(a.db, a.lens)
         if a.cmd == "build":
             emit(build(Path(a.db), Path(a.corpus)), a.mode)
+            return 0
+        if a.cmd == "store-push":
+            from . import storage
+
+            emit(storage.push(Path(a.db), a.to, a.name), a.mode)
+            return 0
+        if a.cmd == "store-pull":
+            from . import storage
+
+            emit(storage.pull(a.frm, Path(a.out), a.name), a.mode)
+            return 0
+        if a.cmd == "log-append":
+            from . import storage
+
+            recs = [json.loads(line) for line in Path(a.delta).read_text().splitlines() if line.strip()]
+            emit({"update": storage.log_append(recs, a.to), "records": len(recs)}, a.mode)
+            return 0
+        if a.cmd == "store-restore":
+            from . import storage
+
+            ptr, n = storage.restore(a.frm, Path(a.out), a.name)
+            emit({"snapshot": ptr, "records_applied": n}, a.mode)
             return 0
         if a.cmd == "fork":
             emit(fk_.fork(Path(a.db), Path(a.out), a.agent), a.mode)
@@ -555,7 +597,15 @@ def main(argv=None):
                     | {"applied": False, "hint": "add --apply to write (use a fork or a copy first)"}
                 )
             elif a.cmd == "review":
-                out = rs_.review(conn, a.id, a.verdict, a.reason, a.author)
+                out = rs_.review(conn, a.id, a.verdict, a.reason, a.author, at=a.at)
+            elif a.cmd == "believed":
+                from . import bitemporal
+
+                out = bitemporal.believed(conn, a.id, a.date)
+            elif a.cmd == "belief-trail":
+                from . import bitemporal
+
+                out = {"node": a.id, "trail": bitemporal.timeline(conn, a.id)}
             elif a.cmd == "remember":
                 out = q.remember(conn, a.id, a.text, a.author)
             else:

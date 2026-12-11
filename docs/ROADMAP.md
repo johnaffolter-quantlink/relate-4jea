@@ -1,3 +1,14 @@
+---
+title: Roadmap
+description: "What is planned and not built"
+type: reference
+status: stable
+verified: 2026-12-10 on d7d0389
+prerequisites:
+  - docs/MAP.md
+related:
+  - docs/EXCLUDED.md
+---
 # Roadmap
 
 Ranked by expected score gain on the rubric (Relate and connected context 30, Functionality 25, Usefulness 20, Creativity 10, Docs and reproducibility 15). Done items are listed so QA can diff before and after.
@@ -19,9 +30,11 @@ Ranked by expected score gain on the rubric (Relate and connected context 30, Fu
 | Done | Trace view with actual browser runs and separate native checks | Relate and connected context, Creativity | Shared components show the executed queries, parameters, evidence, errors and native gates; unrun checks stay unrun. |
 | 3 | Render page-slot files (law, finance, health) as pages | Functionality, Usefulness | 1,200 pages exist as data but the page does not show them. |
 | 4 | Footnote popovers (superscript, per section) | Docs | Cleaner than inline explanations. |
-| 5 | Fetchable packs: FDA recalls, Exhibit 21, oa2graph (`make fetch-packs`) | Relate and connected context | 14.7k concept edges are skipped without them. |
+| 5 | Fetchable packs: FDA recalls, Exhibit 21, oa2graph (planned: no make target yet; the shipped packs load with `make packs`) | Relate and connected context | 14.7k concept edges are skipped without them. |
 | 6 | Blind question set for route probabilities | Functionality | Current fit is on tuned questions. |
 | 7 | README Mode section from the store-layout guide | Docs | One .rl file, `relate clone`, `relate info`. |
 
 ## Not planned
 Anything that gives advice on a user's own situation; the tool shows what changed in public law and data.
+
+See also: [EXCLUDED](EXCLUDED.md). Terms: [GLOSSARY](GLOSSARY.md).

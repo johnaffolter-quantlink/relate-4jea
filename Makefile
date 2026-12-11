@@ -24,7 +24,7 @@ selfmap:  ## map this repo as a graph, print the next fixes (add ARGS='--ask "wh
 	python3 -m sovctx.selfmap $(ARGS)
 demo:
 	bash demo/run_demo.sh
-packs:   ## all 21 data packs on a fresh scratch build, about 30 s
+packs:   ## all 22 data packs on a fresh scratch build, about 30 s
 	python3 tools/load_all_packs.py --out /tmp/sovctx-union.rl
 app:     ## page + chat API on http://127.0.0.1:8765 (committed store; chat works with no model)
 	python3 -m sovctx.serve --port 8765

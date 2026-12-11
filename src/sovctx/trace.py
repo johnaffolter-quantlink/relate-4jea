@@ -7,6 +7,7 @@ A ToolCall exists only if the write it describes committed; a failed call is rec
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 
 from .queries import QueryError, require
 from .reason import VERDICTS
@@ -89,7 +90,8 @@ def review(conn, session, ask, target, verdict, reason, author="agent", seq=None
         raise QueryError("a reason is required", "say why, in one sentence; reasons are the audit trail")
     require(conn, target)
     now = dt.datetime.now(dt.UTC)
-    did = f"disp:{now.strftime('%Y%m%dT%H%M%S%f')}"
+    # the id carries the writer, so two agents recording at the same instant never share one; the same write twice is one record
+    did = f"disp:{now.strftime('%Y%m%dT%H%M%S%f')}:{hashlib.sha256('|'.join([target, author, verdict, reason]).encode()).hexdigest()[:8]}"
     inner = (
         "MATCH (t {id: $t}) CREATE (d:Disposition {id: $i, verdict: $v, reason: $r, author: $a, at: $at, ts: $ts, derivation: ''})-[:DISPOSES]->(t) "
         "RETURN {created: d.id, on: t.id, verdict: d.verdict} AS answer, [d, t] AS touched"

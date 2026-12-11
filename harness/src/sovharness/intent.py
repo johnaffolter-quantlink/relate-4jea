@@ -126,7 +126,7 @@ CATALOGUE = {
             "s={statute!r}\nd=g.dependents(s)\nbd={{}}\nfor x in d:\n    bd[x['domain']]=bd.get(x['domain'],0)+1\n"
             "fl=[x['id'] for x in d if g.stale_support(x['id'])]\n"
             "{{'statute':s,'dependents_total':len(d),'by_domain':bd,'flagged_dependents':fl[:20],'flagged_total':len(fl),'last_amended':g.last_amended(s)}}",
-            r"\b(depend\w*|cross-?referenc\w*|lean(s|ing)? on|hinges? on|would break|be affected|affected if|references? it|affect\w*|impact\w*|blast|downstream|who relies|what relies|rests? on it|relying on|ripple)\b",
+            r"\b(depend\w*|cross-?referenc\w*|lean(s|ing)? on|hinges? on|would break|be affected|affected if|references? it|affect\w*|impact\w*|blast|downstream|who relies|what relies|rests? on( it)?|relying on|ripple)\b",
         ),
         Intent(
             "good_law",

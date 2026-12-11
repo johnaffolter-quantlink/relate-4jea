@@ -123,3 +123,9 @@ def test_intents_json_is_current():
         [sys.executable, str(root / "tools" / "gen_intents.py"), "--check"], capture_output=True, text=True
     )
     assert r.returncode == 0, r.stdout
+
+
+@pytest.mark.parametrize("q", ["What rests on C.R.S. 5-12-102?", "what rests on C.R.S. 5-12-102"])
+def test_what_rests_on_a_statute_routes_to_dependents(igconn, q):
+    c, _ = igconn
+    assert G.Router(c).route(q)["intent"] == "blast_radius"

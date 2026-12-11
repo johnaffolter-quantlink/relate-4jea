@@ -1,3 +1,15 @@
+---
+title: Put the explorer online
+description: "Put the explorer online"
+type: how-to
+status: stable
+verified: 2026-12-10 on d7d0389
+prerequisites:
+  - docs/SERVE.md
+related:
+  - docs/OPERATE.md
+  - docs/UX.md
+---
 # Put the explorer online
 
 What goes online: one static page (`explorer/standalone.html`). The store and the Relate 1.6.0 engine run inside the visitor's browser. Read-only. No server, no keys, no database.
@@ -21,3 +33,5 @@ Real deploys on any host (no account used). Vercel and Workers Builds need `pyth
 
 ## Server mode (not templated)
 `relate serve` has no TLS and binds loopback, and our page server checks Host headers. It needs a container host plus a TLS proxy. See `docs/SERVE.md` and `docs/OPERATE.md`. Skipped on purpose: the static page already answers every judge step.
+
+See also: [OPERATE](OPERATE.md), [UX](UX.md). Terms: [GLOSSARY](GLOSSARY.md).

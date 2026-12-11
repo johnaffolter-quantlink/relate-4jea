@@ -27,3 +27,18 @@ def test_count_comes_from_summary_not_a_test_name(monkeypatch):
         ),
     )
     assert facts.facts()["tests"] == "416"
+
+
+def test_prose_counts_match_the_repo():
+    """README and Devpost text quote the pack and tool counts; they must be the repo's own."""
+    import re
+    from pathlib import Path
+
+    from sovctx import mcp_server as m
+
+    root = Path(__file__).resolve().parent.parent
+    packs = sum(1 for p in (root / "packs").iterdir() if (p / "pack.json").exists())
+    readme, devpost = ((root / n).read_text() for n in ("README.md", "DEVPOST.md"))
+    assert re.search(rf"loads {packs} data packs", readme), "README pack count drifted"
+    assert re.search(rf"\*\*Optional data packs:\*\* {packs} packs", devpost), "DEVPOST pack count drifted"
+    assert f"`SOVCTX_TOOLS=all` lists {len(m.TOOLS)}" in readme, "README tool count drifted"

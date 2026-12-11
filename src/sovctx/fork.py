@@ -120,6 +120,12 @@ def delta(conn):
     return out
 
 
+def state_vector(conn):
+    """The ids of every record the writers put here (Yjs: the state vector). A peer or a snapshot that holds these needs
+    nothing more from this store."""
+    return sorted(_write_ids(conn))
+
+
 def _exists(conn, id_):
     return bool(q.run(conn, "MATCH (n {id: $i}) RETURN n.id AS id LIMIT 1", {"i": id_})["rows"])
 

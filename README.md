@@ -2,7 +2,22 @@
 
 > **Is what you relied on still true? sovctx shows the decisions, rules and forms that rest on something that has since changed, and the path that proves it. Offline, from one Relate file.**
 
-Hackathon entry for Relate by Neo4j ("Context, connected"). Not an official Neo4j product.
+## Judge in 60 seconds
+
+```bash
+git clone https://github.com/johnaffolter-quantlink/relate-4jea && cd relate-4jea
+python3 -m venv .venv && . .venv/bin/activate && python -m pip install -e .
+sovctx why opinion:cap:9488519 --mode table   # one flag: the rule, the path through the graph, the evidence
+python3 tools/replay_texas.py                 # change impact you can prove: 11 direct, 12 by traversal, 11 after cutting one edge
+make app                                      # then open http://127.0.0.1:8765 (no key, no model)
+```
+**The one story: change impact you can prove.** Search finds the start, the graph finds everything that relied on it, a reviewer decides. The replay prints `11 / 12 / 11` on a scratch copy of the store (the committed file is never written; a test pins it). Proven in this repo: that replay, the `why` path, the tests. Only claimed in the pitch: time saved for a real reviewer, and any market size.
+
+Pinned to `relate-db==1.6.0` (the version every statement here is linted and tested on).
+
+You will see a 2001 court decision that rests on a Texas statute amended 65 days later, with the Cypher path that proves it. In the app, ask "what rests on C.R.S. 5-12-102" (17 decisions), press Ctrl+K to jump anywhere, and open any answer's nodes on the Canvas. No install? Open `explorer/standalone.html`: Relate runs as WebAssembly in the tab. The store is the committed file `store/sovctx.rl`. Details: [Use case](#use-case), [How it uses Relate](#how-it-uses-relate), [Setup and run](#setup-and-run), [Where the data lives](#where-the-data-lives), [docs/JUDGING.md](docs/JUDGING.md).
+
+Hackathon entry for Relate by Neo4j ("Context, connected"). Not an official Neo4j product. Criteria map: [docs/JUDGING.md](docs/JUDGING.md).
 
 ## Quick start (3 steps)
 1. `make setup`, then `. .venv/bin/activate` (Python 3.10+; creates an isolated environment and installs `relate-db` and `sovctx`).
@@ -47,7 +62,7 @@ One relationship does the work, `(dependent)-[:RESTS_ON]->(support)`, so law, fi
 - **What the graph models:** `(dependent)-[:RESTS_ON]->(support)` plus dated changes (`AMENDS`, `Event`), across law, finance, health and agent work.
 - **Single file:** `store/sovctx.rl` (about 30 MB with embeddings). Inspectable, copyable, no server, so data stays on the machine. Cost: one opener at a time; `src/sovctx/db.py` queues and retries.
 - **Graph:** 3,023 nodes, 6,344 edges, 20 labels, 5 domains, `prov` on every edge. 606 dated amendment `Event`s chained by `NEXT`; 51 states and 376 counties with Census GEOIDs; 118 statutes aligned to a public authority id.
-- **Features used:** Ontology Graph Spec (`ontology/sovctx.ogs.yaml`, needs `RELATE_PREVIEW=ontology`); quantified path patterns with inline `WHERE`; typed `date`/`duration`; `point.distance`; vector and full-text indexes: `sovctx_find` (full-text, then count stale supports, no model needed) and `sovctx_decisions` (vector plus full-text fused by reciprocal rank, joined to later amendments); `shortestPath`; transactions; parameterized Cypher; Relate WASM in the browser; optionally the Relate CLI.
+- **Features used:** Ontology Graph Spec (`ontology/sovctx.ogs.yaml`, needs `RELATE_PREVIEW=ontology`; it does not declare the polymorphic `RESTS_ON`, `IN_JURISDICTION` or `PART_OF`, so those edges are checked by tests and `sovctx` link checks, not by the ontology); quantified path patterns with inline `WHERE`; typed `date`/`duration`; `point.distance`; vector and full-text indexes: `sovctx_find` (full-text, then count stale supports, no model needed) and `sovctx_decisions` (vector plus full-text fused by reciprocal rank, joined to later amendments); `shortestPath`; transactions; parameterized Cypher; Relate WASM in the browser; optionally the Relate CLI.
 - **Relate's own MCP server** is optional and needs the CLI (`curl -sSfL https://relatedb.ai/install.sh | bash`). `mcp.json` ships both servers: `sovctx` and `relate serve --mcp stdio --read-only --safe` (tool `read_cypher`, parameter `statement`; checked with CLI 1.6.0).
 - **Serving, optional:** [docs/SERVE.md](docs/SERVE.md) shows Relate's MCP server beside ours (which to use when), the HTTP Query API with a curl example (220 flags), auth and read-only defaults, and an optional `compose.yaml`. [docs/OPERATE.md](docs/OPERATE.md): pinned to Relate 1.6.0, back up with `relate clone` before upgrading, durability modes.
 - **Bolt, optional:** `make browse` serves the store read-only over Bolt on 127.0.0.1:7687 (no auth, loopback only) for any Bolt driver, for example the Python `neo4j` driver. Hosted Neo4j Browser was refused in our test, so it is not a judge step.
@@ -103,7 +118,7 @@ Agent memory never edits the other two directly: a finding becomes a `Dispositio
 `src/sovctx/reason.py` derives each flag by rule, with premises and a strength. R1: the support moved after the dependent. R2: the support of a support moved (up to 4 hops, decay 0.7 per hop). R3: a rule's statute changed inside its review window. Strength: parsed amendment history 1.0, decision-data flag 0.6, review window 0.5, times 0.8 if over 10 years apart. 312 derivations, 21 strong (24 law flags have direct amendment history; three of those are over 10 years old and discounted). Model verdicts never settle the review queue; only human verdicts do.
 
 ## Setup and run
-Python 3.10+ (tested locally on macOS with 3.15; CI checks 3.13 on Linux and macOS).
+Python 3.10+ (tested locally on macOS with 3.15; CI checks 3.13 on Linux and macOS; a fresh clone was also installed and run end to end on Linux with Python 3.13 on 2026-12-10).
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
@@ -125,13 +140,27 @@ Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly i
 - **Ask, Review, Explore, Query lab, Chat.** Ask is plain-language questions. Review is what to check first, with the proof. Explore is the spacetime timeline with an as-of slider, a county map, paths and an entity graph. Query lab runs editable Cypher. Chat answers questions in words and shows the Cypher behind every answer.
 - **Chat works without a model.** Rules pick a read-only graph tool. With a local OpenAI-compatible server (Ollama, llama-server) a model calls those tools instead; remote endpoints need `SOVCTX_ALLOW_REMOTE=1`.
 - **Guided graph actions:** paths within 4 hops, blast radius, what it rests on, state as of a date, amendment timeline, forecast, vector search plus graph.
-- **Agents over MCP** (`mcp.json` after `pip install -e .`, or `mcp.example.json` with absolute paths when your client does not start in the repo; 12 core tools; `SOVCTX_TOOLS=all` lists 50). Writes (`review`, `claim`, `remember`) go to a private fork in `store/work/`, never the committed store.
+- **Agents over MCP** (`mcp.json` after `pip install -e .`, or `mcp.example.json` with absolute paths when your client does not start in the repo; 12 core tools; `SOVCTX_TOOLS=all` lists 62). Writes (`review`, `claim`, `remember`) go to a private fork in `store/work/`, never the committed store.
 - **Agent working memory** (`harness/`, additive, not in the default MCP profile): `sovctx_ask` (intent, plan, verified answer), code mode, saved queries, findings and publish under leases. Run `make demo-agents`; details and three measured tables in [`harness/README.md`](harness/README.md).
 - Deploy is optional; the three steps above are all you need.
 - **Optional (outside the core app):** plugins and packs in [`docs/PLUGINS.md`](docs/PLUGINS.md); put it online with [`docs/DEPLOY.md`](docs/DEPLOY.md).
 - **Optional:** the Relate CLI (`curl -sSfL https://relatedb.ai/install.sh | bash`) adds `relate serve` and the protocols described in [`docs/SERVE.md`](docs/SERVE.md). The page and `pip install` path need nothing else.
 - **More data:** `make packs` loads 22 data packs (law, finance, health, geo) into one scratch store in about 50 s: 61,673 nodes, 136,521 edges. Map of every part: [`docs/MAP.md`](docs/MAP.md).
 - **Add your own data:** a CSV and a ten-line mapping import, align citations and flag stale support, dry run first: [`docs/EXTEND.md`](docs/EXTEND.md).
+
+## What was true, and what did the log believe?
+Two clocks on every answer. **Valid time** is when something held in the world: an amendment's effective date (`Event.start_d`). **Record time** is when the review log learned it: a verdict's `Disposition.at`. They differ whenever news is late, so "what was true on 1 Feb" and "what did the log believe on 1 Feb" are different questions with different answers. Nothing is deleted; a newer verdict supersedes by being later.
+```bash
+sovctx init my.rl                                   # three statutes with their amendments
+ID="statute:Tex. Tax Code § 151.051"
+sovctx --db my.rl review "$ID" needs-info "amendment notice filed" --author agent-a --at 2026-01-05
+sovctx --db my.rl review "$ID" confirmed "amended text governs"  --author agent-b --at 2026-02-01
+sovctx --db my.rl as-of  "$ID" 2026-01-20           # valid time: what had taken effect by then
+sovctx --db my.rl believed "$ID" 2026-01-20         # record time: needs-info (confirmed is learned later)
+sovctx --db my.rl believed "$ID" 2026-01-01         # no-verdict, with two verdicts listed as learned later
+sovctx --db my.rl belief-trail "$ID"                # every verdict in record order
+```
+`--at` backdates the record time of a verdict made earlier (an import); by default it is now. Checked by `tests/test_believed_cli.py`. The loaded amendments all carry the corpus load date as their record time, so the shipped store shows the valid-time axis for law and the record-time axis for verdicts; the log has no verdicts until agents write them.
 
 ## Multi-agent and multi-session development (leases, forks)
 Agents editing one project collide, redo work and forget decisions. The graph is the shared memory and the referee.
@@ -143,6 +172,8 @@ sovctx --db /tmp/a1.rl delta --out a1.delta.json           # only the agent's de
 sovctx --db store/sovctx.rl merge a1.delta.json            # one reconciler writes; idempotent; disputes stay open
 sovctx forecast "statute:Tex. Tax Code § 151.052" --agent me   # chance of another amendment, what would flip
 ```
+Merge follows the practices that make Yjs converge: every write is a new record with a unique id (nothing is edited or deleted), merging the same delta again adds nothing, the order of merges does not change the result, and an edge whose end has not arrived yet is reported and applied by a later merge. `tests/test_merge_converges.py` checks all four over every order of three agents' deltas, and fails when the existence check in `merge` is removed.
+
 **Measured** (`bench/COORD.md`, 20 seeds, 3 simulated agents): uncoordinated agents duplicated 10.85 of 24 root causes; with leases, 0, at a cost of 44 claim calls. The forecast is a base-rate model (precision@20 0.45 against a 0.37 base rate). Agents are simulated and cost is counted in tool calls, not tokens. Merge rules: [`docs/FORKS.md`](docs/FORKS.md). Optional, off by default: `sovctx decide` (rules, then an optional local or hosted model; no key is committed) and `tools/improve.py` (SIM-style rounds, arXiv:2611.18856).
 
 ## Start from scratch (5 steps, under 2 minutes)
@@ -215,8 +246,11 @@ Finance is the independent proof. The 2024 SEC non-reliance pack (8-K Item 4.02,
 
 A second finance pack, `finance-holders-13f` (built from the public SEC Form 13F and Insider Transactions data sets; sources in [pack.json](packs/finance-holders-13f/pack.json); rebuild from sec.gov with `tools/sec_holders_store.py`, which reproduces the committed pack exactly), applies the same pattern to fund holdings: each position `RESTS_ON` its 13F report, and a later 13F-HR/A RESTATEMENT `OUTDATES` it. In 71 restated reports, 2,517 of 8,195 positions changed after filing; one listed 7.0 billion NVIDIA shares that the restatement put at 35.0 million (the shares column held dollars). Checked against the 13D/13G pack: 75 of 76 stakes in the window also appear in the 13F.
 
-### Data packs
-Twenty-one packs of public data (retracted papers, SEC non-reliance notices, CFR amendments, court forms, ClinVar reclassifications, geo and shared concepts) share the `RESTS_ON` shape. They load into a separate fresh build, not the committed store, because Relate's applied graph type pins endpoint labels. The offline page holds the committed store; `make app-union` serves the combined build.
+### Keep the store on any provider
+`sovctx store-push` and `store-restore` keep the single-file store, and an update log of agent deltas, on a folder or any `s3://` provider (S3, R2, GCS, B2, MinIO). The snapshot is stored by its hash and a mismatch is refused. How this lines up with Yjs and Relate's WAL: [docs/OPERATE.md](docs/OPERATE.md#persistence-across-providers-snapshot-plus-update-log). Cloudflare R2 works through its S3-compatible endpoint, and R2's published pricing charges no egress fees (check the current terms). A push stores the object by its hash first and moves the `latest` pointer last, so a failed push never leaves a half-written snapshot as the latest one. Tested against a folder and an in-memory S3 client, not a live account.
+
+## Data packs
+Twenty-two packs of public data (retracted papers, SEC non-reliance notices, CFR amendments, court forms, ClinVar reclassifications, geo and shared concepts) share the `RESTS_ON` shape. They load into a separate fresh build, not the committed store, because Relate's applied graph type pins endpoint labels. The offline page holds the committed store; `make app-union` serves the combined build.
 ```bash
 make app-union      # builds /tmp/sovctx-union.rl (about 1 minute), then serves the page and chat over it
 ```

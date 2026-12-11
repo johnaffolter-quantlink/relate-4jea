@@ -21,7 +21,7 @@ const file = 'file://' + path.resolve(__dirname, '..', 'explorer', 'standalone.h
     if (!e) {
       e = document.createElement('aside');
       e.id = 'demo-caption';
-      e.style.cssText = 'position:fixed;z-index:100;left:50%;bottom:72px;transform:translateX(-50%);width:80%;padding:16px 24px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--ink);color:var(--paper);font:500 20px/1.4 var(--ui);text-align:center;pointer-events:none';
+            e.style.cssText = 'position:fixed;z-index:100;left:224px;right:16px;top:6px;height:52px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 20px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--ink);color:var(--paper);font:500 16px/1.3 var(--ui);text-align:center;pointer-events:none';
       document.body.appendChild(e);
     }
     e.textContent = text;
