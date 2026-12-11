@@ -103,16 +103,16 @@ function renderLandscape(root){
   <span class="stat">Canvas 2D ${yes(caps.canvas2d)} · WebGL2 ${yes(caps.webgl2)} · WebGPU ${yes(caps.webgpu)} (detected, not used) · OffscreenCanvas ${yes(caps.offscreen)} (not used) · Workers ${yes(caps.workers)} · ${caps.cores} cores · pixel ratio ${caps.dpr}</span>`}
  /* ----- drawing: on demand, never while idle ----- */
  function invalidate(){if(!raf&&!disposed)raf=requestAnimationFrame(frame)}
- function frame(){raf=0;if(!root.isConnected){dispose();return}if(!backend||!state)return;
+ function frame(){raf=0;if(!stage.isConnected){dispose();return}if(!backend||!state)return;
   const s=backend.draw(v,M,pos,state,colors,theme);lastStats=s;statsRing.push(s.ms);if(statsRing.length>40)statsRing.shift();
   LS.drawOverlay(ov.getContext('2d'),v,M,pos,state,hover,theme,caps.dpr);status()}
  function status(){if(!laidOut)return;const r=statsRing.slice().sort((a,b)=>a-b),med=r.length?r[r.length>>1]:0;
   stat.textContent=`${drawStatus.text?drawStatus.text+' · ':''}${backend.name==='webgl'?'WebGL':'Canvas 2D'} · draw ${med.toFixed(1)} ms · ${lastStats.nodes.toLocaleString()} nodes · ${lastStats.edges.toLocaleString()} links${lastStats.culled?` (${lastStats.culled.toLocaleString()} off screen or hidden)`:''}${truncated?' · first '+LIM.toLocaleString()+' only':''}`}
  function dispose(){disposed=true;if(worker){worker.terminate();worker=null}if(backend){backend.dispose();backend=null}ro.disconnect();themeObs.disconnect();unsub();cancelAnimationFrame(raf)}
- const ro=new ResizeObserver(()=>{if(hasTime&&$('ls-tl'))drawTimeline();if(!backend)return;size();if(!userMoved&&laidOut)LS.fitView(v,pos.grid.bbox,28);invalidate()});ro.observe(stage);
+ const ro=new ResizeObserver(()=>{if(!stage.isConnected){if(!disposed)dispose();return}if(hasTime&&$('ls-tl'))drawTimeline();if(!backend)return;size();if(!userMoved&&laidOut)LS.fitView(v,pos.grid.bbox,28);invalidate()});ro.observe(stage);
  const themeObs=new MutationObserver(()=>{Object.assign(theme,mk());applyColors();invalidate()});themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
  /* ----- selection: the shared store drives this view and any other that subscribes ----- */
- const unsub=SEL.subscribe(why=>{if(why!=='select')return;sel=[...SEL.ids].map(id=>M.idx.get(id)).filter(i=>i!=null);recomputeImpact();refresh();detail()});
+ const unsub=SEL.subscribe(why=>{if(why!=='select'||!stage.isConnected)return;sel=[...SEL.ids].map(id=>M.idx.get(id)).filter(i=>i!=null);recomputeImpact();refresh();detail()});
  const LABEL=k=>UG?UG.label(k):LUI.labels[k],TPL=k=>UG?UG.template(k):LUI.templates[k];
  const select=i=>{if(i<0)SEL.clear();else SEL.set([M.nodes[i].id])};
  function center(i){userMoved=true;v.tx=v.w/2-pos.x[i]*v.k;v.ty=v.h/2-pos.y[i]*v.k;invalidate()}
@@ -175,13 +175,13 @@ function renderLandscape(root){
   const x=d=>P+(d-M.range[0])/Math.max(1,M.range[1]-M.range[0])*(W-2*P);let h='';
   h+=all.map((c,i)=>`<rect x="${(P+i*bw+1).toFixed(1)}" y="${(50-44*c/mx).toFixed(1)}" width="${Math.max(1,bw-2).toFixed(1)}" height="${(44*c/mx).toFixed(1)}" fill="currentColor" opacity=".28"/>`).join('');
   h+=`<polyline fill="none" stroke="var(--red)" stroke-width="1.6" points="${bins.flagged.map((c,i)=>`${(P+i*bw+bw/2).toFixed(1)},${(50-44*c/fm).toFixed(1)}`).join(' ')}"/>`;
-  const step=Math.max(1,Math.ceil(n/8));h+=bins.years.map((y,i)=>i%step?'':`<text x="${(P+i*bw).toFixed(1)}" y="64" font-size="9" fill="currentColor" opacity=".7">${y}</text>`).join('');
+  const step=Math.max(1,Math.ceil(n/8));h+=bins.years.map((y,i)=>i%step?'':`<text x="${(P+i*bw).toFixed(1)}" y="64" style="font-size:var(--t-sm)" fill="currentColor" opacity=".7">${y}</text>`).join('');
   h+=`<line id="ls-mark" x1="${x(D()).toFixed(1)}" x2="${x(D()).toFixed(1)}" y1="2" y2="52" stroke="var(--blue)" stroke-width="2"/>`;svg.innerHTML=h;svg._x=x}
  const tlSet=e=>{const svg=$('ls-tl'),r=svg.getBoundingClientRect(),W=svg._W||600,px=(e.clientX-r.left)/r.width*W,t=(px-22)/(W-44);ST.set('asOf',Math.round(M.range[0]+Math.min(1,Math.max(0,t))*(M.range[1]-M.range[0])))};
  let tlDrag=false;$('ls-tl').onpointerdown=e=>{tlDrag=true;$('ls-tl').setPointerCapture(e.pointerId);tlSet(e)};$('ls-tl').onpointermove=e=>{if(tlDrag)tlSet(e)};$('ls-tl').onpointerup=()=>{tlDrag=false};
  let playT=0;const stopPlay=()=>{clearInterval(playT);playT=0;$('ls-play').setAttribute('aria-pressed','false');$('ls-play').textContent='Play'};
  $('ls-play').onclick=()=>{if(playT){stopPlay();return}const total=M.range[1]-M.range[0],step=Math.max(1,Math.round(total/120));if(D()>=M.range[1])ST.set('asOf',M.range[0]);$('ls-play').setAttribute('aria-pressed','true');$('ls-play').textContent='Pause';
-  playT=setInterval(()=>{if(!root.isConnected){stopPlay();return}const nx=Math.min(M.range[1],D()+step);ST.set('asOf',nx);if(nx>=M.range[1])stopPlay()},80)};
+  playT=setInterval(()=>{if(!stage.isConnected){clearInterval(playT);playT=0;return}const nx=Math.min(M.range[1],D()+step);ST.set('asOf',nx);if(nx>=M.range[1])stopPlay()},80)};
  $('ls-today').onclick=()=>{stopPlay();ST.set('asOf',M.range[1])};
  if(!hasTime){$('ls-play').hidden=true;$('ls-today').hidden=true}
  function drawStatus(){let shown=0,fl=0;const d=D();for(let i=0;i<M.n;i++){if(!(M.wd[i]>d))shown++;if(fd[i]<=d)fl++}
@@ -201,7 +201,7 @@ function renderLandscape(root){
  function drawBindings(){const el=$('ls-bind');if(!UG){el.innerHTML='<p class="stat">The in-tab bindings graph is not available here, so the page reads its templates straight from the file.</p>';return}
   const k=UG.counts(),rows=Object.keys(ST.defs).map(key=>({State:key,Value:String(ST.get(key)),'Bound by':UG.binders(key).join(', ')||'none'}));
   el.innerHTML=`<p class="stat">${k.nodes} nodes and ${k.edges} links hold this view's templates, queries, state and labels. They are separate from the data graph above.</p>`+table(['State','Value','Bound by'],rows)}
- ST.subscribe(key=>{
+ ST.subscribe(key=>{if(!stage.isConnected)return;
   if(key==='asOf'||key==='stale'){applyTime();if(key==='asOf')drawTimeline();applyColors()}
   if(key==='color')applyColors();
   if(key==='impact'||key==='depth'){recomputeImpact();detail()}

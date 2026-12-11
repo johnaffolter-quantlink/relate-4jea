@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231A1814%27/%3E%3Cpath d=%27M9 22l7-12 7 12M12 18h8%27 stroke=%27%23ECE8E0%27 stroke-width=%272.4%27 fill=%27none%27/%3E%3C/svg%3E"><title>sovctx: context graph running in Relate WASM</title>
 <style>
-:root{--tone-amber:#fbf1dc;--tone-red:#f8e4e0;--tone-teal:#dff1ee;--tone-blue:#e3eaf4;--scrim:rgba(26,24,20,.55);--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--t-xs:11px;--t-sm:12px;--t-md:14px;--t-lg:16px;--t-xl:20px;--t-2xl:28px;--lh-tight:1.25;--lh-body:1.55;--r-sm:4px;--r-md:6px;--r-lg:6px;--r-pill:6px;--warn-bg:#FBF5E4;--warn-line:#E7D3A0;--warn-edge:#B7862B;--warn-ink:#4A3A12;--bad-bg:#fde8dc;--bad-ink:#8E2A1E;--ok-edge:#2F7D4F;--info-edge:#4A6FA5;--shadow-pop:0 8px 24px rgba(26,24,20,.2);--paper:#FAFAFA;--raised:#FFFFFF;--sunken:#F5F5F5;--ink:#171717;--ink2:#404040;--mute:#6B6B6B;--line:#DEDEDE;--hair:#ECECEC;--blue:#304A63;--card:#FFFFFF;--red:#8E2A1E;--seal:#236E4A;--teal:#236E4A;--amber:#7a5a12;--violet:#5b4a8a;--wash:#F0F0F0;--r:4px;--serif:"Source Serif 4 Variable","Source Serif 4",Georgia,"Times New Roman",serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ui:"Inter Variable",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root{--tone-amber:#fbf1dc;--tone-red:#f8e4e0;--tone-teal:#dff1ee;--tone-blue:#e3eaf4;--scrim:rgba(26,24,20,.55);--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--t-xs:12px;--t-sm:12px;--t-md:14px;--t-lg:16px;--t-xl:20px;--t-2xl:28px;--lh-tight:1.25;--lh-body:1.55;--r-sm:4px;--r-md:6px;--r-lg:6px;--r-pill:6px;--warn-bg:#FBF5E4;--warn-line:#E7D3A0;--warn-edge:#B7862B;--warn-ink:#4A3A12;--bad-bg:#fde8dc;--bad-ink:#8E2A1E;--ok-edge:#2F7D4F;--info-edge:#4A6FA5;--shadow-pop:0 8px 24px rgba(26,24,20,.2);--paper:#FAFAFA;--raised:#FFFFFF;--sunken:#F5F5F5;--ink:#171717;--ink2:#404040;--mute:#6B6B6B;--line:#DEDEDE;--hair:#ECECEC;--blue:#304A63;--card:#FFFFFF;--red:#8E2A1E;--seal:#236E4A;--teal:#236E4A;--amber:#7a5a12;--violet:#5b4a8a;--wash:#F0F0F0;--r:4px;--serif:"Source Serif 4 Variable","Source Serif 4",Georgia,"Times New Roman",serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ui:"Inter Variable",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-md)/1.55 var(--ui);-webkit-font-smoothing:antialiased}
 header{padding:24px 32px 0;max-width:1240px;margin:0 auto}
 .brand{display:flex;gap:8px;align-items:center;font:400 var(--t-md) var(--ui);font-variant:all-small-caps;letter-spacing:.14em;color:var(--mute)}.brand i{width:8px;height:8px;background:var(--seal);border-radius:50%;display:inline-block}
@@ -202,8 +202,9 @@ body>header{display:flex;align-items:center}
 .sov-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}.sov-list li{font:var(--t-sm) var(--ui);line-height:1.4}
 .sov-form textarea{width:100%;box-sizing:border-box;font:var(--t-sm) var(--ui);padding:var(--s2);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink)}
 .sov-tl .tl-a{stroke:var(--line);stroke-width:2}.sov-tl .tl-n{stroke:var(--ink);stroke-width:1.5}.sov-tl .tl-d{stroke:var(--red);stroke-dasharray:3 2}
-.sov-tl .tl-m{fill:var(--blue)}.sov-tl .tl-m.after{fill:var(--red)}.sov-tl .tl-m.future{fill:none;stroke:var(--mute)}.sov-tl .tl-t{fill:var(--mute);font:10px var(--ui)}
+.sov-tl .tl-m{fill:var(--blue)}.sov-tl .tl-m.after{fill:var(--red)}.sov-tl .tl-m.future{fill:none;stroke:var(--mute)}.sov-tl .tl-t{fill:var(--mute);font:var(--t-sm) var(--ui)}
 .sov-tl+input{width:100%}
+small{font-size:var(--t-sm)}
 .sov-rc{margin-top:var(--s5)}
 #sov-pal{position:fixed;top:12vh;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:var(--paper);border:1px solid var(--ink2);border-radius:var(--r-md);box-shadow:0 16px 48px rgba(0,0,0,.25);z-index:60;padding:var(--s3)}
 #sov-pal input{width:100%;box-sizing:border-box;height:40px;padding:0 var(--s3);font:var(--t-md) var(--ui);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink)}
@@ -5297,16 +5298,16 @@ function renderLandscape(root){
   <span class="stat">Canvas 2D ${yes(caps.canvas2d)} · WebGL2 ${yes(caps.webgl2)} · WebGPU ${yes(caps.webgpu)} (detected, not used) · OffscreenCanvas ${yes(caps.offscreen)} (not used) · Workers ${yes(caps.workers)} · ${caps.cores} cores · pixel ratio ${caps.dpr}<\/span>`}
  /* ----- drawing: on demand, never while idle ----- */
  function invalidate(){if(!raf&&!disposed)raf=requestAnimationFrame(frame)}
- function frame(){raf=0;if(!root.isConnected){dispose();return}if(!backend||!state)return;
+ function frame(){raf=0;if(!stage.isConnected){dispose();return}if(!backend||!state)return;
   const s=backend.draw(v,M,pos,state,colors,theme);lastStats=s;statsRing.push(s.ms);if(statsRing.length>40)statsRing.shift();
   LS.drawOverlay(ov.getContext('2d'),v,M,pos,state,hover,theme,caps.dpr);status()}
  function status(){if(!laidOut)return;const r=statsRing.slice().sort((a,b)=>a-b),med=r.length?r[r.length>>1]:0;
   stat.textContent=`${drawStatus.text?drawStatus.text+' · ':''}${backend.name==='webgl'?'WebGL':'Canvas 2D'} · draw ${med.toFixed(1)} ms · ${lastStats.nodes.toLocaleString()} nodes · ${lastStats.edges.toLocaleString()} links${lastStats.culled?` (${lastStats.culled.toLocaleString()} off screen or hidden)`:''}${truncated?' · first '+LIM.toLocaleString()+' only':''}`}
  function dispose(){disposed=true;if(worker){worker.terminate();worker=null}if(backend){backend.dispose();backend=null}ro.disconnect();themeObs.disconnect();unsub();cancelAnimationFrame(raf)}
- const ro=new ResizeObserver(()=>{if(hasTime&&$('ls-tl'))drawTimeline();if(!backend)return;size();if(!userMoved&&laidOut)LS.fitView(v,pos.grid.bbox,28);invalidate()});ro.observe(stage);
+ const ro=new ResizeObserver(()=>{if(!stage.isConnected){if(!disposed)dispose();return}if(hasTime&&$('ls-tl'))drawTimeline();if(!backend)return;size();if(!userMoved&&laidOut)LS.fitView(v,pos.grid.bbox,28);invalidate()});ro.observe(stage);
  const themeObs=new MutationObserver(()=>{Object.assign(theme,mk());applyColors();invalidate()});themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
  /* ----- selection: the shared store drives this view and any other that subscribes ----- */
- const unsub=SEL.subscribe(why=>{if(why!=='select')return;sel=[...SEL.ids].map(id=>M.idx.get(id)).filter(i=>i!=null);recomputeImpact();refresh();detail()});
+ const unsub=SEL.subscribe(why=>{if(why!=='select'||!stage.isConnected)return;sel=[...SEL.ids].map(id=>M.idx.get(id)).filter(i=>i!=null);recomputeImpact();refresh();detail()});
  const LABEL=k=>UG?UG.label(k):LUI.labels[k],TPL=k=>UG?UG.template(k):LUI.templates[k];
  const select=i=>{if(i<0)SEL.clear();else SEL.set([M.nodes[i].id])};
  function center(i){userMoved=true;v.tx=v.w/2-pos.x[i]*v.k;v.ty=v.h/2-pos.y[i]*v.k;invalidate()}
@@ -5369,13 +5370,13 @@ function renderLandscape(root){
   const x=d=>P+(d-M.range[0])/Math.max(1,M.range[1]-M.range[0])*(W-2*P);let h='';
   h+=all.map((c,i)=>`<rect x="${(P+i*bw+1).toFixed(1)}" y="${(50-44*c/mx).toFixed(1)}" width="${Math.max(1,bw-2).toFixed(1)}" height="${(44*c/mx).toFixed(1)}" fill="currentColor" opacity=".28"/>`).join('');
   h+=`<polyline fill="none" stroke="var(--red)" stroke-width="1.6" points="${bins.flagged.map((c,i)=>`${(P+i*bw+bw/2).toFixed(1)},${(50-44*c/fm).toFixed(1)}`).join(' ')}"/>`;
-  const step=Math.max(1,Math.ceil(n/8));h+=bins.years.map((y,i)=>i%step?'':`<text x="${(P+i*bw).toFixed(1)}" y="64" font-size="9" fill="currentColor" opacity=".7">${y}<\/text>`).join('');
+  const step=Math.max(1,Math.ceil(n/8));h+=bins.years.map((y,i)=>i%step?'':`<text x="${(P+i*bw).toFixed(1)}" y="64" style="font-size:var(--t-sm)" fill="currentColor" opacity=".7">${y}<\/text>`).join('');
   h+=`<line id="ls-mark" x1="${x(D()).toFixed(1)}" x2="${x(D()).toFixed(1)}" y1="2" y2="52" stroke="var(--blue)" stroke-width="2"/>`;svg.innerHTML=h;svg._x=x}
  const tlSet=e=>{const svg=$('ls-tl'),r=svg.getBoundingClientRect(),W=svg._W||600,px=(e.clientX-r.left)/r.width*W,t=(px-22)/(W-44);ST.set('asOf',Math.round(M.range[0]+Math.min(1,Math.max(0,t))*(M.range[1]-M.range[0])))};
  let tlDrag=false;$('ls-tl').onpointerdown=e=>{tlDrag=true;$('ls-tl').setPointerCapture(e.pointerId);tlSet(e)};$('ls-tl').onpointermove=e=>{if(tlDrag)tlSet(e)};$('ls-tl').onpointerup=()=>{tlDrag=false};
  let playT=0;const stopPlay=()=>{clearInterval(playT);playT=0;$('ls-play').setAttribute('aria-pressed','false');$('ls-play').textContent='Play'};
  $('ls-play').onclick=()=>{if(playT){stopPlay();return}const total=M.range[1]-M.range[0],step=Math.max(1,Math.round(total/120));if(D()>=M.range[1])ST.set('asOf',M.range[0]);$('ls-play').setAttribute('aria-pressed','true');$('ls-play').textContent='Pause';
-  playT=setInterval(()=>{if(!root.isConnected){stopPlay();return}const nx=Math.min(M.range[1],D()+step);ST.set('asOf',nx);if(nx>=M.range[1])stopPlay()},80)};
+  playT=setInterval(()=>{if(!stage.isConnected){clearInterval(playT);playT=0;return}const nx=Math.min(M.range[1],D()+step);ST.set('asOf',nx);if(nx>=M.range[1])stopPlay()},80)};
  $('ls-today').onclick=()=>{stopPlay();ST.set('asOf',M.range[1])};
  if(!hasTime){$('ls-play').hidden=true;$('ls-today').hidden=true}
  function drawStatus(){let shown=0,fl=0;const d=D();for(let i=0;i<M.n;i++){if(!(M.wd[i]>d))shown++;if(fd[i]<=d)fl++}
@@ -5395,7 +5396,7 @@ function renderLandscape(root){
  function drawBindings(){const el=$('ls-bind');if(!UG){el.innerHTML='<p class="stat">The in-tab bindings graph is not available here, so the page reads its templates straight from the file.<\/p>';return}
   const k=UG.counts(),rows=Object.keys(ST.defs).map(key=>({State:key,Value:String(ST.get(key)),'Bound by':UG.binders(key).join(', ')||'none'}));
   el.innerHTML=`<p class="stat">${k.nodes} nodes and ${k.edges} links hold this view's templates, queries, state and labels. They are separate from the data graph above.<\/p>`+table(['State','Value','Bound by'],rows)}
- ST.subscribe(key=>{
+ ST.subscribe(key=>{if(!stage.isConnected)return;
   if(key==='asOf'||key==='stale'){applyTime();if(key==='asOf')drawTimeline();applyColors()}
   if(key==='color')applyColors();
   if(key==='impact'||key==='depth'){recomputeImpact();detail()}
@@ -5544,7 +5545,7 @@ function renderBuilder(root){
  const commit=(label)=>{save(doc);if(label)say(label)};
  const mutate=(fn,label)=>{hist.push();fn();example=false;commit(label);draw()};
  /* ---- state store and sources ---- */
- function mkState(){ST=LS.createState(doc.state);ST.subscribe(()=>{if(mode==='preview'||true){clearTimeout(timer);timer=setTimeout(()=>{runDependents();drawItems()},90)}})}
+ function mkState(){ST=LS.createState(doc.state);ST.subscribe(()=>{if(mode==='preview'||true){clearTimeout(timer);timer=setTimeout(()=>{if(pageEl.isConnected){runDependents();drawItems()}},90)}})}
  const stateVals=()=>ST.all();
  function runSource(s){const bad=B.checkSource(s);if(bad.length){res[s.name]={error:bad.join('; ')};return}
   try{const p=B.paramsFor(s,stateVals(),LS.bindValue);res[s.name]={rows:Q(s.cypher,p)}}catch(e){res[s.name]={error:String(e.message||e)}}}
@@ -5650,7 +5651,7 @@ function renderBuilder(root){
   $('bi-del').onclick=()=>mutate(()=>{pg().items=pg().items.filter(i=>i!==it);sel=[]},'Removed.');
   $('bi-dup').onclick=()=>{let c;mutate(()=>{c=B.clone(it);c.id='w'+Date.now().toString(36);c.x+=16;c.y+=16;pg().items.push(c)});sel=[c.id];draw()}}
  /* ---- connection lines: source or state chip to every widget that reads it, drawn over the whole builder ---- */
- function drawLinks(){const svg=$('bd-links'),main=$('bd-main');svg.innerHTML='';if(mode==='preview'||innerWidth<900)return;const mr=main.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${mr.width} ${mr.height}`);svg.setAttribute('width',mr.width);svg.setAttribute('height',mr.height);
+ function drawLinks(){if(!pageEl.isConnected)return;const svg=$('bd-links'),main=$('bd-main');svg.innerHTML='';if(mode==='preview'||innerWidth<900)return;const mr=main.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${mr.width} ${mr.height}`);svg.setAttribute('width',mr.width);svg.setAttribute('height',mr.height);
   const out=[];for(const l of B.links(doc,pageId)){const [kind,name]=l.from.split(':'),a=root.querySelector(kind==='src'?`[data-src="${CSS.escape(name)}"]`:`[data-state="${CSS.escape(name)}"]`),b=pageEl.querySelector(`[data-id="${l.to}"]`);if(!a||!b)continue;
    const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),pr=pageEl.getBoundingClientRect();if(rb.right<pr.left||rb.left>pr.right)continue;
    const x1=ra.right-mr.left,y1=ra.top+ra.height/2-mr.top,x2=Math.max(rb.left,pr.left)-mr.left,y2=Math.min(Math.max(rb.top+18,pr.top),pr.bottom)-mr.top,mx=(x1+x2)/2;
@@ -5661,7 +5662,7 @@ function renderBuilder(root){
  $('bd-export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,1)],{type:'application/json'}));a.download='workspace.sovws';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);say('Exported. The file holds layout, statements and bindings, not rows.')};
  $('bd-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=B.importDoc(await f.text(),CAT,LS.validateSpec);hist.push();doc=d;pageId=d.pages[0].id;sel=[];example=false;save(doc);mkState();runAll();draw();say('Imported '+f.name+'.')}catch(err){say('Could not import: '+err.message)}e.target.value=''};
  $('bd-start').onclick=()=>{hist.push();doc=B.starter();pageId=doc.pages[0].id;sel=[];example=true;save(doc);mkState();runAll();draw();say('Starter loaded: an example over this graph.')};
- const ro=new ResizeObserver(()=>{if(!root.isConnected){ro.disconnect();return}drawLinks()});ro.observe($('bd-main'));
+ const ro=new ResizeObserver(()=>{if(!pageEl.isConnected){ro.disconnect();return}drawLinks()});ro.observe($('bd-main'));
  pageEl.parentElement.addEventListener('scroll',drawLinks);
  mkState();runAll();draw();
 }
@@ -5749,7 +5750,7 @@ function renderLanes(root){
  function lanesDim(since){const inBin=new Set();if(bin>=0){const w=(board.until-since)/40;board.tasks.forEach(t=>{if(t.d>=since&&Math.min(39,Math.floor((t.d-since)/w))===bin)inBin.add(t.li)})}
   root.querySelectorAll('.ln-lane,.ln-card').forEach(e=>{const i=+e.dataset.l,dim=(pointed>=0&&i!==pointed)||(bin>=0&&!inBin.has(i));e.classList.toggle('dim',dim)})}
  $('ln-span').onchange=e=>{span=+e.target.value;draw()};
- const ro=new ResizeObserver(()=>{if(!root.isConnected){ro.disconnect();return}draw()});ro.observe($('ln-curve'));
+ const curve=$('ln-curve'),ro=new ResizeObserver(()=>{if(!curve.isConnected){ro.disconnect();return}draw()});ro.observe(curve);
  draw();
 }
 
@@ -7171,12 +7172,12 @@ function uiRender(n,ctx){
  else if(n.type==='Table'){e=uiEl('table','cv-table');const th=uiEl('tr');(p.columns||[]).forEach(c=>th.appendChild(uiEl('th',null,c)));e.appendChild(th);(p.rows||[]).forEach((r,ri)=>{const tr=uiEl('tr');r.forEach(v=>tr.appendChild(uiEl('td',typeof v==='number'?'n':null,v)));const rf=(p.refs||[])[ri];if(rf&&ctx&&ctx.act){tr.className='cv-row';tr.tabIndex=0;tr.onclick=()=>ctx.act('focus',{id:rf});tr.onkeydown=ev=>{if(ev.key==='Enter')ctx.act('focus',{id:rf})}}e.appendChild(tr)})}
  else if(n.type==='Chart'&&(p.data||[]).length>14){const d=p.data,mx=Math.max(1,...d.map(x=>x.value)),Wd=250,Hd=96,bw=Wd/d.length,pk=d.reduce((a,x,i)=>x.value>d[a].value?i:a,0);const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 '+Wd+' '+(Hd+14));s.setAttribute('width','100%');s.setAttribute('role','img');s.setAttribute('aria-label',(p.title||'Chart')+': '+d.length+' bars from '+d[0].label+' to '+d[d.length-1].label+', highest '+d[pk].label+' ('+d[pk].value+')');
   d.forEach((x,i)=>{const h=Math.max(1,(Hd-12)*x.value/mx),r=document.createElementNS(s.namespaceURI,'rect');r.setAttribute('x',i*bw+.5);r.setAttribute('y',Hd-h);r.setAttribute('width',Math.max(1,bw-1.5));r.setAttribute('height',h);r.setAttribute('fill',i===pk?'#8E2A1E':'#5B7BA6');const tt=document.createElementNS(s.namespaceURI,'title');tt.textContent=x.label+': '+x.value;r.appendChild(tt);s.appendChild(r)});
-  [[0,'start',d[0].label],[pk,pk<d.length/4?'start':pk>d.length*3/4?'end':'middle',d[pk].label+' ('+d[pk].value+')'],[d.length-1,'end',d[d.length-1].label]].forEach(a=>{const t=document.createElementNS(s.namespaceURI,'text');t.setAttribute('x',a[1]==='start'?a[0]*bw:a[1]==='end'?(a[0]+1)*bw:(a[0]+.5)*bw);t.setAttribute('y',Hd+11);t.setAttribute('text-anchor',a[1]);t.setAttribute('font-size','9');t.setAttribute('fill','currentColor');t.textContent=a[2];s.appendChild(t)});e=s}
+  [[0,'start',d[0].label],[pk,pk<d.length/4?'start':pk>d.length*3/4?'end':'middle',d[pk].label+' ('+d[pk].value+')'],[d.length-1,'end',d[d.length-1].label]].forEach(a=>{const t=document.createElementNS(s.namespaceURI,'text');t.setAttribute('x',a[1]==='start'?a[0]*bw:a[1]==='end'?(a[0]+1)*bw:(a[0]+.5)*bw);t.setAttribute('y',Hd+11);t.setAttribute('text-anchor',a[1]);t.style.fontSize='var(--t-sm)';t.setAttribute('fill','currentColor');t.textContent=a[2];s.appendChild(t)});e=s}
  else if(n.type==='Chart'){const d=p.data||[],mx=Math.max(1,...d.map(x=>x.value)),W=250,bh=Math.max(10,Math.min(18,150/Math.max(1,d.length)));
   const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 '+W+' '+(d.length*(bh+6)+4));s.setAttribute('width','100%');s.setAttribute('role','img');s.setAttribute('aria-label',p.title||'Bar chart');
   d.forEach((x,i)=>{const r=document.createElementNS(s.namespaceURI,'rect');r.setAttribute('x',70);r.setAttribute('y',2+i*(bh+6));r.setAttribute('height',bh);r.setAttribute('width',Math.max(2,(W-110)*x.value/mx));r.setAttribute('fill','#5B7BA6');s.appendChild(r);
-   const t=document.createElementNS(s.namespaceURI,'text');t.setAttribute('x',66);t.setAttribute('y',2+i*(bh+6)+bh-2);t.setAttribute('text-anchor','end');t.setAttribute('font-size','10');t.setAttribute('fill','currentColor');t.textContent=x.label;s.appendChild(t);
-   const v=document.createElementNS(s.namespaceURI,'text');v.setAttribute('x',74+(W-110)*x.value/mx);v.setAttribute('y',2+i*(bh+6)+bh-2);v.setAttribute('font-size','10');v.setAttribute('fill','currentColor');v.textContent=x.value;s.appendChild(v)});
+   const t=document.createElementNS(s.namespaceURI,'text');t.setAttribute('x',66);t.setAttribute('y',2+i*(bh+6)+bh-2);t.setAttribute('text-anchor','end');t.style.fontSize='var(--t-sm)';t.setAttribute('fill','currentColor');t.textContent=x.label;s.appendChild(t);
+   const v=document.createElementNS(s.namespaceURI,'text');v.setAttribute('x',74+(W-110)*x.value/mx);v.setAttribute('y',2+i*(bh+6)+bh-2);v.style.fontSize='var(--t-sm)';v.setAttribute('fill','currentColor');v.textContent=x.value;s.appendChild(v)});
   e=uiEl('div');e.appendChild(s)}
  else if(n.type==='NodeRef'){e=uiEl('button','cv-btn',p.label||p.id);e.type='button';e.onclick=()=>ctx&&ctx.act&&ctx.act('add_node',p)}
  else if(n.type==='Legend'){e=uiEl('div','cv-legend');(p.items||[]).forEach(i=>{const r=uiEl('span','cv-leg');const sw=uiEl('i');sw.style.background=i.color||'currentColor';r.appendChild(sw);r.appendChild(document.createTextNode(i.label+(i.count!=null?' '+i.count:'')));e.appendChild(r)})}

@@ -39,6 +39,6 @@ function renderLanes(root){
  function lanesDim(since){const inBin=new Set();if(bin>=0){const w=(board.until-since)/40;board.tasks.forEach(t=>{if(t.d>=since&&Math.min(39,Math.floor((t.d-since)/w))===bin)inBin.add(t.li)})}
   root.querySelectorAll('.ln-lane,.ln-card').forEach(e=>{const i=+e.dataset.l,dim=(pointed>=0&&i!==pointed)||(bin>=0&&!inBin.has(i));e.classList.toggle('dim',dim)})}
  $('ln-span').onchange=e=>{span=+e.target.value;draw()};
- const ro=new ResizeObserver(()=>{if(!root.isConnected){ro.disconnect();return}draw()});ro.observe($('ln-curve'));
+ const curve=$('ln-curve'),ro=new ResizeObserver(()=>{if(!curve.isConnected){ro.disconnect();return}draw()});ro.observe(curve);
  draw();
 }

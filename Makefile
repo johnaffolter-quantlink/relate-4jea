@@ -3,7 +3,7 @@ export PYTHONPATH := src
 .PHONY: ui-check clinical help keys setup first agenda test lint bench demo app app-union bench bench-coord demo-agents browse cylint
 
 help:     ## list targets
-	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/'
+	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/'
 setup:    ## venv + install (adds the `sovctx` command)
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -e ".[dev]"
 first:    ## one answer with its proof (the committed store, no setup beyond setup)
