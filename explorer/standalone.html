@@ -5445,6 +5445,7 @@ function renderLandscape(root){
     const mine=backend;cv.addEventListener('webglcontextlost',e=>{if(backend!==mine)return;e.preventDefault();mount('canvas2d','WebGL context lost, using Canvas 2D.')});}
    else backend=LS.createCanvas2D(cv,ov)
   }catch(e){why='WebGL unavailable ('+(e.message||e)+'), using Canvas 2D.';used='canvas2d';mountCanvases();backend=LS.createCanvas2D(cv,ov)}
+  if(!stage.isConnected){if(!disposed)dispose();return}
   size();if(!userMoved&&laidOut)LS.fitView(v,pos.grid.bbox,28);
   caps.used=used;caps.note=why;showCaps();refresh();
  }
@@ -5557,7 +5558,7 @@ function renderLandscape(root){
   syncControls();drawLegend();drawStatus();refresh();if(key==='asOf'&&hasTime&&$('ls-asof'))$('ls-asof').textContent='As of '+fmtDay(D())});
  drawControls();applyTime();applyColors();drawLegend();drawTimeline();drawStatus();drawAnalyses();drawBindings();
  /* ----- go ----- */
- mount(LS.chooseBackend(caps,M.n,'auto')).then(()=>{
+ mount(LS.chooseBackend(caps,M.n,'auto')).then(()=>{if(disposed)return;
   const total=ITERS,start=performance.now();
   const onFrame=(x,y,iter,done)=>{setPos(x,y);laidOut=true;if(backend&&backend.sync)backend.sync();if(!userMoved)LS.fitView(v,pos.grid.bbox,28);busy.hidden=iter>=total*0.15||done;if(!done)stat.textContent=`Laying out ${M.n.toLocaleString()} nodes… ${Math.round(100*iter/total)}%`;
    if(done){busy.hidden=true;lastLayoutMs=performance.now()-start;statsRing.length=0;if(!state)state=LS.nodeStates(M,sel,hover,match)}if(!state)state=LS.nodeStates(M,sel,hover,match);invalidate()};

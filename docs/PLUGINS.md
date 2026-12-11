@@ -16,9 +16,10 @@ sovctx plugins --mode json  # the same, for scripts and agents
 ```
 
 ## The registration interface
-A plugin is one JSON file, `plugins/manifests/<id>.json`, schema `sovctx-plugin/0.1`. Nothing else registers it: the
-page's plugin element (`plugins/sovctx-plugin.js`), the browser extension (`plugins/build_extension.sh`) and
-`sovctx plugins` (`src/sovctx/plugins.py`) all read the same folder.
+A plugin is one JSON file, `plugins/manifests/<id>.json`, schema `sovctx-plugin/0.1`. `sovctx plugins`
+(`src/sovctx/plugins.py`) and `python3 plugins/validate.py` read every file in that folder. The guide element
+(`plugins/sovctx-plugin.js`) and the browser extension (`plugins/build_extension.sh`, which copies the folder) show the
+plugins a pack lists: add the id to `plugins/packs/all.json` (and to a domain pack if it belongs to one).
 
 | Field | Meaning |
 |---|---|
@@ -27,14 +28,14 @@ page's plugin element (`plugins/sovctx-plugin.js`), the browser extension (`plug
 | `tier` | `core` for the guided check and its graph, `example` for everything else. |
 | `code` | Repo paths that implement it, so one plugin can be found, reviewed or removed in one place. |
 | `title`, `icon`, `summary` | What the page and `sovctx plugins` show. |
-| `entry` | How the page opens it (`element` and `hash`). |
+| `entry` | How it opens: `element` and `hash` for a page view, `page` or `cli` for a tool. |
 | `needs` | Data packs and UI components it uses; components must be in `ontology/ui-catalog.json`. |
 | `domains`, `disclaimer` | Each domain (law, finance, health) needs its disclaimer. |
 | `walkthrough`, `runs`, `parts` | The guide's steps, where it runs (web, extension, pwa, cli) and its named page parts. |
 
 ## Add a plugin in three steps
-1. Copy a manifest close to yours (a lens: `lens.finance.json`; a tool: `tool.reliance.json`) and set `tier` to
-   `example`.
+1. Copy a manifest close to yours (a lens: `lens.finance.json`; a tool: `tool.reliance.json`), set `tier` to
+   `example`, and list its id in `plugins/packs/all.json` so the guide and the extension show it.
 2. Keep its code under the paths you list in `code`. Data goes in a pack under `packs/` (see [EXTEND.md](EXTEND.md)).
 3. Run `python3 plugins/validate.py`. It prints `plugins ok`, or each problem: unknown kind or tier, a missing code
    path, a domain without its disclaimer, or a UI component outside the catalog. `make test` runs the same check.

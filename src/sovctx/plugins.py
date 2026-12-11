@@ -6,8 +6,8 @@ A plugin is one JSON manifest in plugins/manifests/<id>.json (schema sovctx-plug
 - ``tier``: ``core`` for the guided check and the graph it reads; ``example`` for every other view, lens or tool.
 - ``code``: the repo paths that implement it, so a reader can find (or remove) a plugin in one place.
 
-To add one: write the manifest, keep its code under the paths it lists, and run ``python3 plugins/validate.py``.
-Nothing else registers it: the page, the browser extension and ``sovctx plugins`` all read the same folder.
+To add one: write the manifest, keep its code under the paths it lists, list its id in ``plugins/packs/all.json``
+(the guide and the browser extension show what a pack lists), and run ``python3 plugins/validate.py``.
 """
 
 import json

@@ -17,7 +17,8 @@
   "lens.agents",
   "trace",
   "view.build",
-  "view.radar"
+  "view.radar",
+  "view.landscape"
  ],
  "app": "../explorer/standalone.html"
 }

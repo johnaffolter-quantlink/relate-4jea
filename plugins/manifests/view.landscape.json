@@ -1,0 +1,62 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "view.landscape",
+ "kind": "view",
+ "tier": "example",
+ "code": [
+  "explorer/landscape.js",
+  "explorer/landscape_view.js",
+  "ontology/landscape-ui.json",
+  "explorer/vendor/three"
+ ],
+ "title": "Landscape",
+ "icon": "canvas",
+ "summary": "Every node and link in the graph on one zoomable map, with a timeline, impact by hops and example analyses. Its own templates live in a second in-tab graph.",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "landscape"
+ },
+ "needs": {
+  "packs": [],
+  "ui": [
+   "Text",
+   "Table",
+   "Chart",
+   "Control",
+   "Legend",
+   "RefList",
+   "Callout",
+   "Kpis",
+   "Stack"
+  ]
+ },
+ "domains": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "disclaimer": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "walkthrough": [
+  {
+   "say": "Press Play under the timeline.",
+   "why": "Nodes appear as they are dated, and flagged links turn red once a later amendment exists."
+  },
+  {
+   "say": "Click a dot.",
+   "why": "The panel shows what it rests on and its neighbours; turn on impact to see what a change would reach."
+  },
+  {
+   "say": "Open Bindings in the graph.",
+   "why": "The view's own templates, queries and state are nodes in a second Relate graph in this tab."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ]
+}
