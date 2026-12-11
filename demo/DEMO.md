@@ -11,3 +11,7 @@ Open `explorer/standalone.html` full screen. Terminal ready in the repo root wit
 | 1:05 | "Ask in words. Every answer shows the Cypher behind it, and it works without a model. Agents get the same tools over MCP: 12 core tools." | Run `make app` first. Chat tab: ask "what is at risk in law?", open "How this was found"; then a terminal `sovctx_at_risk` call |
 | 1:20 | "Each agent works in its own private Relate copy. One reconciler merges decisions back, with disputes surfaced, and emits a script for the shared Neo4j layer." | Terminal: fork, review, delta, merge, delta-cypher (pre-typed) |
 | 1:40 | "Local-first, honest about its limits, and the repo is public. Link below." | README header |
+
+
+## Optional extra step: an agent from scratch
+`python3 demo/agent_from_scratch.py` (about 10 s): a fresh agent lists the MCP tools, loads the skill file, guides and query templates, runs agenda, why and review on a scratch copy, and shows its own recorded call. Real MCP calls, no model. A captioned recording is in the project files (agent-from-scratch.mp4, 29 s).
