@@ -108,11 +108,350 @@ function receiptsCsv(list) {
   return cols.join(',') + '\n' + list.map((r) => cols.map((c) => q(r[c])).join(',')).join('\n')
 }
 
+/* ---- canvas tools: pure parts (unit tested) ---- */
+
+/** Ray casting. `poly` is [[x,y],...]; fewer than 3 points encloses nothing. */
+function pointInPolygon(x, y, poly) {
+  if (!poly || poly.length < 3) return false
+  let inside = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j]
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
+}
+
+/** Ids of cards whose centre lies inside the lasso. `rects` is {id:{x,y,w,h}}. */
+function cardsInPolygon(rects, poly) {
+  return Object.keys(rects).filter((id) => { const r = rects[id]; return pointInPolygon(r.x + r.w / 2, r.y + r.h / 2, poly) })
+}
+
+/** Drop points closer than `min` to the previous kept one, so a long lasso stays cheap to test and draw. */
+function thinPoints(points, min) {
+  const out = []
+  for (const p of points) { const q = out[out.length - 1]; if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) >= min) out.push(p) }
+  return out
+}
+
+/** A new link list with a→b of type `t`, or null when it would be a self link or a repeat. */
+function addLink(links, a, b, t) {
+  if (!a || !b || a === b) return null
+  if (links.some((l) => l.a === a && l.b === b && l.t === t)) return null
+  return links.concat([{ a, b, t }])
+}
+
+/** Groups left after ungrouping `ids`: any group holding a selected card goes. Frozen cards keep their groups. */
+function ungroupIds(groups, ids, frozen) {
+  const s = new Set(ids), fz = frozen || new Set()
+  return groups.filter((g) => !g.ids.some((i) => s.has(i) && !fz.has(i)))
+}
+
+/**
+ * The order a run visits cards: each start, then whatever its TRIGGERS links lead to, breadth first, each card once,
+ * so a trigger cycle ends. Only ids in `exists` are visited.
+ */
+function planRun(links, starts, exists) {
+  const next = {}
+  links.forEach((l) => { if (l.t === 'TRIGGERS') (next[l.a] = next[l.a] || []).push(l.b) })
+  const seen = new Set(), order = []
+  const q = starts.filter((s) => exists(s))
+  while (q.length) {
+    const id = q.shift()
+    if (seen.has(id) || !exists(id)) continue
+    seen.add(id); order.push(id)
+    ;(next[id] || []).forEach((n) => q.push(n))
+  }
+  return order
+}
+
+/** Cards that no TRIGGERS link points at: where a run with nothing selected begins. */
+function triggerRoots(ids, links) {
+  const hit = new Set(links.filter((l) => l.t === 'TRIGGERS').map((l) => l.b))
+  return ids.filter((i) => !hit.has(i))
+}
+
+const LINK_TYPES = [['NOTE', 'Note'], ['TRIGGERS', 'Triggers'], ['FEEDS', 'Feeds']]
+const TONES = ['amber', 'red', 'teal', 'blue']
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { canonicalJson, sovDigest, makeReceipt, verifyReceipt, rankCommands, yearOf, timelineModel, receiptsCsv, VERDICTS, CANVAS_MARK }
+  module.exports = { canonicalJson, sovDigest, makeReceipt, verifyReceipt, rankCommands, yearOf, timelineModel, receiptsCsv, VERDICTS, CANVAS_MARK, pointInPolygon, cardsInPolygon, thinPoints, addLink, ungroupIds, planRun, triggerRoots, LINK_TYPES, TONES }
 }
 
 /* ------------------------------------------------------------------ the page */
+
+/* ---- canvas tools: the part that touches the canvas. Called once from renderCanvas with its internals. ---- */
+function installCanvasTools(api) {
+  const { S, cv, rect, toW, commit, draw, persist, getSel, setSel, Q, go, fit, flash, GRID, menu, uiEl, bbox } = api
+  const T = { mode: 'pointer', linkType: 'NOTE', runs: {}, token: 0, pending: null }
+  const btn = (label, key, title) => { const b = uiEl('button', 'cv-btn cv-rb-btn', label); b.type = 'button'; b.dataset.t = key; b.title = title || label; b.setAttribute('aria-label', title || label); return b }
+  const rail = uiEl('div', 'cv-rail'); rail.setAttribute('role', 'toolbar'); rail.setAttribute('aria-label', 'Canvas tools'); rail.setAttribute('aria-orientation', 'vertical')
+  const sep = () => { const s = uiEl('span', 'cv-rsep'); s.setAttribute('aria-hidden', 'true'); return s }
+  const defs = [['Pointer', 'mode:pointer', 'Pointer (V)'], ['Lasso', 'mode:lasso', 'Lasso select (L). Alt-drag also lassos'], ['Connect', 'mode:connect', 'Connect two cards (C)'], '|',
+    ['Freeze', 'freeze', 'Freeze or unfreeze the selection (F)'], ['Group', 'group', 'Group the selection (G)'], ['Ungroup', 'ungroup', 'Ungroup the selection (Shift G)'], ['Format', 'format', 'Colour and size of the selection'], '|',
+    ['Run', 'run', 'Run the selection, or everything (R)'], ['Stop', 'stop', 'Stop the run (Esc)'], ['Review', 'review', 'Select what needs review'], '|',
+    ['Zoom to', 'zoomsel', 'Zoom to the selection (Z)'], ['Keys', 'keys', 'Keyboard shortcuts (?)']]
+  const btns = {}
+  defs.forEach((d) => { if (d === '|') { rail.appendChild(sep()); return } const b = btn(d[0], d[1], d[2]); btns[d[1]] = b; rail.appendChild(b) })
+  cv.appendChild(rail)
+  const lasso = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); lasso.setAttribute('class', 'cv-lasso'); lasso.setAttribute('aria-hidden', 'true'); lasso.hidden = true
+  lasso.innerHTML = '<polygon class="cv-lp"/><line class="cv-ll" x1="0" y1="0" x2="0" y2="0" hidden/>'
+  cv.appendChild(lasso)
+  const mm = document.createElement('canvas'); mm.className = 'cv-mm'; mm.width = 168; mm.height = 108; mm.setAttribute('aria-label', 'Minimap. Click or drag to move the view.'); mm.setAttribute('role', 'img'); cv.appendChild(mm)
+
+  const sel = () => [...getSel()].filter((i) => S.cards[i])
+  const movable = (ids) => ids.filter((i) => !S.cards[i].locked)
+
+  /* ---- modes ---- */
+  function setMode(m) {
+    T.mode = m; T.pending = null
+    cv.dataset.mode = m
+    cv.style.cursor = m === 'pointer' ? '' : 'crosshair'
+    sync(); draw()
+  }
+
+  /* ---- lasso and connect: capture-phase so the canvas's own drag never starts ---- */
+  let gesture = null
+  const clientToLocal = (e) => { const R = cv.getBoundingClientRect(); return [e.clientX - R.left, e.clientY - R.top] }
+  cv.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.cv-bar,.cv-top,.cv-insp,.cv-menu,.cv-rail,.cv-mm,input,select,textarea')) return
+    const lassoNow = T.mode === 'lasso' || (T.mode === 'pointer' && e.altKey)
+    const ce = e.target.closest('.cv-card')
+    if (lassoNow) {
+      e.stopImmediatePropagation(); e.preventDefault()
+      gesture = { t: 'lasso', pts: [toW(e.clientX, e.clientY)], add: e.shiftKey, base: new Set(getSel()) }
+      lasso.hidden = false; cv.setPointerCapture(e.pointerId); cv.focus({ preventScroll: true }); return
+    }
+    if (T.mode === 'connect') {
+      e.stopImmediatePropagation(); e.preventDefault(); cv.focus({ preventScroll: true })
+      if (!ce) { T.pending = null; sync(); return }
+      const id = ce.dataset.id
+      if (T.pending && T.pending !== id) { finishLink(T.pending, id); return }
+      T.pending = id; gesture = { t: 'link', from: id, moved: false }; cv.setPointerCapture(e.pointerId)
+      const L = lasso.querySelector('.cv-ll'); L.hidden = false; lasso.hidden = false
+      const c = rect(S.cards[id]), p = S.vp; const x = (c.x + c.w / 2) * p.k + p.x, y = (c.y + c.h / 2) * p.k + p.y
+      L.setAttribute('x1', x); L.setAttribute('y1', y); L.setAttribute('x2', x); L.setAttribute('y2', y); sync()
+    }
+  }, true)
+  cv.addEventListener('pointermove', (e) => {
+    if (!gesture) return
+    if (gesture.t === 'lasso') {
+      const w = toW(e.clientX, e.clientY), last = gesture.pts[gesture.pts.length - 1]
+      if (Math.hypot(w.x - last.x, w.y - last.y) * S.vp.k < 3) return
+      gesture.pts.push(w); paintLasso()
+    } else if (gesture.t === 'link') {
+      const [x, y] = clientToLocal(e); const L = lasso.querySelector('.cv-ll'); L.setAttribute('x2', x); L.setAttribute('y2', y); gesture.moved = true
+    }
+  }, true)
+  const up = (e) => {
+    if (!gesture) return
+    const g = gesture; gesture = null
+    if (g.t === 'lasso') {
+      const poly = g.pts.map((p) => [p.x, p.y])
+      const rects = {}; Object.keys(S.cards).forEach((i) => { rects[i] = rect(S.cards[i]) })
+      const hit = cardsInPolygon(rects, poly)
+      setSel(new Set(g.add ? [...g.base, ...hit] : hit))
+      lasso.hidden = true; lasso.querySelector('.cv-lp').setAttribute('points', '')
+      if (T.mode === 'lasso') flash(hit.length ? hit.length + ' selected.' : 'Nothing inside the loop. Draw around card centres.')
+      draw(); return
+    }
+    if (g.t === 'link') {
+      lasso.querySelector('.cv-ll').hidden = true; lasso.hidden = true
+      const el = document.elementFromPoint(e.clientX, e.clientY), ce = el && el.closest && el.closest('.cv-card')
+      if (g.moved && ce && ce.dataset.id !== g.from) finishLink(g.from, ce.dataset.id)
+      else if (!g.moved) sync()
+      else { T.pending = null; sync() }
+    }
+  }
+  cv.addEventListener('pointerup', up, true); cv.addEventListener('pointercancel', up, true)
+  function paintLasso() {
+    const p = S.vp, pts = gesture.pts.map((q) => (q.x * p.k + p.x).toFixed(1) + ',' + (q.y * p.k + p.y).toFixed(1)).join(' ')
+    lasso.querySelector('.cv-lp').setAttribute('points', pts)
+  }
+  function finishLink(a, b) {
+    const next = addLink(S.links, a, b, T.linkType)
+    T.pending = null
+    if (!next) { flash('Those two are already connected that way.'); sync(); return }
+    S.links = next; commit(); flash('Connected: ' + T.linkType.toLowerCase() + '.')
+  }
+
+  /* ---- freeze, group, ungroup, format ---- */
+  function freeze() {
+    const ids = sel(); if (!ids.length) { flash('Select cards to freeze.'); return }
+    const to = !ids.every((i) => S.cards[i].locked)
+    ids.forEach((i) => { if (to) S.cards[i].locked = true; else delete S.cards[i].locked })
+    commit(); flash((to ? 'Frozen: ' : 'Unfrozen: ') + ids.length + (to ? '. They will not move or be deleted.' : '.'))
+  }
+  function group() { const ids = sel(); if (ids.length < 2) { flash('Select two or more cards to group.'); return } api.addGroup(ids); commit() }
+  function ungroup() {
+    const ids = sel(); const before = S.groups.length
+    S.groups = ungroupIds(S.groups, ids, new Set(ids.filter((i) => S.cards[i].locked)))
+    if (S.groups.length === before) { flash('No group holds the selection.'); return }
+    commit(); flash('Ungrouped.')
+  }
+  function format() {
+    const ids = sel(); if (!ids.length) { flash('Select cards to format.'); return }
+    const items = [['No colour', () => { ids.forEach((i) => delete S.cards[i].tone); commit() }]]
+    TONES.forEach((tn) => items.push([tn[0].toUpperCase() + tn.slice(1), () => { ids.forEach((i) => { S.cards[i].tone = tn }); commit() }]))
+    const col = ids.every((i) => S.cards[i].collapsed)
+    items.push([col ? 'Expand details' : 'Collapse to title', () => { ids.forEach((i) => { if (col) delete S.cards[i].collapsed; else S.cards[i].collapsed = true }); commit() }])
+    menu(btns.format, items)
+  }
+
+  /* ---- run, stop, review ---- */
+  const RUNQ = {
+    rests: 'MATCH (n {id: $i})-[r:RESTS_ON]->() RETURN count(r) AS c, sum(CASE WHEN r.stale = true THEN 1 ELSE 0 END) AS s',
+    dep: 'MATCH ()-[r:RESTS_ON]->(n {id: $i}) RETURN count(r) AS c, sum(CASE WHEN r.stale = true THEN 1 ELSE 0 END) AS s',
+    chg: 'MATCH (e:Event)-[:AMENDS]->(n {id: $i}) RETURN count(e) AS c',
+  }
+  const tick = () => new Promise((r) => setTimeout(r, 0))
+  function runOne(id) {
+    const c = S.cards[id]
+    if (!c || c.kind !== 'node') return { state: 'skipped', at: Date.now() }
+    const t0 = performance.now()
+    const a = Q(RUNQ.rests, { i: id })[0] || {}, b = Q(RUNQ.dep, { i: id })[0] || {}, k = Q(RUNQ.chg, { i: id })[0] || {}
+    return { state: 'done', at: Date.now(), ms: Math.round(performance.now() - t0), rests: a.c || 0, restedOn: b.c || 0, stale: (a.s || 0) + (b.s || 0), changes: k.c || 0 }
+  }
+  async function run() {
+    if (T.running) { flash('A run is already going. Stop it first.'); return }
+    const ids = sel(), all = Object.keys(S.cards)
+    const starts = ids.length ? ids : triggerRoots(all, S.links)
+    const order = planRun(S.links, starts, (i) => !!S.cards[i])
+    if (!order.length) { flash('Nothing to run.'); return }
+    const token = ++T.token; T.running = true; order.forEach((i) => { T.runs[i] = { state: 'queued' } }); sync(); draw()
+    const t0 = performance.now(); let done = 0, bad = 0, stopped = false
+    for (const id of order) {
+      if (token !== T.token) { stopped = true; break }
+      T.runs[id] = { state: 'running' }; draw(); await tick()
+      if (token !== T.token) { stopped = true; break }
+      try { T.runs[id] = runOne(id); done++ } catch (e) { T.runs[id] = { state: 'error', msg: String(e.message || e).slice(0, 120) }; bad++ }
+      draw()
+    }
+    if (stopped) order.forEach((i) => { if (T.runs[i] && (T.runs[i].state === 'queued' || T.runs[i].state === 'running')) delete T.runs[i] })
+    T.running = false; sync(); draw()
+    const need = order.filter((i) => T.runs[i] && T.runs[i].stale > 0).length
+    flash((stopped ? 'Stopped after ' : 'Ran ') + done + ' of ' + order.length + ' in ' + Math.round(performance.now() - t0) + ' ms' + (bad ? ', ' + bad + ' failed' : '') + '. ' + (need ? need + ' need review.' : 'Nothing stale.'))
+  }
+  function stop() { if (!T.running) return false; T.token++; return true }
+  function review() {
+    const flagged = Object.keys(S.cards).filter((i) => T.runs[i] && T.runs[i].stale > 0)
+    if (!flagged.length) { flash(Object.keys(T.runs).length ? 'Nothing stale in the last run.' : 'Run first: Review selects what a run found stale.'); return }
+    setSel(new Set(flagged)); draw(); flash(flagged.length + ' need review. Open one to see its evidence and record a decision.')
+  }
+  function zoomSel() {
+    const ids = sel(); if (!ids.length) { fit(); return }
+    const b = bbox(ids), R = cv.getBoundingClientRect(), w = Math.max(1, b.x1 - b.x0), h = Math.max(1, b.y1 - b.y0)
+    const k = Math.max(0.25, Math.min(1.6, Math.min((R.width - 120) / w, (R.height - 220) / h)))
+    S.vp = { k, x: (R.width - w * k) / 2 - b.x0 * k, y: (R.height - h * k) / 2 - b.y0 * k - 20 }; draw(); persist()
+  }
+  function keys() {
+    const rows = [['V / L / C', 'Pointer, lasso, connect'], ['Alt-drag', 'Lasso from the pointer'], ['F', 'Freeze or unfreeze'], ['G / Shift G', 'Group / ungroup'], ['R / Esc', 'Run / stop'], ['Z', 'Zoom to selection'], ['0', 'Fit everything'], ['+ / −', 'Zoom'], ['Shift-wheel', 'Scroll sideways'], ['Arrows', 'Move selection, or scroll the view']]
+    flash(rows.map((r) => r[0] + ' ' + r[1]).join(' · '))
+  }
+  rail.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-t]'); if (!b) return
+    const k = b.dataset.t
+    if (k.startsWith('mode:')) setMode(k.slice(5)); else if (k === 'freeze') freeze(); else if (k === 'group') group(); else if (k === 'ungroup') ungroup()
+    else if (k === 'format') format(); else if (k === 'run') run(); else if (k === 'stop') { if (!stop()) flash('Nothing is running.') } else if (k === 'review') review()
+    else if (k === 'zoomsel') zoomSel(); else if (k === 'keys') keys()
+  })
+  // arrow keys inside the rail move between its buttons
+  rail.addEventListener('keydown', (e) => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
+    const list = [...rail.querySelectorAll('button:not(:disabled)')], i = list.indexOf(document.activeElement); if (i < 0) return
+    e.preventDefault(); const n = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length; list[n].focus()
+  })
+  // connect type picker lives in the rail while connecting
+  const typeSel = document.createElement('select'); typeSel.className = 'cv-rtype'; typeSel.setAttribute('aria-label', 'Link type')
+  LINK_TYPES.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; typeSel.appendChild(o) })
+  typeSel.onchange = () => { T.linkType = typeSel.value }
+  rail.insertBefore(typeSel, btns['mode:connect'].nextSibling)
+
+  /* ---- keyboard (capture so the canvas's own handler sees only what is left) ---- */
+  cv.addEventListener('keydown', (e) => {
+    if (e.target.closest('input,textarea,select') || e.metaKey || e.ctrlKey) return
+    const k = e.key, ids = sel()
+    const eat = () => { e.preventDefault(); e.stopImmediatePropagation() }
+    if (k === 'v' || k === 'V') { eat(); setMode('pointer') } else if (k === 'l') { eat(); setMode('lasso') } else if (k === 'c') { eat(); setMode('connect') }
+    else if (k === 'f') { eat(); freeze() } else if (k === 'g') { eat(); group() } else if (k === 'G') { eat(); ungroup() }
+    else if (k === 'r') { eat(); run() } else if (k === 'z') { eat(); zoomSel() } else if (k === '0') { eat(); fit() } else if (k === '?') { eat(); keys() }
+    else if (k === '+' || k === '=') { eat(); api.zoomAt(cv.clientWidth / 2, cv.clientHeight / 2, 1.2) } else if (k === '-') { eat(); api.zoomAt(cv.clientWidth / 2, cv.clientHeight / 2, 1 / 1.2) }
+    else if (k === 'Escape') { if (stop()) { eat(); flash('Stopping.') } else if (T.mode !== 'pointer') { eat(); setMode('pointer') } }
+    else if ((k === 'Delete' || k === 'Backspace') && ids.some((i) => S.cards[i].locked)) {
+      eat(); const del = movable(ids); if (!del.length) { flash('Frozen cards cannot be deleted. Unfreeze them first.'); return }
+      del.forEach((i) => delete S.cards[i]); S.links = S.links.filter((l) => S.cards[l.a] && S.cards[l.b]); setSel(new Set(ids.filter((i) => S.cards[i]))); commit()
+    } else if (k.indexOf('Arrow') === 0) {
+      if (!ids.length) { eat(); const d = e.shiftKey ? 240 : 60; if (k === 'ArrowLeft') S.vp.x += d; if (k === 'ArrowRight') S.vp.x -= d; if (k === 'ArrowUp') S.vp.y += d; if (k === 'ArrowDown') S.vp.y -= d; draw(); persist() }
+      else if (ids.some((i) => S.cards[i].locked)) {
+        eat(); const m = movable(ids); const d = e.shiftKey ? GRID * 5 : GRID
+        m.forEach((i) => { const c = S.cards[i]; if (k === 'ArrowLeft') c.x -= d; if (k === 'ArrowRight') c.x += d; if (k === 'ArrowUp') c.y -= d; if (k === 'ArrowDown') c.y += d })
+        if (m.length) commit(); else flash('Frozen cards do not move.')
+      }
+    }
+  }, true)
+  // shift-wheel scrolls sideways; the canvas's own wheel handler keeps plain wheel for zoom
+  cv.addEventListener('wheel', (e) => { if (!e.shiftKey || e.ctrlKey) return; e.preventDefault(); e.stopImmediatePropagation(); S.vp.x -= (e.deltaX || e.deltaY); draw(); persist() }, { capture: true, passive: false })
+
+  /* ---- minimap ---- */
+  let mmRaf = 0
+  function drawMini() {
+    mmRaf = 0
+    const ids = Object.keys(S.cards), g = mm.getContext('2d'), W = mm.width, H = mm.height
+    g.clearRect(0, 0, W, H)
+    const cs = getComputedStyle(cv), ink = cs.getPropertyValue('--ink').trim() || '#222', line = cs.getPropertyValue('--line').trim() || '#ccc', blue = cs.getPropertyValue('--blue').trim() || '#2F4A6B', red = cs.getPropertyValue('--red').trim() || '#8E2A1E'
+    const R = cv.getBoundingClientRect(), vw = R.width / S.vp.k, vh = R.height / S.vp.k, vx = -S.vp.x / S.vp.k, vy = -S.vp.y / S.vp.k
+    let x0 = vx, y0 = vy, x1 = vx + vw, y1 = vy + vh
+    if (ids.length) { const b = bbox(ids); x0 = Math.min(x0, b.x0); y0 = Math.min(y0, b.y0); x1 = Math.max(x1, b.x1); y1 = Math.max(y1, b.y1) }
+    const pad = 20, sc = Math.min((W - 8) / (x1 - x0 + pad * 2), (H - 8) / (y1 - y0 + pad * 2)), ox = 4 - (x0 - pad) * sc, oy = 4 - (y0 - pad) * sc
+    mm._m = { sc, ox, oy }
+    const s = getSel()
+    ids.forEach((i) => { const r = rect(S.cards[i]); g.fillStyle = s.has(i) ? blue : (T.runs[i] && T.runs[i].stale > 0 ? red : ink); g.globalAlpha = s.has(i) ? 1 : 0.55; g.fillRect(r.x * sc + ox, r.y * sc + oy, Math.max(2, r.w * sc), Math.max(2, r.h * sc)) })
+    g.globalAlpha = 1; g.strokeStyle = blue; g.lineWidth = 1.5; g.strokeRect(vx * sc + ox, vy * sc + oy, vw * sc, vh * sc)
+    g.strokeStyle = line; g.lineWidth = 1; g.strokeRect(0.5, 0.5, W - 1, H - 1)
+  }
+  let mmDrag = false
+  const mmGo = (e) => { const m = mm._m; if (!m) return; const R = mm.getBoundingClientRect(), cx = ((e.clientX - R.left) * mm.width) / R.width, cy = ((e.clientY - R.top) * mm.height) / R.height; const wx = (cx - m.ox) / m.sc, wy = (cy - m.oy) / m.sc, V = cv.getBoundingClientRect(); S.vp.x = V.width / 2 - wx * S.vp.k; S.vp.y = V.height / 2 - wy * S.vp.k; draw() }
+  mm.addEventListener('pointerdown', (e) => { e.stopPropagation(); mmDrag = true; mm.setPointerCapture(e.pointerId); mmGo(e) })
+  mm.addEventListener('pointermove', (e) => { if (mmDrag) mmGo(e) })
+  mm.addEventListener('pointerup', () => { mmDrag = false; persist() })
+
+  /* ---- hooks the canvas calls ---- */
+  function paintCard(c, e) {
+    e.classList.toggle('locked', !!c.locked)
+    e.classList.toggle('collapsed', !!c.collapsed)
+    TONES.forEach((tn) => e.classList.toggle('tone-' + tn, c.tone === tn))
+    e.classList.toggle('link-from', T.pending === c.id)
+    const r = T.runs[c.id]; let b = e.querySelector(':scope>.cv-rb')
+    if (!r || c.kind === 'answer') { if (b) b.remove(); e.removeAttribute('data-run'); return }
+    if (!b) { b = uiEl('span', 'cv-rb'); e.appendChild(b) }
+    e.dataset.run = r.state
+    b.textContent = r.state === 'running' ? 'running' : r.state === 'queued' ? 'queued' : r.state === 'error' ? 'error' : r.state === 'skipped' ? 'skipped' : (r.stale ? r.stale + ' stale' : 'clear')
+    b.title = r.state === 'done' ? 'rests on ' + r.rests + ', rested on by ' + r.restedOn + ', ' + r.changes + ' dated changes, ' + r.ms + ' ms' : (r.msg || r.state)
+  }
+  function sync() {
+    Object.keys(btns).forEach((k) => { if (k.startsWith('mode:')) { const on = T.mode === k.slice(5); btns[k].classList.toggle('on', on); btns[k].setAttribute('aria-pressed', String(on)) } })
+    const ids = sel(), fz = ids.length && ids.every((i) => S.cards[i].locked)
+    btns.freeze.textContent = fz ? 'Unfreeze' : 'Freeze'; btns.freeze.disabled = !ids.length
+    btns.group.disabled = ids.length < 2; btns.ungroup.disabled = !ids.length || !S.groups.some((g) => g.ids.some((i) => ids.includes(i)))
+    btns.format.disabled = !ids.length; btns.zoomsel.disabled = !Object.keys(S.cards).length
+    btns.run.disabled = !!T.running; btns.stop.disabled = !T.running; btns.run.textContent = T.running ? 'Running' : 'Run'
+    typeSel.hidden = T.mode !== 'connect'
+    if (!mmRaf) mmRaf = requestAnimationFrame(drawMini)
+  }
+  function inspExtras(el, ids) {
+    if (ids.length !== 1) return
+    const c = S.cards[ids[0]], r = T.runs[ids[0]]
+    const box = uiEl('div', 'cv-xtra')
+    if (c.locked) box.appendChild(uiEl('p', 'cv-is', 'Frozen. It will not move or be deleted.'))
+    const gs = S.groups.filter((g) => g.ids.includes(c.id))
+    if (gs.length) { const p = uiEl('p', 'cv-is', 'In group ' + gs.map((g) => g.name).join(', ') + '. '); const b = uiEl('button', 'cv-btn', 'Select group'); b.type = 'button'; b.onclick = () => { setSel(new Set(gs[0].ids.filter((i) => S.cards[i]))); draw() }; p.appendChild(b); box.appendChild(p) }
+    if (r && r.state === 'done') box.appendChild(uiEl('p', 'cv-is', 'Last run: rests on ' + r.rests + ', rested on by ' + r.restedOn + ', ' + r.stale + ' stale, ' + r.changes + ' dated changes (' + r.ms + ' ms).'))
+    const out = S.links.filter((l) => l.a === c.id && l.t === 'TRIGGERS').length
+    if (out) box.appendChild(uiEl('p', 'cv-is', 'Triggers ' + out + ' other card' + (out === 1 ? '' : 's') + ' when run.'))
+    if (box.childElementCount) el.appendChild(box)
+  }
+  setMode('pointer'); sync()
+  return { paintCard, sync, inspExtras, afterPaint: () => { if (!mmRaf) mmRaf = requestAnimationFrame(drawMini) }, state: T }
+}
 
 const SOV = {}
 function installWorkspace() {

@@ -195,6 +195,22 @@ body>header{display:flex;align-items:center}
 #sov-pal li[role=option]{display:flex;justify-content:space-between;gap:var(--s3);padding:8px var(--s3);border-radius:var(--r-sm);cursor:pointer;font:var(--t-sm) var(--ui)}
 #sov-pal li[aria-selected=true]{background:var(--wash,var(--sunken));outline:1px solid var(--line)}#sov-pal small{color:var(--mute)}
 .sov-pg{font:500 var(--t-xs) var(--ui);color:var(--mute);padding:var(--s2) var(--s3) 0;text-transform:uppercase;letter-spacing:.04em}
+
+.cv-rail{position:absolute;left:12px;top:64px;z-index:6;width:92px;display:flex;flex-direction:column;gap:3px;padding:6px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-md);box-shadow:0 2px 8px rgba(26,24,20,.08)}
+.cv-rail .cv-btn{width:100%;margin:0;text-align:left;padding:5px 8px;font-size:var(--t-sm)}.cv-rail .cv-btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cv-rsep{height:1px;background:var(--hair);margin:3px 0}.cv-rtype{width:100%;font:var(--t-sm) var(--ui);padding:3px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--ink)}
+.cv-lasso{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}.cv-lasso[hidden]{display:none}.cv-lp{fill:rgba(47,74,107,.10);stroke:var(--blue);stroke-width:1.5;stroke-dasharray:5 4}.cv-ll{stroke:var(--blue);stroke-width:2}
+.cv-mm{position:absolute;right:12px;bottom:64px;z-index:5;width:168px;height:108px;background:var(--card);border-radius:var(--r-sm);cursor:pointer;touch-action:none}
+.cv-card.locked{border-style:dashed}.cv-card.locked::after{content:'';position:absolute;right:6px;top:6px;width:7px;height:9px;border:1.5px solid var(--mute);border-radius:2px}
+.cv-card.tone-amber{background:#fbf1dc}.cv-card.tone-red{background:#f8e4e0}.cv-card.tone-teal{background:#dff1ee}.cv-card.tone-blue{background:#e3eaf4}
+:root[data-theme=dark] .cv-card.tone-amber{background:#3a2f17}:root[data-theme=dark] .cv-card.tone-red{background:#3d1f1b}:root[data-theme=dark] .cv-card.tone-teal{background:#163430}:root[data-theme=dark] .cv-card.tone-blue{background:#1d2a3d}
+.cv-card.collapsed .cv-cm{display:none}.cv-card.link-from{outline:2px dashed var(--blue);outline-offset:2px}
+.cv-rb{position:absolute;right:6px;bottom:4px;font:500 var(--t-xs) var(--ui);padding:0 5px;border-radius:var(--r-sm);background:var(--sunken);color:var(--ink2)}
+.cv-card[data-run=running] .cv-rb{background:var(--blue);color:var(--paper)}.cv-card[data-run=done] .cv-rb{background:#dff1ee;color:#155a50}.cv-card[data-run=error] .cv-rb{background:var(--red);color:#fff}
+.cv-card[data-run=done] .cv-rb:is(:not(:empty)){}
+.cv-xtra{margin:6px 0}
+@media(max-width:700px){.cv-rail{left:8px;right:8px;top:52px;width:auto;flex-direction:row;overflow-x:auto}.cv-rail .cv-btn{width:auto;white-space:nowrap}.cv-rsep{width:1px;height:auto;margin:0 3px}.cv-mm{display:none}}
+@media (prefers-reduced-motion:reduce){.cv-card{transition:none}}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header style="position:relative"><button class="chip theme explain-b" id="explain" aria-pressed="false" title="Show or hide explanations">&#9432; Explain</button><button class="chip theme" id="theme" aria-pressed="false">Dark</button><div class="brand"><i></i><strong>sovctx</strong><span class="brand-status">Local graph</span></div><h1>What has lost its footing?</h1><p class="lede">Decisions, rules and recommendations, linked to what they rest on, with the changes that moved the ground under them.</p><details class="how"><summary>How this page works</summary><p>A context graph of court decisions and the statutes they rest on, tax rules, and a synthetic clinical-guideline set, with amendment events, Census jurisdictions and authority-aligned citations. Browser results come from Cypher run by Relate WebAssembly in this tab. Optional HTTP queries and full local checks call the selected server and label its results separately.</p></details><button id="nav-toggle" type="button" aria-controls="primary-views" aria-expanded="false">Views</button></header>
@@ -901,7 +917,7 @@ function renderCanvas(root){
  const GRID=20,NW=192,NH=64,AW=300,KEY='sovctx-canvas-v2';
  const DOMC={law:'#2F4A6B',finance:'#236E65',health:'#9A5A12',proofs:'#5B43A6',agents:'#1A1814'};
  let S={cards:{},links:[],groups:[],vp:{x:60,y:60,k:1}},sel=new Set(),hist=[],fut=[],hop={},mode='',guides=[];
- const els={};let gid=0,aid=0,raf=0,saveT=0,drag=null;
+ const els={};let gid=0,aid=0,raf=0,saveT=0,drag=null,tools=null;
  const head=(()=>{try{const r=Q(`MATCH (o:Opinion) OPTIONAL MATCH (o)-[x:RESTS_ON {stale: true}]->(:Statute) WITH o, count(x) AS k RETURN count(o) AS total, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS flagged`)[0];return '<b>'+r.flagged+'</b> of <b>'+r.total+'</b> court decisions rest on a statute amended after they were decided. Check this.'}catch(e){return ''}})();
  root.innerHTML='<p class="cv-head">'+head+' <button type="button" class="cta" id="cv-head-b">Show the decisions</button></p><div class="cv" id="cv" tabindex="0" aria-label="Canvas. Drag cards, double-click to expand, scroll to zoom.">'
   +'<div class="cv-world" id="cv-w"><svg class="cv-svg" id="cv-e" width="1" height="1" aria-hidden="true"></svg><div id="cv-g"></div><div id="cv-c"></div><div id="cv-gd"></div></div>'
@@ -962,20 +978,20 @@ function renderCanvas(root){
  function side(c,t){const a=rect(c),b=rect(t),right=(b.x+b.w/2)>(a.x+a.w/2);return {x:right?a.x+a.w:a.x,y:a.y+a.h/2,r:right}}
  function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paint()})}
  function paint(){const ids=Object.keys(S.cards);Object.keys(els).forEach(i=>{if(!S.cards[i]){els[i].remove();delete els[i]}});
-  ids.forEach(i=>{const c=S.cards[i],e=cardEl(c);e.style.transform='translate('+c.x+'px,'+c.y+'px)';e.classList.toggle('sel',sel.has(i));e.setAttribute('aria-pressed',sel.has(i));e.classList.toggle('h0',hop[i]===0);e.classList.toggle('h1',hop[i]===1);e.classList.toggle('h2',hop[i]===2);e.classList.toggle('h3',hop[i]===3)});
+  ids.forEach(i=>{const c=S.cards[i],e=cardEl(c);e.style.transform='translate('+c.x+'px,'+c.y+'px)';e.classList.toggle('sel',sel.has(i));e.setAttribute('aria-pressed',sel.has(i));e.classList.toggle('h0',hop[i]===0);e.classList.toggle('h1',hop[i]===1);e.classList.toggle('h2',hop[i]===2);e.classList.toggle('h3',hop[i]===3);if(tools)tools.paintCard(c,e)});
   W.style.transform='translate('+S.vp.x+'px,'+S.vp.y+'px) scale('+S.vp.k+')';const sp=GRID*S.vp.k;cv.style.backgroundSize=sp+'px '+sp+'px';cv.style.backgroundPosition=S.vp.x+'px '+S.vp.y+'px';
-  let sv='';S.links.forEach(l=>{const a=S.cards[l.a],b=S.cards[l.b];if(!a||!b)return;const p=side(a,b),q=side(b,a),dx=Math.max(40,Math.abs(q.x-p.x)/2)*(p.r?1:-1),qx=q.x,col=l.t==='AGENT'?(/^#[0-9a-fA-F]{3,8}$/.test(l.col||'')?l.col:'#9aa3b2'):l.stale?'#8E2A1E':'#9aa3b2';
-   sv+='<path d="M'+p.x+' '+p.y+' C'+(p.x+dx)+' '+p.y+' '+(qx-dx)+' '+q.y+' '+qx+' '+q.y+'" fill="none" stroke="'+col+'" stroke-width="'+(l.stale?2.2:1.4)+'"'+(l.t==='NOTE'?' stroke-dasharray="5 4"':'')+(hop[l.a]!=null&&hop[l.b]!=null?' class="cv-flow"':'')+'/>'});
+  let sv='<defs><marker id="cv-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="#6b7385"/></marker></defs>';S.links.forEach(l=>{const a=S.cards[l.a],b=S.cards[l.b];if(!a||!b)return;const p=side(a,b),q=side(b,a),dx=Math.max(40,Math.abs(q.x-p.x)/2)*(p.r?1:-1),qx=q.x,col=l.t==='TRIGGERS'?'#9A6A12':l.t==='AGENT'?(/^#[0-9a-fA-F]{3,8}$/.test(l.col||'')?l.col:'#9aa3b2'):l.stale?'#8E2A1E':'#9aa3b2';
+   sv+='<path d="M'+p.x+' '+p.y+' C'+(p.x+dx)+' '+p.y+' '+(qx-dx)+' '+q.y+' '+qx+' '+q.y+'" fill="none" stroke="'+col+'" stroke-width="'+(l.stale?2.2:1.4)+'"'+(l.t==='NOTE'?' stroke-dasharray="5 4"':l.t==='FEEDS'?' stroke-dasharray="1 4" stroke-linecap="round"':'')+(l.t==='TRIGGERS'||l.t==='FEEDS'?' marker-end="url(#cv-arr)"':'')+(hop[l.a]!=null&&hop[l.b]!=null?' class="cv-flow"':'')+'/>'});
   $('cv-e').innerHTML=sv;$('cv-e').style.overflow='visible';
   $('cv-g').innerHTML=S.groups.map(g=>{const m=g.ids.filter(i=>S.cards[i]);if(!m.length)return'';const b=bbox(m);return '<div class="cv-grp" style="left:'+(b.x0-16)+'px;top:'+(b.y0-30)+'px;width:'+(b.x1-b.x0+32)+'px;height:'+(b.y1-b.y0+46)+'px"><span>'+esc(g.name)+'</span></div>'}).join('');
   $('cv-gd').innerHTML=guides.map(g=>g.v?'<i class="cv-gl v" style="left:'+g.p+'px"></i>':'<i class="cv-gl h" style="top:'+g.p+'px"></i>').join('');
   bar();insp()}
  /* ----- toolbar and popovers ----- */
- const B=[['add','+ Add'],['undo','Undo'],['redo','Redo'],['zo','−'],['z','100%'],['zi','+'],['fit','Fit'],['ex','Examples'],['al','Align'],['grp','Group'],['more','More']];
+ const B=[['add','+ Add'],['undo','Undo'],['redo','Redo'],['zo','−'],['z','100%'],['zi','+'],['fit','Fit'],['ex','Examples'],['al','Align'],['more','More']];
  $('cv-b').innerHTML=B.map(b=>'<button type="button" class="cv-btn" data-b="'+b[0]+'" id="cv-b-'+b[0]+'">'+b[1]+'</button>').join('')+'<span class="cv-sv" id="cv-sv" aria-live="polite">Saved in this browser</span><input type="file" id="cv-f" accept="application/json" hidden>';
- function bar(){$('cv-b-z').textContent=Math.round(S.vp.k*100)+'%';$('cv-b-undo').disabled=hist.length<2;$('cv-b-redo').disabled=!fut.length;$('cv-b-al').disabled=sel.size<2;$('cv-b-grp').disabled=sel.size<2;}
+ function bar(){$('cv-b-z').textContent=Math.round(S.vp.k*100)+'%';$('cv-b-undo').disabled=hist.length<2;$('cv-b-redo').disabled=!fut.length;$('cv-b-al').disabled=sel.size<2;if(tools){tools.sync();tools.afterPaint()}}
  function menu(anchor,items){const p=uiEl('div','cv-menu');p.setAttribute('role','menu');items.forEach(it=>{const b=uiEl('button','cv-btn',it[0]);b.type='button';b.setAttribute('role','menuitem');b.onclick=()=>{p.remove();it[1]()};p.appendChild(b)});const r=anchor.getBoundingClientRect(),c=cv.getBoundingClientRect();p.style.left=(r.left-c.left)+'px';p.style.bottom=(c.bottom-r.top+6)+'px';cv.appendChild(p);const off=e=>{if(!p.contains(e.target)){p.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true),0);p.querySelector('button').focus()}
- function align(k){const ids=[...sel].filter(i=>S.cards[i]);if(ids.length<2)return;const rs=ids.map(i=>rect(S.cards[i]));
+ function align(k){const ids=[...sel].filter(i=>S.cards[i]&&!S.cards[i].locked);if(ids.length<2)return;const rs=ids.map(i=>rect(S.cards[i]));
   if(k==='left'){const m=Math.min(...rs.map(r=>r.x));ids.forEach(i=>S.cards[i].x=m)}
   else if(k==='top'){const m=Math.min(...rs.map(r=>r.y));ids.forEach(i=>S.cards[i].y=m)}
   else if(k==='mid'){const m=rs.reduce((s,r)=>s+r.y+r.h/2,0)/rs.length;ids.forEach(i=>S.cards[i].y=Math.round((m-rect(S.cards[i]).h/2)/GRID)*GRID)}
@@ -1016,14 +1032,14 @@ function renderCanvas(root){
  /* ----- pointer: drag, pan, marquee ----- */
  cv.addEventListener('pointerdown',e=>{if(e.target.closest('.cv-bar,.cv-top,.cv-insp,.cv-menu'))return;if(e.target.closest('.cv-btn,input,select,textarea'))return;const ce=e.target.closest('.cv-card');cv.focus({preventScroll:true});
   if(ce){const id=ce.dataset.id;if(e.shiftKey){sel.has(id)?sel.delete(id):sel.add(id)}else if(!sel.has(id))sel=new Set([id]);
-   const w=toW(e.clientX,e.clientY);drag={t:'move',w0:w,st:[...sel].map(i=>[i,S.cards[i].x,S.cards[i].y]),moved:false}}
+   const w=toW(e.clientX,e.clientY);drag={t:'move',w0:w,st:[...sel].filter(i=>!S.cards[i].locked).map(i=>[i,S.cards[i].x,S.cards[i].y]),moved:false}}
   else if(e.shiftKey){const w=toW(e.clientX,e.clientY);drag={t:'marq',w0:w,x0:e.clientX,y0:e.clientY}}
   else{drag={t:'pan',x0:e.clientX,y0:e.clientY,vx:S.vp.x,vy:S.vp.y};if(sel.size){sel=new Set()}}
   cv.setPointerCapture(e.pointerId);draw()});
  cv.addEventListener('pointermove',e=>{if(!drag)return;
   if(drag.t==='pan'){S.vp.x=drag.vx+e.clientX-drag.x0;S.vp.y=drag.vy+e.clientY-drag.y0;draw();return}
   if(drag.t==='marq'){const R=cv.getBoundingClientRect(),m=$('cv-m');m.hidden=false;const x=Math.min(drag.x0,e.clientX)-R.left,y=Math.min(drag.y0,e.clientY)-R.top;m.style.cssText='left:'+x+'px;top:'+y+'px;width:'+Math.abs(e.clientX-drag.x0)+'px;height:'+Math.abs(e.clientY-drag.y0)+'px';return}
-  const w=toW(e.clientX,e.clientY);let dx=w.x-drag.w0.x,dy=w.y-drag.w0.y;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;if(!drag.moved)return;
+  const w=toW(e.clientX,e.clientY);let dx=w.x-drag.w0.x,dy=w.y-drag.w0.y;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;if(!drag.moved||!drag.st.length)return;
   const moving=new Set(drag.st.map(s=>s[0]));let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;drag.st.forEach(s=>{const r=rect(S.cards[s[0]]);bx0=Math.min(bx0,s[1]);by0=Math.min(by0,s[2]);bx1=Math.max(bx1,s[1]+r.w);by1=Math.max(by1,s[2]+r.h)});
   let nx=bx0+dx,ny=by0+dy;const bw=bx1-bx0,bh=by1-by0;guides=[];let sx=null,sy=null;const T=6/S.vp.k;
   if(!e.altKey){Object.keys(S.cards).forEach(i=>{if(moving.has(i))return;const r=rect(S.cards[i]);
@@ -1043,7 +1059,7 @@ function renderCanvas(root){
   else if((k==='Enter'||k===' ')&&e.target.classList&&e.target.classList.contains('cv-card')){e.preventDefault();sel=new Set([e.target.dataset.id]);draw()}});
  /* ----- inspector ----- */
  let inspKey='';
- function insp(){const el=$('cv-i'),ids=[...sel].filter(i=>S.cards[i]),key=ids.join('|')+'|'+(S.ripple?S.ripple.total:'');if(key===inspKey&&el.childElementCount)return;inspKey=key;el.textContent='';
+ function insp(){const el=$('cv-i'),ids=[...sel].filter(i=>S.cards[i]),key=ids.join('|')+'|'+(S.ripple?S.ripple.total:'')+'|'+ids.map(i=>(S.cards[i].locked?'L':'')+(tools&&tools.state.runs[i]?tools.state.runs[i].state:'')).join(',')+'|'+S.groups.length;if(key===inspKey&&el.childElementCount)return;inspKey=key;el.textContent='';
   const H=(t,s)=>{el.appendChild(uiEl('h2','cv-ih',t));if(s)el.appendChild(uiEl('p','cv-is',s))};const btn=(t,fn)=>{const b=uiEl('button','cv-btn',t);b.type='button';b.onclick=fn;el.appendChild(b)};
   if(!ids.length){H('Start here');const ul=uiEl('ul','cv-hint');['Click a card to inspect it.','Double-click adds what rests on it.','Scroll to zoom, drag to pan.'].forEach(t=>ul.appendChild(uiEl('li',null,t)));el.appendChild(ul);
    if(S.ripple){const r=S.ripple;el.appendChild(uiEl('p','cv-is','Last simulation: '+r.total+' items rest on the changed node ('+Object.keys(r.lab).map(k=>r.lab[k]+' '+k).join(', ')+').'))}return}
@@ -1054,7 +1070,7 @@ function renderCanvas(root){
   if(c.kind==='agent'){H(c.text,'Agent lane. Colored links show what it did: found, lease, refused, duplicate or skipped.');btn('Remove',()=>{delete S.cards[c.id];S.links=S.links.filter(l=>S.cards[l.a]&&S.cards[l.b]);sel=new Set();commit()});return}
   H(c.text,kindName(c.label)+' · '+c.dom);
   if(DISC[c.dom]){const dt=document.createElement('details');dt.className='cv-dd';const sm=document.createElement('summary');sm.textContent=DISC[c.dom].t;dt.appendChild(sm);const d=document.createElement('div');d.innerHTML=discHtml([c.dom]);dt.appendChild(d.firstChild);el.appendChild(dt);bindDisc(el)}
-  const up=stat(c.id,'out'),dn=stat(c.id,'in'),bw=uiEl('p','cv-is');
+  if(tools)tools.inspExtras(el,ids);const up=stat(c.id,'out'),dn=stat(c.id,'in'),bw=uiEl('p','cv-is');
   const bd=(t,tone)=>{const s=uiEl('span','cv-badge '+(tone||''),t);bw.appendChild(s);bw.appendChild(document.createTextNode(' '))};
   if(up.c)bd('rests on '+up.c+(up.s?', '+up.s+' stale':''),up.s?'red':'');if(dn.c)bd(dn.c+' rest on it'+(dn.s?', '+dn.s+' stale':''),dn.s?'red':'');if(!up.c&&!dn.c)bd('no RESTS_ON links','');el.appendChild(bw);
   btn('Add what rests on it',()=>expand(c.id,'in'));btn('Add what it rests on',()=>expand(c.id,'out'));btn('Add dated changes',()=>expand(c.id,'chg'));btn('Simulate change',()=>ripple(c.id));if(c.label==='Statute')btn('Add amendments per year',()=>answer('years'));
@@ -1064,6 +1080,7 @@ function renderCanvas(root){
    if(window.SOV&&SOV.ready){SOV.sel={id:c.id,source:'canvas'};const eh=uiEl('div','sov-ev');el.appendChild(eh);SOV.mountEvidence(eh,c.id,{compact:true})}}
   const ks=Object.keys(p).sort();if(ks.length){el.appendChild(uiEl('p','cv-is','Properties'));const t=uiEl('table','cv-table cv-props');ks.forEach(k=>{const tr=uiEl('tr');tr.appendChild(uiEl('th',null,k));tr.appendChild(uiEl('td',null,typeof p[k]==='object'?JSON.stringify(p[k]):String(p[k])));t.appendChild(tr)});el.appendChild(t)}
   btn('Remove from canvas',()=>{delete S.cards[c.id];S.links=S.links.filter(l=>S.cards[l.a]&&S.cards[l.b]);sel=new Set();commit()})}
+ tools=installCanvasTools({S,cv,rect,toW,commit,draw,persist,getSel:()=>sel,setSel:v=>{sel=v},Q,go,fit,flash,GRID,menu,uiEl,bbox,zoomAt,addGroup:ids=>{S.groups.push({id:'g'+(++gid),name:'Group '+gid,ids:ids})}});
  /* ----- start ----- */
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(saved&&saved.s){try{load(saved.s);S.vp=saved.vp||S.vp;hist=[snap()];draw()}catch(e){saved=null}}

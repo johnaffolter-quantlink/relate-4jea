@@ -42,3 +42,29 @@ def test_palette_ranks_prefix_over_substring_and_keeps_order():
 def test_timeline_marks_after_decision():
     out = run("""const m=w.timelineModel([{id:'e',at:'2020-01-01',kind:'x'}],2018,2019);console.log(JSON.stringify({after:m.marks[0].after,seen:m.seen(2020)}))""")
     assert out == {"after": True, "seen": False}
+
+
+@node
+def test_lasso_selects_card_centres_inside_the_loop():
+    out = run("""const rects={a:{x:0,y:0,w:10,h:10},b:{x:100,y:100,w:10,h:10},c:{x:20,y:0,w:10,h:10}};
+    const poly=[[-5,-5],[40,-5],[40,20],[-5,20]];console.log(JSON.stringify([w.cardsInPolygon(rects,poly),w.pointInPolygon(1,1,[[0,0],[1,1]])]))""")
+    assert out == [["a", "c"], False]
+
+
+@node
+def test_links_reject_self_and_repeats():
+    out = run("""const l=[{a:'x',b:'y',t:'NOTE'}];console.log(JSON.stringify([w.addLink(l,'x','x','NOTE'),w.addLink(l,'x','y','NOTE'),w.addLink(l,'x','y','TRIGGERS').length]))""")
+    assert out == [None, None, 2]
+
+
+@node
+def test_run_plan_follows_triggers_once_and_ends_on_cycles():
+    out = run("""const l=[{a:'a',b:'b',t:'TRIGGERS'},{a:'b',b:'a',t:'TRIGGERS'},{a:'b',b:'c',t:'FEEDS'},{a:'a',b:'gone',t:'TRIGGERS'}];
+    const has=i=>['a','b','c'].includes(i);console.log(JSON.stringify([w.planRun(l,['a'],has),w.planRun(l,['c'],has),w.triggerRoots(['a','b','c'],l)]))""")
+    assert out == [["a", "b"], ["c"], ["c"]]
+
+
+@node
+def test_ungroup_keeps_groups_of_frozen_cards():
+    out = run("""const g=[{id:1,ids:['a','b']},{id:2,ids:['c','d']}];console.log(JSON.stringify([w.ungroupIds(g,['a']).map(x=>x.id),w.ungroupIds(g,['a'],new Set(['a'])).map(x=>x.id)]))""")
+    assert out == [[2], [1, 2]]
