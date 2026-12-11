@@ -10,3 +10,6 @@
 - [ ] 10 Browser checks at three widths, both themes, axe, keyboard (P1)
 - [ ] 11 Agents and benchmark workspaces (P2)
 - [ ] 12 Hybrid: `proto` value for the local Relate container; `mesh` compose profile and relay; encrypted updates; peer handshake on `storeDigest` (P1; run on a machine with Docker)
+- [ ] 13 Graph terms for labels, examples, templates, bindings and state; build them into the store from the five source files; shapes in `sovctx.ogs.yaml` (P0)
+- [ ] 14 Binding grammar and `uiCheck` for it; placeholders for missing refs; generated trees validate before render (P0)
+- [ ] 15 Move `DOM`, `GROUPS`, `SUBNAME`, `ICON` out of the page into `ui-labels.json` and examples data; icon-first buttons from labels (P0/P1)

@@ -68,3 +68,31 @@ Three tiers, one document and one receipt format. Each tier is optional and adds
 
 Verification needs a container runtime. This session's sandbox has the Docker client but no daemon, so compose files and the
 relay are written but not run here; they are checked on a machine with a daemon (task 12).
+
+## Labels, examples, templates and bindings are graph data
+Today the page's questions, labels and examples are JavaScript constants (`DOM`, `GROUPS`, `SUBNAME`, `ICON` in
+`explorer/wasm_template.html`). They move into the graph, so the explorer, the CLI, MCP and a model that generates UI all
+read one source, and a label can be traced like any other fact.
+
+| Graph term | Holds | Source file (one each, built into the store) |
+| --- | --- | --- |
+| `(:UiComponent {id, slot_field})` | a catalog component and its typed props | `ontology/ui-catalog.json` |
+| `(:UiLabel {key, text, icon, tone})` | a named, translatable label with its icon | `ontology/ui-labels.json` |
+| `(:UiExample {id, domain, question, why, statement})` | an example question and its bounded statement | `ontology/query-templates.json` and the `DOM` questions |
+| `(:UiTemplate {id, tree})` | a component tree with slots, refs and bindings | `ontology/section-templates.json` |
+| `(:UiBinding {id, expr, kind})` | one binding from a prop to data | inside the template tree |
+| `(:UiState {scope, key, default})` | a `$state` slot (selection, range, sort, open) | catalog `state.persisted` / `derived` |
+
+Relationships: `(:UiTemplate)-[:RENDERS]->(:UiComponent)`, `(:UiBinding)-[:BINDS]->(:UiState)`, `(:UiBinding)-[:READS]->(:UiExample)`,
+`(:UiLabel)-[:LABELS]->(:UiComponent|:UiExample|node id)`, `(:UiTemplate)-[:REFERS_TO]->(any node)` for every `ref`.
+
+**Binding grammar (closed, no script evaluation):** `$state.<scope>.<key>`, `$row.<column>`, `$param.<name>`, `$ref:<node id>`,
+`$t:<label key>`. A tree that uses anything else fails `uiCheck`. A model can generate a tree; it is validated against the
+catalog before it renders, and a binding to a missing state, label or ref shows a visible placeholder, not a blank.
+
+**Buttons and icons.** Every action is an icon button with a visible or tooltip label and `aria-label` from its `UiLabel`;
+icons come from one closed set, so an unknown icon key fails the check. Navigation, canvas toolbar, review actions and
+inspector tabs are all built from `UiLabel` rows, not from strings in code.
+
+**Dynamic examples.** An example's entity (a statute, a court, a date) is a `$param` or `$ref`, filled from the current
+selection or the first row of the live store, so an example never names data the store does not hold.
