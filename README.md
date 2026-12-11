@@ -136,7 +136,7 @@ Nothing above needs a key or a model: chat answers with rules that pick a read-o
 - Deploy is optional; the three steps above are all you need.
 - **Optional (outside the core app):** plugins and packs in [`docs/PLUGINS.md`](docs/PLUGINS.md); put it online with [`docs/DEPLOY.md`](docs/DEPLOY.md).
 - **Optional:** the Relate CLI (`curl -sSfL https://relatedb.ai/install.sh | bash`) adds `relate serve` and the protocols described in [`docs/SERVE.md`](docs/SERVE.md). The page and `pip install` path need nothing else.
-- **More data:** `make packs` loads 22 data packs (law, finance, health, geo) into one scratch store in about 50 s: 61,673 nodes, 136,521 edges. Map of every part: [`docs/MAP.md`](docs/MAP.md).
+- **More data:** `make packs` loads 21 data packs (law, finance, health, geo) plus the meta-model into one scratch store in about 30 s: 61,673 nodes, 136,521 edges. Map of every part: [`docs/MAP.md`](docs/MAP.md).
 - **Add your own data:** a CSV and a ten-line mapping import, align citations and flag stale support, dry run first: [`docs/EXTEND.md`](docs/EXTEND.md).
 
 ## Multi-agent and multi-session development (leases, forks)
