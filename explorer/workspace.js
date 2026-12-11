@@ -770,7 +770,9 @@ function installWorkspace() {
     if (LABELS) return LABELS
     LABELS = new Map()
     try { Q('MATCH (l:UiLabel) RETURN l.term AS term, l.grp AS g, l.text AS text, l.plural AS plural, l.hint AS hint LIMIT 500').forEach((r) => { LABELS.set(r.g + ':' + r.term, r); if (!LABELS.has(r.term)) LABELS.set(r.term, r) }) } catch (e) { LABELS = new Map() }
-    return LABELS
+    const t = LABELS
+    if (!t.size) LABELS = null // not seeded yet: ask the graph again next time
+    return t
   }
   /** Display text for a term from the graph; `full` returns {text, plural, hint}. Falls back to the term, never throws. */
   SOV.labelFor = (term, plural, group, full) => {
