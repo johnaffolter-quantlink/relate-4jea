@@ -18,4 +18,4 @@ Open `explorer/standalone.html` full screen. Terminal ready in the repo root wit
 
 ### Agent loop (plan, recurse, filter, rerank, act, next step)
 
-`python3 demo/agent_loop.py --rounds 3` runs real MCP calls on a scratch copy: it reads the agenda, filters weak flags, recurses over dependents, reranks by strength x blast radius, records a review, then re-reads the agenda to choose again. No model is called; set `SOVCTX_LLM_URL` to add one.
+`python3 demo/agent_loop.py --rounds 3` runs real MCP calls on a scratch copy: it reads the agenda, filters weak flags, recurses over dependents, reranks by strength x blast radius, records a review, then re-reads the agenda to choose again. No model is called; add `--live` (needs `OPENROUTER_API_KEY` or `SOVCTX_LLM_KEY` in the environment) and a real model judges the top 3 each round; any failure falls back to the rules.

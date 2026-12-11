@@ -68,11 +68,51 @@ rpc(
     {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "loop-agent", "version": "0"}},
 )
 print("Goal: review the flags whose loss would spread furthest. Budget: %d rounds, 1 review per round." % ROUNDS)
-llm = os.environ.get("SOVCTX_LLM_URL")
+LIVE = "--live" in sys.argv
+KEY = os.environ.get("OPENROUTER_API_KEY") or os.environ.get("SOVCTX_LLM_KEY")
+URL = os.environ.get("SOVCTX_LLM_URL", "https://openrouter.ai/api/v1").rstrip("/")
+MODEL = os.environ.get("SOVCTX_LLM_MODEL", "anthropic/claude-haiku-4.5")
+model_calls = 0
+
+
+def judge(cands):
+    """Optional real model call: choose among the rule-ranked top 3. Any failure returns None (rules stand)."""
+    global model_calls
+    if not (LIVE and KEY):
+        return None
+    import urllib.request
+
+    listing = "\n".join(
+        f"{i}. {it['text'][:120]} (strength {it['strength']}, blast {b})" for i, (_, b, it) in enumerate(cands)
+    )
+    body = {
+        "model": MODEL,
+        "max_tokens": 80,
+        "messages": [
+            {
+                "role": "user",
+                "content": "Pick the one flagged legal citation to review first, weighing how many things rest on it. "
+                'Reply as JSON {"pick": <number>, "why": "<8 words>"}.\n' + listing,
+            }
+        ],
+    }
+    req = urllib.request.Request(
+        URL + "/chat/completions",
+        json.dumps(body).encode(),
+        {"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"},
+    )
+    try:
+        model_calls += 1
+        text = json.load(urllib.request.urlopen(req, timeout=30))["choices"][0]["message"]["content"]
+        d = json.loads(text[text.index("{") : text.rindex("}") + 1])
+        return int(d["pick"]), str(d["why"])[:80]
+    except Exception as e:  # noqa: BLE001 - fall back to rules, say why, never print the key
+        print(f"  model unavailable ({type(e).__name__}); rules stand")
+        return None
+
+
 print(
-    "Model: "
-    + ("an endpoint is configured; this loop still ranks with rules" if llm else "none configured; rules only")
-    + "\n"
+    "Model: " + (f"{MODEL} judges the top 3 each round (--live)" if LIVE and KEY else "none called; rules only") + "\n"
 )
 reviewed = []
 for rnd in range(1, ROUNDS + 1):
@@ -93,6 +133,10 @@ for rnd in range(1, ROUNDS + 1):
     print("  rerank by strength x (1 + ln(1 + blast radius)), blast radius = what rests on its support, 2 hops:")
     for sc, blast, it in scored[:3]:
         print(f"    {sc:5.2f}  blast {blast:3d}  {it['text'][:52]}")
+    pick = judge(scored[:3])
+    if pick and 0 <= pick[0] < min(3, len(scored)):
+        scored.insert(0, scored.pop(pick[0]))
+        print(f"  model pick: #{pick[0]} - {pick[1]}")
     sc, blast, top = scored[0]
     print(f"  act: review {top['subject']} as needs-info")
     res = call(
@@ -108,7 +152,7 @@ for rnd in range(1, ROUNDS + 1):
     )
 
 print(
-    f"Done: {len(reviewed)} reviews recorded in {calls} MCP calls on a scratch copy; the committed store was never written."
+    f"Done: {len(reviewed)} reviews recorded in {calls} MCP calls and {model_calls} model calls on a scratch copy; the committed store was never written."
 )
 p.stdin.close()
 p.wait(timeout=10)
