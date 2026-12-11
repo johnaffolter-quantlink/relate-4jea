@@ -1,0 +1,270 @@
+{
+ "$schema": "sovctx-landscape-ui/0.1",
+ "note": "Everything the Landscape view says or asks, as data. Queries are bounded and parameterised; templates are component specs from ui-catalog.json with {{path|format}}, $each and $if bindings; state keys are the only things controls may change. The page copies these into an in-tab graph (UiTemplate, UiQuery, UiState, UiLabel, Ref) and renders from it.",
+ "state": {
+  "asOf": {
+   "type": "date",
+   "default": null,
+   "label": "As of"
+  },
+  "color": {
+   "type": "enum",
+   "values": [
+    "domain",
+    "kind",
+    "age",
+    "risk"
+   ],
+   "default": "domain",
+   "label": "Colour by"
+  },
+  "stale": {
+   "type": "boolean",
+   "default": true,
+   "label": "Flagged links"
+  },
+  "recent": {
+   "type": "boolean",
+   "default": false,
+   "label": "Recent changes"
+  },
+  "impact": {
+   "type": "boolean",
+   "default": false,
+   "label": "Impact of selection"
+  },
+  "depth": {
+   "type": "number",
+   "min": 1,
+   "max": 4,
+   "default": 2,
+   "label": "Hops"
+  }
+ },
+ "queries": {
+  "nodes": {
+   "cypher": "MATCH (n) WHERE NOT n:Meta RETURN n.id AS id, labels(n)[0] AS l, coalesce(n.domain, 'other') AS d, coalesce(n.text, n.id) AS t, coalesce(n.decided_d, n.start_d, n.as_of, n.retrieved, n.year) AS w LIMIT $lim",
+   "params": {
+    "lim": 20000
+   }
+  },
+  "links": {
+   "cypher": "MATCH (a)-[r]->(b) WHERE NOT a:Meta AND NOT b:Meta RETURN a.id AS s, b.id AS d, type(r) AS t, coalesce(r.stale, false) AS st LIMIT $lim",
+   "params": {
+    "lim": 20000
+   }
+  },
+  "rootCauses": {
+   "cypher": "MATCH (e:Event)-[:OUTDATES]->(o:Opinion) RETURN e.id AS id, coalesce(e.text, e.id) AS text, count(o) AS n ORDER BY n DESC LIMIT $lim",
+   "params": {
+    "lim": 8
+   }
+  },
+  "statutes": {
+   "cypher": "MATCH (o:Opinion)-[:RESTS_ON]->(s:Statute) RETURN s.id AS id, coalesce(s.text, s.id) AS text, count(o) AS n ORDER BY n DESC LIMIT $lim",
+   "params": {
+    "lim": 8
+   }
+  }
+ },
+ "labels": {
+  "title": "Landscape",
+  "intro": "Every node and link in this graph on one canvas. Drag to pan, scroll to zoom, click a dot to select it.",
+  "empty": "Select a dot to read it here.",
+  "asOf": "{{asOf|date}}",
+  "status": "{{shown|number}} of {{total|number}} nodes shown as of {{asOf|date}} \u00b7 {{flagged|number}} decisions flagged",
+  "agreement": "Date model against the stored flags, over {{total|number}} dated decision links: {{both|number}} flagged by both, {{onlyModel|number}} only by the model, {{onlyStored|number}} only by the store."
+ },
+ "templates": {
+  "controls": {
+   "type": "Stack",
+   "props": {},
+   "children": [
+    {
+     "type": "Control",
+     "props": {
+      "kind": "range",
+      "bind": "asOf",
+      "label": "As of",
+      "min": "{{min}}",
+      "max": "{{max}}",
+      "step": 1
+     }
+    },
+    {
+     "type": "Control",
+     "props": {
+      "kind": "select",
+      "bind": "color",
+      "label": "Colour by",
+      "values": [
+       "domain",
+       "kind",
+       "age",
+       "risk"
+      ]
+     }
+    },
+    {
+     "type": "Control",
+     "props": {
+      "kind": "toggle",
+      "bind": "stale",
+      "label": "Flagged links"
+     }
+    },
+    {
+     "type": "Control",
+     "props": {
+      "kind": "toggle",
+      "bind": "recent",
+      "label": "Recent changes"
+     }
+    },
+    {
+     "type": "Control",
+     "props": {
+      "kind": "toggle",
+      "bind": "impact",
+      "label": "Impact of selection"
+     }
+    }
+   ]
+  },
+  "legend": {
+   "type": "Legend",
+   "props": {
+    "items": "{{legend}}"
+   }
+  },
+  "analyses": {
+   "type": "Stack",
+   "props": {},
+   "children": [
+    {
+     "type": "Text",
+     "props": {
+      "text": "What changed the most",
+      "size": "title"
+     }
+    },
+    {
+     "type": "Text",
+     "props": {
+      "text": "Amendments that outdated the most decisions. Select a row to find it on the canvas."
+     }
+    },
+    {
+     "$if": "rootCauses",
+     "type": "Table",
+     "props": {
+      "columns": [
+       "Amendment",
+       "Decisions outdated"
+      ],
+      "rows": "{{rootRows}}",
+      "refs": "{{rootRefs}}"
+     }
+    },
+    {
+     "type": "Text",
+     "props": {
+      "text": "Most relied-on statutes",
+      "size": "title"
+     }
+    },
+    {
+     "$if": "statutes",
+     "type": "Table",
+     "props": {
+      "columns": [
+       "Statute",
+       "Decisions"
+      ],
+      "rows": "{{statuteRows}}",
+      "refs": "{{statuteRefs}}"
+     }
+    },
+    {
+     "type": "Text",
+     "props": {
+      "text": "Decisions flagged over time",
+      "size": "title"
+     }
+    },
+    {
+     "type": "Chart",
+     "props": {
+      "title": "Decisions flagged by year-end",
+      "data": "{{flagSeries}}"
+     }
+    },
+    {
+     "type": "Text",
+     "props": {
+      "text": "Bridges across domains",
+      "size": "title"
+     }
+    },
+    {
+     "$if": "bridges",
+     "type": "RefList",
+     "props": {
+      "items": "{{bridges}}"
+     }
+    },
+    {
+     "type": "Callout",
+     "props": {
+      "text": "{{agreementText}}"
+     }
+    }
+   ]
+  },
+  "detail": {
+   "type": "Stack",
+   "props": {},
+   "children": [
+    {
+     "type": "Text",
+     "props": {
+      "text": "{{title|trunc:140}}",
+      "size": "title"
+     }
+    },
+    {
+     "type": "Kpis",
+     "props": {
+      "items": [
+       {
+        "label": "Links",
+        "value": "{{degree|number}}"
+       },
+       {
+        "label": "Flagged links",
+        "value": "{{flaggedLinks|number}}"
+       },
+       {
+        "label": "Dated",
+        "value": "{{when|or:undated}}"
+       }
+      ]
+     }
+    },
+    {
+     "$if": "impact",
+     "type": "Callout",
+     "props": {
+      "text": "{{impact.total|number}} nodes within {{depth}} hops of this one rely on it."
+     }
+    },
+    {
+     "type": "RefList",
+     "props": {
+      "items": "{{neighbours}}"
+     }
+    }
+   ]
+  }
+ }
+}
