@@ -1165,6 +1165,7 @@ function infoize(){if(INFO_SKIP.has(cur))return;document.querySelectorAll('#app 
 new MutationObserver(infoize).observe($('app'),{childList:true,subtree:true});
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('#app .info-pop.open').forEach(p=>{p.classList.remove('open');const b=document.querySelector(`[aria-controls="${p.id}"]`);b&&b.setAttribute('aria-expanded','false')})});
 __WORKSPACE_JS__
+__WORKSPACE_DOC_JS__
 installWorkspace();
 addEventListener('hashchange',()=>{const k=location.hash.slice(1).split(/[-\/]/)[0];if((APPS[k]||DOM[k])&&k!==cur)go(k)});
 if($('foot'))$('foot').textContent='Information only, not legal, investment, tax or medical advice. Data is public and may be incomplete or out of date. As of '+ASOF+'. Check before relying.';
