@@ -74,7 +74,7 @@ class Upper:
                     b=f"{self.iri}#{p}",
                 )
         # Each domain pack is its own ontology importing the upper one; its terms become classes.
-        kinds = {"measure": "Quality", "intervention": "Variable", "context": "Variable"}
+        kinds = {"measure": "Quality", "intervention": "Variable", "context": "Variable", "genotype": "Quality"}
         for p in packs.values():
             oiri = f"lg:{p['id']}"
             store.q(

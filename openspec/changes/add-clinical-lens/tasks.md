@@ -5,3 +5,8 @@
 - [x] 1.4 Explorer with live engine, what-if, timeline, trace, sources, proofs
 - [x] 1.5 CI: ruff and tests for `clinical/`; Cypher lint strict clean; axe UI gate
 - [ ] 1.6 Optional: map Observation and Conclusion into `ontology/sovctx.ogs.yaml` so clinical flags join the shared `RESTS_ON` queries
+- [x] 1.7 Detailed lab reports (panels, accession, times, flags, methods) and four-grain Reports view
+- [x] 1.8 Systems: methylation, vitamins, insulin, HPA/HPT/HPTA, prolactin, mood, diet, biophysics; 72 mechanism edges, 8 interactions, 14 screens
+- [x] 1.9 Point-in-time trials: sealed predictions, check, split-conformal alignment, open/blind/double-blind arms
+- [x] 1.10 NHANES 2017-2018 import with de-identification; rules on 240 respondents; reference percentiles and correlations
+- [x] 1.11 Nothing runs on page load; every run shows predicted download, time and money, then the actual
