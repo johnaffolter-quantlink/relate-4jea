@@ -8,10 +8,10 @@ const BuilderCore = (() => {
   const TYPES = {
     heading: { label: 'Heading', w: 12, h: 1, props: { text: 'Page title' } },
     text: { label: 'Text', w: 6, h: 2, props: { text: 'Write what this page shows.' } },
-    stat: { label: 'Number', w: 3, h: 2, props: { label: 'Count' }, needs: 'value' },
+    stat: { label: 'Number', w: 3, h: 2, props: { label: "Count" }, needs: "value" },
     chart: { label: 'Bar chart', w: 6, h: 5, props: { title: 'Chart' }, needs: 'chart' },
     table: { label: 'Table', w: 6, h: 5, props: { title: 'Table' }, needs: 'table' },
-    range: { label: 'Slider', w: 6, h: 2, props: { label: 'As-of year', state: 'asOf', min: 1980, max: 2026 } },
+    range: { label: 'Slider', w: 6, h: 1, props: { label: 'As-of year', state: 'asOf', min: 1980, max: 2026 } },
     nav: { label: 'Page link', w: 3, h: 1, props: { label: 'Next page', page: '' } },
     decision: { label: 'Decision', w: 6, h: 5, props: { title: 'Decision', kind: 'predicate', question: 'Is anything here out of date?', options: '', model: 'typesafe-ai/jev', answer: '' }, needs: 'table' },
   }
@@ -97,7 +97,7 @@ const BuilderCore = (() => {
   }
   const asBinding = (src) => {
     const params = {}
-    Object.keys(src.params || {}).forEach((k) => { const v = src.params[k]; params[k] = typeof v === 'string' && v[0] === '$' ? { $state: v.slice(1) } : v })
+    Object.keys(src.params || {}).forEach((k) => { const v = src.params[k]; params[k] = typeof v === 'string' && v[0] === '$' ? { $state: v.slice(1), as: 'text' } : v })
     const shape = src.shape
     const as = shape.as === 'value' ? 'value:' + shape.col : shape.as === 'chart' ? 'chart:' + shape.x + ',' + shape.y : 'table:' + (shape.cols || []).join(',')
     const o = { $q: src.id, as }
@@ -154,8 +154,8 @@ const BuilderCore = (() => {
     blank: { name: 'Blank', blocks: () => [] },
     dashboard: { name: 'Dashboard', blocks: () => [
       { ...newBlock('heading'), x: 0, y: 0 }, { ...newBlock('range'), x: 0, y: 1, w: 12 },
-      { ...newBlock('stat'), x: 0, y: 3 }, { ...newBlock('stat'), x: 3, y: 3 }, { ...newBlock('stat'), x: 6, y: 3 }, { ...newBlock('stat'), x: 9, y: 3 },
-      { ...newBlock('chart'), x: 0, y: 5 }, { ...newBlock('table'), x: 6, y: 5 }] },
+      { ...newBlock('stat'), x: 0, y: 2 }, { ...newBlock('stat'), x: 3, y: 2 }, { ...newBlock('stat'), x: 6, y: 2 }, { ...newBlock('stat'), x: 9, y: 2 },
+      { ...newBlock('chart'), x: 0, y: 4 }, { ...newBlock('table'), x: 6, y: 4 }] },
     report: { name: 'Report', blocks: () => [
       { ...newBlock('heading'), x: 0, y: 0 }, { ...newBlock('text'), x: 0, y: 1, w: 12 },
       { ...newBlock('chart'), x: 0, y: 3, w: 12 }, { ...newBlock('table'), x: 0, y: 8, w: 12 }] },
@@ -165,6 +165,35 @@ const BuilderCore = (() => {
   const newPage = (name, starter) => ({ id: uid('p-'), name: name || 'Page', blocks: (STARTERS[starter || 'blank'] || STARTERS.blank).blocks() })
   const newDoc = () => ({ v: 1, pages: [newPage('Page 1', 'dashboard')] })
 
+  /** Fill unbound number, chart and table blocks from a ranked list of ready-made bindings, skipping any source the graph lacks.
+      A new page then opens with real numbers in it instead of a grid of empty boxes. */
+  const PRESETS = {
+    stat: [
+      { id: 'q:headline', shape: { as: 'value', col: 'flagged' }, label: 'Decisions on amended law' },
+      { id: 'q:headline', shape: { as: 'value', col: 'total' }, label: 'Decisions in the sample' },
+      { id: 'q:asof_counts', params: { y: '$asOf' }, shape: { as: 'value', col: 'outdated' }, label: 'Outdated by the as-of year' },
+      { id: 'q:asof_counts', params: { y: '$asOf' }, shape: { as: 'value', col: 'amendments' }, label: 'Amendments by the as-of year' },
+    ],
+    chart: [
+      { id: 'q:amend_upto', params: { y: '$asOf' }, shape: { as: 'chart', x: 'y', y: 'n' }, label: 'Amendments per year' },
+      { id: 'q:amend_all_years', shape: { as: 'chart', x: 'y', y: 'n' }, label: 'All amendments per year' },
+      { id: 'q:amend_sources', shape: { as: 'chart', x: 's', y: 'n' }, label: 'Amendments by source' },
+    ],
+    table: [
+      { id: 'q:states_flagged', shape: { as: 'table', cols: ['state', 'decisions', 'flagged'] }, label: 'States with the most flagged decisions' },
+      { id: 'q:relied', shape: { as: 'table', cols: ['id', 'n', 'st'] }, label: 'Most relied-on statutes' },
+    ],
+  }
+  function autoBind(blocks, available) {
+    const used = { stat: 0, chart: 0, table: 0 }
+    return blocks.map((b) => {
+      const list = PRESETS[b.type]
+      if (!list || b.src) return b
+      const ok = list.filter((x) => available.includes(x.id)), x = ok[used[b.type]++ % (ok.length || 1)]
+      if (!x) return b
+      return { ...b, src: { id: x.id, params: { ...(x.params || {}) }, shape: JSON.parse(JSON.stringify(x.shape)) }, props: { ...b.props, label: x.label, title: x.label } }
+    })
+  }
   /** Wires for the diagram: block <- source, and block -> page for page links. */
   function wires(doc) {
     const out = []
@@ -199,7 +228,7 @@ const BuilderCore = (() => {
     })
     return d
   }
-  return { COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, blockSpec, decisionRequest, decisionView, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
+  return { COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, blockSpec, decisionRequest, decisionView, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
 })()
 
 function renderBuilder(root) {
@@ -221,6 +250,8 @@ function renderBuilder(root) {
       SRC.set(r.id, { id: r.id, title: r.title || r.id, cypher: r.cypher, params: ps })
     })
   } catch (e) { /* the graph has no sources: the panel says so */ }
+  const seed = (blocks) => B.autoBind(blocks, [...SRC.keys()])
+  if (!localStorage.getItem(KEY)) doc.pages.forEach((p) => { p.blocks = seed(p.blocks); p.blocks.forEach((b) => { if (b.type === 'heading') b.props.text = 'Decisions and amendments' }) })
   const defaultParams = (s) => {
     const o = {}
     s.params.forEach((k) => { o[k] = k === 'y' ? '$asOf' : k === 'id' ? firstId() : '' })
@@ -230,7 +261,7 @@ function renderBuilder(root) {
   const firstId = () => { if (FIRST == null) { try { FIRST = Q('MATCH (s:Statute) RETURN s.id AS id LIMIT 1')[0].id } catch (e) { FIRST = '' } } return FIRST }
   const probe = (id, params) => {
     const s = SRC.get(id); if (!s) return { cols: [], rows: [] }
-    const p = {}; Object.keys(params || {}).forEach((k) => { const v = params[k]; p[k] = typeof v === 'string' && v[0] === '$' ? SOV.state.get(v.slice(1)) : v })
+    const p = {}; Object.keys(params || {}).forEach((k) => { const v = params[k]; p[k] = typeof v === 'string' && v[0] === '$' ? String(SOV.state.get(v.slice(1))) : v })
     const rows = Q(s.cypher, p)
     return { cols: rows.length ? Object.keys(rows[0]) : [], rows }
   }
@@ -241,8 +272,7 @@ function renderBuilder(root) {
     return shape ? { src: { id, params, shape }, cols: pr.cols } : { error: 'This source returns ' + (pr.cols.join(', ') || 'no rows') + ', which a ' + B.TYPES[type].label.toLowerCase() + ' cannot show.' }
   }
 
-  root.innerHTML = `<div class="apphead"><h2>Builder</h2><p>Compose pages from blocks, drag a data source onto a block to bind it, and preview the result. Layouts are saved in this browser.</p></div>
-  <div class="bd" id="bd"><aside class="bd-side" aria-label="Blocks and data sources">
+  root.innerHTML = `<div class="bd" id="bd"><aside class="bd-side" aria-label="Blocks and data sources">
     <section><h3>Add a block</h3><div class="bd-pal" id="bd-pal"></div></section>
     <section><h3>Data sources</h3><p class="stat" id="bd-srcn"></p><div class="bd-srcs" id="bd-srcs"></div></section></aside>
    <div class="bd-mid"><div class="bd-top"><div class="bd-tabs" id="bd-tabs" role="tablist" aria-label="Pages"></div>
@@ -293,14 +323,13 @@ function renderBuilder(root) {
     const add = el('select', 'bd-add'); add.setAttribute('aria-label', 'Add a page')
     add.appendChild(Object.assign(el('option', null, '+ Page'), { value: '' }))
     Object.keys(B.STARTERS).forEach((k) => add.appendChild(Object.assign(el('option', null, B.STARTERS[k].name), { value: k })))
-    add.onchange = () => { if (!add.value) return; snap(); const p = B.newPage('Page ' + (doc.pages.length + 1), add.value); doc.pages.push(p); pageId = p.id; sel.clear(); commit(false) }
+    add.onchange = () => { if (!add.value) return; snap(); const p = B.newPage('Page ' + (doc.pages.length + 1), add.value); p.blocks = seed(p.blocks); doc.pages.push(p); pageId = p.id; sel.clear(); commit(false) }
     t.appendChild(add)
   }
 
   /* ---- align toolbar ---- */
   function renderAlign() {
-    const a = $b('bd-align'); a.textContent = ''; a.hidden = preview; if (preview) return
-    const ids = [...sel], n = ids.length
+    const a = $b('bd-align'); a.textContent = ''; const ids = [...sel], n = ids.length; a.hidden = preview || !n; if (preview || !n) return
     const op = (label, title, fn, min) => { const b = btn(label, fn, 'chip', title); b.disabled = n < (min || 1); a.appendChild(b) }
     const run = (f) => () => { snap(); setBlocks(f(page().blocks, ids)); commit(false) }
     op('Left', 'Align left edges', run((bl, i) => B.align(bl, i, 'left')), 2); op('Centre', 'Centre horizontally', run((bl, i) => B.align(bl, i, 'hcenter')), 2); op('Right', 'Align right edges', run((bl, i) => B.align(bl, i, 'right')), 2)
@@ -422,14 +451,14 @@ function renderBuilder(root) {
     if (preview) return
     const wr = wrap.getBoundingClientRect(); svg.setAttribute('width', wr.width); svg.setAttribute('height', wr.height)
     const NS = 'http://www.w3.org/2000/svg'
-    B.wires(doc).filter((w) => w.page === pageId && w.kind === 'data').forEach((w) => {
+    B.wires(doc).filter((w) => w.page === pageId && w.kind === 'data' && sel.has(w.block)).forEach((w) => {
       const a = root.querySelector('.bd-src[data-src="' + w.source + '"]'), z = stage.querySelector('.bd-b[data-id="' + w.block + '"]')
       if (!a || !z) return
       const ar = a.getBoundingClientRect(), zr = z.getBoundingClientRect()
       const x1 = ar.right - wr.left, y1 = ar.top + ar.height / 2 - wr.top, x2 = zr.left - wr.left, y2 = zr.top + 14 - wr.top, mx = Math.max(24, Math.abs(x2 - x1) / 2)
       if (x2 < 0 || x1 > wr.width) return
       const p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C' + (x1 + mx) + ' ' + y1 + ',' + (x2 - mx) + ' ' + y2 + ',' + x2 + ' ' + y2)
-      p.setAttribute('class', 'bd-w' + (sel.has(w.block) ? ' on' : '')); svg.appendChild(p)
+      p.setAttribute('class', 'bd-w on'); svg.appendChild(p)
       const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('cx', x2); dot.setAttribute('cy', y2); dot.setAttribute('r', 4); dot.setAttribute('class', 'bd-wd'); svg.appendChild(dot)
     })
   }
@@ -445,8 +474,9 @@ function renderBuilder(root) {
         const f = el('label', 'bd-f', 'Name'), n = el('input'); n.value = page().name; n.maxLength = 40; n.onchange = () => { snap(); page().name = n.value.trim() || page().name; commit(false) }; f.appendChild(n); i.appendChild(f)
         const row = el('div', 'bd-row'); row.appendChild(btn('Duplicate page', () => { snap(); const c = JSON.parse(JSON.stringify(page())); c.id = B.newPage().id; c.name = page().name + ' copy'; c.blocks.forEach((x) => { x.id = B.newBlock(x.type).id }); doc.pages.push(c); pageId = c.id; commit(false) }))
         const del = btn('Delete page', () => { if (doc.pages.length < 2) return say('A document needs at least one page.'); if (!confirm('Delete "' + page().name + '"?')) return; snap(); doc.pages = doc.pages.filter((p) => p.id !== pageId); pageId = doc.pages[0].id; commit(false) }); row.appendChild(del); i.appendChild(row)
-        const bad = B.validate(doc, [...SRC.keys()]); i.appendChild(el('h3', null, 'Checks'))
-        i.appendChild(bad.length ? (() => { const u = el('ul', 'bd-ck'); bad.forEach((x) => { const l = el('li'); l.appendChild(btn(x.why, () => { pageId = x.page; sel = new Set([x.block]); renderAll() }, 'chip bd-fix')); u.appendChild(l) }); return u })() : el('p', 'stat', 'Every block is bound and every link lands.'))
+        const bad = B.validate(doc, [...SRC.keys()])
+        if (bad.length) i.appendChild(el('h3', null, bad.length + ' to fix'))
+        i.appendChild(bad.length ? (() => { const u = el('ul', 'bd-ck'); bad.forEach((x) => { const l = el('li'); l.appendChild(btn(x.why, () => { pageId = x.page; sel = new Set([x.block]); renderAll() }, 'chip bd-fix')); u.appendChild(l) }); return u })() : el('p', 'bd-ok', 'Every block is bound and every link lands.'))
         const w = B.wires(doc); i.appendChild(el('h3', null, 'Connections')); i.appendChild(el('p', 'stat', w.filter((x) => x.kind === 'data').length + ' data bindings, ' + w.filter((x) => x.kind === 'page').length + ' page links, ' + w.filter((x) => x.kind === 'state').length + ' sliders sharing state across ' + doc.pages.length + ' pages.'))
         const fx = el('details', 'bd-x'); fx.appendChild(el('summary', null, 'Export or import')); const ta = el('textarea'); ta.rows = 6; ta.value = JSON.stringify(doc); ta.setAttribute('aria-label', 'Builder document JSON'); fx.appendChild(ta)
         const rr = el('div', 'bd-row'); rr.appendChild(btn('Load this JSON', () => { try { const d = B.parseDoc(ta.value); snap(); doc = d; pageId = d.pages[0].id; sel.clear(); commit(false); say('Loaded ' + d.pages.length + ' pages.') } catch (e) { say(e.message) } })); rr.appendChild(btn('Start over', () => { if (!confirm('Replace everything with a fresh document?')) return; snap(); doc = B.newDoc(); pageId = doc.pages[0].id; sel.clear(); commit(false) })); fx.appendChild(rr); i.appendChild(fx)

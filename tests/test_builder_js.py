@@ -51,7 +51,7 @@ def test_source_shapes_follow_the_columns():
 def test_block_spec_binds_through_the_graph_binding_syntax():
     out = run("""const b={...B.newBlock('stat'),src:{id:'q:amend_upto',params:{y:'$asOf'},shape:{as:'value',col:'n'}}};
     console.log(JSON.stringify(B.blockSpec(b).props.items[0].value))""")
-    assert out == {"$q": "q:amend_upto", "as": "value:n", "params": {"y": {"$state": "asOf"}}}
+    assert out == {"$q": "q:amend_upto", "as": "value:n", "params": {"y": {"$state": "asOf", "as": "text"}}}
 
 
 @node
@@ -93,3 +93,13 @@ def test_decision_answer_is_read_not_guessed():
     const t=s=>{try{B.decisionView(s);return 'ok'}catch(e){return e.message}};
     console.log(JSON.stringify({texts:ok.map(a=>a.text),bad:[t('x'),t('{"answers":[]}'),t(JSON.stringify({answers:[{type:'box'}]}))]}))""")
     assert out["texts"] == ["98% yes", "billing", "score 2.97"] and all(m != "ok" for m in out["bad"])
+
+
+@node
+def test_auto_bind_fills_empty_blocks_and_skips_missing_sources():
+    out = run("""const bl=[B.newBlock('stat'),B.newBlock('stat'),B.newBlock('chart'),B.newBlock('text')];
+    const all=Object.values(B.PRESETS).flat().map(x=>x.id),a=B.autoBind(bl,all),b=B.autoBind(bl,['q:headline']);
+    const kept=B.autoBind([{...bl[0],src:{id:'x'}}],all)[0].src.id;
+    console.log(JSON.stringify({ids:a.map(x=>x.src&&x.src.id),cols:a.slice(0,2).map(x=>x.src.shape.col),few:b.map(x=>x.src&&x.src.id),kept}))""")
+    assert out["ids"] == ["q:headline", "q:headline", "q:amend_upto", None] and out["cols"] == ["flagged", "total"]
+    assert out["few"] == ["q:headline", "q:headline", None, None] and out["kept"] == "x"
