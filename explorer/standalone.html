@@ -102,7 +102,8 @@ details.opt{margin:0px 0 8px}details.opt summary{cursor:pointer;color:var(--blue
 .cv-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r-md);padding:4px 8px;font:400 var(--t-md) var(--ui);cursor:pointer;margin:0px 4px 0px 0}.cv-btn:disabled{opacity:.45;cursor:default}.cv-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.cv-bar .cv-btn{margin:0}.cv-sv{font-size:var(--t-sm);color:var(--mute);padding:0 8px}
 #ls-ctls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}.ls-time{margin-top:8px}.ls-time svg{display:block;color:var(--mute)}.bld{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr) 260px;gap:12px;align-items:start}.bld-rail,.bld-insp{border:1px solid var(--line);background:var(--card);border-radius:var(--r-md);padding:12px;display:grid;gap:8px;align-content:start;font-size:var(--t-sm);max-height:80vh;overflow:auto}.bld-rail h3,.bld-insp h3{margin:4px 0 0}
 .bld-stagewrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);max-height:80vh}.bld-page{position:relative;min-width:760px;min-height:480px;background-image:radial-gradient(circle,var(--line) 1px,transparent 1px);background-size:16px 16px;outline-offset:-2px}
-.bld-preview .bld-page{background:none}.bld-preview .bld{grid-template-columns:minmax(0,1fr)}.bld-item{position:absolute;border:1px solid transparent;border-radius:var(--r-md);background:var(--card);overflow:hidden;touch-action:none}.bld-item{border-color:var(--line)}.bld-item:hover{border-color:var(--mute)}.bld-item.sel{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 25%,transparent)}.bld-item.drop{border-color:var(--blue);background:var(--raised)}
+.bld-preview .bld-page{background:none}.bld-preview .bld{grid-template-columns:minmax(0,1fr)}.bld-item{position:absolute;border:1px solid transparent;border-radius:var(--r-md);background:var(--card);overflow:hidden;touch-action:none}.bld-item{border-color:var(--line)}.bld-item:hover{border-color:var(--mute)}.bld-item.dim,.bd-chip.dim{opacity:.3}.bld-item,.bd-chip{transition:opacity .15s}.bd-sum{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:4px 0}.bd-sum .bad{color:var(--red)}.bd-filter{display:flex;gap:2px;flex-wrap:wrap}.bd-filter .chip[aria-checked=true]{background:var(--ink);color:var(--card)}.bd-filter small{opacity:.7}@media(prefers-reduced-motion:reduce){.bld-item,.bd-chip{transition:none}}
+.bld-item.sel{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 25%,transparent)}.bld-item.drop{border-color:var(--blue);background:var(--raised)}
 .bld-body{padding:4px;height:100%;overflow:auto}.bld-h{position:absolute;right:0;bottom:0;width:12px;height:12px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--blue) 50%)}.bld-preview .bld-item{border-color:var(--line)}
 .bld-guides{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.bld-guides line{stroke:var(--red);stroke-width:1;stroke-dasharray:3 3}
 .bld-links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.bld-links path{fill:none;stroke:var(--mute);stroke-width:1.4;opacity:.45}.bld-links path.state{stroke-dasharray:4 3}.bld-links path.hot{stroke:var(--blue);opacity:1;stroke-width:2}.bld-links circle{fill:var(--mute);opacity:.6}.bld-links circle.hot{fill:var(--blue);opacity:1}
@@ -5469,6 +5470,18 @@ function links(doc,pageId){const out=[],pg=page(doc,pageId);if(!pg)return out;co
    if(typeof v==='string'){for(const m of v.matchAll(/\{\{!?([A-Za-z_]\w*)(?:\.(\w+))?/g)){if(names.has(m[1]))out.push({from:'src:'+m[1],to:it.id,prop});else if(m[1]==='state'&&m[2])out.push({from:'state:'+m[2],to:it.id,prop})}}
    if(prop==='bind'&&it.type==='Control'&&doc.state[v])out.push({from:'state:'+v,to:it.id,prop,write:true})}}
  return out}
+/* one status per widget, for the filter and the summary strip: unbound (typed values only), bound, failed (a source it reads errored), empty (a source it reads returned no rows) */
+function statusOf(doc,pageId,res){const out={},pg=page(doc,pageId),ln=links(doc,pageId);if(!pg)return out;
+ for(const it of pg.items){const mine=ln.filter(l=>l.to===it.id&&l.from.startsWith('src:')).map(l=>l.from.slice(4));
+  const reads=ln.some(l=>l.to===it.id&&!l.write);
+  const bad=mine.some(n=>res[n]&&res[n].error),none=mine.some(n=>res[n]&&res[n].rows&&!res[n].rows.length);
+  out[it.id]=bad?'failed':none?'empty':reads?'bound':'unbound'}return out}
+function summary(doc,pageId,res){const st=statusOf(doc,pageId,res),c={widgets:0,bound:0,unbound:0,failed:0,empty:0};for(const k in st){c.widgets++;c[st[k]]++}
+ c.sources=doc.sources.length;c.links=links(doc,pageId).length;c.attention=c.failed+c.empty;return c}
+/* what lights up with a hovered thing: a source or state key -> its widgets; a widget -> its sources and keys */
+function related(doc,pageId,ref){const ln=links(doc,pageId),w=new Set(),r=new Set();
+ if(/^(src|state):/.test(ref)){r.add(ref);ln.filter(l=>l.from===ref).forEach(l=>w.add(l.to))}else{w.add(ref);ln.filter(l=>l.to===ref).forEach(l=>r.add(l.from))}
+ return {widgets:w,refs:r}}
 function unbind(item,prop){const d=DEFAULTS[item.type]||{};item.props[prop]=clone(d[prop]!==undefined?d[prop]:'')}
 /* ---- document ---- */
 function checkDoc(doc,catalog,validate){const bad=[];
@@ -5500,7 +5513,7 @@ function starter(){const d=newDoc(),pid=d.pages[0].id;
  d.pages.push({id:newId('p'),name:'Detail',items:[]});
  const R=addItem(d,d.pages[1].id,'RefList',{x:16,y:16});autoBind(R,'changes');
  return d}
-return {GRID,VERSION,TYPES,SIZES,snapN,newDoc,addItem,rectOf,snapMove,snapSize,align,distribute,checkSource,paramsFor,shapes,autoBind,links,unbind,checkDoc,importDoc,createHistory,starter,page,clone};
+return {GRID,VERSION,TYPES,SIZES,snapN,newDoc,addItem,rectOf,snapMove,snapSize,align,distribute,checkSource,paramsFor,shapes,autoBind,links,unbind,checkDoc,importDoc,statusOf,summary,related,createHistory,starter,page,clone};
 })();
 if(typeof module!=='undefined')module.exports=Builder;
 
@@ -5510,12 +5523,13 @@ function renderBuilder(root){
  const save=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
  let doc=null;try{const t=localStorage.getItem(KEY);if(t)doc=B.importDoc(t,CAT,LS.validateSpec)}catch(e){doc=null}
  let example=false;if(!doc){doc=B.starter();example=true}
- let hist=B.createHistory(()=>doc),pageId=doc.pages[0].id,sel=[],mode='edit',selSrc=null,guides=[],res={},ST=null,timer=0,disposed=false;
+ let hist=B.createHistory(()=>doc),pageId=doc.pages[0].id,sel=[],filt='all',hot=null,mode='edit',selSrc=null,guides=[],res={},ST=null,timer=0,disposed=false;
  root.innerHTML=`<div class="apphead"><h2>Build<\/h2><p>Lay out pages, attach data sources by dragging them onto widgets, and see every connection. Sources are read-only and bounded; rows are never saved in the document.<\/p><\/div>
  <div class="bld-bar ctl" role="toolbar" aria-label="Builder tools"><span id="bd-tabs" role="tablist" aria-label="Pages"><\/span><button class="chip" id="bd-addp" type="button">New page<\/button>
   <span class="bd-sep"><\/span><button class="chip" id="bd-mode" type="button" aria-pressed="false">Preview<\/button><button class="chip" id="bd-undo" type="button">Undo<\/button><button class="chip" id="bd-redo" type="button">Redo<\/button>
   <span class="bd-sep"><\/span><span id="bd-align" role="group" aria-label="Align"><\/span><span class="bd-sep"><\/span>
   <button class="chip" id="bd-export" type="button">Export<\/button><label class="chip" for="bd-file">Import<\/label><input id="bd-file" type="file" accept=".json,.sovws" hidden><button class="chip" id="bd-start" type="button">Starter<\/button><\/div>
+ <div class="bd-sum" id="bd-sum"><\/div>
  <p class="stat" id="bd-note" role="status" aria-live="polite"><\/p>
  <div class="bld" id="bd-main"><aside class="bld-rail" id="bd-rail" aria-label="Sources, state and widgets"><\/aside><div class="bld-stagewrap"><div class="bld-page" id="bd-page" tabindex="0" aria-label="Page canvas. Arrow keys move the selected widget, Delete removes it."><\/div><\/div><aside class="bld-insp" id="bd-insp" aria-label="Inspector"><\/aside><svg class="bld-links" id="bd-links" aria-hidden="true"><\/svg><\/div>`;
  const pageEl=$('bd-page'),note=$('bd-note');
@@ -5532,7 +5546,16 @@ function renderBuilder(root){
  const runDependents=()=>doc.sources.forEach(s=>{if(JSON.stringify(s.params||{}).includes('{{state.'))runSource(s)});
  const scope=()=>{const sc={state:stateVals()};for(const s of doc.sources){const r=res[s.name];if(r&&r.rows)sc[s.name]=B.shapes(r.rows)}return sc};
  /* ---- drawing ---- */
- function draw(){drawTabs();drawRail();drawItems();drawInspector();drawAlign();$('bd-undo').disabled=!hist.canUndo();$('bd-redo').disabled=!hist.canRedo();$('bd-mode').textContent=mode==='edit'?'Preview':'Edit';$('bd-mode').setAttribute('aria-pressed',mode==='preview');root.classList.toggle('bld-preview',mode==='preview');requestAnimationFrame(drawLinks)}
+ function draw(){drawSummary();drawTabs();drawRail();drawItems();drawInspector();drawAlign();$('bd-undo').disabled=!hist.canUndo();$('bd-redo').disabled=!hist.canRedo();$('bd-mode').textContent=mode==='edit'?'Preview':'Edit';$('bd-mode').setAttribute('aria-pressed',mode==='preview');root.classList.toggle('bld-preview',mode==='preview');requestAnimationFrame(drawLinks)}
+ const FILT=[['all','All'],['bound','Bound'],['unbound','Not bound'],['attention','Needs attention']];
+ const keepIt=(st)=>filt==='all'||st===filt||(filt==='attention'&&(st==='failed'||st==='empty'));
+ function drawSummary(){const el=$('bd-sum');if(mode==='preview'){el.hidden=true;return}el.hidden=false;const c=B.summary(doc,pageId,res);
+  const n=k=>k==='all'?c.widgets:k==='bound'?c.bound:k==='unbound'?c.unbound:c.attention;
+  el.innerHTML=`<span class="stat"><b>${c.widgets}<\/b> widgets · <b>${c.sources}<\/b> sources · <b>${c.links}<\/b> connections${c.attention?` · <b class="bad">${c.attention}<\/b> need attention`:''}<\/span><span class="bd-filter" role="radiogroup" aria-label="Show widgets">${FILT.map(([k,l])=>`<button type="button" role="radio" class="chip" aria-checked="${filt===k}" data-f="${k}" ${k!=='all'&&!n(k)?'disabled':''}>${l} <small>${n(k)}<\/small><\/button>`).join('')}<\/span>`;
+  el.querySelectorAll('[data-f]').forEach(b=>{b.onclick=()=>{filt=b.dataset.f;draw()};b.onkeydown=e=>{const ks=FILT.map(x=>x[0]).filter(k=>k==='all'||n(k)),i=ks.indexOf(filt),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();filt=ks[(i+d+ks.length)%ks.length];draw();el.querySelector(`[data-f="${filt}"]`).focus()}}})}
+ function light(ref){hot=ref;const rel=ref?B.related(doc,pageId,ref):null;
+  pageEl.querySelectorAll('.bld-item').forEach(e=>e.classList.toggle('dim',!!rel&&!rel.widgets.has(e.dataset.id)));
+  root.querySelectorAll('[data-src],[data-state]').forEach(e=>{const k=e.dataset.src?'src:'+e.dataset.src:'state:'+e.dataset.state;e.classList.toggle('dim',!!rel&&!rel.refs.has(k))})}
  function drawTabs(){const t=$('bd-tabs');t.textContent='';doc.pages.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('role','tab');b.setAttribute('aria-selected',p.id===pageId);b.textContent=p.name;
    b.onclick=()=>{pageId=p.id;sel=[];draw()};b.ondblclick=()=>{const n=prompt('Page name',p.name);if(n)mutate(()=>{p.name=n.slice(0,40)})};t.appendChild(b)})}
  $('bd-addp').onclick=()=>mutate(()=>{const p={id:'p'+Date.now().toString(36),name:'Page '+(doc.pages.length+1),items:[]};doc.pages.push(p);pageId=p.id;sel=[]},'Page added. Double-click a tab to rename it.');
@@ -5541,7 +5564,8 @@ function renderBuilder(root){
   const states=Object.keys(doc.state).map(k=>`<div class="bd-chip st" data-state="${esc(k)}"><b>state.${esc(k)}<\/b><small>${esc(String(ST.get(k)))}<\/small><\/div>`).join('');
   r.innerHTML=`<h3>Sources<\/h3><div id="bd-srcs">${srcs}<\/div><button class="chip" id="bd-addsrc" type="button">Add source<\/button><h3>State<\/h3><div>${states}<\/div><button class="chip" id="bd-addst" type="button">Add state<\/button>
    <h3>Widgets<\/h3><div class="bd-pal">${B.TYPES.map(t=>`<button class="chip" type="button" draggable="true" data-w="${t}">${t}<\/button>`).join('')}<\/div>${example?'<p class="stat">The starter page is an example over this graph.<\/p>':''}`;
-  r.querySelectorAll('[data-src]').forEach(c=>{c.ondragstart=e=>e.dataTransfer.setData('text/x-src',c.dataset.src);c.onclick=()=>{selSrc=c.dataset.src;sel=[];draw()};c.onkeydown=e=>{if(e.key==='Enter')c.click()}});
+  r.querySelectorAll('[data-src]').forEach(c=>{c.ondragstart=e=>e.dataTransfer.setData('text/x-src',c.dataset.src);c.onclick=()=>{selSrc=c.dataset.src;sel=[];draw()};c.onmouseenter=()=>light('src:'+c.dataset.src);c.onmouseleave=()=>light(null);c.onfocus=()=>light('src:'+c.dataset.src);c.onblur=()=>light(null);c.onkeydown=e=>{if(e.key==='Enter')c.click()}});
+  r.querySelectorAll('[data-state]').forEach(c=>{c.onmouseenter=()=>light('state:'+c.dataset.state);c.onmouseleave=()=>light(null)});
   r.querySelectorAll('[data-w]').forEach(c=>{c.ondragstart=e=>e.dataTransfer.setData('text/x-widget',c.dataset.w);c.onclick=()=>addWidget(c.dataset.w)});
   $('bd-addsrc').onclick=()=>{selSrc='__new';sel=[];draw()};
   $('bd-addst').onclick=()=>{const k=prompt('State key (letters, digits, underscore)');if(k&&/^[A-Za-z_]\w*$/.test(k)&&k!=='state'&&!doc.state[k])mutate(()=>{doc.state[k]={type:'number',min:0,max:100,default:10,label:k};mkState()},'State key added.')}}
@@ -5549,7 +5573,8 @@ function renderBuilder(root){
  function drawItems(){pageEl.textContent='';const sc=scope(),ctx={state:ST,act:(a,p)=>{}};
   const items=pg().items.slice();if(mode==='preview'&&innerWidth<700)items.sort((a,b)=>a.y-b.y||a.x-b.x);
   let H=480;for(const it of pg().items)H=Math.max(H,it.y+it.h+40);if(mode==='edit')pageEl.style.minHeight=H+'px';else pageEl.style.minHeight='';
-  for(const it of items){const el=document.createElement('div');el.className='bld-item'+(sel.includes(it.id)?' sel':'');el.dataset.id=it.id;el.style.cssText=`left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px`;
+  const stt=B.statusOf(doc,pageId,res);
+  for(const it of items){const el=document.createElement('div');el.className='bld-item'+(sel.includes(it.id)?' sel':'')+(mode==='edit'&&!keepIt(stt[it.id])?' dim':'');el.dataset.id=it.id;el.style.cssText=`left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px`;
    const miss=[],props=LS.bindValue(it.props,sc,miss),waiting=Object.entries(it.props).some(([k,v])=>typeof v==='string'&&/\{\{!?(\w+)/.test(v)&&doc.sources.some(s=>v.includes('{{'+s.name+'.')&&!(res[s.name]&&res[s.name].rows)));
    const bad=doc.sources.find(s=>JSON.stringify(it.props).includes('{{'+s.name+'.')&&res[s.name]&&res[s.name].error);
    const inner=document.createElement('div');inner.className='bld-body';
@@ -5557,7 +5582,7 @@ function renderBuilder(root){
    else if(waiting){inner.innerHTML='<div class="cv-note">Waiting for data…<\/div>'}
    else{inner.appendChild(uiRender({type:it.type,props:props},ctx));const empty=Object.entries(it.props).some(([k,v])=>typeof v==='string'&&v.includes('.')&&Array.isArray(props[k])&&!props[k].length&&doc.sources.some(s=>v.includes('{{'+s.name+'.')));if(empty)inner.appendChild(Object.assign(document.createElement('div'),{className:'cv-note',textContent:'No rows.'}))}
    el.appendChild(inner);
-   if(mode==='edit'){const h=document.createElement('div');h.className='bld-h';h.title='Resize';el.appendChild(h);wire(el,it,h)}
+   if(mode==='edit'){el.onmouseenter=()=>light(it.id);el.onmouseleave=()=>light(null);const h=document.createElement('div');h.className='bld-h';h.title='Resize';el.appendChild(h);wire(el,it,h)}
    if(mode==='preview'&&innerWidth<700){el.style.cssText='position:static;width:auto;height:auto;margin-bottom:8px'}
    pageEl.appendChild(el)}
   const g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('class','bld-guides');g.id='bd-guides';pageEl.appendChild(g);drawGuides();

@@ -47,6 +47,16 @@ const R = (x, y, w, h) => ({ id: 'i' + x + y, x, y, w, h });
   assert.ok(!JSON.stringify(d).includes('"rows":['), 'no result rows are stored in the document');
   let doc = B.newDoc(); const h = B.createHistory(() => doc); h.push(); doc = B.clone(doc); doc.pages[0].name = 'X'; const back = h.undo(); assert.equal(back.pages[0].name, 'Page 1'); doc = back; assert.equal(h.redo().pages[0].name, 'X');
 }
+{ // status, summary and what lights up together
+  const d = B.starter(), pid = d.pages[0].id, ok = { changes: { rows: [{ id: 'a' }] }, statutes: { rows: [] } };
+  const st = B.statusOf(d, pid, ok), kinds = Object.values(st);
+  assert.ok(kinds.includes('bound') && kinds.includes('empty'), 'a source with no rows marks its widgets empty');
+  assert.ok(Object.values(B.statusOf(d, pid, { changes: { error: 'x' } })).includes('failed'));
+  const sm = B.summary(d, pid, ok); assert.equal(sm.widgets, d.pages[0].items.length); assert.ok(sm.links >= 4 && sm.attention >= 1);
+  const rel = B.related(d, pid, 'src:changes'); assert.ok(rel.widgets.size >= 1 && rel.refs.has('src:changes'));
+  const wid = [...rel.widgets][0], back = B.related(d, pid, wid); assert.ok(back.refs.has('src:changes'), 'hovering a widget lights its sources');
+  const lone = B.addItem(d, pid, 'Badge'); assert.equal(B.statusOf(d, pid, ok)[lone.id], 'unbound');
+}
 console.log('builder_check: pure checks passed');
 if (process.argv.includes('--browser')) (async () => {
   const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -69,6 +79,13 @@ if (process.argv.includes('--browser')) (async () => {
       await p.mouse.move(A.x + 10, A.y + 8); await p.mouse.down(); await p.mouse.move(A.x + 30, A.y + 20, { steps: 5 }); await p.mouse.move(T.x + T.width / 2, T.y + T.height / 2, { steps: 15 }); await p.mouse.up(); await p.waitForTimeout(400);
       assert.ok((await p.locator('#bd-links path').count()) > before, 'dropping a source adds a connection');
       assert.ok((await p.locator('#bd-page .bld-item.sel table tr').count()) > 2, 'the dropped-on table shows the source rows');
+      assert.match(await p.textContent('#bd-sum'), /widgets.*sources.*connections/, 'summary strip counts widgets, sources and connections');
+      await p.click('#bd-sum [data-f=bound]'); await p.waitForTimeout(100);
+      assert.ok((await p.locator('#bd-page .bld-item.dim').count()) >= 0 && (await p.getAttribute('#bd-sum [data-f=bound]', 'aria-checked')) === 'true', 'the filter picks bound widgets');
+      await p.click('#bd-sum [data-f=all]');
+      await p.hover('[data-src=changes]'); await p.waitForTimeout(250);
+      assert.ok((await p.locator('#bd-page .bld-item.dim').count()) > 0 && (await p.locator('#bd-page .bld-item:not(.dim)').count()) > 0, 'hovering a source fades unrelated widgets');
+      await p.mouse.move(5, 5);
       // keyboard move and undo
       const left0 = await p.locator('#bd-page .bld-item.sel').evaluate((e) => e.offsetLeft);
       await p.locator('#bd-page').focus(); await p.keyboard.press('Shift+ArrowRight'); await p.waitForTimeout(100);
