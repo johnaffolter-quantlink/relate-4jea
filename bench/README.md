@@ -19,4 +19,4 @@ Reading it fairly:
 - The graph arm used more tool calls (10 against 7 to 8). It is not cheaper in steps.
 - The agreement of the raw truth with the graph on Q2 (131 flagged Texas decisions) is a check on the loader, because the truth script shares no code with it.
 - Small: 13 questions, 2 trials per arm, one model. The questions were written by the repo author with knowledge of the graph. The arms' source restrictions are enforced by instruction, not by sandbox.
-- Archive of the earlier eight-question runs: `v2-archive/`.
+- Only the v3 runs are kept in this repo; the earlier eight-question runs are not included.

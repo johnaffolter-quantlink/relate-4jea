@@ -137,9 +137,46 @@ function doorPart(part, slots, trace) {
   return wrap;
 }
 
-function doorHtml(value) {
-  const labels = ['Changes to a law', 'What depends on it', 'Check a court decision', 'What to review first'];
-  return '<form class="door" id="door-f" role="search"><label for="door-q" class="door-l">What would you like to check?</label><div class="door-r"><input id="door-q" type="text" autocomplete="off" placeholder="What changed in C.R.S. 5-12-102?" value="' + esc(value || '') + '"><button class="run" id="door-go" type="submit">Show answer</button></div><div class="door-ex" id="door-ex">' + INTENTS.examples.map((x, i) => '<button type="button" class="chip" data-ex="' + esc(x) + '">' + esc(labels[i] || x) + '</button>').join('') + '</div></form>';
+/* Guided check: what did you rely on, the verdict with its proof path, and what else rests on the same ground.
+   The proof and the dependents are read straight from the graph (same rules as src/sovctx/reason.py: R1 stale support,
+   R3 review window); the measured line comes from docs/measured records at build time, never from this tab. */
+const DOOR_MEASURED = __MEASURED__;
+const DOOR_EXAMPLE = 'opinion:cap:9488519';
+const DOOR_CHIPS = [
+  ['Williams v. Lara', 'Is Williams v. Lara still good law?', 'opinion:cap:9488519'],
+  ['Dept. of Revenue v. Cray', 'Is Colorado Department of Revenue v. Cray Computer Corp. still good law?', 'opinion:cap:11128710'],
+  ['C.R.S. § 5-12-102', 'What depends on C.R.S. 5-12-102?', 'statute:C.R.S. § 5-12-102'],
+];
+const CHK_SUPPORTS = 'MATCH (a {id: $id})-[r:RESTS_ON]->(b) OPTIONAL MATCH (e:Event)-[:AMENDS]->(b) OPTIONAL MATCH (e)-[x:OUTDATES]->(a) WITH a, b, r, collect({ev: e.id, src: e.source, lag: x.lag_days, at: e.at}) AS evs RETURN coalesce(a.text, a.id) AS text, labels(a)[0] AS label, coalesce(a.decided, a.as_of) AS decided, b.id AS support, coalesce(b.text, b.id) AS stext, r.stale AS stale, r.review AS review, r.stale_reason AS why, r.review_reason AS rwhy, evs ORDER BY support';
+const CHK_NODE = 'MATCH (n {id: $id}) RETURN coalesce(n.text, n.id) AS text, labels(n)[0] AS label LIMIT 1';
+const CHK_AMENDS = 'MATCH (e:Event)-[:AMENDS]->(s {id: $id}) RETURN e.id AS ev, e.at AS at, e.source AS src ORDER BY at DESC LIMIT 200';
+const CHK_GAP = 'MATCH (e:Event)-[:AMENDS]->(s {id: $id}) MATCH (e)-[x:OUTDATES]->(a) RETURN a.id AS id, coalesce(a.text, a.id) AS text, labels(a)[0] AS label, coalesce(a.decided, a.as_of) AS decided, e.at AS at, e.source AS src, x.lag_days AS lag ORDER BY lag LIMIT 1';
+const CHK_DEPS = 'MATCH (x)-[r:RESTS_ON]->(b) WHERE b.id IN $ids AND x.id <> $id RETURN x.id AS id, coalesce(x.text, x.id) AS text, labels(x)[0] AS label, r.stale AS stale, r.review AS review ORDER BY id LIMIT 500';
+const CHK_UP = 'MATCH (x)-[:RESTS_ON]->(a {id: $id}) RETURN x.id AS id, coalesce(x.text, x.id) AS text, labels(x)[0] AS label ORDER BY id LIMIT 200';
+const CHK_USES = [
+  ['why', 'Review queue', 'every open flag, grouped by the change behind it, with its proof and a place to record a verdict'],
+  ['canvas', 'Canvas', 'decisions, statutes and amendments as cards you can arrange and follow'],
+  ['landscape', 'Landscape', 'every node and link in the graph on one zoomable map'],
+  ['lanes', 'Radar', 'amendments by jurisdiction and code book on one clock'],
+  ['builder', 'Build', 'pages assembled from read-only, bounded data sources'],
+  ['law', 'Law lens', 'ready-made questions over court decisions and statutes'],
+  ['finance', 'Finance lens', 'tax rules and the statutes they apply'],
+  ['health', 'Health lens', 'synthetic clinical recommendations and retracted studies'],
+  ['assurance', 'Proofs and specs lens', 'the same questions over specs, theorems and paper claims'],
+  ['lab', 'Query editor', 'edit and run the Cypher behind any answer, in this tab'],
+  ['trace', 'Trace', 'the route, queries and rows of the last answer, as downloadable JSON'],
+  ['replay', 'Agent replay', 'two agents sharing one graph: no duplicate findings, no lease collisions'],
+];
+
+function doorHtml(value, guided) {
+  if (!guided) {
+    const labels = ['Changes to a law', 'What depends on it', 'Check a court decision', 'What to review first'];
+    return '<form class="door" id="door-f" role="search"><label for="door-q" class="door-l">What would you like to check?</label><div class="door-r"><input id="door-q" type="text" autocomplete="off" placeholder="What changed in C.R.S. 5-12-102?" value="' + esc(value || '') + '"><button class="run" id="door-go" type="submit">Show answer</button></div><div class="door-ex" id="door-ex">' + INTENTS.examples.map((x, i) => '<button type="button" class="chip" data-ex="' + esc(x) + '">' + esc(labels[i] || x) + '</button>').join('') + '</div></form>';
+  }
+  return '<form class="door" id="door-f" role="search"><label for="door-q" class="door-l"><span class="chk-n" aria-hidden="true">1</span>What did you rely on?</label>' +
+    '<p class="chk-hint" id="door-hint">A decision name, citation, statute or plain question.</p>' +
+    '<div class="door-r"><input id="door-q" type="text" autocomplete="off" aria-describedby="door-hint" placeholder="e.g. Williams v. Lara" value="' + esc(value || '') + '"><button class="run" id="door-go" type="submit">Check it</button></div>' +
+    '<div class="door-ex" id="door-ex"><span class="stat">Try</span>' + DOOR_CHIPS.map(([label, ask, id]) => '<button type="button" class="chip" data-ex="' + esc(ask) + '" title="' + esc(id) + '">' + esc(label) + '</button>').join('') + '</div></form>';
 }
 
 function bindDoor(root) {
@@ -149,16 +186,130 @@ function bindDoor(root) {
   root.querySelectorAll('[data-ex]').forEach((b) => (b.onclick = () => go('answer', b.dataset.ex)));
 }
 
+function chkA(id, text) { return '<a class="chk-a" href="#graph" data-node="' + esc(id) + '">' + esc(text) + '</a>'; }
+function chkBind(el) {
+  el.querySelectorAll('a[data-node]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); go('graph', a.dataset.node); }));
+  el.querySelectorAll('a[data-go]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); go(a.dataset.go); }));
+}
+function chkKind(label) { return ({ Opinion: 'Decision', Rule: 'Rule', Recommendation: 'Recommendation', Statute: 'Statute', Study: 'Study' })[label] || label || 'Item'; }
+function chkSrc(src) { return src === 'corpus-history' ? 'statute history in the corpus' : src === 'decision-data' ? 'the decision record' : src || 'the graph'; }
+function chkDays(n) { return n + (n === 1 ? ' day' : ' days'); }
+function chkBest(evs) {
+  const after = (evs || []).filter((e) => e.ev && e.lag != null);
+  after.sort((a, b) => (a.src === 'corpus-history' ? 0 : 1) - (b.src === 'corpus-history' ? 0 : 1) || a.lag - b.lag);
+  return after[0] || null;
+}
+function chkPath(steps, rule) {
+  return '<ol class="chk-path" role="list" aria-label="Proof path">' + steps.map(([k, v, hot]) => '<li' + (hot ? ' class="hot"' : '') + '><span class="chk-k">' + esc(k) + '</span><span class="chk-v">' + v + '</span></li>').join('') + '</ol>' + (rule ? '<p class="chk-rule">' + esc(rule) + '</p>' : '');
+}
+function chkMeasured() {
+  if (!DOOR_MEASURED || !DOOR_MEASURED.line) return '';
+  return '<p class="chk-m" id="chk-measured"><b>Measured</b> ' + esc(DOOR_MEASURED.line) + ' <span class="chk-src">Records: ' + esc(DOOR_MEASURED.records.join(', ')) + '</span></p>';
+}
+function chkQueries(list, params) {
+  return '<details class="door-cy"><summary>Queries behind this proof</summary><pre class="cy">' + esc(list.join('\n\n') + '\n// ' + JSON.stringify(params)) + '</pre></details>';
+}
+function chkVerdict(tone, badge, text) {
+  return '<p class="chk-verdict"><span class="chk-badge ' + tone + '">' + esc(badge) + '</span><span class="chk-say">' + text + '</span></p>';
+}
+function chkDepsList(deps, more) {
+  if (!deps.length) return '';
+  return '<ul class="chk-deps" role="list">' + deps.slice(0, 5).map((d) => '<li>' + chkA(d.id, d.text) + ' <span class="stat">' + esc(chkKind(d.label)) + (d.stale ? ', flagged' : d.review ? ', in review window' : '') + '</span></li>').join('') + '</ul>' +
+    (deps.length > 5 ? '<p class="chk-more">' + (deps.length - 5) + ' more ' + esc(more) + '.</p>' : '');
+}
+function chkUniq(rows) {
+  const m = new Map();
+  for (const r of rows) { const o = m.get(r.id); if (o) { o.stale = o.stale || r.stale; o.review = o.review || r.review; } else m.set(r.id, { ...r }); }
+  return [...m.values()].sort((a, b) => (b.stale ? 1 : 0) - (a.stale ? 1 : 0) || String(a.text).localeCompare(String(b.text)));
+}
+const CHK_GOTO = '<p class="chk-go"><a href="#why" data-go="why">Open the Review queue</a><a href="#canvas" data-go="canvas">Lay it out on Canvas</a></p>';
+
+/* Steps 2 and 3 for one subject id. Returns {proof, rest} as HTML strings; never touches the router trace. */
+function chkSubject(id) {
+  const node = Q(CHK_NODE, { id })[0];
+  if (!node) return null;
+  const rows = node.label === 'Statute' ? [] : Q(CHK_SUPPORTS, { id });
+  if (rows.length) {
+    const kind = chkKind(node.label), dated = rows[0].decided ? ', decided ' + esc(rows[0].decided) : '';
+    const stale = rows.filter((r) => r.stale).map((r) => ({ ...r, best: chkBest(r.evs) }));
+    stale.sort((a, b) => (a.best ? (a.best.src === 'corpus-history' ? 0 : 1) : 2) - (b.best ? (b.best.src === 'corpus-history' ? 0 : 1) : 2) || (a.best ? a.best.lag : 1e9) - (b.best ? b.best.lag : 1e9));
+    const review = rows.filter((r) => r.review);
+    let proof;
+    if (stale.length) {
+      const p = stale[0], b = p.best;
+      const changed = b ? 'Amended ' + esc(b.at) + ', <b>' + chkDays(b.lag) + '</b> after the ' + (node.label === 'Opinion' ? 'decision' : 'item') + ' (' + esc(chkSrc(b.src)) + ')' : esc(p.why || 'Changed after it') + ' (recorded on the link)';
+      const others = rows.length - 1, alsoStale = stale.length - 1;
+      proof = chkVerdict('bad', 'Lost its footing', esc(node.text) + ' rests on a source that changed after it. Check it before relying on it.') +
+        chkPath([[kind, chkA(id, node.text) + dated], ['Rests on', chkA(p.support, p.stext)], ['Changed', changed, true]],
+          'Rule R1, stale support. ' + (b && b.src !== 'corpus-history' ? 'Weaker evidence: the change date comes from ' + chkSrc(b.src) + ', not statute history. ' : '') + (alsoStale ? alsoStale + ' more of its ' + rows.length + ' sources also changed after it.' : others ? 'Its other ' + others + (others === 1 ? ' source shows' : ' sources show') + ' no change after it in this graph.' : ''));
+    } else if (review.length) {
+      const p = review[0];
+      proof = chkVerdict('warn', 'In a review window', esc(node.text) + ' rests on a source with a change close to its date. Read the change before relying on it.') +
+        chkPath([[kind, chkA(id, node.text) + dated], ['Rests on', chkA(p.support, p.stext)], ['Window', esc(p.rwhy || 'An amendment falls near the decision date'), true]], 'Rule R3, review window.');
+    } else {
+      proof = chkVerdict('ok', 'Still stands', esc(node.text) + ' rests on ' + rows.length + (rows.length === 1 ? ' source' : ' sources') + ' and none changed after it in this graph.') +
+        chkPath([[kind, chkA(id, node.text) + dated], ['Rests on', rows.slice(0, 3).map((r) => chkA(r.support, r.stext)).join(', ') + (rows.length > 3 ? ' and ' + (rows.length - 3) + ' more' : '')], ['Changed', 'No change after it in this graph']], 'Rules R1 and R3 found nothing. Absence here is not proof the law is unchanged.');
+    }
+    proof += chkQueries([CHK_SUPPORTS], { id });
+    const ground = (stale.length ? stale : rows).map((r) => r.support);
+    const deps = chkUniq(Q(CHK_DEPS, { ids: ground, id }));
+    const up = Q(CHK_UP, { id });
+    const where = stale.length ? (stale.length === 1 ? chkA(stale[0].support, stale[0].stext) : 'the ' + stale.length + ' changed sources') : 'the same sources';
+    let rest = deps.length
+      ? '<p class="chk-say2"><b>' + deps.length + '</b> other ' + (deps.length === 1 ? 'item rests' : 'items rest') + ' on ' + where + ', <b>' + deps.filter((d) => d.stale).length + '</b> of them flagged.</p>' + chkDepsList(deps, 'in the Review queue')
+      : '<p class="chk-say2">Nothing else in this graph rests on ' + where + '.</p>';
+    const hit = stale.length > 0 || review.length > 0;
+    rest += up.length ? '<p class="chk-say2"><b>' + up.length + '</b> ' + (up.length === 1 ? 'item rests' : 'items rest') + ' on ' + esc(node.text) + ' itself' + (hit ? ' and ' + (up.length === 1 ? 'inherits' : 'inherit') + ' its flag (rule R2).' : '. They would inherit a flag through rule R2.') + '</p>' + chkDepsList(up.map((u) => ({ ...u, stale: stale.length > 0, review: !stale.length && review.length > 0 })), 'downstream') : '<p class="chk-say2">Nothing in this graph rests on ' + esc(node.text) + ' itself' + (hit ? ', so the flag does not spread.' : '.') + '</p>';
+    return { proof, rest: rest + CHK_GOTO };
+  }
+  if (node.label === 'Statute') {
+    const amends = Q(CHK_AMENDS, { id }), gap = Q(CHK_GAP, { id })[0];
+    const deps = chkUniq(Q(CHK_DEPS, { ids: [id], id }));
+    const flagged = deps.filter((d) => d.stale).length;
+    const latest = amends.length ? amends[0].at : null;
+    const say = esc(node.text) + (amends.length ? ' has ' + amends.length + (amends.length === 1 ? ' amendment' : ' amendments') + ' in this graph, latest ' + esc(latest) + '. ' : ' has no amendment in this graph. ') +
+      '<b>' + flagged + '</b> of <b>' + deps.length + '</b> items resting on it predate a later amendment.';
+    let proof = chkVerdict(flagged ? 'bad' : 'ok', flagged ? 'Dependents lost footing' : 'No dependent flagged', say);
+    proof += gap ? chkPath([[chkKind(gap.label), chkA(gap.id, gap.text) + (gap.decided ? ', decided ' + esc(gap.decided) : '')], ['Rests on', chkA(id, node.text)], ['Changed', 'Amended ' + esc(gap.at) + ', <b>' + chkDays(gap.lag) + '</b> later (' + esc(chkSrc(gap.src)) + ')', true]], 'Shortest gap between a dependent and a later amendment. Rule R1, stale support.' + (gap.src !== 'corpus-history' ? ' Weaker evidence: the change date comes from ' + chkSrc(gap.src) + ', not statute history.' : '')) : '';
+    proof += chkQueries([CHK_AMENDS, CHK_GAP, CHK_DEPS], { id, ids: [id] });
+    const rest = (deps.length ? '<p class="chk-say2"><b>' + deps.length + '</b> ' + (deps.length === 1 ? 'item rests' : 'items rest') + ' on ' + esc(node.text) + ', <b>' + flagged + '</b> flagged.</p>' + chkDepsList(deps, 'in the Review queue') : '<p class="chk-say2">Nothing in this graph rests on ' + esc(node.text) + '.</p>') + CHK_GOTO;
+    return { proof, rest };
+  }
+  return null;
+}
+
+function chkSteps(page, slots, example) {
+  const proofEl = page.querySelector('#chk-proof'), restEl = page.querySelector('#chk-rest');
+  const id = example ? DOOR_EXAMPLE : slots.opinion || slots.statute || null;
+  let r = null;
+  try { r = id ? chkSubject(id) : null; } catch (e) { r = { proof: '<p class="chk-say2">Could not read the proof: ' + esc(e.message) + '</p>', rest: CHK_GOTO }; }
+  if (r) {
+    proofEl.innerHTML = (example ? '<p class="chk-ex">Example until you ask. Your answer replaces it.</p>' : '') + r.proof + chkMeasured();
+    restEl.innerHTML = r.rest;
+  } else {
+    const why = slots && slots.candidates ? slots.candidates + ' decisions match those names. Add the citation, for example 52 S.W.3d 171.' : 'Name a decision, citation or statute in step 1 to get a verdict with its proof path. The evidence for your question is below.';
+    proofEl.innerHTML = '<p class="chk-say2">' + esc(why) + '</p>' + chkMeasured();
+    restEl.innerHTML = '<p class="chk-say2">Other decisions, rules and recommendations on the same ground appear here once step 1 names one.</p>' + CHK_GOTO;
+  }
+  chkBind(proofEl); chkBind(restEl);
+}
+
 function renderAnswer(root, q) {
   if (q == null && FLOW.answerNode) { root.appendChild(FLOW.answerNode); return; }
   q = q == null ? doorLastQuestion : String(q).trim();
   doorLastQuestion = q;
   const page = document.createElement('div'); page.className = 'question-page'; root.appendChild(page); root = page;
   FLOW.answerNode = page; FLOW.question = q;
-  root.innerHTML = '<div class="apphead"><h2>Ask the graph</h2><p>Start with a question. Follow the evidence, adjust the query or inspect its trace.</p></div>' + doorHtml(q) + '<div id="door-out"></div>';
+  root.innerHTML = '<div class="apphead"><h2>Check what you relied on</h2><p>Name a decision or statute. See whether it still stands, the dated proof path behind that, and what else rests on the same ground.</p></div>' +
+    '<ol class="chk" role="list"><li class="chk-step">' + doorHtml(q, true) + '</li>' +
+    '<li class="chk-step"><h3 id="chk-h2"><span class="chk-n" aria-hidden="true">2</span>The answer and its proof</h3><div id="chk-proof"></div></li>' +
+    '<li class="chk-step"><h3 id="chk-h3"><span class="chk-n" aria-hidden="true">3</span>What else rests on it</h3><div id="chk-rest"></div></li></ol>' +
+    '<section class="chk-ev" aria-label="Evidence and queries"><div id="door-out"></div></section>' +
+    '<section class="chk-uses" id="chk-uses" aria-labelledby="chk-uh"><h3 id="chk-uh">Examples of usage</h3><ul role="list">' + CHK_USES.map(([k, name, what]) => '<li><a href="#' + k + '" data-go="' + k + '">' + esc(name) + '</a> <span class="stat">' + esc(what) + '</span></li>').join('') + '</ul></section>';
   bindDoor(root);
+  chkBind(root.querySelector('#chk-uses'));
   const out = root.querySelector('#door-out');
-  if (!q) { out.innerHTML = '<p class="stat">Type a question. The graph picks the view that answers it and shows why.</p>'; return; }
+  if (!q) { chkSteps(root, {}, true); out.innerHTML = '<p class="stat">The query results behind each answer appear here, with Trace answer and Edit query.</p>'; return; }
   const t0 = performance.now();
   const slots = doorExtract(q);
   slots.subject = slots.opinion || slots.statute || null;
@@ -166,6 +317,7 @@ function renderAnswer(root, q) {
   const trace = flowRun(q, 'question', r); FLOW.answerRun = trace; FLOW.run = trace; FLOW.full = null;
   out.dataset.intent = r.intent;
   const tRoute = performance.now() - t0;
+  chkSteps(root, slots, false);
   const w = r.wiring;
   const head = document.createElement('div');
   head.className = 'door-head';

@@ -8,9 +8,9 @@ setup:    ## venv + install (adds the `sovctx` command)
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -e ".[dev]"
 first:    ## one answer with its proof (the committed store, no setup beyond setup)
 	python3 -m sovctx.cli why opinion:cap:9488519
-agenda:   ## what to review first
-	python3 -m sovctx.cli --mode table --limit 10 agenda --domain law
-test:     ## about 1 min; add ARGS='-k "not build"'
+agenda:   ## what to review first: top 10 law flags as a short table (`sovctx agenda --mode json` for JSON)
+	python3 -m sovctx.cli agenda --domain law
+test:     ## about 90 seconds; add ARGS='-k "not build"'
 	PYTHONPATH=src:harness/src python3 -m pytest -q $(ARGS) tests harness/tests
 clinical: ## clinical lens: tests, then rebuild its explorer data (Lean optional)
 	cd clinical && PYTHONPATH=. python3 -m pytest -q && PYTHONPATH=. python3 examples/build_site.py

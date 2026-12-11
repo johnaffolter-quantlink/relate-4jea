@@ -314,6 +314,54 @@
    "what": "Shows the words matched, what was found in the question, which parts were used and how long it took."
   },
   {
+   "id": "door-hint",
+   "type": "slot",
+   "label": "Question hint",
+   "what": "Says what step 1 takes: a decision name, citation, statute or plain question."
+  },
+  {
+   "id": "chk-h2",
+   "type": "slot",
+   "label": "Step 2 heading",
+   "what": "Names step 2: the answer and its proof."
+  },
+  {
+   "id": "chk-proof",
+   "type": "component",
+   "label": "Answer and proof",
+   "what": "Verdict in plain words with the dated proof path: decision, statute it rests on, amendment and the gap in days."
+  },
+  {
+   "id": "chk-measured",
+   "type": "slot",
+   "label": "Measured line",
+   "what": "One measured rate from docs/measured records, with the record files and date."
+  },
+  {
+   "id": "chk-h3",
+   "type": "slot",
+   "label": "Step 3 heading",
+   "what": "Names step 3: what else rests on it."
+  },
+  {
+   "id": "chk-rest",
+   "type": "component",
+   "label": "What else rests on it",
+   "what": "Other items on the same statute and items resting on this one, with links to Review and Canvas."
+  },
+  {
+   "id": "chk-uses",
+   "type": "layer",
+   "label": "Examples of usage",
+   "what": "One line per other view, saying what that example shows."
+  },
+  {
+   "id": "chk-uh",
+   "type": "slot",
+   "label": "Examples heading",
+   "what": "Heads the list of usage examples."
+  },
+  {
    "id": "ask-hero",
    "type": "slot",
    "label": "Lens question",

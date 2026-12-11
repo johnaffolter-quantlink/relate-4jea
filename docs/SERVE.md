@@ -12,7 +12,11 @@ Serving needs the Relate CLI 1.6.0 (`curl -sSfL https://relatedb.ai/install.sh |
 
 Run both. Relate's server is the open door for questions we did not plan for; ours adds the checks (Trust badge, "Check this") and the shared memory. Neither ever writes the committed store.
 
-### Claude Code config (`mcp.json` in the repo root, already shipped)
+### Claude Code config
+
+`mcp.json` in the repo root ships only `sovctx`, because it works after `make setup` with nothing else installed. Relate's own
+server needs the Relate CLI, so it is an optional entry: `mcp.example.json` carries both (replace `/ABS/PATH/TO/REPO`), or add
+this block to `mcp.json` once `relate --version` works:
 
 ```json
 {

@@ -670,7 +670,9 @@ def lookup(conn, name, a):
 def main(argv=None) -> int:
     import argparse
 
-    ap = argparse.ArgumentParser(prog="python3 -m sovctx.templates", description="Query templates for the Query lab.")
+    ap = argparse.ArgumentParser(
+        prog="python3 -m sovctx.templates", description="Query templates for the Query editor."
+    )
     ap.add_argument("--json", action="store_true", help="print the form description the UI renders")
     ap.add_argument(
         "--load", metavar="DB", help="write the library into this store as QueryTemplate nodes (use a copy or fork)"

@@ -66,6 +66,26 @@ def agent_rows():
     return rows
 
 
+def measured_line(records=ROOT / "docs" / "measured"):
+    """The one measured line on the Ask page: the newest headline and evidence records, in their own words. {} if absent.
+
+    Numbers come only from each record's `shown` strings and its `what`, so tools/check_measured.py vouches for them.
+    """
+    recs = []
+    for kind in ("headline", "evidence"):
+        files = sorted(records.glob(f"*-{kind}.json"))
+        if not files:
+            return {}
+        recs.append(json.loads(files[-1].read_text()))
+    head, ev = recs
+    day = max(r["id"][:8] for r in recs)
+    line = (
+        f"{day[:4]}-{day[4:6]}-{day[6:]}: {head['shown']['flagged_of_total']} {head['what']}; "
+        f"{ev['shown']['direct_of_flags']} {ev['what']}."
+    )
+    return {"line": line, "records": [f"docs/measured/{r['id']}.json" for r in recs], "ids": [r["id"] for r in recs]}
+
+
 def replay_data():
     """Steps of the two-agent run for the Replay view, built from the saved harness result (no invented numbers). {} if not run."""
     f = ROOT / "harness" / "bench" / "results" / "two_agent.json"
@@ -185,6 +205,7 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
             (ROOT / "explorer" / "vendor" / "three" / "three.module.min.js").read_text().replace("</", "<\\/"),
         )
         .replace("__DOOR_JS__", (ROOT / "explorer" / "door.js").read_text().replace("</", "<\\/"))
+        .replace("__MEASURED__", json.dumps(measured_line()).replace("</", "<\\/"))
         .replace("__UI_GRAPH__", (ROOT / "ontology" / "ui-bindings.json").read_text().replace("</", "<\\/"))
         .replace("__WORKSPACE_JS__", (ROOT / "explorer" / "workspace.js").read_text().replace("</", "<\\/"))
         .replace("__QUESTION_JS__", (ROOT / "explorer" / "question.js").read_text().replace("</", "<\\/"))

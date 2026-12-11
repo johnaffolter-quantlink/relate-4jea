@@ -1,9 +1,14 @@
-"""sovctx CLI. JSON envelope by default; `--mode table` for humans. Exit codes follow the Relate CLI: 1 failure, 2 usage, 6 rejected."""
+"""sovctx CLI. JSON envelope by default; `--mode table` for humans. Exit codes follow the Relate CLI: 1 failure, 2 usage, 6 rejected.
+
+`agenda` and `why` are read by people first, so they print a short table or proof unless `--mode json` is given
+(`--mode envelope` is the same JSON). Every other command prints JSON unless `--mode table` is given.
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -104,7 +109,64 @@ def why_text(w):
         lines.append("No rule fires: nothing it rests on changed after it.")
     for x in w.get("dispositions") or []:
         lines.append(f"Reviewed: {x}")
-    lines.append("JSON for agents: drop --mode table.")
+    lines.append("JSON for agents: add --mode json.")
+    return "\n".join(lines)
+
+
+AGENDA_TOP = 10
+HUMAN_FIRST = {"agenda", "why"}  # read by people first: a short table or proof unless --mode json
+FIRST_CHANGE = (
+    "MATCH (a {id: $a})<-[x:OUTDATES]-(e:Event)-[:AMENDS]->(b {id: $b}) "
+    "RETURN coalesce(e.start_d, e.at) AS on ORDER BY x.lag_days LIMIT 1"
+)
+
+
+def _changed_on(conn, item):
+    """The first change to the support after the dependent (the date lag_days counts to), else the reason's date."""
+    if item.get("lag_days") is not None:
+        rows = q.run(conn, FIRST_CHANGE, {"a": item.get("subject"), "b": item.get("support")}, 1)["rows"]
+        if rows and rows[0].get("on"):
+            return str(rows[0]["on"])
+    for p in item.get("premises") or []:
+        m = re.search(r"(?:amended(?: in)?|latest) (\d{4}(?:-\d{2}-\d{2})?)", p.get("reason") or "")
+        if m:
+            return m.group(1)
+    return ""
+
+
+def agenda_text(out, shown=AGENDA_TOP):
+    """The review queue as a short table a person can scan: what to read first, what it rests on, when that changed."""
+    items = (out or {}).get("items") or []
+    rows = [
+        {
+            "#": i,
+            "subject": it.get("text") or it.get("subject"),
+            "id": it.get("subject"),
+            "rests on": str(it.get("support") or "").split(":", 1)[-1],
+            "changed on": it.get("changed_on", ""),
+            "lag days": "" if it.get("lag_days") is None else it["lag_days"],
+            "rule": str(it.get("rule") or "").split(" ", 1)[0],
+            "strength": it.get("strength_now", it.get("strength")),
+        }
+        for i, it in enumerate(items[:shown], 1)
+    ]
+    widths = {"subject": 38, "id": 36, "rests on": 30}
+    cols = list(rows[0]) if rows else []
+    cells = [[_cell(r[c], widths.get(c, 12)) for c in cols] for r in rows]
+    lines = [f"Review first: {len(rows)} of {out.get('open', len(items))} open flags, strongest first."]
+    if rows:
+        w = [max(len(c), *(len(row[i]) for row in cells)) for i, c in enumerate(cols)]
+        lines.append("  ".join(c.ljust(n) for c, n in zip(cols, w)).rstrip())
+        lines += ["  ".join(v.ljust(n) for v, n in zip(row, w)).rstrip() for row in cells]
+        lines.append(
+            "Rule R1: what it rests on changed after it; R2: inherited from a support up to 4 hops away; R3: review window."
+        )
+        lines.append(
+            "Strength 1.0: the amendment is in the statute's own history; 0.6: the date comes from the decision data only;"
+            " 0.5: review window; x0.8 if over 10 years apart; x0.7 per inherited hop. A flag means check, not wrong."
+        )
+        more = "    More rows: --limit 50" if out.get("open", 0) > len(rows) else ""
+        lines.append(f"Proof for one: sovctx why {rows[0]['id']}{more}    All fields: --mode json")
     return "\n".join(lines)
 
 
@@ -232,13 +294,18 @@ def main(argv=None):
         return sm_.main(raw[1:])
     ap = argparse.ArgumentParser(prog="sovctx")
     ap.add_argument("--db", default=str(DEFAULT_DB))
-    ap.add_argument("--limit", type=int, default=50)
-    ap.add_argument("--mode", choices=["envelope", "table"], default="envelope")
+    ap.add_argument("--limit", type=int, default=None, help="rows to return (default 50; agenda as a table shows 10)")
+    ap.add_argument(
+        "--mode",
+        choices=["envelope", "json", "table"],
+        default=None,
+        help="json (same as envelope) for agents, table for people; default json, except agenda and why",
+    )
     # the same three options are accepted after the subcommand too (`sovctx agenda --limit 10`)
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--db", default=argparse.SUPPRESS)
     common.add_argument("--limit", type=int, default=argparse.SUPPRESS)
-    common.add_argument("--mode", choices=["envelope", "table"], default=argparse.SUPPRESS)
+    common.add_argument("--mode", choices=["envelope", "json", "table"], default=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="cmd", required=True)
     _add = sub.add_parser
     sub.add_parser = lambda name, **k: _add(name, parents=[common], **k)
@@ -401,6 +468,15 @@ def main(argv=None):
     dp.add_argument("--target", choices=["vercel", "cloudflare", "aws"], required=True)
     dp.add_argument("--build", action="store_true", help="also run the static build as a check")
     a = ap.parse_args(argv)
+    explicit_limit = a.limit is not None
+    if a.limit is None:
+        a.limit = 50
+    if a.mode is None:
+        a.mode = "table" if a.cmd in HUMAN_FIRST else "envelope"
+    elif a.mode == "json":
+        a.mode = "envelope"
+    if a.cmd == "agenda" and a.mode == "table" and not explicit_limit:
+        a.limit = AGENDA_TOP
     try:
         if a.cmd == "deploy":
             from . import deploy as dpl
@@ -495,6 +571,9 @@ def main(argv=None):
                 out = rl_.steady(conn, a.domain, a.limit)
             elif a.cmd == "agenda":
                 out = rs_.agenda(conn, a.domain, a.limit)
+                if a.mode == "table":
+                    for it in out.get("items", [])[: a.limit]:
+                        it["changed_on"] = _changed_on(conn, it)
             elif a.cmd == "derive":
                 out = rs_.summarize(conn, a.domain)
             elif a.cmd == "triage":
@@ -565,6 +644,8 @@ def main(argv=None):
             conn.close()
         if a.cmd == "why" and a.mode == "table" and isinstance(out, dict) and "derivations" in out:
             print(why_text(out))
+        elif a.cmd == "agenda" and a.mode == "table" and isinstance(out, dict) and "items" in out:
+            print(agenda_text(out, a.limit))
         else:
             emit(out, a.mode)
         return 0

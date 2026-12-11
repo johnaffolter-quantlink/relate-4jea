@@ -5,7 +5,7 @@ Open `explorer/standalone.html` full screen. Terminal ready in the repo root wit
 | t | Say | Show |
 |---|---|---|
 | 0:00 | "220 of 654 court decisions rest on a statute amended after they were decided. A vector search can't tell you that. A graph can." | Canvas: search a statute; the decisions that rest on it appear with a plain count; Simulate change shows the ripple banner |
-| 0:20 | "654 real public decisions, 1,079 statutes, 606 dated amendment events, all in one Relate file. This page is Relate running as WebAssembly. No server, works offline." | Point at the masthead line; open Query lab, run the first query |
+| 0:20 | "654 real public decisions, 1,079 statutes, 606 dated amendment events, all in one Relate file. This page is Relate running as WebAssembly. No server, works offline." | Point at the masthead line; open Ask, switch to Query (the Query editor), run the first query |
 | 0:35 | "Ask what to review first. Every flag has a proof: the rule, the path through the graph, and how sure we are. Only 24 of 291 law flags have amendment history behind them. The page says so." | Review tab: open one flag; show strength and the Cypher |
 | 0:55 | "Same shape in tax and in synthetic health data: one relationship, RESTS_ON." | Ask tab: finance question, then health |
 | 1:05 | "Ask in words. Every answer shows the Cypher behind it, and it works without a model. Agents get the same tools over MCP: 12 core tools." | Run `make app` first. Chat tab: ask "what is at risk in law?", open "Behind this answer"; then a terminal `sovctx_at_risk` call |

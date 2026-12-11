@@ -42,3 +42,48 @@ def test_why_text_says_when_nothing_fires():
         }
     )
     assert "No rule fires" in t
+
+
+def test_agenda_text_is_a_short_table():
+    from sovctx.cli import agenda_text
+
+    items = [
+        {
+            "subject": f"opinion:{i}",
+            "text": f"Case {i} v. State",
+            "support": "statute:Tex. Tax Code § 151.052",
+            "changed_on": "2001-09-01",
+            "lag_days": 65,
+            "rule": "R1 stale-support",
+            "strength": 1.0,
+            "premises": [{"edge": "x", "reason": "long text that must not be printed"}],
+        }
+        for i in range(30)
+    ]
+    t = agenda_text({"open": 30, "items": items}, 10)
+    lines = t.splitlines()
+    assert lines[0] == "Review first: 10 of 30 open flags, strongest first."
+    assert lines[1].split() == ["#", "subject", "id", "rests", "on", "changed", "on", "lag", "days", "rule", "strength"]
+    assert len(lines) == 2 + 10 + 3
+    assert "Tex. Tax Code § 151.052" in lines[2] and "2001-09-01" in lines[2] and "65" in lines[2]
+    assert "long text" not in t
+    assert "sovctx why opinion:0" in t and "--mode json" in t
+
+
+def test_agenda_defaults_to_table_and_json_on_request(capsys):
+    from pathlib import Path
+
+    import pytest
+
+    from sovctx.cli import main
+
+    db = Path(__file__).resolve().parents[1] / "store" / "sovctx.rl"
+    if not db.exists():
+        pytest.skip("committed store not present")
+    assert main(["--db", str(db), "agenda", "--domain", "law"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("Review first: 10 of 291 open flags") and len(out) < 4000
+    assert main(["--db", str(db), "agenda", "--domain", "law", "--limit", "2", "--mode", "json"]) == 0
+    import json
+
+    assert len(json.loads(capsys.readouterr().out)["items"]) == 2
