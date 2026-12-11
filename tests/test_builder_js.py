@@ -103,3 +103,11 @@ def test_auto_bind_fills_empty_blocks_and_skips_missing_sources():
     console.log(JSON.stringify({ids:a.map(x=>x.src&&x.src.id),cols:a.slice(0,2).map(x=>x.src.shape.col),few:b.map(x=>x.src&&x.src.id),kept}))""")
     assert out["ids"] == ["q:headline", "q:headline", "q:amend_upto", None] and out["cols"] == ["flagged", "total"]
     assert out["few"] == ["q:headline", "q:headline", None, None] and out["kept"] == "x"
+
+
+@node
+def test_gate_fails_closed():
+    out = run("""const a=c=>JSON.stringify({answers:[{type:'choice',name:'decision',choice:c}]});
+    console.log(JSON.stringify([B.gateStatus(a('clear')),B.gateStatus(a('caution')),B.gateStatus(a('Clear ')),B.gateStatus(''),B.gateStatus('{bad'),B.gateStatus('{"answers":[]}'),B.gateStatus(JSON.stringify({answers:[{type:'predicate',probability:1}]})),
+      B.isGate({props:{kind:'choice',options:B.GATE_OPTIONS}}),B.isGate({props:{kind:'choice',options:'a\\nb'}})]))""")
+    assert out == ["approved", "user-approval", "user-approval", "user-approval", "user-approval", "user-approval", "user-approval", True, False]
