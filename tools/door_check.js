@@ -58,11 +58,11 @@ const cases = [
       await p.locator('#nav .tab[aria-label="Ask"]').focus();
       await p.keyboard.press('End');
       if (width <= 800) await p.keyboard.press('Enter');
-      assert.equal(await p.locator('#nav .tab[aria-label="Canvas"]').getAttribute('aria-selected'), 'true');
+      assert.equal(await p.locator('#nav .tab[aria-label="Review"]').getAttribute('aria-selected'), 'true');
       if (width <= 800) await p.click('#nav-toggle');
       await p.keyboard.press('Home');
       if (width <= 800) await p.keyboard.press('Enter');
-      assert.equal(await p.locator('#nav .tab[aria-label="Overview"]').getAttribute('aria-selected'), 'true');
+      assert.equal(await p.locator('#nav .tab[aria-label="Ask"]').getAttribute('aria-selected'), 'true');
       await p.evaluate(() => location.hash = 'law');
       await p.waitForFunction(() => document.querySelector('body>header h1').textContent === 'Law');
       await p.click('#ask-cta');

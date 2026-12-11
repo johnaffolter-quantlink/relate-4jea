@@ -23,7 +23,7 @@ async function traceJson(p) {
       p.on('pageerror', e => errors.push(e.message));
       await p.addInitScript(() => localStorage.setItem('sovctx-notice-v1', '1'));
       await p.goto(file); await p.waitForSelector('html[data-ready=true]', { timeout: 120000 });
-      assert.match(p.url(), /#answer$/); assert.equal(await p.locator('#nav .tab').count(), 6);
+      assert.match(p.url(), /#answer$/); assert.equal(await p.locator('#nav .tab').count(), 3);
       assert.equal(await p.locator('#nav .tab[aria-label="Query lab"]').count(), 0);
       await p.evaluate(t => document.documentElement.dataset.theme = t, theme);
       if (width <= 800) {

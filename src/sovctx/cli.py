@@ -397,6 +397,9 @@ def main(argv=None):
     ad = sub.add_parser("add-data", help="check a pack folder, then load it (dry run unless --apply)")
     ad.add_argument("dir")
     ad.add_argument("--apply", action="store_true")
+    sub.add_parser("ws", help="read and add to a canvas workspace file (.sovws); needs sovctx[workspace]").add_argument(
+        "rest", nargs=argparse.REMAINDER
+    )
     dp = sub.add_parser("deploy")
     dp.add_argument("--target", choices=["vercel", "cloudflare", "aws"], required=True)
     dp.add_argument("--build", action="store_true", help="also run the static build as a check")
@@ -408,6 +411,10 @@ def main(argv=None):
             res = dpl.check(a.target, build=a.build)
             print(json.dumps(res, indent=2) if a.mode == "table" else dpl.render(res))
             return 0 if res["ready"] else 1
+        if a.cmd == "ws":
+            from . import workspace as wsp
+
+            return wsp.cli(a.rest)
         if a.cmd == "setup":
             import runpy
 
