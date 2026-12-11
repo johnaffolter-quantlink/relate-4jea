@@ -1,0 +1,140 @@
+{
+  "about": "Scenes for the demo video, recorded by demo/record.js (one WebM and one PNG per scene). Raw material to edit: John records the final video and voice. Captions are plain and use only numbers from docs/measured records. Steps before the scene's 'steps' run in 'setup' and are trimmed off by trim_start in the manifest.",
+  "viewport": { "width": 1280, "height": 720 },
+  "scenes": [
+    {
+      "id": "01-open",
+      "seconds": 8,
+      "caption": "The page opens on a guided check. Relate runs as WebAssembly in this tab, with no server.",
+      "setup": [{ "goto": "#answer" }],
+      "steps": [
+        { "expect": "label[for=\"door-q\"]", "text": "What did you rely on?" },
+        { "spotlight": ".chk" },
+        { "pause": 3500 },
+        { "spotlight": "#door-f" }
+      ]
+    },
+    {
+      "id": "02-ask",
+      "seconds": 10,
+      "caption": "Step 1: type what you relied on. Here, a citation: 18 P.3d 1277.",
+      "setup": [{ "goto": "#answer" }],
+      "steps": [
+        { "spotlight": "#door-f" },
+        { "pause": 1200 },
+        { "type": "#door-q", "text": "18 P.3d 1277", "delay": 110 },
+        { "pause": 900 },
+        { "click": "#door-go" },
+        { "expect": "#chk-proof", "text": "Cray" },
+        { "scroll": "#chk-h2" }
+      ]
+    },
+    {
+      "id": "03-verdict",
+      "seconds": 20,
+      "caption": "Colorado Dept. of Revenue v. Cray, decided 2001-03-05: lost its footing.",
+      "setup": [{ "goto": "#answer" }, { "ask": "18 P.3d 1277" }],
+      "steps": [
+        { "expect": "#chk-proof .chk-badge", "text": "Lost its footing" },
+        { "spotlight": "#chk-proof .chk-verdict" },
+        { "pause": 3500 },
+        { "expect": "#chk-proof .chk-path", "text": "2001-03-05" },
+        { "expect": "#chk-proof .chk-path", "text": "39-26-114" },
+        { "expect": "#chk-proof .chk-path", "text": "2001-07-01" },
+        { "expect": "#chk-proof .chk-path", "text": "118 days" },
+        { "spotlight": "#chk-proof .chk-path" },
+        { "caption": "It rests on C.R.S. § 39-26-114, amended 2001-07-01: 118 days later." },
+        { "pause": 4500 },
+        { "open": "#chk-proof details.door-cy" },
+        { "spotlight": "#chk-proof details.door-cy" },
+        { "caption": "Every step of the proof path is read from the graph by the Cypher shown here." },
+        { "pause": 4000 },
+        { "expect": "#chk-measured", "text": "220 of 654" },
+        { "spotlight": "#chk-measured" },
+        { "caption": "Measured: 220 of 654 decisions rest on a statute amended after they were decided." }
+      ]
+    },
+    {
+      "id": "04-rests-on",
+      "seconds": 16,
+      "caption": "Step 3: what else rests on the same ground, and which of it is flagged.",
+      "setup": [{ "goto": "#answer" }, { "ask": "18 P.3d 1277" }],
+      "steps": [
+        { "spotlight": "#chk-rest" },
+        { "pause": 4000 },
+        { "click": "#chk-rest a[data-go=\"canvas\"]" },
+        { "wait": "#cv-q" },
+        { "caption": "On Canvas, simulate a change to C.R.S. § 39-26-114 and see what would need review." },
+        { "type": "#cv-q", "text": "39-26-114", "delay": 90 },
+        { "expect": "#cv-p .cv-opt", "text": "39-26-114" },
+        { "pause": 700 },
+        { "click": "#cv-p .cv-opt", "match": "^C\\.R\\.S\\. § 39-26-114(?!\\s*amended)" },
+        { "pause": 1500 },
+        { "click": "#cv-i .cv-btn", "hasText": "Simulate change" },
+        { "expect": "#cv-rip", "text": "need review" },
+        { "spotlight": "#cv-rip" }
+      ]
+    },
+    {
+      "id": "05-review",
+      "seconds": 14,
+      "caption": "The Review queue groups flags by the change behind them.",
+      "setup": [{ "goto": "#answer" }, { "ask": "18 P.3d 1277" }],
+      "steps": [
+        { "click": "#chk-rest a[data-go=\"why\"]" },
+        { "wait": "#wy-list tr[data-k]" },
+        { "spotlight": "#wy-list" },
+        { "pause": 3500 },
+        { "click": "#wy-card tr[data-f]" },
+        { "expect": "#wy-card", "text": "Strength" },
+        { "spotlight": "#wy-card" },
+        { "caption": "Each flag shows its rule, strength and premises. 24 of 291 law flags have direct amendment history." }
+      ]
+    },
+    {
+      "id": "06-brief",
+      "seconds": 10,
+      "caption": "The same check runs from the command line over every citation in a brief.",
+      "needs": "brief",
+      "setup": [{ "goto": "#answer" }],
+      "steps": [{ "card": { "title": "$ sovctx check examples/brief.txt", "file": "@brief" } }]
+    },
+    {
+      "id": "07-examples",
+      "seconds": 14,
+      "caption": "Examples of usage: the same pattern works beyond case law.",
+      "setup": [{ "goto": "#answer" }, { "ask": "18 P.3d 1277" }],
+      "steps": [
+        { "spotlight": "#chk-uses" },
+        { "pause": 3000 },
+        { "click": "#chk-uses a[data-go=\"finance\"]" },
+        { "expect": "body>header h1", "text": "Finance" },
+        { "wait": "#qs button" },
+        { "caption": "Finance: tax rules and the statutes they apply." },
+        { "pause": 4500 },
+        { "hash": "health" },
+        { "expect": "body>header h1", "text": "Health" },
+        { "wait": "#qs button" },
+        { "caption": "Health: synthetic recommendations and retracted studies. Not medical advice." }
+      ]
+    },
+    {
+      "id": "08-close",
+      "seconds": 8,
+      "caption": "Code, data sources and measured records are in the public repo.",
+      "setup": [{ "goto": "#answer" }],
+      "steps": [
+        {
+          "card": {
+            "title": "Is what you relied on still true?",
+            "lines": [
+              "Guided check, CLI and MCP over one Relate graph. Runs offline.",
+              "@repo",
+              "Information only. Not legal, tax or medical advice."
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
