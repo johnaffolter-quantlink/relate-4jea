@@ -15,7 +15,8 @@
   "lens.health",
   "lens.clinical",
   "lens.agents",
-  "trace"
+  "trace",
+  "view.build"
  ],
  "app": "../explorer/standalone.html"
 }

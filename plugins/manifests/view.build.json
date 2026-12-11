@@ -1,0 +1,75 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "view.build",
+ "kind": "view",
+ "title": "Build",
+ "icon": "canvas",
+ "summary": "Lay out pages, attach read-only data sources by dragging, and see every connection. Saved as a file, never as rows.",
+ "entry": {
+  "element": "sovctx-plugin",
+  "hash": "builder"
+ },
+ "needs": {
+  "packs": [],
+  "ui": [
+   "Text",
+   "Kpis",
+   "Table",
+   "Chart",
+   "Callout",
+   "RefList",
+   "Legend",
+   "Control",
+   "Badge"
+  ]
+ },
+ "domains": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "disclaimer": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "walkthrough": [
+  {
+   "say": "Open the starter page and move a widget.",
+   "why": "Edges and centres snap to each other, so alignment needs no measuring."
+  },
+  {
+   "say": "Drag a source chip onto a table or chart.",
+   "why": "The columns, rows and row links bind in one step, and a line shows the connection."
+  },
+  {
+   "say": "Change the Rows slider, then switch to Preview.",
+   "why": "State drives the source's limit, so the data re-reads, and Preview shows what a reader sees."
+  }
+ ],
+ "runs": [
+  "web",
+  "extension",
+  "pwa"
+ ],
+ "parts": [
+  {
+   "id": "bd-mode",
+   "type": "button",
+   "label": "Preview / Edit",
+   "what": "Switches between editing a page and seeing it as a reader would."
+  },
+  {
+   "id": "bd-export",
+   "type": "button",
+   "label": "Export",
+   "what": "Saves layout, statements and bindings as a file. It holds no rows."
+  },
+  {
+   "id": "bd-addsrc",
+   "type": "button",
+   "label": "Add source",
+   "what": "A read-only statement with a LIMIT. Writes are refused."
+  }
+ ]
+}
