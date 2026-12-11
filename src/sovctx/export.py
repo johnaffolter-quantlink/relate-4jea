@@ -175,9 +175,15 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
         .replace("__BUILDER_VIEW__", (ROOT / "explorer" / "builder_view.js").read_text().replace("</", "<\\/"))
         .replace("__LANES_JS__", (ROOT / "explorer" / "lanes.js").read_text().replace("</", "<\\/"))
         .replace("__LANES_VIEW__", (ROOT / "explorer" / "lanes_view.js").read_text().replace("</", "<\\/"))
-        .replace("__LANES_WASM__", base64.b64encode((ROOT / "explorer" / "vendor" / "lanes" / "lanes_core.wasm").read_bytes()).decode())
+        .replace(
+            "__LANES_WASM__",
+            base64.b64encode((ROOT / "explorer" / "vendor" / "lanes" / "lanes_core.wasm").read_bytes()).decode(),
+        )
         .replace("__LANDSCAPE_UI__", (ROOT / "ontology" / "landscape-ui.json").read_text().replace("</", "<\\/"))
-        .replace("__THREE_JS__", (ROOT / "explorer" / "vendor" / "three" / "three.module.min.js").read_text().replace("</", "<\\/"))
+        .replace(
+            "__THREE_JS__",
+            (ROOT / "explorer" / "vendor" / "three" / "three.module.min.js").read_text().replace("</", "<\\/"),
+        )
         .replace("__DOOR_JS__", (ROOT / "explorer" / "door.js").read_text().replace("</", "<\\/"))
         .replace("__UI_GRAPH__", (ROOT / "ontology" / "ui-bindings.json").read_text().replace("</", "<\\/"))
         .replace("__WORKSPACE_JS__", (ROOT / "explorer" / "workspace.js").read_text().replace("</", "<\\/"))

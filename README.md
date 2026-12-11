@@ -113,6 +113,12 @@ make app                               # page + chat on http://127.0.0.1:8765, n
 ```
 Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly in the tab). Screenshots are in `demo/screens/`.
 
+### Optional model and keys (bring your own)
+Nothing above needs a key or a model: chat answers with rules that pick a read-only graph tool, and every answer shows its Cypher. A model is optional, and you supply your own:
+- **Local, open-weight (default):** an OpenAI-compatible server on your machine, such as Ollama. Set `SOVCTX_LLM_URL` (default `http://localhost:11434/v1`) and `SOVCTX_LLM_MODEL` (default `llama3.2`).
+- **Anthropic (hosted, opt-in):** only for the model that proposes a verdict on a flag: set `ANTHROPIC_API_KEY`, then `sovctx decide <id> --stages rules,anthropic --allow-remote --dry-run`. The model is `SOVCTX_ANTHROPIC_MODEL` (default `claude-haiku-5-5`). A proposal never settles a flag.
+- **Where keys go:** environment variables, or `sovctx setup`, which lists every provider with its steps and saves keys to `~/.config/sovctx/keys.env`, outside the project. No key is committed here.
+
 ## Where the data lives
 
 - `store/sovctx.rl`: the committed Relate store (one file, one writer; agents work in forks).
