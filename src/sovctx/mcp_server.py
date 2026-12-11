@@ -81,7 +81,7 @@ TOOLS = {
         [],
     ),
     "sovctx_timeline": (
-        "Amendment events on a provision in time order with decisions outdated; accepts a statute id or a citation in any spelling.",
+        "Amendment events on a provision in time order with decisions outdated and repeal (section, part or null); accepts a statute id or a citation in any spelling.",
         {"id": S},
         ["id"],
     ),
@@ -113,9 +113,14 @@ TOOLS = {
     ),
     "sovctx_jurisdictions": ("Per state: decisions, flagged decisions, statutes.", {}, []),
     "sovctx_why": (
-        "Proof that a decision or statute lost footing: rule, premises, the amendment that fired it, strength, evidence basis, reads (interprets or cites the amended statute), prior verdicts and notes. id: a node id, reporter citation (18 P.3d 1277), case name or statute citation; several matches return candidates.",
+        "Proof for a flag on a decision or statute: rule, premises (every amendment after the decision, a repeal marked), the amendment that fired it, strength, evidence basis, reads (interprets or cites the amended statute), verdict_text (lost footing, or re-check when it only cites the amended statute), repealed (statutes it rests on repealed after it), prior verdicts and notes. id: a node id, reporter citation (18 P.3d 1277), case name or statute citation; several matches return candidates.",
         {"id": S},
         ["id"],
+    ),
+    "sovctx_check": (
+        "Every citation in a brief (reporter citations, case names, statute citations), one row each: the node it matched, status (lost footing, still stands, several matches, not in the graph; a statute shows amended), interprets or cites, verdict (a cites-only flag reads re-check; a statute whose latest change repeals the section reads repealed), the first change after the decision, the lag in days and repealed_on (a section repealed in full after the decision). Same as `sovctx check -`. text: the brief's text.",
+        {"text": S},
+        ["text"],
     ),
     "sovctx_agenda": (
         "Review queue: decisions that interpret the amended statute first, then by strength; items with a final verdict are skipped. Use before acting on flagged nodes. domain optional.",
@@ -253,6 +258,7 @@ def call(conn, name, a):
         "sovctx_find": lambda: q.find(conn, a["text"], a.get("label", "Opinion")),
         "sovctx_hybrid": lambda: q.hybrid(conn, a["text"]),
         "sovctx_why": lambda: rs_.explain(conn, lk_.resolve_id(conn, a["id"])),  # id, citation or case name
+        "sovctx_check": lambda: lk_.check(conn, a["text"]),  # one row per citation, as `sovctx check -`
         "sovctx_agenda": lambda: rs_.agenda(conn, a.get("domain"), int(a.get("limit", 20))),
         "sovctx_review": lambda: rs_.review(
             conn, a["id"], a["verdict"], a["reason"], "model:" + os.environ.get("SOVCTX_AGENT", "mcp")
@@ -375,12 +381,15 @@ def handle(msg, db):
                 ],
             }
         except Exception as e:  # engine errors become tool errors the agent can read
-            return {
-                "isError": True,
-                "content": [
-                    {"type": "text", "text": json.dumps({"error": str(e), "hint": "check arguments and Cypher syntax"})}
-                ],
-            }
+            err = (
+                {
+                    "error": "the store is open in another process",
+                    "hint": "a Relate store opens in one process at a time; retry when the other process closes it",
+                }
+                if "locked" in str(e).lower()
+                else {"error": str(e), "hint": "check arguments and Cypher syntax"}
+            )
+            return {"isError": True, "content": [{"type": "text", "text": json.dumps(err)}]}
     if m == "ping":
         return {}
     if id_ is None:

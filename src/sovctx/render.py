@@ -174,7 +174,7 @@ def why_spec(conn, id_):
     doc = b.add("ql:doc")
     note = b.add("ql:note", {}, doc, ref=id_)
     _para(b, note, str(w["node"]["text"])[:140], "h1", "heading")
-    _para(b, note, f"{w['verdict']}, strength {w['strength']}")
+    _para(b, note, f"{w.get('verdict_text') or w['verdict']}, strength {w['strength']}")
     for d in w["derivations"][:5]:
         g = b.add(
             "ui:group",

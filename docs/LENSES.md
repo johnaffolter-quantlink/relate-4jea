@@ -35,7 +35,7 @@ ORDER BY law_decisions DESC LIMIT 3   // Tex. Tax Code § 151.051: 10 decisions,
 | step | what the graph does for agents | measured |
 |---|---|---|
 | plan | leases and `plan` keep agents off each other's nodes | duplicate root causes 10.85 of 24, down to 0 by construction (a lease refuses a second claim), at 43.9 claim calls (`bench/COORD.md`) |
-| act | code mode: one short program over a read-only API instead of many tool calls | 73 calls to 14, input tokens down 72%, same answers (`harness/README.md`) |
+| act | code mode: one short program over a read-only API instead of many tool calls | 73 calls to 14, input tokens down 72%, same answers (`harness/README.md`; measured before a tool rename, see `docs/MEASURED.md`) |
 | remember | saved queries and findings, reused by intent; publish under leases | agent B: 0 duplicate findings (vs 3), 3 new statutes covered, 0 program tokens written (`make demo-agents`) |
 
 Finance is the independent proof. The 2024 SEC non-reliance pack (8-K Item 4.02, facts resting on filings the issuer later declared unreliable) scored precision 0.85 and recall 0.73 against separate labels (hammerlabs, CC BY 4.0), at filing level (reported by the author; the labeling script is not in this repo, so not reproducible here, see docs/MEASURED.md); the disagreements were not adjudicated.

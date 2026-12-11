@@ -83,6 +83,58 @@ def test_check_the_example_brief(conn):
     assert sum(1 for r in out["rows"] if r["node"] == WILLIAMS) == 1  # cited twice, one row
     t = L.check_text(out)
     assert t.splitlines()[2].startswith("18 P.3d 1277") and "interprets" in t.splitlines()[2]
+    # display verdict: interpreting keeps "lost footing", cites-only reads as a re-check; counts stay the same
+    assert by["18 P.3d 1277"]["verdict"] == "lost footing"
+    assert by["52 S.W.3d 171"]["verdict"] == R.CITES_ONLY == "re-check: cites the amended statute only"
+    assert out["cites_only"] == 1
+    row = next(x for x in t.splitlines() if x.startswith("52 S.W.3d 171"))
+    assert R.CITES_ONLY in row and "lost footing" not in row
+
+
+def test_why_and_receipt_say_recheck_for_cites_only(conn):
+    from sovctx.cli import why_text
+    from sovctx.reliance import receipt
+
+    w = R.explain(conn, WILLIAMS)
+    assert w["verdict"] == "lost-footing" and w["strength"] == 1.0  # stored verdict and strength unchanged
+    assert w["verdict_text"] == R.CITES_ONLY
+    t = why_text(w)
+    assert f"Verdict: {R.CITES_ONLY} (strength 1.0)" in t and "lost footing" not in t
+    c = R.explain(conn, CRAY)
+    assert c["verdict_text"] == "lost footing"
+    assert "Verdict: lost footing (strength 1.0); it interprets the amended statute" in why_text(c)
+    assert receipt(conn, WILLIAMS, "2026-12-11")["verdict"] == R.CITES_ONLY
+    assert receipt(conn, CRAY, "2026-12-11")["verdict"] == "lost footing"
+
+
+def test_why_shows_every_amendment_after_the_decision_and_the_repeal(conn):
+    from sovctx.cli import why_text
+
+    w = R.explain(conn, CRAY)
+    d = next(x for x in w["derivations"] if x["support"] == "statute:C.R.S. § 39-26-114")
+    evs = [p for p in d["premises"] if "event" in p]
+    assert [p["on"] for p in evs] == ["2001-07-01", "2003-03-05", "2003-08-06", "2004-07-01"]
+    assert len(evs) == d["events_total"] and d["events_before"] == 3
+    assert evs[-1]["repeal"] == "section" and not any(p.get("repeal") for p in evs[:-1])
+    t = why_text(w)
+    assert "1214 days later, repealed the section" in t
+    assert "more amendment(s)" not in t and "3 earlier amendment(s), before the decision" in t
+    # the repeal is lifted to the top, right under the verdict, for a reader who stops there
+    assert w["repealed"] == [
+        {"statute": "statute:C.R.S. § 39-26-114", "on": "2004-07-01", "lag_days": 1214, "repeal": "section"}
+    ]
+    assert t.splitlines()[2].startswith("REPEALED: C.R.S. § 39-26-114, entire section, 2004-07-01, 1214 days after")
+
+
+def test_check_and_timeline_mark_the_repeal(conn):
+    out = L.check(conn, "18 P.3d 1277; C.R.S. § 39-26-114; C.R.S. § 39-30-106")
+    by = {r["citation"]: r for r in out["rows"]}
+    assert by["18 P.3d 1277"]["verdict"] == "lost footing" and by["18 P.3d 1277"]["repealed_on"] == "2004-07-01"
+    assert (by["C.R.S. § 39-26-114"]["status"], by["C.R.S. § 39-26-114"]["verdict"]) == ("amended", "repealed")
+    assert by["C.R.S. § 39-30-106"]["verdict"] == "amended" and by["C.R.S. § 39-30-106"]["repealed_on"] == ""
+    assert "repealed in full" in L.check_text(out)
+    rows = q.timeline(conn, "C.R.S. § 39-26-114")["events"]["rows"]
+    assert [r["repeal"] for r in rows] == [None] * 6 + ["section"] and "full" not in rows[0]
 
 
 def test_why_lists_the_event_that_fired(conn):
@@ -140,3 +192,26 @@ def test_cli_why_and_check_take_citations():
     assert json.loads(r.stdout)["rows"][0]["node"] == WILLIAMS
     h = run("--help").stdout
     assert "sovctx agenda" in h and "Other commands are for agents and development" in h
+    assert "timeline " in h  # why points to `sovctx timeline`, so --help lists it
+
+
+def test_locked_store_says_another_process_has_it(tmp_path):
+    src = ROOT / "store" / "sovctx.rl"
+    if not src.exists():
+        pytest.skip("committed store not present")
+    db = tmp_path / "s.rl"
+    shutil.copy(src, db)
+    held = relate.connect(str(db))  # this process holds the store
+    try:
+        r = subprocess.run(
+            [sys.executable, "-m", "sovctx.cli", "--db", str(db), "summary"],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+            env={"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"},
+        )
+    finally:
+        held.close()
+    err = json.loads(r.stderr)
+    assert r.returncode == 1 and err["error"].startswith("the store is open in another process")
+    assert "Cypher" not in err["hint"]

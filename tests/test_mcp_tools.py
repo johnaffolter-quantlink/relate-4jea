@@ -33,3 +33,28 @@ def test_core_read_tools_answer():
         for name in sorted(set(m.CORE) - SKIP):
             out = m.call(conn, name, ARGS.get(name, {}))
             assert out is not None, name
+
+
+def test_statute_timeline_is_not_shadowed_by_agent_steps():
+    with open_store(m.DEFAULT_DB) as conn:
+        out = m.call(conn, "sovctx_timeline", {"id": "statute:C.R.S. § 39-26-114"})
+    assert [r["at"] for r in out["events"]["rows"]][-1] == "2004-07-01" and len(out["events"]["rows"]) == 7
+    assert "Amendment events" in m.TOOLS["sovctx_timeline"][0]
+    assert "sovctx_steps" in m.TOOLS and "sovctx_steps" not in m.CORE
+    assert out["events"]["rows"][-1]["repeal"] == "section"
+
+
+def test_audit_is_the_fact_check_not_the_call_audit():
+    with open_store(m.DEFAULT_DB) as conn:
+        out = m.call(conn, "sovctx_audit", {})
+    assert "findings" in out and m.TOOLS["sovctx_audit"][0].startswith("Consistency checks")
+    assert "sovctx_call_audit" in m.TOOLS
+
+
+def test_check_tool_reads_a_brief_and_stays_out_of_core():
+    assert len(m.CORE) == 12 and "sovctx_check" in m.TOOLS and "sovctx_check" not in m.CORE
+    with open_store(m.DEFAULT_DB) as conn:
+        out = m.call(conn, "sovctx_check", {"text": "See Williams v. Lara, 52 S.W.3d 171 (2001)."})
+    assert [(r["node"], r["verdict"]) for r in out["rows"]] == [
+        ("opinion:cap:9488519", "re-check: cites the amended statute only")
+    ]

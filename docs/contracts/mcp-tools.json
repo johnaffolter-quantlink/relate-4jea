@@ -100,13 +100,9 @@
  },
  "sovctx_audit": {
   "core": false,
-  "description": "With id: which committed call wrote that node and which reads returned it since. Without: failed calls with errors, and per-tool cost.",
+  "description": "Consistency checks between facts (event before decision, missed outdating, untyped dates); each finding names a repair.",
   "inputSchema": {
-   "properties": {
-    "id": {
-     "type": "string"
-    }
-   },
+   "properties": {},
    "required": [],
    "type": "object"
   },
@@ -201,6 +197,20 @@
   },
   "writes": false
  },
+ "sovctx_call_audit": {
+  "core": false,
+  "description": "With id: which committed call wrote that node and which reads returned it since. Without: failed calls with errors, and per-tool cost.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
  "sovctx_calls": {
   "core": false,
   "description": "The newest tool calls of this agent session (newest first) with the node labels each touched. Failed calls show as rolled_back.",
@@ -214,6 +224,22 @@
     }
    },
    "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_check": {
+  "core": false,
+  "description": "Every citation in a brief (reporter citations, case names, statute citations), one row each: the node it matched, status (lost footing, still stands, several matches, not in the graph; a statute shows amended), interprets or cites, verdict (a cites-only flag reads re-check; a statute whose latest change repeals the section reads repealed), the first change after the decision, the lag in days and repealed_on (a section repealed in full after the decision). Same as `sovctx check -`. text: the brief's text.",
+  "inputSchema": {
+   "properties": {
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "text"
+   ],
    "type": "object"
   },
   "writes": false
@@ -955,6 +981,29 @@
   },
   "writes": false
  },
+ "sovctx_steps": {
+  "core": false,
+  "description": "This agent's own steps, newest first: last n, the next page (skip), or everything since an ISO cutoff (since_iso).",
+  "inputSchema": {
+   "properties": {
+    "n": {
+     "type": "integer"
+    },
+    "session": {
+     "type": "string"
+    },
+    "since_iso": {
+     "type": "string"
+    },
+    "skip": {
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
  "sovctx_summary": {
   "core": false,
   "description": "Counts of nodes and relationships by label/type.",
@@ -1016,23 +1065,16 @@
  },
  "sovctx_timeline": {
   "core": true,
-  "description": "This agent's own steps, newest first: last n, the next page (skip), or everything since an ISO cutoff (since_iso).",
+  "description": "Amendment events on a provision in time order with decisions outdated and repeal (section, part or null); accepts a statute id or a citation in any spelling.",
   "inputSchema": {
    "properties": {
-    "n": {
-     "type": "integer"
-    },
-    "session": {
+    "id": {
      "type": "string"
-    },
-    "since_iso": {
-     "type": "string"
-    },
-    "skip": {
-     "type": "integer"
     }
    },
-   "required": [],
+   "required": [
+    "id"
+   ],
    "type": "object"
   },
   "writes": false
@@ -1056,7 +1098,7 @@
  },
  "sovctx_why": {
   "core": true,
-  "description": "Proof that a decision or statute lost footing: rule, premises, the amendment that fired it, strength, evidence basis, reads (interprets or cites the amended statute), prior verdicts and notes. id: a node id, reporter citation (18 P.3d 1277), case name or statute citation; several matches return candidates.",
+  "description": "Proof for a flag on a decision or statute: rule, premises (every amendment after the decision, a repeal marked), the amendment that fired it, strength, evidence basis, reads (interprets or cites the amended statute), verdict_text (lost footing, or re-check when it only cites the amended statute), repealed (statutes it rests on repealed after it), prior verdicts and notes. id: a node id, reporter citation (18 P.3d 1277), case name or statute citation; several matches return candidates.",
   "inputSchema": {
    "properties": {
     "id": {

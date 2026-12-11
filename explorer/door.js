@@ -147,7 +147,7 @@ const DOOR_CHIPS = [
   ['Williams v. Lara', 'Is Williams v. Lara still good law?', 'opinion:cap:9488519'],
   ['C.R.S. § 5-12-102', 'What depends on C.R.S. 5-12-102?', 'statute:C.R.S. § 5-12-102'],
 ];
-const CHK_SUPPORTS = 'MATCH (a {id: $id})-[r:RESTS_ON]->(b) OPTIONAL MATCH (e:Event)-[:AMENDS]->(b) OPTIONAL MATCH (e)-[x:OUTDATES]->(a) WITH a, b, r, collect({ev: e.id, src: e.source, lag: x.lag_days, at: e.at}) AS evs RETURN coalesce(a.text, a.id) AS text, labels(a)[0] AS label, coalesce(a.decided, a.as_of) AS decided, b.id AS support, coalesce(b.text, b.id) AS stext, r.stale AS stale, r.review AS review, r.interprets AS interprets, r.stale_reason AS why, r.review_reason AS rwhy, evs ORDER BY support';
+const CHK_SUPPORTS = 'MATCH (a {id: $id})-[r:RESTS_ON]->(b) OPTIONAL MATCH (e:Event)-[:AMENDS]->(b) OPTIONAL MATCH (e)-[x:OUTDATES]->(a) WITH a, b, r, collect({ev: e.id, src: e.source, lag: x.lag_days, at: e.at, txt: e.evidence}) AS evs RETURN coalesce(a.text, a.id) AS text, labels(a)[0] AS label, coalesce(a.decided, a.as_of) AS decided, b.id AS support, coalesce(b.text, b.id) AS stext, r.stale AS stale, r.review AS review, r.interprets AS interprets, r.stale_reason AS why, r.review_reason AS rwhy, evs ORDER BY support';
 const CHK_NODE = 'MATCH (n {id: $id}) RETURN coalesce(n.text, n.id) AS text, labels(n)[0] AS label LIMIT 1';
 const CHK_AMENDS = 'MATCH (e:Event)-[:AMENDS]->(s {id: $id}) RETURN e.id AS ev, e.at AS at, e.source AS src ORDER BY at DESC LIMIT 200';
 const CHK_GAP = 'MATCH (e:Event)-[:AMENDS]->(s {id: $id}) MATCH (e)-[x:OUTDATES]->(a) RETURN a.id AS id, coalesce(a.text, a.id) AS text, labels(a)[0] AS label, coalesce(a.decided, a.as_of) AS decided, e.at AS at, e.source AS src, x.lag_days AS lag ORDER BY lag LIMIT 1';
@@ -196,6 +196,12 @@ function chkSrc(src) { return src === 'corpus-history' ? 'statute history in the
 /* Same words as `sovctx why`: interprets = the court construed the provision; cites = it only cited it. Law edges only. */
 function chkReads(v) { return v === true ? ' <span class="stat">(the decision interprets it)</span>' : v === false ? ' <span class="stat">(the decision only cites it)</span>' : ''; }
 function chkDays(n) { return n + (n === 1 ? ' day' : ' days'); }
+/* The latest amendment after the item that repeals the whole section (same test as queries.repeal_kind), or null. */
+function chkRepeal(evs) {
+  const r = (evs || []).filter((e) => e.ev && e.lag != null && /entire section repealed|section (?:is |was )?repealed/i.test(e.txt || ''));
+  r.sort((a, b) => b.lag - a.lag);
+  return r[0] || null;
+}
 function chkBest(evs) {
   const after = (evs || []).filter((e) => e.ev && e.lag != null);
   after.sort((a, b) => (a.src === 'corpus-history' ? 0 : 1) - (b.src === 'corpus-history' ? 0 : 1) || a.lag - b.lag);
@@ -240,9 +246,13 @@ function chkSubject(id) {
     if (stale.length) {
       const p = stale[0], b = p.best;
       const changed = b ? 'Amended ' + esc(b.at) + ', <b>' + chkDays(b.lag) + '</b> after the ' + (node.label === 'Opinion' ? 'decision' : 'item') + ' (' + esc(chkSrc(b.src)) + ')' : esc(p.why || 'Changed after it') + ' (recorded on the link)';
-      const others = rows.length - 1, alsoStale = stale.length - 1;
-      proof = chkVerdict('bad', 'Lost its footing', esc(node.text) + ' rests on a source that changed after it. Check it before relying on it.') +
-        chkPath([[kind, chkA(id, node.text) + dated], ['Rests on', chkA(p.support, p.stext) + chkReads(p.interprets)], ['Changed', changed, true]],
+      const others = rows.length - 1, alsoStale = stale.length - 1, rp = chkRepeal(p.evs);
+      // a decision that only cites the amended statute is a re-check, not lost footing (same rule and strength; display only)
+      proof = (!(p.interprets === false && node.label === 'Opinion')
+        ? chkVerdict('bad', 'Lost its footing', esc(node.text) + ' rests on a source that changed after it. Check it before relying on it.')
+        : chkVerdict('warn', 'Re-check: cites the amended statute only', esc(node.text) + ' cites a statute amended after it but does not interpret it. Re-check that the part it relies on did not change.')) +
+        chkPath([[kind, chkA(id, node.text) + dated], ['Rests on', chkA(p.support, p.stext) + chkReads(p.interprets)], ['Changed', changed, true]]
+          .concat(rp ? [['Repealed', 'Entire section repealed ' + esc(rp.at) + ', <b>' + chkDays(rp.lag) + '</b> after the ' + (node.label === 'Opinion' ? 'decision' : 'item') + '. This graph does not show whether it was re-enacted elsewhere.', true]] : []),
           'Rule R1, stale support. ' + (b && b.src !== 'corpus-history' ? 'Weaker evidence: the change date comes from ' + chkSrc(b.src) + ', not statute history. ' : '') + (alsoStale ? alsoStale + ' more of its ' + rows.length + ' sources also changed after it.' : others ? 'Its other ' + others + (others === 1 ? ' source shows' : ' sources show') + ' no change after it in this graph.' : ''));
     } else if (review.length) {
       const p = review[0];

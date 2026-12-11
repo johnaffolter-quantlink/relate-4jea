@@ -21,6 +21,7 @@ Tool calling against code mode over 7 scripted tasks, answers equal on all: 73 t
 Both arms are scripted programs, not a model: tool mode makes the calls a model would make, code mode runs the program a
 model would write, and tokens are counted with a tiktoken encoding (named in `harness/bench/codemode_bench.py`) over the JSON a model
 would read, with no prompt caching. Claude's tokenizer differs, so read the ratio, not the absolute counts.
+This record predates two changes to the tools it calls: the agent-steps tool, which had been registered under the same name as `sovctx_timeline` and shadowed it, is now `sovctx_steps`, and `sovctx_timeline` rows now carry a `repeal` field. It has not been re-measured since, so the tool-mode token counts on today's code may differ slightly.
 
 <!-- measured: 20261211-interprets -->
 Flagged decisions that interpret the amended statute: 52 of 220; the other 168 of 220 only cite it. Stale law edges marked interprets: 64 of 291.
@@ -29,4 +30,4 @@ Flagged decisions that interpret the amended statute: 52 of 220; the other 168 o
 list interpreting decisions first.
 
 ## Not recorded yet
-The SEC non-reliance precision and recall are reported by the author. The labeling script is not in this repo or its git history, so they are not reproducible here and the README says so.
+The SEC non-reliance precision and recall are reported by the author. The labeling script is not in this repo or its git history, so they are not reproducible here. They are quoted only in [LENSES.md](LENSES.md), which says so.

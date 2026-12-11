@@ -33,6 +33,32 @@ DEFAULTS = {
 VERDICTS = ("confirmed", "dismissed", "needs-info")
 # RESTS_ON.interprets on a decision's edge to a statute: the court construed the provision, or only cited it.
 READS = {True: "interprets", False: "cites"}
+CITES_ONLY = "re-check: cites the amended statute only"
+
+
+def _event_premise(e, fired):
+    out = {
+        "event": e["ev"],
+        "source": e["src"],
+        "lag_days": e["lag"],
+        "on": (e.get("at") or "")[:10] or None,
+        "fired": fired,
+    }
+    rp = _repeal(e.get("txt"))
+    if rp:
+        out["repeal"] = rp
+    return out
+
+
+def verdict_text(flagged, reads=None):
+    """The verdict a person reads. A flag on a decision that only cites the amended statute is a re-check, not lost
+    footing; strengths and counts are the same either way (display only)."""
+    if not flagged:
+        return "no rule fires"
+    return CITES_ONLY if reads == "cites" else "lost footing"
+
+
+_repeal = q.repeal_kind  # 'section', 'part' or None, from an amendment's evidence text
 
 
 def reads_rank(d):
@@ -67,7 +93,7 @@ def _collect(conn, domain, limit):
         conn,
         f"MATCH (a)-[r:RESTS_ON {{stale: true}}]->(b) WHERE true {dom} "
         "OPTIONAL MATCH (e:Event)-[:AMENDS]->(b) OPTIONAL MATCH (e)-[x:OUTDATES]->(a) "
-        "WITH a, b, r, collect({src: e.source, lag: x.lag_days, ev: e.id, at: toString(coalesce(e.start_d, e.at))}) AS evs "
+        "WITH a, b, r, collect({src: e.source, lag: x.lag_days, ev: e.id, at: toString(coalesce(e.start_d, e.at)), txt: e.evidence}) AS evs "
         "RETURN a.id AS id, a.domain AS domain, labels(a)[0] AS label, coalesce(a.text, a.id) AS text, b.id AS support, "
         "r.stale_reason AS why, r.interprets AS interprets, evs",
         pr,
@@ -77,14 +103,16 @@ def _collect(conn, domain, limit):
         evs = sorted(
             (e for e in r["evs"] if e.get("ev") and e.get("lag") is not None), key=lambda e: (e["lag"], e["ev"])
         )
+        before = sum(1 for e in r["evs"] if e.get("ev") and e.get("lag") is None)  # on or before the dependent's date
         best = max(evs, key=lambda e: 1 if e["src"] == "corpus-history" else 0) if evs else {}
         basis = best.get("src") or "recorded-flag"
         lag = min((e["lag"] for e in evs if e.get("lag") is not None), default=None)
         s = _strength(basis, lag, p)
         # the events that fired the rule come first: the first change after the dependent (sets lag) and the one that sets
-        # the evidence basis; then a few more, nearest first
+        # the evidence basis; then every other change after the dependent, nearest first. None after it is collapsed: a
+        # later amendment or a repeal is what a reader most needs to see.
         fired = [e for e in evs if e["lag"] == lag] + ([best] if best and best["lag"] != lag else [])
-        shown = fired + [e for e in evs if e not in fired][: max(0, 3 - len(fired))]
+        shown = fired + [e for e in evs if e not in fired]
         did = f"R1:{r['id']}:{r['support']}"
         out[did] = {
             "id": did,
@@ -100,17 +128,9 @@ def _collect(conn, domain, limit):
             "support": r["support"],
             "reads": READS.get(r["interprets"]) if r["label"] == "Opinion" else None,
             "premises": [{"edge": f"{r['id']} -RESTS_ON-> {r['support']}", "stale": True, "reason": r["why"]}]
-            + [
-                {
-                    "event": e["ev"],
-                    "source": e["src"],
-                    "lag_days": e["lag"],
-                    "on": (e.get("at") or "")[:10] or None,
-                    "fired": e in fired,
-                }
-                for e in shown
-            ],
+            + [_event_premise(e, e in fired) for e in shown],
             "events_total": len(evs),
+            "events_before": before,
         }
     rv = q.run(
         conn,
@@ -263,8 +283,16 @@ def explain(conn, id_):
     return {
         "node": {"id": id_, **node},
         "verdict": "lost-footing" if ds else "no-derivation",
+        "verdict_text": verdict_text(bool(ds), reads[0] if reads else None),
         "strength": max((d["strength"] for d in ds), default=0.0),
         "reads": reads[0] if reads else None,
+        # a repeal of a statute it rests on, after the decision, is the first thing a reader needs: lifted from the premises
+        "repealed": [
+            {"statute": d.get("support"), "on": p.get("on"), "lag_days": p.get("lag_days"), "repeal": p["repeal"]}
+            for d in ds
+            for p in d.get("premises") or []
+            if p.get("repeal")
+        ],
         "derivations": ds,
         "dispositions": _dispositions(conn, id_),
         "notes": q.recall(conn, id_)["rows"],

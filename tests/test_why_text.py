@@ -26,7 +26,7 @@ def test_why_text_reads_as_a_proof():
     }
     t = why_text(w)
     assert t.splitlines()[0] == "A v. B (2001)  [Opinion, law]"
-    assert "Verdict: lost-footing (strength 1.0)" in t
+    assert "Verdict: lost footing (strength 1.0)" in t
     assert "path    opinion:x -RESTS_ON-> statute:s" in t
     assert "reason  s amended 2001-09-01, after the 2001-06-28 decision" in t
     assert "65 days later" in t

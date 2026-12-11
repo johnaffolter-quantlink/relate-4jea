@@ -95,8 +95,19 @@ def why_text(w):
     """A flag as a short proof a person can read: verdict, then each rule with its path and reason."""
     n = w.get("node") or {}
     lines = [f"{n.get('text', n.get('id', ''))}  [{n.get('label', '')}, {n.get('domain', '')}]"]
-    reads = f"; it {w['reads']} the amended statute" if w.get("reads") else ""
-    lines.append(f"Verdict: {w.get('verdict', '')} (strength {w.get('strength', '')}){reads}")
+    if w.get("derivations"):
+        said = w.get("verdict_text") or rs_.verdict_text(True, w.get("reads"))
+        reads = f"; it {w['reads']} the amended statute" if w.get("reads") and said != rs_.CITES_ONLY else ""
+    else:
+        said, reads = w.get("verdict", ""), ""
+    lines.append(f"Verdict: {said} (strength {w.get('strength', '')}){reads}")
+    for r in w.get("repealed") or []:  # a repeal after the decision outranks every other change: say it first
+        what = "entire section" if r.get("repeal") == "section" else "in part"
+        st = str(r.get("statute") or "").removeprefix("statute:")
+        lag = f", {r['lag_days']} days after the decision" if r.get("lag_days") is not None else ""
+        lines.append(
+            f"REPEALED: {st}, {what}, {r.get('on') or ''}{lag}. This graph does not show whether it was re-enacted elsewhere."
+        )
     for d in w.get("derivations") or []:
         how = f", {d['reads']} it" if d.get("reads") else ""
         lines.append(f"Proof {d.get('rule', '')}, {d.get('hops', 0)} hop(s), basis {d.get('basis', '')}{how}:")
@@ -107,12 +118,16 @@ def why_text(w):
                     lines.append(f"  reason  {p['reason']}")
             elif "event" in p:
                 lag = f", {p['lag_days']} days later" if p.get("lag_days") is not None else ""
+                rp = {"section": ", repealed the section", "part": ", repealed in part"}.get(p.get("repeal"), "")
                 fired = "  <- fired the rule" if p.get("fired") else ""
-                lines.append(f"  event   {p['event']} ({p.get('source', '')}{lag}){fired}")
-        more = (d.get("events_total") or 0) - sum(1 for p in d.get("premises") or [] if "event" in p)
-        if more > 0:
+                lines.append(f"  event   {p['event']} ({p.get('source', '')}{lag}{rp}){fired}")
+        # every change after the decision is listed above; only the ones on or before it are collapsed
+        before = d.get("events_before") or 0
+        if before > 0:
             sup = str(d.get("support") or "")
-            lines.append(f"  ...     {more} more amendment(s) on file: sovctx timeline '{sup}'")
+            lines.append(
+                f"  ...     {before} earlier amendment(s), before the decision: sovctx timeline '{sup}' --mode table"
+            )
     if not w.get("derivations"):
         lines.append("No rule fires: nothing it rests on changed after it.")
     for x in w.get("dispositions") or []:
@@ -369,8 +384,8 @@ def main(argv=None):
     sc = sub.add_parser("stale-chains")
     sc.add_argument("--domain", choices=["law", "finance", "health", "assurance"])
     sc.add_argument("--pre", type=int, default=3)
-    tl = sub.add_parser("timeline")
-    tl.add_argument("id")
+    tl = sub.add_parser("timeline", help="every amendment on file for one statute, in date order (id or citation)")
+    tl.add_argument("id", metavar="statute", help="statute id or citation in any common spelling")
     ao = sub.add_parser("as-of")
     ao.add_argument("id")
     ao.add_argument("date")
@@ -404,7 +419,8 @@ def main(argv=None):
     wy = sub.add_parser("why", help="the proof for one decision or statute: citation (18 P.3d 1277), case name or id")
     wy.add_argument("id", metavar="what", help="node id, reporter citation, case name or statute citation")
     ck = sub.add_parser(
-        "check", help="check every citation in a brief (FILE, or - for stdin): lost footing or still stands"
+        "check",
+        help="check every citation in a brief (FILE, or - for stdin): lost footing, re-check (cites only) or still stands",
     )
     ck.add_argument("file", help="a text file, or - to read stdin")
     rc = sub.add_parser("receipt", help="freeze what one item rests on, with a content hash, to recheck later")
@@ -711,10 +727,18 @@ def main(argv=None):
             print(json.dumps(err), file=sys.stderr)
         return e.code
     except relate.Error as e:
-        print(
-            json.dumps({"error": str(e), "hint": "check Cypher syntax; labels: " + ", ".join(q.LABELS)}),
-            file=sys.stderr,
-        )
+        if "locked" in str(e).lower():  # a .rl file opens in one process at a time
+            err = {
+                "error": f"the store is open in another process: {a.db}",
+                "hint": "a Relate store opens in one process at a time; wait for the other command, page or server "
+                "(make app, sovctx-mcp) to finish or stop it, then run this again",
+            }
+        else:
+            err = {"error": str(e), "hint": "check Cypher syntax; labels: " + ", ".join(q.LABELS)}
+        if a.mode == "table":
+            print(f"sovctx {a.cmd}: {err['error']}\nTry: {err['hint']}", file=sys.stderr)
+        else:
+            print(json.dumps(err), file=sys.stderr)
         return 1
 
 

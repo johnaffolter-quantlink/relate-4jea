@@ -10,7 +10,7 @@ first:    ## one answer with its proof: a decision that interprets a statute ame
 	python3 -m sovctx.cli why "18 P.3d 1277"
 agenda:   ## what to review first: top 10 law flags, interpreting decisions first (`sovctx agenda --mode json` for JSON)
 	python3 -m sovctx.cli agenda --domain law
-brief:    ## check every citation in examples/brief.txt: lost footing or still stands, interprets or cites
+brief:    ## check every citation in examples/brief.txt: lost footing (interprets), re-check (cites only) or still stands
 	python3 -m sovctx.cli check examples/brief.txt
 test:     ## about 90 seconds; add ARGS='-k "not build"'
 	PYTHONPATH=src:harness/src python3 -m pytest -q $(ARGS) tests harness/tests

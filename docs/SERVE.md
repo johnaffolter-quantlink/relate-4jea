@@ -8,7 +8,7 @@ Serving needs the Relate CLI 1.6.0 (`curl -sSfL https://relatedb.ai/install.sh |
 | You want | Use | Tools |
 |---|---|---|
 | Plain Cypher over the graph, any question | `relate serve --mcp stdio` (Relate's own server) | `read_cypher`, `get_schema`, and `write_cypher` when not read-only |
-| Answers in our words: flags, root causes, trust badge, review queue | `sovctx-mcp` (ours) | 12 core tools (`SOVCTX_TOOLS=all` for 50) |
+| Answers in our words: flags, root causes, trust badge, review queue | `sovctx-mcp` (ours) | 12 core tools (`SOVCTX_TOOLS=all` for 65) |
 
 Run both. Relate's server is the open door for questions we did not plan for; ours adds the checks (Trust badge, "Check this") and the shared memory. Neither ever writes the committed store.
 

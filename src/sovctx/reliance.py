@@ -76,6 +76,8 @@ def receipt(conn, id_: str, today: str | None = None, note: str = "") -> dict:
         "as_of": today or dt.date.today().isoformat(),
         "item": {"id": id_, "text": node["text"], "domain": node.get("domain")},
         "status": status,
+        # what a person reads: lost footing, or a re-check when the decision only cites the amended statute
+        "verdict": ex.get("verdict_text") or R.verdict_text(bool(ex["derivations"]), ex.get("reads")),
         "strength": ex["strength"],
         "supports": supports,
         "rules": sorted({d["rule"] for d in ex["derivations"]}),

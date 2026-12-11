@@ -3,7 +3,8 @@ citation (Tex. Tax Code § 151.052). Deterministic: rules and string normalizati
 
 resolve(conn, text)  -> {"id", "how", "candidates"}; one match, or every candidate when the text fits several.
 resolve_id(conn, text) -> the one node id, or QueryError listing candidates (ambiguous) or what to try (not found).
-check(conn, text)    -> one row per citation found in a brief: matched node, lost footing / still stands, interprets or cites.
+check(conn, text)    -> one row per citation found in a brief: matched node, lost footing (interprets) / re-check (cites only) /
+                        still stands.
 
 The case matching follows explorer/door.js (doorExtract): a reporter citation first, then the case name; a statute
 citation goes through align.canon_key, the same key the store indexes as Statute.canon.
@@ -226,32 +227,50 @@ def _opinion_row(conn, nid):
         reads = "interprets" if any(d.get("reads") == "interprets" for d in ds) else "cites"
         sup = sorted({d["support"] for d in ds})
         first = q.run(conn, FIRST_CHANGE, {"a": nid, "b": sup}, 1)["rows"]
+        # a whole section repealed after the decision: the date of the repeal (the latest one if several)
+        rep = [p.get("on") or "" for d in ds for p in d.get("premises") or [] if p.get("repeal") == "section"]
         return {
             "status": "lost footing",
+            "verdict": R.verdict_text(True, reads),  # what a person reads: a cites-only flag is a re-check
             "reads": reads,
             "changed_on": str(first[0]["on"])[:10] if first else "",
             "lag_days": first[0]["lag"]
             if first
             else min((d["lag_days"] for d in ds if d["lag_days"] is not None), default=None),
+            "repealed_on": max(rep) if rep else "",
             "rests_on": sup,
         }
     r = q.run(conn, READS, {"a": nid}, 1)["rows"]
     reads = ("interprets" if r[0]["i"] else "cites") if r and r[0]["n"] else ""
-    return {"status": "still stands", "reads": reads, "changed_on": "", "lag_days": None, "rests_on": []}
+    return {
+        "status": "still stands",
+        "verdict": "still stands",
+        "reads": reads,
+        "changed_on": "",
+        "lag_days": None,
+        "repealed_on": "",
+        "rests_on": [],
+    }
 
 
 def _statute_row(conn, nid):
-    r = q.run(
+    evs = q.run(
         conn,
-        "MATCH (s {id: $i}) OPTIONAL MATCH (e:Event)-[:AMENDS]->(s) RETURN count(e) AS n, max(e.start_d) AS last",
+        "MATCH (e:Event)-[:AMENDS]->(s {id: $i}) RETURN toString(e.start_d) AS on, e.evidence AS ev ORDER BY on",
         {"i": nid},
-        1,
-    )["rows"][0]
+        500,
+    )["rows"]
+    st = "amended" if evs else "no change on file"
+    rep = [str(e["on"])[:10] for e in evs if q.repeal_kind(e["ev"]) == "section"]
+    last = str(evs[-1]["on"])[:10] if evs else ""
     return {
-        "status": "amended" if r["n"] else "no change on file",
+        "status": st,
+        # the status counts it as amended; a person reads "repealed" when its latest change on file repeals the section
+        "verdict": "repealed" if rep and rep[-1] == last else st,
         "reads": "",
-        "changed_on": str(r["last"])[:10] if r["last"] else "",
+        "changed_on": last,
         "lag_days": None,
+        "repealed_on": rep[-1] if rep else "",
         "rests_on": [],
     }
 
@@ -277,13 +296,22 @@ def check(conn, text: str) -> dict:
         elif hits:
             row |= {
                 "status": "several matches",
+                "verdict": "several matches",
                 "reads": "",
                 "changed_on": "",
                 "lag_days": None,
+                "repealed_on": "",
                 "candidates": _cand(hits)[:5],
             }
         else:
-            row |= {"status": "not in the graph", "reads": "", "changed_on": "", "lag_days": None}
+            row |= {
+                "status": "not in the graph",
+                "verdict": "not in the graph",
+                "reads": "",
+                "changed_on": "",
+                "lag_days": None,
+                "repealed_on": "",
+            }
         rows.append(row)
     seen, uniq = set(), []
     for r in rows:  # the same authority cited twice is one row
@@ -299,14 +327,18 @@ def check(conn, text: str) -> dict:
         "citations": len(uniq),
         "lost_footing": n["lost footing"],
         "interprets": sum(1 for r in uniq if r["status"] == "lost footing" and r["reads"] == "interprets"),
+        "cites_only": sum(1 for r in uniq if r["status"] == "lost footing" and r["reads"] != "interprets"),
         "still_stands": n["still stands"],
         "not_in_graph": n["not in the graph"],
         "several_matches": n["several matches"],
         "statutes": sum(1 for r in uniq if r["kind"] == "statute"),
         "rows": uniq,
-        "say": "Lost footing: a statute it rests on was amended after the decision; re-read it before you rely on it. "
+        "say": "Lost footing: a statute the decision interprets was amended after it; re-read it before you rely on it. "
+        "Re-check: the decision only cites a statute amended after it; confirm the part it relies on did not change. "
         "Still stands: no change on file after the decision, which is not proof it is good law. "
-        "For a statute, changed on is its latest amendment on file.",
+        "For a statute, changed on is its latest amendment on file. Repealed: for a decision, the date a statute it rests on "
+        "was repealed in full after it; for a statute, the date it was repealed in full. This graph does not show whether "
+        "a repealed section was re-enacted elsewhere.",
     }
 
 
@@ -317,15 +349,16 @@ def check_text(out) -> str:
         out["rows"],
         key=lambda r: (rank.get(r["status"], 5), r.get("reads") != "interprets", r["citation"]),
     )
-    cols = ["citation", "matched", "status", "reads", "changed on", "lag days"]
+    cols = ["citation", "matched", "status", "reads", "changed on", "lag days", "repealed"]
     cells = [
         [
             r["citation"],
             r["node"] or ("; ".join(c["id"] for c in r.get("candidates", [])) or "-"),
-            r["status"],
+            r.get("verdict") or r["status"],
             r.get("reads") or "",
             r.get("changed_on") or "",
             "" if r.get("lag_days") is None else str(r["lag_days"]),
+            r.get("repealed_on") or "",
         ]
         for r in rows
     ]
@@ -333,11 +366,15 @@ def check_text(out) -> str:
     cases = out["citations"] - out["statutes"]
     amended = sum(1 for r in out["rows"] if r["kind"] == "statute" and r["status"] == "amended")
     lines = [
-        f"{cases} decision(s) cited: {out['lost_footing']} lost footing "
-        f"({out['interprets']} of them interpreting the amended statute), {out['still_stands']} still standing, "
+        f"{cases} decision(s) cited: {out['lost_footing']} flagged ({out['interprets']} lost footing, interpreting the "
+        f"amended statute; {out.get('cites_only', out['lost_footing'] - out['interprets'])} to re-check, citing it only), "
+        f"{out['still_stands']} still standing, "
         f"{out['not_in_graph']} not in the graph, {out['several_matches']} with several matches. "
         f"{out['statutes']} statute(s) cited, {amended} with amendments on file."
     ]
+    rep = sum(1 for r in out["rows"] if r.get("repealed_on"))
+    if rep:
+        lines[0] += f" {rep} row(s) touch a section repealed in full: see the repealed column."
     if cells:
         w = [max(len(c), *(len(row[i]) for row in cells)) for i, c in enumerate(cols)]
         lines.append("  ".join(c.ljust(n) for c, n in zip(cols, w)).rstrip())

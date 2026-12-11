@@ -147,8 +147,10 @@ def backfill_tools(conn):
 
 S = {"type": "string"}
 I = {"type": "integer"}  # noqa: E741
+# "steps", not "timeline", and "call_audit", not "audit": sovctx_timeline (statute amendment history) and sovctx_audit
+# (fact consistency checks) are mcp_server tools, and a cookbook verb of the same name would shadow them
 VERBS = {
-    "timeline": (
+    "steps": (
         lambda conn, session=None, n=10, skip=0, since_iso=None: (
             since(conn, session or _session(), since_iso) if since_iso else last_n(conn, session or _session(), n, skip)
         ),
@@ -157,7 +159,7 @@ VERBS = {
     ),
     "budget": (lambda conn, session=None: budget(conn, session), [], ["session"]),
     "recent": (lambda conn, n=20: newest(conn, n), [], ["n"]),
-    "audit": (
+    "call_audit": (
         lambda conn, id=None: lineage_all(conn, id) if id else {"failed": failed(conn), "tools": tool_cost(conn)},
         [],
         ["id"],
@@ -165,10 +167,10 @@ VERBS = {
 }
 _P = {"session": S, "n": I, "skip": I, "since_iso": S, "id": S}
 _DOC = {
-    "timeline": "This agent's own steps, newest first: last n, the next page (skip), or everything since an ISO cutoff (since_iso).",
+    "steps": "This agent's own steps, newest first: last n, the next page (skip), or everything since an ISO cutoff (since_iso).",
     "budget": "Calls and tokens per session (tokens are recorded on each call's edge).",
     "recent": "The newest tool calls across all sessions, with a stable tie-break.",
-    "audit": "With id: which committed call wrote that node and which reads returned it since. Without: failed calls with errors, and per-tool cost.",
+    "call_audit": "With id: which committed call wrote that node and which reads returned it since. Without: failed calls with errors, and per-tool cost.",
 }
 MCP_TOOLS = {f"sovctx_{v}": (_DOC[v], {k: _P[k] for k in req + opt}, req) for v, (_f, req, opt) in VERBS.items()}
 

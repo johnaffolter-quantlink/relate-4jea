@@ -14,7 +14,7 @@ graph holds.
 ## What it does
 For one user, a tax or appellate lawyer or their research agent, sovctx does one job in three steps:
 1. **What to re-read first.** `sovctx agenda` ranks the decisions whose statute changed after them, those that interpret the amended statute first: decision, statute, interprets or cites, the date it changed, days later, strength.
-2. **Why, with proof.** `sovctx why "18 P.3d 1277"` takes a citation, case name or id and prints the `RESTS_ON` path, the dated amendment that fired the rule, and whether the decision interprets or only cites the statute. `sovctx check brief.txt` does the same for every citation in a brief, one row each.
+2. **Why, with proof.** `sovctx why "18 P.3d 1277"` takes a citation, case name or id and prints the `RESTS_ON` path, the dated amendment that fired the rule, and whether the decision interprets or only cites the statute: "lost footing" when it interprets it, "re-check: cites the amended statute only" when it only cites it. A repeal of the section after the decision gets its own line. `sovctx check brief.txt` does the same for every citation in a brief, one row each.
 3. **Keep the check.** `sovctx receipt` freezes what was true when you looked; `sovctx recheck` says "same" or what changed before you file.
 
 Of the 220 flagged decisions, 52 interpret the amended statute and 168 only cite it, so the agenda lists the interpreting
@@ -36,8 +36,8 @@ population, with the rules run on a sample of 240 of those adults), and 21 publi
 - **Receipt, then recheck: is what I relied on still true?** A receipt freezes what one item rests on, with a content hash; a recheck says same, changed (and what) or tampered (`src/sovctx/reliance.py`).
 - **The whole graph in the browser tab**, rebuilt from one offline HTML file carrying the Relate WASM engine (`explorer/wasm_template.html`).
 - **The guided check**: the page opens on what you relied on, the answer with its proof path, then what else rests on the same support (`explorer/door.js`).
-- **Deterministic first, models optional and local first**: rules answer by default, a local OpenAI-compatible server is next, and a remote model needs `--allow-remote` (`src/sovctx/agent.py`, `src/sovctx/decide.py`).
-- **Agent tooling, measured with scripted agents and no model.** Leases stored in the graph refuse a second claim on a node or its neighbours within 3 hops, so duplicated root causes fall from 10.85 of 24 to 0 by construction; the benchmark measures the cost, 43.9 claim calls over 20 seeds (`docs/measured/20261210-coordination.json`). Code mode: 73 to 14 tool calls and 115,942 to 32,992 input tokens (-72%) over 7 scripted tasks, same answers, tokens counted with `cl100k_base` (`docs/measured/20261210-codemode.json`).
+- **Deterministic first, models optional and local first**: rules answer by default, a local OpenAI-compatible server is next, and a remote model needs `SOVCTX_ALLOW_REMOTE=1` for chat (`src/sovctx/agent.py`) and `--allow-remote` for `sovctx decide` (`src/sovctx/decide.py`).
+- **Agent tooling, measured with scripted agents and no model.** Leases stored in the graph refuse a second claim on a node or its neighbours within 3 hops, so duplicated root causes fall from 10.85 of 24 to 0 by construction; the benchmark measures the cost, 43.9 claim calls over 20 seeds (`docs/measured/20261210-coordination.json`). Code mode: 73 to 14 tool calls and 115,942 to 32,992 input tokens (-72%) over 7 scripted tasks, same answers, tokens counted with `cl100k_base` (`docs/measured/20261210-codemode.json`; measured before the agent-steps tool stopped shadowing `sovctx_timeline`, not re-measured since).
 - **Landscape keeps its bindings in a second Relate graph**: that view loads its templates, queries, state and labels into a small separate in-tab graph, reads its queries from it, and lists which template binds each state key (`explorer/landscape_view.js`, `uiGraph`).
 
 ## How we built it
@@ -46,8 +46,9 @@ Python on embedded Relate (`relate-db` 1.6.0): one file, `store/sovctx.rl`, open
 `point.distance`, vector and full-text indexes, parameterized statements and transactions. The browser page uses the
 `@relate/relate-wasm` build, so the same Cypher runs in the tab with no server. A small Python MCP server exposes intent-level
 tools; agent writes go to private forks and merge back through one reconciler. Spec-first with OpenSpec. The test suite runs
-in about 90 seconds (`make test`). Every headline number has a record in `docs/measured/` that `python3 tools/check_measured.py`
-checks against the committed store.
+in about 90 seconds (`make test`). Every headline number has a record in `docs/measured/`; `python3 tools/check_measured.py`
+checks that each number on `docs/MEASURED.md` appears in its record and that the record's store hash matches the committed
+store. It does not recompute them.
 
 ## Challenges we ran into
 - A `.rl` file allows one opener at a time, so concurrent agents needed a queue (`src/sovctx/db.py`) and forks with an idempotent merge.

@@ -87,6 +87,8 @@ Agent memory never edits the other two directly: a finding becomes a `Dispositio
 - **Read time** (every `agenda` or `why` call from the CLI, chat or MCP; nothing derived is stored): R1 reads each `stale` edge and sets its strength from the amendment's source and lag. R3 reads each `review` edge. R2 runs a quantified path pattern, `(x) (()-[r:RESTS_ON]->()){1,4} (z)`, from every R1/R3 subject back to what rests on it, decaying 0.7 per hop.
 - **Where R2 applies:** law's graph is one hop deep (`Opinion` to `Statute`; nothing rests on an `Opinion`), so R2 adds no law flags. It adds 8 health flags (order sets resting on a recommendation whose study was retracted) and 1 finance flag (a computation resting on a rule under review). Check: `sovctx agenda --domain health --mode json` lists 11 R1 and 8 R2 items; `sovctx cypher "MATCH (a)-[:RESTS_ON]->(o:Opinion) RETURN count(*) AS n"` returns 0.
 
+What a person reads: a flag on a decision that interprets the amended statute says "lost footing"; one that only cites it says "re-check: cites the amended statute only" (`why`, `check`, `receipt` and the guided check). Same rule, strength and counts; JSON keeps `verdict: lost-footing` and adds `verdict_text`. `why` lists every amendment after the decision, a repeal included, and collapses only the ones before it.
+
 Strength: parsed amendment history 1.0, decision-data flag 0.6, review window 0.5, times 0.8 if over 10 years apart. 312 derivations in the committed store: 302 R1 (291 law, 11 health), 9 R2, 1 R3. 24 law flags are strong evidence: the amendment that postdates the decision is parsed from the statute's own public history (basis `corpus-history`, `docs/measured/20261210-evidence.json`); the other 267 rest on the decision data's amendment year only. Three of the 24 are over 10 years apart and discounted to 0.8. Model verdicts never settle the review queue; only human verdicts do.
 
 ## What you can ask, and what happens
@@ -124,7 +126,7 @@ Or open `explorer/standalone.html` (15 MB, offline; Relate runs as WebAssembly i
 - **Ask, Canvas, Review.** Ask holds plain-language questions, templates, the Query editor (editable Cypher), Trace, Guides and, under `make app`, Chat (words plus the Cypher behind every answer). Canvas holds the canvas, Landscape (every node and link on one canvas), Build (compose a page from the page's own parts), the entity graph, a county map and the model. Review holds what to check first with the proof, Radar (amendments by jurisdiction on one clock beside what needs review), Overview, the amendment timeline, space and time with an as-of slider, alignment, paths and agent replay.
 - **Chat works without a model.** Rules pick a read-only graph tool. With a local OpenAI-compatible server (Ollama, llama-server) a model calls those tools instead; remote endpoints need `SOVCTX_ALLOW_REMOTE=1`.
 - **Guided graph actions:** paths within 4 hops, blast radius, what it rests on, state as of a date, amendment timeline, forecast, vector search plus graph.
-- **Agents over MCP** (`mcp.json` after `pip install -e .`, or `mcp.example.json` with absolute paths when your client does not start in the repo; 12 core tools; `SOVCTX_TOOLS=all` lists 50). Writes (`review`, `claim`, `remember`) go to a private fork in `store/work/`, never the committed store.
+- **Agents over MCP** (`mcp.json` after `pip install -e .`, or `mcp.example.json` with absolute paths when your client does not start in the repo; 12 core tools; `SOVCTX_TOOLS=all` lists 65). Writes (`review`, `claim`, `remember`) go to a private fork in `store/work/`, never the committed store.
 - **Agent working memory** (`harness/`, additive, not in the default MCP profile): `sovctx_ask` (intent, plan, verified answer), code mode, saved queries, findings and publish under leases. Run `make demo-agents`; details and three measured tables in [`harness/README.md`](../harness/README.md).
 - Deploy is optional; the README quick start is all you need.
 - **Optional (outside the core app):** plugins and packs in [`docs/PLUGINS.md`](PLUGINS.md); put it online with [`docs/DEPLOY.md`](DEPLOY.md).
@@ -165,6 +167,8 @@ CLI, MCP and the Chat tab run the same functions with the same names and argumen
 |---|---|---|---|
 | what to review first | `agenda` | `sovctx_agenda` | "what should I review first in law?" |
 | why was it flagged | `why <id>` | `sovctx_why` | "why was <id> flagged" |
+| every citation in a brief | `check FILE` (`-` for stdin) | `sovctx_check` (extra tool) | n/a |
+| amendments on a statute | `timeline <id or citation>` | `sovctx_timeline` | "amendments to Tex. Tax Code 151.052" |
 | what rests on it | `dependents <id>` / `qpp <id>` | `sovctx_dependents` / `sovctx_qpp` | "blast radius of <id>" |
 | state at a date | `as-of <id> <date>` | `sovctx_as_of` | "<citation> as of 2015-01-01" |
 | nearby places | `nearby <lat> <lon> --km` | `sovctx_nearby` | guided action |

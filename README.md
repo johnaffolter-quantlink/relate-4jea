@@ -12,9 +12,9 @@ interpreted a statute that has been amended since, so its reasoning may rest on 
 | Step | You run | You get | You then |
 |---|---|---|---|
 | 1. What to re-read first | `sovctx agenda` | a ranked table: decision, the statute it rests on, whether it interprets or only cites it, when that statute changed, days later, strength | start at the top |
-| 2. Why, with proof | `sovctx why "18 P.3d 1277"` (a citation, case name or id) | the `RESTS_ON` path, the dated amendment `Event` that fired the rule, interprets or cites | re-read the amended section against the holding |
+| 2. Why, with proof | `sovctx why "18 P.3d 1277"` (a citation, case name or id) | the `RESTS_ON` path, the dated amendment `Event` that fired the rule, interprets or cites, and a `REPEALED` line when the section was later repealed (Cray's was, in 2004) | re-read the amended section against the holding |
 | 3. Keep the check | `sovctx receipt "18 P.3d 1277" > r.json`, later `sovctx recheck r.json` | "same", or what changed since you looked | recheck before filing; distinguish or drop the case |
-| Or: a whole brief | `sovctx check examples/brief.txt` (`-` reads pasted text) | one row per citation: lost footing or still stands, interprets or cites, several matches named | run step 2 on each flagged cite |
+| Or: a whole brief | `sovctx check examples/brief.txt` (`-` reads pasted text) | one row per citation: lost footing (it interprets the amended statute), re-check (it only cites it) or still stands; several matches named | run step 2 on each flagged cite |
 
 Of the 220 flagged decisions, 52 interpret the amended statute and 168 only cite it, so `sovctx agenda` lists the
 interpreting ones first ([docs/measured/20261211-interprets.json](docs/measured/20261211-interprets.json), 2026-12-11).
@@ -22,7 +22,9 @@ interpreting ones first ([docs/measured/20261211-interprets.json](docs/measured/
 The time it saves: the store links 654 decisions to statutes over 2,065 `RESTS_ON` edges. By hand, each edge means opening
 that section's amendment history and comparing dates. Here one command ranks all of them in well under a second
 (`time sovctx agenda`). A flag means "check this", not "this is wrong": it does not know which subsection an amendment
-touched, so it over-flags compared with a citator. Agents get steps 1 and 2 as MCP tools (`sovctx_agenda`, `sovctx_why`; [docs/MCP.md](docs/MCP.md)).
+touched, so it over-flags compared with a citator. What differs from a citator's statutory-history check: this is a local
+graph you can query with Cypher, each flag carries its proof path and the rule that fired, and it runs offline, in the
+browser tab too. Agents get steps 1 and 2 as MCP tools (`sovctx_agenda`, `sovctx_why`; [docs/MCP.md](docs/MCP.md)).
 
 ## Quick start (fresh clone, Python 3.10+)
 ```bash
@@ -36,7 +38,7 @@ No terminal at all: open `explorer/standalone.html` in a browser (offline; Relat
 `sovctx agenda` prints the short table; `sovctx agenda --mode json` prints every field for agents.
 
 ![Overview page: 220 of 654 decisions, 302 changed connections, 2 shared statutes, and the decisions resting on one statute](demo/screens/overview.png)
-<sub>Overview page from the 2026-12-10 build (the side navigation has changed since; the counts still match the store). Three counts:
+<sub>The Overview page from the 2026-12-10 build; the page now opens on the guided check, and Overview is one of its views. Three counts:
 220 decisions carry 291 law flags, one per stale decision-to-statute edge; the page's 302 counts stale edges in every domain
 (291 law, 11 health); `sovctx agenda` lists 312 flags (those 302, plus 9 inherited by R2 and 1 review flag by R3).</sub>
 
@@ -55,8 +57,9 @@ No terminal at all: open `explorer/standalone.html` in a browser (offline; Relat
 - **Relate WASM in the tab**, the same Cypher on the same graph with no server. **Optional:** Relate's MCP server, HTTP Query API and read-only Bolt need the Relate CLI ([docs/SERVE.md](docs/SERVE.md)).
 
 ## Measured
-Every number below is in the record it cites; `python3 tools/check_measured.py` prints `ok` when they all match the
-committed store. Small and author-written; details in [docs/MEASURED.md](docs/MEASURED.md).
+The numbers below are the ones on [docs/MEASURED.md](docs/MEASURED.md). `python3 tools/check_measured.py` checks that each
+number there appears as a string in the record it cites and that the record's store hash matches the committed store; it
+does not recompute them. Small and author-written.
 
 | What | Result | Record (date) |
 |---|---|---|
@@ -65,6 +68,9 @@ committed store. Small and author-written; details in [docs/MEASURED.md](docs/ME
 | Flagged decisions that interpret the amended statute; the rest only cite it | 52 of 220; 168 of 220 | `docs/measured/20261211-interprets.json` (2026-12-11) |
 | Root causes taken twice by 3 scripted agents (seeded picks, no model) over 20 seeds: no leases, then leases | 10.85 of 24, then 0 of 24 (by construction), at 43.9 claim calls | `docs/measured/20261210-coordination.json` (2026-12-10) |
 | Tool calling against code mode, 7 tasks, scripted agents (no model), answers equal | 73 to 14 calls; 115,942 to 32,992 input tokens (-72%) | `docs/measured/20261210-codemode.json` (2026-12-10) |
+
+The code-mode record was taken before the agent-steps tool stopped shadowing `sovctx_timeline` and before timeline rows
+gained a `repeal` field; it has not been re-measured, so today's tool-mode token counts may differ slightly.
 
 ## The same check, other examples
 Tax rules resting on the same statutes, synthetic health order sets resting on a retracted study, a clinical lens,
