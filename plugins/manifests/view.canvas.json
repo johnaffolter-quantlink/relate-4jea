@@ -204,6 +204,12 @@
    "type": "input",
    "label": "Import file",
    "what": "Loads a board from a JSON file."
+  },
+  {
+   "id": "cv-arr",
+   "type": "layer",
+   "label": "Link arrowheads",
+   "what": "The arrow marker drawn at the end of a link between cards."
   }
  ]
 }
