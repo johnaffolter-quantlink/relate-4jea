@@ -3,6 +3,7 @@
 A line `<!-- measured: <record-id> -->` opens a block; the numbers up to the next such line (or the end) must each occur in
 that record's `shown` strings. Exit 1 on a number with no record, an unknown record id, or a record whose store hash is stale.
 """
+
 from __future__ import annotations
 
 import json

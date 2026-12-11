@@ -69,6 +69,8 @@ def facts_from_records(
         if m in by_m:
             put(("shared_measure", m), [])
     for e in sorted(events, key=lambda e: e["date"]):
+        if e["date"] <= asof and e.get("factor") and e.get("kind") == "genotype":
+            put(("genotype", e["factor"]), [f"event:{e['id']}"])
         if e["date"] <= asof and e.get("factor") and e.get("kind", "start") == "start":
             if ("med", e["factor"]) not in src:
                 put(("med", e["factor"]), [f"event:{e['id']}"])
