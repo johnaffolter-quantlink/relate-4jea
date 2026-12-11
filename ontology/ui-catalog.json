@@ -1,364 +1,462 @@
 {
- "$schema": "sovctx-ui-catalog/0.1",
- "note": "One component contract: typed props, named slots, refs (node ids), relationships and $state. Rendered by uiRender in explorer/wasm_template.html; mapped to page-slots/0.1 fields.",
- "components": {
-  "Stack": {
-   "props": {
-    "gap": {
-     "type": "enum",
-     "values": [
-      "sm",
-      "md"
-     ]
-    }
-   },
-   "slots": [
-    "body"
-   ],
-   "refs": [],
-   "relations": {
-    "parent": [
-     "*"
-    ],
-    "children": [
-     "*"
-    ]
-   },
-   "state": {
-    "persisted": [],
-    "derived": []
-   },
-   "slot_field": "sections[]"
-  },
-  "Text": {
-   "props": {
-    "text": {
-     "type": "string",
-     "required": true
+  "$schema": "sovctx-ui-catalog/0.1",
+  "note": "One component contract: typed props, named slots, refs (node ids), relationships and $state. Rendered by uiRender in explorer/wasm_template.html; mapped to page-slots/0.1 fields.",
+  "components": {
+    "Stack": {
+      "props": {
+        "gap": {
+          "type": "enum",
+          "values": [
+            "sm",
+            "md"
+          ]
+        }
+      },
+      "slots": [
+        "body"
+      ],
+      "refs": [],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": [
+          "*"
+        ]
+      },
+      "state": {
+        "persisted": [],
+        "derived": []
+      },
+      "slot_field": "sections[]"
     },
-    "size": {
-     "type": "enum",
-     "values": [
-      "title",
-      "body"
-     ]
-    }
-   },
-   "slots": [],
-   "refs": [],
-   "relations": {
-    "parent": [
-     "*"
-    ],
-    "children": []
-   },
-   "state": {
-    "persisted": [],
-    "derived": []
-   },
-   "slot_field": "hero.title"
-  },
-  "Kpis": {
-   "props": {
-    "items": {
-     "type": "array",
-     "required": true,
-     "item": {
-      "value": "string|number",
-      "label": "string"
-     }
-    }
-   },
-   "slots": [],
-   "refs": [],
-   "relations": {
-    "parent": [
-     "*"
-    ],
-    "children": []
-   },
-   "state": {
-    "persisted": [],
-    "derived": []
-   },
-   "slot_field": "hero.metrics[]"
-  },
-  "Table": {
-   "props": {
-    "columns": {
-     "type": "array",
-     "required": true
+    "Text": {
+      "props": {
+        "text": {
+          "type": "string",
+          "required": true
+        },
+        "size": {
+          "type": "enum",
+          "values": [
+            "title",
+            "body"
+          ]
+        }
+      },
+      "slots": [],
+      "refs": [],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [],
+        "derived": []
+      },
+      "slot_field": "hero.title"
     },
-    "rows": {
-     "type": "array",
-     "required": true
-    }
-   },
-   "slots": [],
-   "refs": [],
-   "relations": {
-    "parent": [
-     "*"
-    ],
-    "children": []
-   },
-   "state": {
-    "persisted": [],
-    "derived": [
-     "sort"
-    ]
-   },
-   "slot_field": "sections[].items"
-  },
-  "Badge": {
-   "props": {
-    "text": {
-     "type": "string",
-     "required": true
+    "Kpis": {
+      "props": {
+        "items": {
+          "type": "array",
+          "required": true,
+          "item": {
+            "value": "string|number",
+            "label": "string"
+          }
+        }
+      },
+      "slots": [],
+      "refs": [],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [],
+        "derived": []
+      },
+      "slot_field": "hero.metrics[]"
     },
-    "tone": {
-     "type": "enum",
-     "values": [
-      "",
-      "red",
-      "green",
-      "amber"
-     ]
-    }
-   },
-   "slots": [],
-   "refs": [],
-   "relations": {
-    "parent": [
-     "*"
-    ],
-    "children": []
-   },
-   "state": {
-    "persisted": [],
-    "derived": []
-   },
-   "slot_field": "hero.status_label"
-  },
-  "Callout": {
-   "props": {
-    "text": {
-     "type": "string",
-     "required": true
+    "Table": {
+      "props": {
+        "columns": {
+          "type": "array",
+          "required": true
+        },
+        "rows": {
+          "type": "array",
+          "required": true
+        },
+        "refs": {
+          "type": "array"
+        }
+      },
+      "slots": [],
+      "refs": [
+        "refs[]"
+      ],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [],
+        "derived": [
+          "sort"
+        ]
+      },
+      "slot_field": "sections[].items"
     },
-    "tone": {
-     "type": "enum",
-     "values": [
-      "",
-      "red",
-      "green",
-      "amber"
-     ]
-    }
-   },
-   "slots": [],
-   "refs": [],
-   "relations": {
-    "parent": [
-     "*"
-    ],
-    "children": []
-   },
-   "state": {
-    "persisted": [],
-    "derived": []
-   },
-   "slot_field": "sections[].empty"
-  },
-  "Chain": {
-   "props": {
-    "steps": {
-     "type": "array",
-     "required": true
-    }
-   },
-   "slots": [],
-   "refs": [],
-   "relations": {
-    "parent": [
-     "*"
-    ],
-    "children": []
-   },
-   "state": {
-    "persisted": [],
-    "derived": []
-   },
-   "slot_field": "sections[] (kind chain)"
-  },
-  "Chart": {
-   "props": {
-    "data": {
-     "type": "array",
-     "required": true,
-     "item": {
-      "label": "string",
-      "value": "number"
-     }
+    "Badge": {
+      "props": {
+        "text": {
+          "type": "string",
+          "required": true
+        },
+        "tone": {
+          "type": "enum",
+          "values": [
+            "",
+            "red",
+            "green",
+            "amber"
+          ]
+        }
+      },
+      "slots": [],
+      "refs": [],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [],
+        "derived": []
+      },
+      "slot_field": "hero.status_label"
     },
-    "title": {
-     "type": "string"
-    }
-   },
-   "slots": [],
-   "refs": [],
-   "relations": {
-    "parent": [
-     "*"
-    ],
-    "children": []
-   },
-   "state": {
-    "persisted": [],
-    "derived": [
-     "scale"
-    ]
-   },
-   "slot_field": "sections[] (kind chart)"
-  },
-  "NodeRef": {
-   "props": {
-    "id": {
-     "type": "string",
-     "required": true
+    "Callout": {
+      "props": {
+        "text": {
+          "type": "string",
+          "required": true
+        },
+        "tone": {
+          "type": "enum",
+          "values": [
+            "",
+            "red",
+            "green",
+            "amber"
+          ]
+        }
+      },
+      "slots": [],
+      "refs": [],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [],
+        "derived": []
+      },
+      "slot_field": "sections[].empty"
     },
-    "label": {
-     "type": "string"
-    }
-   },
-   "slots": [],
-   "refs": [
-    "id"
-   ],
-   "relations": {
-    "parent": [
-     "*"
-    ],
-    "children": [],
-    "links": [
-     "RESTS_ON",
-     "related[]"
-    ]
-   },
-   "state": {
-    "persisted": [],
-    "derived": [
-     "onCanvas"
-    ]
-   },
-   "slot_field": "related[]"
-  },
-  "Button": {
-   "props": {
-    "label": {
-     "type": "string",
-     "required": true
+    "Chain": {
+      "props": {
+        "steps": {
+          "type": "array",
+          "required": true
+        }
+      },
+      "slots": [],
+      "refs": [],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [],
+        "derived": []
+      },
+      "slot_field": "sections[] (kind chain)"
     },
-    "action": {
-     "type": "enum",
-     "values": [
-      "expand_in",
-      "expand_out",
-      "changes",
-      "ripple",
-      "add_node"
-     ],
-     "required": true
+    "Chart": {
+      "props": {
+        "data": {
+          "type": "array",
+          "required": true,
+          "item": {
+            "label": "string",
+            "value": "number"
+          }
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "slots": [],
+      "refs": [],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [],
+        "derived": [
+          "scale"
+        ]
+      },
+      "slot_field": "sections[] (kind chart)"
     },
-    "id": {
-     "type": "string"
+    "NodeRef": {
+      "props": {
+        "id": {
+          "type": "string",
+          "required": true
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "slots": [],
+      "refs": [
+        "id"
+      ],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": [],
+        "links": [
+          "RESTS_ON",
+          "related[]"
+        ]
+      },
+      "state": {
+        "persisted": [],
+        "derived": [
+          "onCanvas"
+        ]
+      },
+      "slot_field": "related[]"
+    },
+    "Button": {
+      "props": {
+        "label": {
+          "type": "string",
+          "required": true
+        },
+        "action": {
+          "type": "enum",
+          "values": [
+            "expand_in",
+            "expand_out",
+            "changes",
+            "ripple",
+            "add_node"
+          ],
+          "required": true
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "slots": [],
+      "refs": [
+        "id"
+      ],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [],
+        "derived": [
+          "disabled"
+        ]
+      },
+      "slot_field": "cta"
+    },
+    "Disclaimer": {
+      "props": {
+        "domain": {
+          "type": "enum",
+          "values": [
+            "law",
+            "finance",
+            "health"
+          ],
+          "required": true
+        }
+      },
+      "slots": [],
+      "refs": [],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [],
+        "derived": [
+          "verifyOpen"
+        ]
+      },
+      "slot_field": "disclaimer"
+    },
+    "Control": {
+      "props": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "range",
+            "toggle",
+            "segmented",
+            "select"
+          ],
+          "required": true
+        },
+        "bind": {
+          "type": "string",
+          "required": true
+        },
+        "label": {
+          "type": "string",
+          "required": true
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number"
+        },
+        "values": {
+          "type": "array"
+        }
+      },
+      "slots": [],
+      "refs": [],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [
+          "value"
+        ],
+        "derived": []
+      },
+      "slot_field": "sections[].items"
+    },
+    "RefList": {
+      "props": {
+        "items": {
+          "type": "array",
+          "required": true
+        }
+      },
+      "slots": [],
+      "refs": [
+        "items[].ref"
+      ],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [],
+        "derived": []
+      },
+      "slot_field": "sections[].items"
+    },
+    "Legend": {
+      "props": {
+        "items": {
+          "type": "array",
+          "required": true
+        }
+      },
+      "slots": [],
+      "refs": [],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [],
+        "derived": []
+      },
+      "slot_field": "sections[].items"
     }
-   },
-   "slots": [],
-   "refs": [
-    "id"
-   ],
-   "relations": {
-    "parent": [
-     "*"
-    ],
-    "children": []
-   },
-   "state": {
-    "persisted": [],
-    "derived": [
-     "disabled"
-    ]
-   },
-   "slot_field": "cta"
   },
-  "Disclaimer": {
-   "props": {
-    "domain": {
-     "type": "enum",
-     "values": [
-      "law",
-      "finance",
-      "health"
-     ],
-     "required": true
-    }
-   },
-   "slots": [],
-   "refs": [],
-   "relations": {
-    "parent": [
-     "*"
+  "card": {
+    "props": [
+      "id",
+      "kind",
+      "label",
+      "text",
+      "dom",
+      "x",
+      "y"
     ],
-    "children": []
-   },
-   "state": {
-    "persisted": [],
-    "derived": [
-     "verifyOpen"
-    ]
-   },
-   "slot_field": "disclaimer"
+    "slots": [
+      "header",
+      "body",
+      "actions"
+    ],
+    "refs": [
+      "id"
+    ],
+    "relations": {
+      "links": "S.links {a,b,t}",
+      "groups": "S.groups {id,name,ids}"
+    },
+    "$state": {
+      "persisted": [
+        "x",
+        "y",
+        "pinned",
+        "links",
+        "groups",
+        "viewport"
+      ],
+      "derived": [
+        "selected",
+        "hop",
+        "inspectorKey",
+        "grounding"
+      ],
+      "stored_in": "localStorage sovctx-canvas-v2 (this browser only)"
+    }
   }
- },
- "card": {
-  "props": [
-   "id",
-   "kind",
-   "label",
-   "text",
-   "dom",
-   "x",
-   "y"
-  ],
-  "slots": [
-   "header",
-   "body",
-   "actions"
-  ],
-  "refs": [
-   "id"
-  ],
-  "relations": {
-   "links": "S.links {a,b,t}",
-   "groups": "S.groups {id,name,ids}"
-  },
-  "$state": {
-   "persisted": [
-    "x",
-    "y",
-    "pinned",
-    "links",
-    "groups",
-    "viewport"
-   ],
-   "derived": [
-    "selected",
-    "hop",
-    "inspectorKey",
-    "grounding"
-   ],
-   "stored_in": "localStorage sovctx-canvas-v2 (this browser only)"
-  }
- }
 }

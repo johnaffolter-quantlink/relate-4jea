@@ -44,9 +44,59 @@ const st = L.nodeStates(M, [1], -1, null); assert.deepEqual([...st], [2, 3, 2, 1
 const store = L.selectionStore(); let n = 0; const off = store.subscribe(() => n++); store.set(['x']); store.toggle('y'); store.clear(); off(); store.set(['z']);
 assert.equal(n, 3);
 
+// time: a decision is flagged from the first amendment of its statute after the decision date
+const tn = [
+  { id: 'o1', l: 'Opinion', d: 'law', t: 'O1', w: '2010-05-01' }, { id: 'o2', l: 'Opinion', d: 'law', t: 'O2', w: '2013-01-01' },
+  { id: 's1', l: 'Statute', d: 'law', t: 'S1' }, { id: 'e1', l: 'Event', d: 'law', t: 'E1', w: '2012-06-01' }, { id: 'e2', l: 'Event', d: 'law', t: 'E2', w: '2020-01-01' },
+];
+const TM = L.buildModel(tn, [
+  { s: 'o1', d: 's1', t: 'RESTS_ON', st: 1 }, { s: 'o2', d: 's1', t: 'RESTS_ON', st: 1 },
+  { s: 'e1', d: 's1', t: 'AMENDS' }, { s: 'e2', d: 's1', t: 'AMENDS' }, { s: 'e1', d: 'o1', t: 'OUTDATES' },
+]);
+L.buildTime(TM);
+assert.equal(L.isoOf(TM.sd[0]), '2012-06-01'); assert.equal(L.isoOf(TM.sd[1]), '2020-01-01');
+L.applyTime(TM, L.dayOf('2011-01-01'), true); assert.deepEqual([...TM.stale.slice(0, 2)], [0, 0]); assert.equal(TM.ehide[1], 1, 'o2 does not exist yet in 2011');
+L.applyTime(TM, L.dayOf('2015-01-01'), true); assert.deepEqual([...TM.stale.slice(0, 2)], [1, 0]);
+L.applyTime(TM, L.dayOf('2026-01-01'), true); assert.deepEqual([...TM.stale.slice(0, 2)], [1, 1]);
+L.applyTime(TM, L.dayOf('2026-01-01'), false); assert.deepEqual([...TM.stale.slice(0, 2)], [0, 0], 'layer off shows no stale links');
+assert.deepEqual(L.agreement(TM, L.dayOf('2026-01-01')), { total: 2, both: 2, onlyModel: 0, onlyStored: 0 });
+assert.equal(L.dayOf('2026-12-11') - L.dayOf('2026-12-10'), 1); assert.ok(Number.isNaN(L.dayOf('soon')));
+const yb = L.yearBins(TM, (n) => n.l); assert.equal(yb.years[0], 2010); assert.equal(yb.groups.Opinion[0], 1); assert.equal(yb.flagged.at(-1), 2);
+// impact: an amendment reaches its statute, then the decisions that rest on it
+const im = L.impact(TM, TM.idx.get('e1'), 3, 100); assert.equal(im.hop[TM.idx.get('s1')], 1); assert.equal(im.hop[TM.idx.get('o2')], 2); assert.equal(im.total, 3);
+assert.equal(L.impact(TM, TM.idx.get('e1'), 3, 1).truncated, true);
+// colour modes give one colour per node and a legend that counts every node
+for (const mode of ['domain', 'kind', 'age', 'risk']) { const c = L.colorBy(TM, mode, ['#1', '#2', '#3', '#4', '#5', '#6'], L.dayOf('2026-01-01')); assert.equal(c.legend.reduce((a, x) => a + x.count, 0), TM.n, mode); assert.ok([...c.colors].every((k) => k < c.palette.length), mode); }
+
+// bindings: paths, formats, $each, $if, no eval
+const scope = { state: { asOf: 20000, n: 1 }, q: { top: { rows: [{ id: 'a', n: 3 }, { id: 'b', n: 1 }] } }, sel: null };
+assert.equal(L.bindString('{{q.top.rows[0].n}}', scope), 3); assert.equal(L.bindString('{{q.top.rows[0].n|plural:decision}} of {{state.asOf|date}}', scope), '3 decisions of 2024-10-04');
+assert.equal(L.bindString('{{q.top.rows[1].n|plural:decision}}', scope), '1 decision'); assert.equal(L.bindString('{{sel.id|or:nothing}}', scope), 'nothing');
+const miss = []; L.bindString('{{nope.x}}', scope, miss); assert.deepEqual(miss, ['nope.x']);
+assert.equal(L.bindString('{{constructor.constructor("1")()}}', scope), undefined, 'a path is data, never code');
+const tpl = { type: 'Stack', children: [{ $if: 'q.top.rows', type: 'Text', props: { text: 'Top {{q.top.rows[0].id}}' } }, { $if: '!sel', type: 'Badge', props: { text: 'none' } }, { $each: 'q.top.rows', $as: 'r', type: 'Badge', props: { text: '{{r.id}}:{{r.n}}' } }, { $if: 'sel', type: 'Text', props: { text: 'hidden' } }] };
+const ex = L.expandSpec(tpl, scope); assert.deepEqual(ex.children.map((c) => c.props.text), ['Top a', 'none', 'a:3', 'b:1']);
+// validation against the real catalog and the real templates
+const catalog = require('../ontology/ui-catalog.json').components;
+assert.deepEqual(L.validateSpec({ type: 'Badge', props: { text: 'x', tone: 'purple' } }, catalog), ['$: tone must be one of , red, green, amber']);
+assert.deepEqual(L.validateSpec({ type: 'Text', props: { text: '{{a}}' } }, catalog), []);
+// $state: typed, ranged, observable
+const SS = L.createState({ asOf: { type: 'date', default: 100 }, mode: { type: 'enum', values: ['a', 'b'], default: 'a' }, k: { type: 'number', min: 0, max: 5, default: 1 } }); let ticks = 0; SS.subscribe(() => ticks++);
+assert.equal(SS.set('mode', 'z'), false); assert.equal(SS.set('mode', 'b'), true); assert.equal(SS.set('k', 9), false); assert.equal(SS.set('k', 2), true); assert.equal(SS.set('k', 2), false); assert.equal(ticks, 2);
+
 // worker source is valid JavaScript and runs the same code
 new Function(L.workerSource());
 
+{ // the shipped Landscape templates validate against the real catalog and use only declared state keys and queries
+  const cat = require('../ontology/ui-catalog.json').components, ui = require('../ontology/landscape-ui.json');
+  for (const [k, t] of Object.entries(ui.templates)) assert.deepEqual(L.validateSpec(t, cat), [], 'template ' + k);
+  for (const [k, d] of Object.entries(ui.state)) assert.ok(d.type && 'default' in d, 'state ' + k);
+  for (const [k, q] of Object.entries(ui.queries)) assert.ok(/\$lim/.test(q.cypher) && q.params.lim > 0, 'query ' + k + ' is bounded and parameterised');
+}
+{ // "never amended" must not count as flagged at an unbounded date
+  const M = L.buildTime(L.buildModel([{ id: 'o', l: 'Opinion', d: 'law', t: 'o', w: '2000-01-01' }, { id: 's', l: 'Statute', d: 'law', t: 's', w: null }], [{ s: 'o', d: 's', t: 'RESTS_ON', st: false }]));
+  assert.equal(L.agreement(M, Infinity).onlyModel, 0); assert.equal(L.staleCount(M, Infinity)[0], 0);
+}
 console.log('landscape_check: pure checks passed');
 if (!process.argv.includes('--browser')) process.exit(0);
 
@@ -64,7 +114,7 @@ if (!process.argv.includes('--browser')) process.exit(0);
     await p.selectOption('#ls-be', be); await p.waitForFunction(() => /draw [\d.]+ ms/.test(document.getElementById('ls-stat').textContent), null, { timeout: 60000 });
     const tag = `${be} ${w}`;
     assert.match(await p.textContent('#ls-caps'), new RegExp('In use: ' + be), tag + ' renderer in use');
-    const box = await p.locator('#ls-stage').boundingBox();
+    await p.locator('#ls-stage').scrollIntoViewIfNeeded(); const box = await p.locator('#ls-stage').boundingBox();
     // zoom and pan through the pointer, 40 frames, then read the median draw time
     await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     for (let i = 0; i < 20; i++) { await p.mouse.wheel(0, i % 2 ? 120 : -120); await p.waitForTimeout(20); }
@@ -74,8 +124,30 @@ if (!process.argv.includes('--browser')) process.exit(0);
     // a click on the densest spot selects a node and fills the detail panel; N steps to a neighbour; Escape clears
     await p.keyboard.press('0'); await p.locator('#ls-stage').focus(); await p.keyboard.press('0'); await p.waitForTimeout(150);
     await p.mouse.click(box.x + box.width * 0.45, box.y + box.height * 0.42); await p.waitForTimeout(200);
-    if (await p.locator('#ls-open').count()) { const before = await p.textContent('#ls-detail h2'); await p.keyboard.press('n'); await p.waitForTimeout(200); assert.notEqual(await p.textContent('#ls-detail h2'), before, tag + ' N steps to a neighbour'); await p.keyboard.press('Escape'); await p.waitForTimeout(100); assert.equal(await p.locator('#ls-open').count(), 0, tag + ' Escape clears'); }
+    if (await p.locator('#ls-open').count()) { const before = await p.textContent('#ls-detail .cv-title'); await p.keyboard.press('n'); await p.waitForTimeout(200); assert.notEqual(await p.textContent('#ls-detail .cv-title'), before, tag + ' N steps to a neighbour'); await p.keyboard.press('Escape'); await p.waitForTimeout(100); assert.equal(await p.locator('#ls-open').count(), 0, tag + ' Escape clears'); }
     else console.log('landscape_check: click at', tag, 'hit no node (skipped selection steps)');
+    // timeline, overlays, colour modes, bound templates (once: the widest viewport on WebGL)
+    if (be === 'webgl' && w === 1440) {
+      const shown = () => Number((/^([\d,]+) of/.exec(document.getElementById('ls-stat').textContent) || [])[1].replace(/,/g, ''));
+      const all = await p.evaluate(shown);
+      await p.evaluate(() => { const e = document.querySelector('[data-bind=asOf]'); e.value = Math.round((+e.min + +e.max) / 2); e.dispatchEvent(new Event('input')); });
+      await p.waitForTimeout(300); const mid = await p.evaluate(shown);
+      assert.ok(mid < all, `moving the as-of date back hides later nodes (${mid} < ${all})`);
+      await p.evaluate(() => { const e = document.querySelector('[data-bind=asOf]'); e.value = e.max; e.dispatchEvent(new Event('input')); });
+      await p.selectOption('[data-bind=color]', 'risk'); await p.waitForTimeout(200);
+      assert.match(await p.textContent('#ls-legend'), /flagged link/, 'risk colouring has its legend');
+      await p.selectOption('[data-bind=color]', 'domain');
+      assert.ok((await p.locator('#ls-ana tr.cv-row').count()) > 0, 'analyses tables carry row refs');
+      await p.locator('#ls-ana tr.cv-row').first().click(); await p.waitForTimeout(200);
+      assert.ok(await p.locator('#ls-open').count(), 'clicking an analysis row selects that node');
+      await p.locator('[data-bind=impact]').check(); await p.waitForTimeout(200);
+      assert.match(await p.textContent('#ls-detail'), /hops of this one rely on it/, 'impact overlay reports reach');
+      await p.locator('[data-bind=impact]').uncheck();
+      const bt = await p.evaluate(() => document.getElementById('ls-bind').textContent);
+      assert.match(bt, /asOf/); assert.match(bt, /controls/, 'bindings graph lists which templates bind each state key');
+      await p.click('#ls-play'); await p.waitForTimeout(400); await p.click('#ls-play');
+      assert.equal(await p.getAttribute('#ls-play', 'aria-pressed'), 'false');
+    }
     // search and a domain filter run on arrays in memory
     await p.fill('#ls-q', 'statute'); await p.waitForTimeout(100);
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, tag + ' no horizontal scroll');

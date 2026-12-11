@@ -50,6 +50,16 @@ Slice 1: net 8 changed lines in the template, 3 test updates. Later slices are t
 click-select, N, Escape, search, no horizontal scroll, median draw time under 16 ms). Draw time is JavaScript time per frame in headless
 Chromium with software GL, not GPU time and not a frame rate.
 
+## Landscape: timeline, overlays, bound templates (built)
+
+- **Timeline.** A year histogram of dated nodes with decisions flagged by year-end as a line, an as-of slider, Play and Latest. Moving the date hides nodes that did not exist yet and flags a decision from the first amendment of its statute after the decision date. The date model is compared with the stored flags and the counts are shown (291 flagged by both, none by only one side, over 2,065 links).
+- **Overlays.** Flagged links, recent changes (last 365 days before the as-of date), impact of the selection (hops 1 to 4, capped at 5,000 nodes). Colour by domain, kind, age or risk, with a legend.
+- **Analyses.** What outdated the most decisions, most relied-on statutes, flagged-over-time, bridges across three or more domains, model-vs-store agreement. Table rows and lists are refs: a click selects that node on the canvas.
+- **Generative UI.** Labels, controls, legend, analyses and the detail panel are specs in `ontology/landscape-ui.json` (`sovctx-landscape-ui/0.1`), drawn by `uiRender` from the catalog. New catalog components: `Control`, `RefList`, `Legend`, and `Table.refs`. Bindings are `{{path|format}}`, `$each`, `$if`, resolved by path lookup with no eval; one `$state` store (as-of, colour, layers, hops) is read and written by the controls, the timeline and the canvas.
+- **Bindings in the graph.** The page loads the file into a second Relate in the tab (`UiTemplate`, `UiQuery`, `UiState`, `UiLabel`; `USES_QUERY`, `BINDS_STATE`) and reads templates, queries and labels back with Cypher. It is separate from the committed store and from the data graph, so no counts or search change. Persisting it in `store/sovctx.rl` would need ontology changes and is not done.
+- **Checks.** `tools/landscape_check.js` covers time, impact, colour modes, bindings, `$state`, template validation against the catalog, and in the browser: scrub the date, colour modes, row click selects, impact, bindings table, Play/Pause.
+- **Not done.** State is not saved between visits. Draw times are JavaScript time in headless software GL, not GPU time. The in-tab graph is not in the committed store.
+
 ## Local plus mesh (asked, not started)
 A hybrid where the page runs Relate locally (WASM, already offline) and can also join other nodes over the read-only Bolt/HTTP/MCP
 servers in `compose.yaml` and `sovctx.serve`. Needs a decision: what the mesh is (peer nodes sharing packs? a shared read-only server?),

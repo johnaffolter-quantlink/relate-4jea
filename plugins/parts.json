@@ -80,6 +80,12 @@
    "what": "Relate database compiled to WebAssembly. Runs in this tab."
   },
   {
+   "id": "landscape-ui",
+   "type": "layer",
+   "label": "Landscape templates (data)",
+   "what": "The Landscape view's labels, queries, state and analysis templates, as data. Copied into a small in-tab graph and drawn from there."
+  },
+  {
    "id": "threejs",
    "type": "layer",
    "label": "WebGL renderer (script)",

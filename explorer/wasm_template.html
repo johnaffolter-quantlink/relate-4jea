@@ -100,6 +100,7 @@ details.opt{margin:0px 0 8px}details.opt summary{cursor:pointer;color:var(--blue
 .cv-ih{font:500 var(--t-lg)/1.3 var(--ui);margin:0 0 4px}.cv-is{font-size:var(--t-sm);color:var(--mute);margin:4px 0 8px}.cv-hint{font-size:var(--t-md);color:var(--mute);padding-left:16px;margin:4px 0}.cv-pre{font-size:var(--t-sm);background:var(--sunken);border-radius:var(--r-md);padding:8px;overflow:auto;max-height:260px}
 .cv-bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px);background:var(--card);border:1px solid var(--hair);border-radius:var(--r-md);padding:8px 8px;box-shadow:0 8px 24px rgba(26,24,20,.1);z-index:6;cursor:default}
 .cv-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:var(--r-md);padding:4px 8px;font:400 var(--t-md) var(--ui);cursor:pointer;margin:0px 4px 0px 0}.cv-btn:disabled{opacity:.45;cursor:default}.cv-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.cv-bar .cv-btn{margin:0}.cv-sv{font-size:var(--t-sm);color:var(--mute);padding:0 8px}
+#ls-ctls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}.ls-time{margin-top:8px}.ls-time svg{display:block;color:var(--mute)}.cv-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--t-sm)}.cv-leg i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px}.cv-reflist{display:flex;flex-wrap:wrap;gap:4px}.cv-reflist small{color:var(--mute)}.cv-ctl{display:flex;align-items:center;gap:8px;font-size:var(--t-sm)}.cv-row{cursor:pointer}.cv-row:hover,.cv-row:focus{background:var(--raised)}
 .cv-menu{position:absolute;z-index:8;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-md);box-shadow:0 8px 24px rgba(26,24,20,.15);padding:8px;display:flex;flex-direction:column;gap:0px}.cv-menu .cv-btn{text-align:left;margin:0;border-color:transparent}
 .cv-title{font:500 var(--t-lg) var(--ui);margin:0 0 8px}.cv-text{font-size:var(--t-md);margin:0 0 8px}.cv-kpis{display:flex;gap:16px;margin:4px 0 8px}.cv-kpis b{font:500 var(--t-2xl) var(--ui);display:block}.cv-kpis span{font-size:var(--t-sm);color:var(--mute)}
 .cv-badge{display:inline-block;border-radius:var(--r-md);padding:0px 8px;font-size:var(--t-sm);background:var(--sunken);color:var(--ink2)}.cv-badge.red{background:var(--bad-bg);color:var(--bad-ink)}
@@ -179,6 +180,7 @@ button.cta,button.run,select,input[type=text],input[type=number],input[type=date
 </main>
 <script type="text/plain" id="relatejs">__RELATE_JS__</script>
 <script type="text/plain" id="threejs">__THREE_JS__</script>
+<script type="application/json" id="landscape-ui">__LANDSCAPE_UI__</script>
 <script type="text/plain" id="wasmb64">__WASM_B64__</script>
 <script type="application/json" id="ui-spec">__UISPEC__</script>
 <script type="application/json" id="guides-data">__GUIDES__</script>
@@ -217,7 +219,7 @@ assurance:{name:'Proofs and specs',note:'The author\'s own projects: specs, Lean
  ['Counties within 120 km of Austin','Relate point values and point.distance. Anchors are boundary centroids.',`MATCH (j:Jurisdiction {level: 'county'})\nWITH j, point.distance(j.loc, point({latitude: 30.2672, longitude: -97.7431})) / 1000 AS km\nWHERE km < 120\nRETURN j.text AS county, j.geoid AS geoid, round(km) AS km ORDER BY km`],
  ['Decisions in scope on 2015-01-01','Bitemporal view: only what was decided by the date, and which amendments had taken effect by then.',`MATCH (s:Statute {id: 'statute:Tex. Tax Code § 151.051'})\nMATCH (o:Opinion)-[:RESTS_ON]->(s) WHERE o.decided_d <= date('2015-01-01')\nOPTIONAL MATCH (e:Event)-[:AMENDS]->(s) WHERE e.end_d <= date('2015-01-01') AND e.start_d > o.decided_d\nRETURN o.text AS decision, o.decided AS decided, count(e) AS amendments_since\nORDER BY amendments_since DESC, decided`],
  ['GEOID prefix rule','A county GEOID starts with its state GEOID: check it for every county in the graph.',`MATCH (c:Jurisdiction {level: 'county'})-[:PART_OF]->(s:Jurisdiction)\nRETURN s.usps AS state, s.geoid AS state_geoid, count(c) AS counties, sum(CASE WHEN c.geoid STARTS WITH s.geoid THEN 1 ELSE 0 END) AS consistent`]]}};
-const $=id=>document.getElementById(id);let db=null,cur='answer',qi=0,presetCy='';
+const $=id=>document.getElementById(id);let db=null,RelateDbClass=null,cur='answer',qi=0,presetCy='';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function Q(cy,p){const r=JSON.parse(db.execute(cy,p==null?null:JSON.stringify(p)));if(r.error)throw new Error(r.error);return r.rows}
 const D=v=>v==null?null:String(v).slice(0,10);const T=iso=>Date.parse(iso+'T00:00:00Z');
@@ -225,7 +227,7 @@ const PALETTE={law:'var(--blue)',finance:'#0f766e',health:'#b45309',assurance:'#
 async function boot(){
  const src=$('relatejs').textContent;const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
  const mod=await import(url);const b64=$('wasmb64').textContent.trim();const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
- await mod.default({module_or_path:bin});db=new mod.RelateDb();
+ await mod.default({module_or_path:bin});db=new mod.RelateDb();RelateDbClass=mod.RelateDb;
  const t0=performance.now();
  for(const lab of Object.keys(G.nodes)){db.execute(`CREATE INDEX FOR (n:${lab}) ON (n.id)`,null);
   for(let i=0;i<G.nodes[lab].length;i+=400){const r=JSON.parse(db.execute(`UNWIND $rows AS r CREATE (n:${lab}) SET n = r`,JSON.stringify({rows:G.nodes[lab].slice(i,i+400)})));if(r.error)throw new Error(r.error)}}
@@ -857,7 +859,7 @@ function uiRender(n,ctx){
  else if(n.type==='Badge'){e=uiEl('span','cv-badge '+(p.tone||''),p.text)}
  else if(n.type==='Callout'){e=uiEl('div','cv-note '+(p.tone||''),p.text)}
  else if(n.type==='Chain'){e=uiEl('div','cv-chain');(p.steps||[]).forEach((s,i)=>{if(i)e.appendChild(uiEl('span','cv-arrow','→'));e.appendChild(uiEl('span','cv-step',s))})}
- else if(n.type==='Table'){e=uiEl('table','cv-table');const th=uiEl('tr');(p.columns||[]).forEach(c=>th.appendChild(uiEl('th',null,c)));e.appendChild(th);(p.rows||[]).forEach(r=>{const tr=uiEl('tr');r.forEach(v=>tr.appendChild(uiEl('td',typeof v==='number'?'n':null,v)));e.appendChild(tr)})}
+ else if(n.type==='Table'){e=uiEl('table','cv-table');const th=uiEl('tr');(p.columns||[]).forEach(c=>th.appendChild(uiEl('th',null,c)));e.appendChild(th);(p.rows||[]).forEach((r,ri)=>{const tr=uiEl('tr');r.forEach(v=>tr.appendChild(uiEl('td',typeof v==='number'?'n':null,v)));const rf=(p.refs||[])[ri];if(rf&&ctx&&ctx.act){tr.className='cv-row';tr.tabIndex=0;tr.onclick=()=>ctx.act('focus',{id:rf});tr.onkeydown=ev=>{if(ev.key==='Enter')ctx.act('focus',{id:rf})}}e.appendChild(tr)})}
  else if(n.type==='Chart'){const d=p.data||[],mx=Math.max(1,...d.map(x=>x.value)),W=250,bh=Math.max(10,Math.min(18,150/Math.max(1,d.length)));
   const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 '+W+' '+(d.length*(bh+6)+4));s.setAttribute('width','100%');s.setAttribute('role','img');s.setAttribute('aria-label',p.title||'Bar chart');
   d.forEach((x,i)=>{const r=document.createElementNS(s.namespaceURI,'rect');r.setAttribute('x',70);r.setAttribute('y',2+i*(bh+6));r.setAttribute('height',bh);r.setAttribute('width',Math.max(2,(W-110)*x.value/mx));r.setAttribute('fill','#5B7BA6');s.appendChild(r);
@@ -865,6 +867,13 @@ function uiRender(n,ctx){
    const v=document.createElementNS(s.namespaceURI,'text');v.setAttribute('x',74+(W-110)*x.value/mx);v.setAttribute('y',2+i*(bh+6)+bh-2);v.setAttribute('font-size','10');v.setAttribute('fill','currentColor');v.textContent=x.value;s.appendChild(v)});
   e=uiEl('div');e.appendChild(s)}
  else if(n.type==='NodeRef'){e=uiEl('button','cv-btn',p.label||p.id);e.type='button';e.onclick=()=>ctx&&ctx.act&&ctx.act('add_node',p)}
+ else if(n.type==='Legend'){e=uiEl('div','cv-legend');(p.items||[]).forEach(i=>{const r=uiEl('span','cv-leg');const sw=uiEl('i');sw.style.background=i.color||'currentColor';r.appendChild(sw);r.appendChild(document.createTextNode(i.label+(i.count!=null?' '+i.count:'')));e.appendChild(r)})}
+ else if(n.type==='RefList'){e=uiEl('div','cv-reflist');(p.items||[]).forEach(i=>{const b=uiEl('button','cv-btn',i.label||i.ref);b.type='button';if(i.meta)b.appendChild(uiEl('small',null,' '+i.meta));b.onclick=()=>ctx&&ctx.act&&ctx.act('focus',{id:i.ref});e.appendChild(b)})}
+ else if(n.type==='Control'){const st=ctx&&ctx.state;const id='ctl-'+p.bind.replace(/\W/g,'_');e=uiEl('label','cv-ctl');e.appendChild(uiEl('span',null,p.label));const v=st?st.get(p.bind):undefined,set=x=>st&&st.set(p.bind,x);let c;
+  if(p.kind==='range'){c=document.createElement('input');c.type='range';c.min=p.min;c.max=p.max;c.step=p.step||1;c.value=v;c.oninput=()=>set(+c.value)}
+  else if(p.kind==='toggle'){c=document.createElement('input');c.type='checkbox';c.checked=!!v;c.onchange=()=>set(c.checked)}
+  else{c=document.createElement('select');(p.values||[]).forEach(x=>{const o=uiEl('option',null,x);o.value=x;c.appendChild(o)});c.value=v;c.onchange=()=>set(c.value)}
+  c.setAttribute('aria-label',p.label);c.dataset.bind=p.bind;e.appendChild(c)}
  else if(n.type==='Button'){e=uiEl('button','cv-btn',p.label);e.type='button';if(UI_ACTIONS.indexOf(p.action)<0){e.disabled=true;e.title='Action not allowed'}else e.onclick=()=>ctx&&ctx.act&&ctx.act(p.action,p)}
  if(n.fill==='model'){const w=uiEl('div');w.appendChild(e);w.appendChild(uiEl('span','cv-ai','Drafted by a model. It may be wrong; check it.'));return w}
  return e}
