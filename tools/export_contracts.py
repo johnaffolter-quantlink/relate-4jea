@@ -3,6 +3,7 @@
 tests/test_contracts.py fails when this file and `sovctx.mcp_server.TOOLS` disagree, so a tool change shows up in review.
     python tools/export_contracts.py
 """
+
 from __future__ import annotations
 
 import json
@@ -17,8 +18,15 @@ OUT = REPO / "docs" / "contracts" / "mcp-tools.json"
 def render() -> str:
     from sovctx import mcp_server as m
 
-    tools = {n: {"description": d, "inputSchema": {"type": "object", "properties": p, "required": r}, "core": n in m.CORE,
-                 "writes": n in m.WRITES} for n, (d, p, r) in sorted(m.TOOLS.items())}
+    tools = {
+        n: {
+            "description": d,
+            "inputSchema": {"type": "object", "properties": p, "required": r},
+            "core": n in m.CORE,
+            "writes": n in m.WRITES,
+        }
+        for n, (d, p, r) in sorted(m.TOOLS.items())
+    }
     return json.dumps(tools, indent=1, sort_keys=True) + "\n"
 
 
