@@ -281,6 +281,182 @@
    "plural": "As-of years",
    "hint": "Facts dated after this year are left out",
    "group": "state"
+  },
+  {
+   "id": "label:view:answer",
+   "term": "answer",
+   "text": "Question",
+   "plural": "Question",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:landscape",
+   "term": "landscape",
+   "text": "Landscape",
+   "plural": "Landscape",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:why",
+   "term": "why",
+   "text": "Review",
+   "plural": "Review",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:overview",
+   "term": "overview",
+   "text": "Overview",
+   "plural": "Overview",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:guides",
+   "term": "guides",
+   "text": "Guides",
+   "plural": "Guides",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:chat",
+   "term": "chat",
+   "text": "Chat",
+   "plural": "Chat",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:canvas",
+   "term": "canvas",
+   "text": "Canvas",
+   "plural": "Canvas",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:schema",
+   "term": "schema",
+   "text": "Model",
+   "plural": "Model",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:law",
+   "term": "law",
+   "text": "Law",
+   "plural": "Law",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:finance",
+   "term": "finance",
+   "text": "Finance",
+   "plural": "Finance",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:health",
+   "term": "health",
+   "text": "Health (synthetic)",
+   "plural": "Health (synthetic)",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:assurance",
+   "term": "assurance",
+   "text": "Proofs and specs",
+   "plural": "Proofs and specs",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:spacetime",
+   "term": "spacetime",
+   "text": "Space and time",
+   "plural": "Space and time",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:map",
+   "term": "map",
+   "text": "Map",
+   "plural": "Map",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:timeline",
+   "term": "timeline",
+   "text": "Timeline",
+   "plural": "Timeline",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:align",
+   "term": "align",
+   "text": "Alignment",
+   "plural": "Alignment",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:paths",
+   "term": "paths",
+   "text": "Paths",
+   "plural": "Paths",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:graph",
+   "term": "graph",
+   "text": "Graph",
+   "plural": "Graph",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:replay",
+   "term": "replay",
+   "text": "Agent replay",
+   "plural": "Agent replay",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:lab",
+   "term": "lab",
+   "text": "Query",
+   "plural": "Query",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:trace",
+   "term": "trace",
+   "text": "Trace",
+   "plural": "Trace",
+   "hint": "",
+   "group": "view"
+  },
+  {
+   "id": "label:view:templates",
+   "term": "templates",
+   "text": "Templates",
+   "plural": "Templates",
+   "hint": "",
+   "group": "view"
   }
  ],
  "queries": [
