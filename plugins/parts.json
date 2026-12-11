@@ -615,6 +615,12 @@
     "type": "input",
     "label": "Import file",
     "what": "Loads a board from a JSON file."
+   },
+   {
+    "id": "cv-arr",
+    "type": "layer",
+    "label": "Link arrowheads",
+    "what": "The arrow marker drawn at the end of a link between cards."
    }
   ],
   "view.overview": [
@@ -773,6 +779,18 @@
     "type": "layer",
     "label": "Messages",
     "what": "Confirms a saved verdict or explains an error."
+   },
+   {
+    "id": "wy-ev",
+    "type": "slot",
+    "label": "Evidence",
+    "what": "The shared evidence panel for the selected flag: sources, support, and where to record a decision."
+   },
+   {
+    "id": "sov-rcpt",
+    "type": "slot",
+    "label": "Receipts",
+    "what": "Local receipts for decisions made in this browser, each with a hash you can verify."
    }
   ],
   "view.explore": [
