@@ -1,0 +1,29 @@
+{
+ "schema": "sovctx-plugin/0.1",
+ "id": "tool.workspace",
+ "kind": "tool",
+ "title": "Workspace file",
+ "icon": "canvas",
+ "summary": "Save a workspace, open it elsewhere, and keep two tabs in step. Decisions stay checkable.",
+ "entry": {
+  "page": "#canvas"
+ },
+ "needs": {
+  "packs": [],
+  "ui": [],
+  "files": ["explorer/workspace_doc.js"]
+ },
+ "domains": ["law", "finance", "health"],
+ "disclaimer": ["law", "finance", "health"],
+ "walkthrough": [
+  {"say": "Build a canvas, then export it as a .sovws file.", "why": "The file holds the layout, each block's query and your decisions, not the graph itself."},
+  {"say": "Open it on another copy of the store.", "why": "Two people changing different parts of one block both keep their changes; a different store is flagged, not hidden."},
+  {"say": "Check a decision.", "why": "A decision whose evidence or reason was edited is rejected on import."}
+ ],
+ "runs": ["page"],
+ "parts": [
+  {"id": "ws-export", "type": "button", "label": "Export workspace", "what": "Writes a .sovws file: readable spec plus the saved state."},
+  {"id": "ws-import", "type": "button", "label": "Open workspace", "what": "Reads a .sovws file, drops edited decisions and warns when the store differs."},
+  {"id": "ws-undo", "type": "button", "label": "Undo", "what": "Steps back one change of your own; other people's changes are not undone."}
+ ]
+}

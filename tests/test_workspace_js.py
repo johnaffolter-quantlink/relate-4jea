@@ -1,6 +1,10 @@
 """The workspace layer: its pure core runs under Node, and the template is wired to inline it."""
-import json, shutil, subprocess
+
+import json
+import shutil
+import subprocess
 from pathlib import Path
+
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -8,7 +12,12 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 
 
 def run(js: str):
-    r = subprocess.run(["node", "-e", f"const w=require('{ROOT}/explorer/workspace.js');(async()=>{{{js}}})()"], capture_output=True, text=True, timeout=30)
+    r = subprocess.run(
+        ["node", "-e", f"const w=require('{ROOT}/explorer/workspace.js');(async()=>{{{js}}})()"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
     assert r.returncode == 0, r.stderr
     return json.loads(r.stdout)
 
@@ -34,13 +43,17 @@ def test_receipt_needs_reason_and_valid_verdict():
 
 @node
 def test_palette_ranks_prefix_over_substring_and_keeps_order():
-    out = run("""console.log(JSON.stringify(w.rankCommands([{label:'Query templates'},{label:'Review'},{label:'Preview pane'}],'rev').map(x=>x.label)))""")
+    out = run(
+        """console.log(JSON.stringify(w.rankCommands([{label:'Query templates'},{label:'Review'},{label:'Preview pane'}],'rev').map(x=>x.label)))"""
+    )
     assert out == ["Review", "Preview pane"]
 
 
 @node
 def test_timeline_marks_after_decision():
-    out = run("""const m=w.timelineModel([{id:'e',at:'2020-01-01',kind:'x'}],2018,2019);console.log(JSON.stringify({after:m.marks[0].after,seen:m.seen(2020)}))""")
+    out = run(
+        """const m=w.timelineModel([{id:'e',at:'2020-01-01',kind:'x'}],2018,2019);console.log(JSON.stringify({after:m.marks[0].after,seen:m.seen(2020)}))"""
+    )
     assert out == {"after": True, "seen": False}
 
 
@@ -53,7 +66,9 @@ def test_lasso_selects_card_centres_inside_the_loop():
 
 @node
 def test_links_reject_self_and_repeats():
-    out = run("""const l=[{a:'x',b:'y',t:'NOTE'}];console.log(JSON.stringify([w.addLink(l,'x','x','NOTE'),w.addLink(l,'x','y','NOTE'),w.addLink(l,'x','y','TRIGGERS').length]))""")
+    out = run(
+        """const l=[{a:'x',b:'y',t:'NOTE'}];console.log(JSON.stringify([w.addLink(l,'x','x','NOTE'),w.addLink(l,'x','y','NOTE'),w.addLink(l,'x','y','TRIGGERS').length]))"""
+    )
     assert out == [None, None, 2]
 
 
@@ -66,7 +81,9 @@ def test_run_plan_follows_triggers_once_and_ends_on_cycles():
 
 @node
 def test_ungroup_keeps_groups_of_frozen_cards():
-    out = run("""const g=[{id:1,ids:['a','b']},{id:2,ids:['c','d']}];console.log(JSON.stringify([w.ungroupIds(g,['a']).map(x=>x.id),w.ungroupIds(g,['a'],new Set(['a'])).map(x=>x.id)]))""")
+    out = run(
+        """const g=[{id:1,ids:['a','b']},{id:2,ids:['c','d']}];console.log(JSON.stringify([w.ungroupIds(g,['a']).map(x=>x.id),w.ungroupIds(g,['a'],new Set(['a'])).map(x=>x.id)]))"""
+    )
     assert out == [[2], [1, 2]]
 
 
