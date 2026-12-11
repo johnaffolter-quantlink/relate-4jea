@@ -169,6 +169,7 @@ button.cta,button.run,select,input[type=text],input[type=number],input[type=date
 .tab.more{color:var(--mute);font-size:var(--t-sm)}.tabs .tab.more:first-of-type{margin-top:0}
 .tabs .tab.more:not(.more+.more){margin-top:var(--s3)}
 .sov-find{display:inline-flex;align-items:center;gap:var(--s3);margin-left:auto;padding:0 var(--s3);height:32px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--mute);font:500 var(--t-sm) var(--ui);cursor:pointer}
+@media(max-width:700px){.sov-find{margin-left:auto;margin-right:132px;width:36px;padding:0;justify-content:center}.sov-find span,.sov-find kbd{display:none}.sov-find::before{content:'\2315';font-size:18px}}
 .sov-find:hover{color:var(--ink);border-color:var(--ink2)}.sov-find kbd{font:500 var(--t-xs) var(--mono,monospace);padding:1px 5px;border:1px solid var(--line);border-radius:var(--r-sm)}
 body>header{display:flex;align-items:center}
 #sov-insp{position:fixed;top:64px;right:0;bottom:0;width:360px;max-width:100vw;background:var(--paper);border-left:1px solid var(--line);z-index:30;display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.08)}
@@ -5316,7 +5317,7 @@ function installWorkspace() {
     if (model.empty) return ''
     const W = 320, H = 54, pad = 10, X = (x) => pad + x * (W - 2 * pad)
     const marks = model.marks.map((m) => `<circle cx="${X(m.x).toFixed(1)}" cy="26" r="${model.seen(m.year) ? 5 : 3.5}" class="tl-m${m.after ? ' after' : ''}${model.seen(m.year) ? '' : ' future'}"><title>${esc(m.kind || 'change')} ${esc(m.year)}<\/title><\/circle>`).join('')
-    const dec = model.decided ? `<line x1="${X(model.decided.x).toFixed(1)}" x2="${X(model.decided.x).toFixed(1)}" y1="10" y2="42" class="tl-d"/><text x="${X(model.decided.x).toFixed(1)}" y="52" class="tl-t" text-anchor="middle">decided ${esc(model.decided.year)}<\/text>` : ''
+    const dec = model.decided ? `<line x1="${X(model.decided.x).toFixed(1)}" x2="${X(model.decided.x).toFixed(1)}" y1="10" y2="42" class="tl-d"/><text x="${X(model.decided.x).toFixed(1)}" y="52" class="tl-t" text-anchor="${model.decided.x < 0.25 ? 'start' : model.decided.x > 0.75 ? 'end' : 'middle'}">decided ${esc(model.decided.year)}<\/text>` : ''
     const asof = (model.asOf - model.lo) / (model.hi - model.lo)
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Dated changes from ${esc(model.lo)} to ${esc(model.hi)}"><line x1="${pad}" x2="${W - pad}" y1="26" y2="26" class="tl-a"/><line x1="${X(asof).toFixed(1)}" x2="${X(asof).toFixed(1)}" y1="6" y2="46" class="tl-n"/>${dec}${marks}<text x="${pad}" y="10" class="tl-t">${esc(model.lo)}<\/text><text x="${W - pad}" y="10" class="tl-t" text-anchor="end">${esc(model.hi)}<\/text><\/svg>`
   }

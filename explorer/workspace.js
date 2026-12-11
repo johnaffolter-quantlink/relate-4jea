@@ -171,7 +171,7 @@ function installWorkspace() {
     if (model.empty) return ''
     const W = 320, H = 54, pad = 10, X = (x) => pad + x * (W - 2 * pad)
     const marks = model.marks.map((m) => `<circle cx="${X(m.x).toFixed(1)}" cy="26" r="${model.seen(m.year) ? 5 : 3.5}" class="tl-m${m.after ? ' after' : ''}${model.seen(m.year) ? '' : ' future'}"><title>${esc(m.kind || 'change')} ${esc(m.year)}</title></circle>`).join('')
-    const dec = model.decided ? `<line x1="${X(model.decided.x).toFixed(1)}" x2="${X(model.decided.x).toFixed(1)}" y1="10" y2="42" class="tl-d"/><text x="${X(model.decided.x).toFixed(1)}" y="52" class="tl-t" text-anchor="middle">decided ${esc(model.decided.year)}</text>` : ''
+    const dec = model.decided ? `<line x1="${X(model.decided.x).toFixed(1)}" x2="${X(model.decided.x).toFixed(1)}" y1="10" y2="42" class="tl-d"/><text x="${X(model.decided.x).toFixed(1)}" y="52" class="tl-t" text-anchor="${model.decided.x < 0.25 ? 'start' : model.decided.x > 0.75 ? 'end' : 'middle'}">decided ${esc(model.decided.year)}</text>` : ''
     const asof = (model.asOf - model.lo) / (model.hi - model.lo)
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Dated changes from ${esc(model.lo)} to ${esc(model.hi)}"><line x1="${pad}" x2="${W - pad}" y1="26" y2="26" class="tl-a"/><line x1="${X(asof).toFixed(1)}" x2="${X(asof).toFixed(1)}" y1="6" y2="46" class="tl-n"/>${dec}${marks}<text x="${pad}" y="10" class="tl-t">${esc(model.lo)}</text><text x="${W - pad}" y="10" class="tl-t" text-anchor="end">${esc(model.hi)}</text></svg>`
   }
