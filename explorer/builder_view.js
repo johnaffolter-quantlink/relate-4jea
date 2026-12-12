@@ -19,7 +19,7 @@ function renderBuilder(root){
  const commit=(label)=>{save(doc);if(label)say(label)};
  const mutate=(fn,label)=>{hist.push();fn();example=false;commit(label);draw()};
  /* ---- state store and sources ---- */
- function mkState(){ST=LS.createState(doc.state);ST.subscribe(()=>{if(mode==='preview'||true){clearTimeout(timer);timer=setTimeout(()=>{runDependents();drawItems()},90)}})}
+ function mkState(){ST=LS.createState(doc.state);ST.subscribe(()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!disposed){runDependents();drawItems()}},90)})}
  const stateVals=()=>ST.all();
  function runSource(s){const bad=B.checkSource(s);if(bad.length){res[s.name]={error:bad.join('; ')};return}
   try{const p=B.paramsFor(s,stateVals(),LS.bindValue);res[s.name]={rows:Q(s.cypher,p)}}catch(e){res[s.name]={error:String(e.message||e)}}}
@@ -125,7 +125,7 @@ function renderBuilder(root){
   $('bi-del').onclick=()=>mutate(()=>{pg().items=pg().items.filter(i=>i!==it);sel=[]},'Removed.');
   $('bi-dup').onclick=()=>{let c;mutate(()=>{c=B.clone(it);c.id='w'+Date.now().toString(36);c.x+=16;c.y+=16;pg().items.push(c)});sel=[c.id];draw()}}
  /* ---- connection lines: source or state chip to every widget that reads it, drawn over the whole builder ---- */
- function drawLinks(){const svg=$('bd-links'),main=$('bd-main');svg.innerHTML='';if(mode==='preview'||innerWidth<900)return;const mr=main.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${mr.width} ${mr.height}`);svg.setAttribute('width',mr.width);svg.setAttribute('height',mr.height);
+ function drawLinks(){if(disposed)return;const svg=$('bd-links'),main=$('bd-main');svg.innerHTML='';if(mode==='preview'||innerWidth<900)return;const mr=main.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${mr.width} ${mr.height}`);svg.setAttribute('width',mr.width);svg.setAttribute('height',mr.height);
   const out=[];for(const l of B.links(doc,pageId)){const [kind,name]=l.from.split(':'),a=root.querySelector(kind==='src'?`[data-src="${CSS.escape(name)}"]`:`[data-state="${CSS.escape(name)}"]`),b=pageEl.querySelector(`[data-id="${l.to}"]`);if(!a||!b)continue;
    const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),pr=pageEl.getBoundingClientRect();if(rb.right<pr.left||rb.left>pr.right)continue;
    const x1=ra.right-mr.left,y1=ra.top+ra.height/2-mr.top,x2=Math.max(rb.left,pr.left)-mr.left,y2=Math.min(Math.max(rb.top+18,pr.top),pr.bottom)-mr.top,mx=(x1+x2)/2;
@@ -134,9 +134,10 @@ function renderBuilder(root){
  /* ---- toolbar ---- */
  $('bd-mode').onclick=()=>{mode=mode==='edit'?'preview':'edit';sel=[];draw()};
  $('bd-export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,1)],{type:'application/json'}));a.download='workspace.sovws';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);say('Exported. The file holds layout, statements and bindings, not rows.')};
- $('bd-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=B.importDoc(await f.text(),CAT,LS.validateSpec);hist.push();doc=d;pageId=d.pages[0].id;sel=[];example=false;save(doc);mkState();runAll();draw();say('Imported '+f.name+'.')}catch(err){say('Could not import: '+err.message)}e.target.value=''};
+ $('bd-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=B.importDoc(await f.text(),CAT,LS.validateSpec);if(disposed)return;hist.push();doc=d;pageId=d.pages[0].id;sel=[];example=false;save(doc);mkState();runAll();draw();say('Imported '+f.name+'.')}catch(err){say('Could not import: '+err.message)}e.target.value=''};
  $('bd-start').onclick=()=>{hist.push();doc=B.starter();pageId=doc.pages[0].id;sel=[];example=true;save(doc);mkState();runAll();draw();say('Starter loaded: an example over this graph.')};
- const ro=new ResizeObserver(()=>{if(!root.isConnected){ro.disconnect();return}drawLinks()});ro.observe($('bd-main'));
+ const ro=new ResizeObserver(drawLinks);ro.observe($('bd-main'));
  pageEl.parentElement.addEventListener('scroll',drawLinks);
  mkState();runAll();draw();
+ return ()=>{disposed=true;clearTimeout(timer);ro.disconnect();pageEl.parentElement.removeEventListener('scroll',drawLinks)};
 }

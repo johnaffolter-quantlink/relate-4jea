@@ -3,7 +3,7 @@ let lanesEngine=null;
 function renderLanes(root){
  const KIND=['Watching','Needs review','Settled','Failed'],CLS=['run','need','done','fail'];
  if(!lanesEngine)lanesEngine=Lanes.engine($('lanes-wasm').textContent.trim());
- const E=lanesEngine;let filt=0,span=3650,pointed=-1,bin=-1,board=null;
+ const E=lanesEngine;let filt=0,span=3650,pointed=-1,bin=-1,board=null,disposed=false;
  root.innerHTML=`<div class="apphead"><h2>Radar</h2><p>Amendments by jurisdiction and code book on one clock. A recent amendment that outdated decisions needs review. Review state is not kept here, so it stays until you open it.</p></div>
  <div class="ctl"><span id="ln-filter" role="radiogroup" aria-label="Show lanes"></span><label>Reach <select id="ln-span" aria-label="How far back"><option value="1095">3 years</option><option value="3650" selected>10 years</option><option value="36500">All</option></select></label><span class="stat" id="ln-eng"></span></div>
  <p class="stat" id="ln-sum" role="status" aria-live="polite">Loading…</p><div class="panel"><svg id="ln-curve" height="64" width="100%" role="img" aria-label="Amendments per period, by status"></svg></div>
@@ -39,6 +39,7 @@ function renderLanes(root){
  function lanesDim(since){const inBin=new Set();if(bin>=0){const w=(board.until-since)/40;board.tasks.forEach(t=>{if(t.d>=since&&Math.min(39,Math.floor((t.d-since)/w))===bin)inBin.add(t.li)})}
   root.querySelectorAll('.ln-lane,.ln-card').forEach(e=>{const i=+e.dataset.l,dim=(pointed>=0&&i!==pointed)||(bin>=0&&!inBin.has(i));e.classList.toggle('dim',dim)})}
  $('ln-span').onchange=e=>{span=+e.target.value;draw()};
- const ro=new ResizeObserver(()=>{if(!root.isConnected){ro.disconnect();return}draw()});ro.observe($('ln-curve'));
+ const ro=new ResizeObserver(()=>{if(!disposed)draw()});ro.observe($('ln-curve'));
  draw();
+ return ()=>{disposed=true;ro.disconnect()};
 }
