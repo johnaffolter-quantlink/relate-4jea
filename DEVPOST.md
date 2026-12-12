@@ -1,20 +1,21 @@
-# Devpost text (paste)
-**Name:** sovctx
-**Tagline:** Is what you relied on still true? Shows the decisions, rules and forms that rest on something that has since changed, and the path that proves it. Offline, from one Relate file.
-**Inspiration:** Whenever you rely on a source, you need to know when it moves. A court decision rests on a statute that gets amended. A tax rule rests on a statute. A clinical order set rests on a recommendation that rests on a study that gets retracted. The relationship is the same each time, and file search cannot follow it.
-**What it does:** One Relate graph (3,023 nodes, 6,344 edges) links each assertion to its support with `RESTS_ON` edges and flags stale support with a reason. Law is the primary pack (654 public-domain decisions, 1,079 statutes; 34% rest on a statute amended after they were decided); finance links tax rules to the same statutes; health uses four synthetic patients plus a de-identified NHANES 2017–2018 reference (5,265 adults), with a clinical lens whose conclusions are proof-checked, compiled by Lean 4, and forecast by agents under sealed open, blind and double-blind trials. It is also an event knowledge graph (606 dated amendments, as-of queries), a jurisdiction graph with Census GEOIDs and points, and a citation aligner that ties spellings to public authority ids. Every flag has a proof: rule, path through the graph, and an honest strength (only 24 of 291 law flags have direct amendment history). Each agent works in its own private Relate copy and merges decisions back through one reconciler, with a Cypher script for the shared Neo4j layer. New sources import with a mapping file. Theme: what has lost its footing? One pattern, `RESTS_ON` plus a dated change, in four lenses (law, finance, health, agents and code) that also link in one store. Ask in the browser (Relate WASM, offline), in words in a chat panel that shows the Cypher behind every answer (rules by default, an optional local model), from the CLI, or from an agent over MCP (12 core intent-level tools by default; agent writes go to a private fork, never the shared file; Relate's own read-only MCP server is an optional extra with the Relate CLI installed).
-**What connects to what:** Decision -> Statute; Rule -> Statute; Computation -> Rule; OrderSet -> Recommendation -> Study; Claim -> Lean declaration -> Lean declaration. Law and finance meet on shared Statute nodes. Agent notes attach to any node.
-**Optional data packs:** 21 packs of real public data (law, finance, health, geo) load into a separate build (counts in docs/MAP.md); `make app-union` serves the page and chat over it.
+# Relate Link · Contest copy and evidence boundaries
 
-**How we built it:** Python + embedded Relate: Cypher with quantified path patterns, typed dates and durations, point distance, variable-length paths, `ANY SHORTEST`, native vector indexes (bge-small) with traversal in one statement, transactional writes, and the `@relate/relate-wasm` build for the browser page. Spec-first with OpenSpec; the test suite runs in about 2 minutes (counts in docs/MAP.md); Ontology Graph Spec applied to the store; self-improvement rounds stored as Problem/Edit/Prediction/Observation nodes after the SIM paper (arXiv:2611.18856); axe-clean UI; the Cypher export verified on Neo4j 5.26 (11 of 11 results match); a with/without-graph benchmark with independent truth (`bench/`, 13/13 versus 11/13 over two trials; the graph used more steps).
-**Relate mode:** single file `store/sovctx.rl`, committed. Local-first suits legal, tax and health settings.
-**Not advice:** legal information, not legal advice; not investment, tax or accounting advice; not medical advice, diagnosis or treatment. Verify with official sources and a licensed professional.
+Public entry: [Sovctx: When Evidence Changes](https://devpost.com/software/sovctx-when-evidence-changes). Product name: **Relate Link**. Keep the legacy entry permalink, repository URL and CLI names intact.
 
-**Honest limits:** "amended later" is the source's signal, not a finding of bad law; the health patients are synthetic and the NHANES sample is one visit per person, so trials run on synthetic histories only; Lean dependency edges are name-matched; the benchmark is small and author-written; only 118 statutes align to the public corpus.
-**What's next:** Lean-verified dependencies, a live Neo4j reconciler over Bolt, tract-level GEOIDs, larger law corpus.
-**Data sources:** Caselaw Access Project (CC0), US Census, OpenAlex and Crossref (CC0), SEC EDGAR, eCFR, state court forms, ClinVar, ClinGen, UniProt, QuickGO, Rhea and GWAS Catalog (EMBL-EBI terms), FinQA (MIT), hammerlabs labels (CC BY 4.0), ChEBI (CC BY 4.0). Attribution in `packs/README.md`.
-**AI-assisted development:** built with Claude Code and Codex, including independent agent review; optional model stages need your own key (`ANTHROPIC_API_KEY` or a local OpenAI-compatible endpoint); the core flows need no key.
-**Built with:** relate, relate-wasm, python, cypher, mcp, neo4j, fastembed, openspec
-**Repo:** https://github.com/johnaffolter-quantlink/relate-4jea (topics `relate`, `relate-neo4j-hackathon`)
-**Video:** <1-2 min screen share following demo/DEMO.md>
-**Status (fill before submit):** repo public? [ ] topics set? [ ] video recorded? [ ]
+**Pitch:** Relate Link shows what to review when evidence changes, and the exact path that explains why.
+
+## Judge walkthrough
+
+1. [Watch the 80-second demo](https://youtu.be/o7yfUDHIuiE). It shows the evidence path, a receipt, an abstention and the phone view. The agent section is a recorded replay.
+2. Open the [pinned no-key explorer](https://github.com/johnaffolter-quantlink/relate-4jea/blob/e194281700befe02e8a2a20dc0291459ae695ae9/explorer/standalone.html) in Chrome using GitHub's Download button.
+3. Ask **What changed in C.R.S. 5-12-102?** Open the statute, follow its dependent decisions, and use **Trace answer** to inspect the query and receipt. A flag means review, not that a case is overturned.
+
+## How it was built
+
+Embedded Relate 1.6 with a [single portable store](https://github.com/johnaffolter-quantlink/relate-4jea/blob/e194281700befe02e8a2a20dc0291459ae695ae9/store/sovctx.rl) and WebAssembly in the browser. Python and JavaScript. Used public sources and independently labeled synthetic examples; AI assistance was used extensively. The challenge was preserving the dependency path, dates and uncertainty without confusing a match with a verdict.
+
+## What the contest evidence supports
+
+For 13 author-written questions, both saved graph-backed runs scored 13/13; both files-only runs scored 11/13. The graph arm used more tool calls. [Saved answers, scorer and limits](https://github.com/johnaffolter-quantlink/relate-4jea/blob/e194281700befe02e8a2a20dc0291459ae695ae9/bench/README.md). This is evidence coverage on a small set, not speed, general model accuracy, clinical guidance or investment performance.
+
+Future public cookbooks can extend the existing finance, legal and research-retraction data packs and the plugin manifests. SEC point-in-time replay, expanded lease tests and post-submission copy are separate from the pinned judged workflow. Do not add private app code, private identifiers or unqualified test counts to the submission.

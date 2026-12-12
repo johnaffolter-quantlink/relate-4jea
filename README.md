@@ -1,13 +1,16 @@
-# sovctx
+# Relate Link (Sovctx)
 
-> **Is what you relied on still true? sovctx shows the decisions, rules and forms that rest on something that has since changed, and the path that proves it. Offline, from one Relate file.**
+**When evidence changes, see what to review and why.** Follow the dated source behind a decision, inspect what depends on it, and export the query receipt. The explorer runs offline in Relate WASM with no account or API key.
 
-Hackathon entry for Relate by Neo4j ("Context, connected"). Not an official Neo4j product.
+[80-second walkthrough](https://youtu.be/o7yfUDHIuiE) · [Devpost entry](https://devpost.com/software/sovctx-when-evidence-changes) · [Pinned benchmark](https://github.com/johnaffolter-quantlink/relate-4jea/blob/e194281700befe02e8a2a20dc0291459ae695ae9/bench/README.md)
 
 ## Quick start (3 steps)
-1. `make setup`, then `. .venv/bin/activate` (Python 3.10+; creates an isolated environment and installs `relate-db` and `sovctx`).
-2. Open `explorer/standalone.html` in a browser (offline, no server, no key), or run `make app`.
-3. `sovctx why opinion:cap:9488519 --mode table` shows one flag with its rule, path and evidence (drop `--mode table` for JSON). `sovctx setup` shows what works with no keys.
+
+1. [Download the pinned offline explorer](https://github.com/johnaffolter-quantlink/relate-4jea/blob/e194281700befe02e8a2a20dc0291459ae695ae9/explorer/standalone.html) using GitHub's Download button. Open it in Chrome, no installation required.
+2. Ask **What changed in C.R.S. 5-12-102?** Open the statute and follow its linked decisions. A review flag is not a verdict.
+3. Select **Trace answer** to inspect the query, parameters and evidence. For the Python CLI and optional server, see [Setup and run](#setup-and-run).
+
+The contest snapshot is pinned separately from ongoing branches. The native graph is a single file: [store/sovctx.rl at the contest revision](https://github.com/johnaffolter-quantlink/relate-4jea/blob/e194281700befe02e8a2a20dc0291459ae695ae9/store/sovctx.rl). The repository is `relate-4jea`; the Python package and CLI stay `sovctx` for compatibility. This is a hackathon entry, not an official Neo4j product.
 
 ## What you can ask, and what happens
 | You ask | What happens | Proof you get |
