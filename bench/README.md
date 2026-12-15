@@ -12,11 +12,12 @@ Ground truth (`truth.json`) is computed by `truth_raw.py` from the raw data file
 | graph-t1 | 13 / 13 | 10 | |
 | graph-t2 | 13 / 13 | 10 | |
 
-Score again with `python3 bench/score.py bench/runs/*.json`; raw answers and the agents' own notes are in `bench/runs/`.
+Score again with `python3 bench/score.py bench/runs/files-t*.json bench/runs/graph-t*.json` (the other files in
+`bench/runs/` are other experiments and score 0 here); raw answers and the agents' own notes are in `bench/runs/`.
 
 Reading it fairly:
 - Both files agents made the same mistake on the two "flagged" questions: they judged each decision only by the amendment years listed on that decision, not by the amendments recorded for the statute across all decisions and the corpus history. The graph stores that union once as `Event` nodes, so its answers followed. This is a real advantage (the rule lives in one place) and also a definitional trap that a careful analyst could avoid with more code; the files agents were not slower on the questions they got right.
 - The graph arm used more tool calls (10 against 7 to 8). It is not cheaper in steps.
 - The agreement of the raw truth with the graph on Q2 (131 flagged Texas decisions) is a check on the loader, because the truth script shares no code with it.
 - Small: 13 questions, 2 trials per arm, one model. The questions were written by the repo author with knowledge of the graph. The arms' source restrictions are enforced by instruction, not by sandbox.
-- Archive of the earlier eight-question runs: `v2-archive/`.
+- Only the v3 runs are kept in this repo; the earlier eight-question runs are not included.

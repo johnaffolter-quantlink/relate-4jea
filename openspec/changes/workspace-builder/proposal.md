@@ -33,3 +33,6 @@ Real-time collaboration (the document is a plain JSON object, ready for a CRDT m
 
 ## Status
 Built: Canvas > Build (`explorer/builder.js`, `explorer/builder_view.js`), plugin `view.build` (in the `all` pack), `tools/builder_check.js` (pure and browser, in `make check`). Checked at 1440 and 390 px. Phone editing is a scrolling canvas, not a touch-drag layout; preview stacks widgets in reading order. Not checked: axe, a real touch device, light/dark screenshots of this view.
+
+## Summary strip, filter and linked highlight (built)
+Modelled on the Mission Control pattern: one strip counts widgets, sources and connections and how many need attention; one filter (All, Bound, Not bound, Needs attention) fades the widgets it does not pick; hovering or focusing a source, a state key or a widget lights what it is connected to and fades the rest. Status per widget: bound, not bound, empty (a source returned no rows), failed (a source errored). Checked in `tools/builder_check.js`.

@@ -1,16 +1,18 @@
 .DEFAULT_GOAL := help
 export PYTHONPATH := src
-.PHONY: ui-check clinical help keys setup first agenda test lint bench demo app app-union bench bench-coord demo-agents browse cylint
+.PHONY: efficiency ui-check clinical help keys setup first agenda brief test lint bench demo app app-union bench bench-coord demo-agents browse cylint
 
 help:     ## list targets
-	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/'
+	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/'
 setup:    ## venv + install (adds the `sovctx` command)
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -e ".[dev]"
-first:    ## one answer with its proof (the committed store, no setup beyond setup)
-	python3 -m sovctx.cli why opinion:cap:9488519
-agenda:   ## what to review first
-	python3 -m sovctx.cli --mode table --limit 10 agenda --domain law
-test:     ## about 1 min; add ARGS='-k "not build"'
+first:    ## one answer with its proof: a decision that interprets a statute amended 118 days later (committed store)
+	python3 -m sovctx.cli why "18 P.3d 1277"
+agenda:   ## what to review first: top 10 law flags, interpreting decisions first (`sovctx agenda --mode json` for JSON)
+	python3 -m sovctx.cli agenda --domain law
+brief:    ## check every citation in examples/brief.txt: lost footing (interprets), re-check (cites only) or still stands
+	python3 -m sovctx.cli check examples/brief.txt
+test:     ## about 90 seconds; add ARGS='-k "not build"'
 	PYTHONPATH=src:harness/src python3 -m pytest -q $(ARGS) tests harness/tests
 clinical: ## clinical lens: tests, then rebuild its explorer data (Lean optional)
 	cd clinical && PYTHONPATH=. python3 -m pytest -q && PYTHONPATH=. python3 examples/build_site.py
@@ -18,6 +20,8 @@ lint:     ## ruff check and format check
 	ruff check src tests tools harness && ruff format --check src tests tools harness
 bench:    ## benchmarks + regression check, about 1 min, no model or keys; ARGS=--live --full --accept
 	PYTHONPATH=src:harness/src python3 harness/bench/regress.py $(ARGS)
+efficiency: ## rules-first routing, compact context, check vs why, cache; rewrites docs/measured/<today>-efficiency.json, about 20 s
+	PYTHONPATH=src:harness/src python3 tools/measure_record.py efficiency
 bench-coord: ## collision benchmark only, about 3 min
 	python3 bench/coord_bench.py --seeds 20
 selfmap:  ## map this repo as a graph, print the next fixes (add ARGS='--ask "who imports queries"')
@@ -55,6 +59,7 @@ check: ## everything a judge can rerun: lint, tests, Cypher EXPLAIN, page build,
 	node tools/door_check.js
 	node tools/landscape_check.js --browser
 	node tools/builder_check.js --browser
+	node tools/lanes_check.js --browser
 	node tools/templates_check.js
 	node tools/question_check.js
 	node tools/a11y_check.js

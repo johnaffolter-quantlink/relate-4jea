@@ -5,6 +5,11 @@ Two modes, same output shape:
   model   a local OpenAI-compatible server (llama-server, Ollama, LM Studio) calls the read-only tools in a short loop.
           Loopback only unless SOVCTX_ALLOW_REMOTE=1. Env: SOVCTX_LLM_URL, SOVCTX_LLM_MODEL, SOVCTX_LLM_KEY.
 
+Rules first, model only when needed: `chat()` runs the router before it looks for a model. When the router is confident
+(see `confident`), it answers and no model is called or even probed. Every answer says `route` ("rules", "model" or
+"rules (model unavailable)") and `route_why`. What goes to the model is compacted (`sovctx.compact`) and the chat history
+is capped at HISTORY_CHARS.
+
 Only read tools are exposed. Writes (review, claim, decide) stay on the explicit buttons and the MCP server.
 """
 
@@ -15,7 +20,9 @@ import os
 import re
 import urllib.request
 
+from . import compact as cp
 from . import decide as dc
+from . import lookup as lk
 from . import mcp_server as M
 from . import queries as q
 
@@ -40,6 +47,8 @@ READ = (
 )
 MAX_STEPS = 5
 PREVIEW_ROWS = 12
+TOOL_BUDGET = 3500  # characters of compact JSON per tool result sent to the model
+HISTORY_TURNS, HISTORY_CHARS, TURN_CHARS = 6, 4000, 1500  # chat history sent to the model: newest first, within budget
 CANDIDATES = ("http://127.0.0.1:11434/v1", "http://127.0.0.1:8080/v1")
 SYSTEM = (
     "You answer questions about a graph of decisions, rules and studies and what they rest on. Use the tools; never guess ids "
@@ -158,10 +167,17 @@ def _cited(conn, t):
     return r.get("id") if r.get("matched") else None
 
 
+def _case(conn, t):
+    """A decision named by reporter citation or case name ("18 P.3d 1277", "Williams v. Lara"), or None."""
+    if conn is None or not (lk.REPORTER.search(t) or lk.CASE.search(t)):
+        return None
+    return lk.resolve(conn, t).get("id")
+
+
 def route(text, conn=None):
     """Pick one tool and arguments from the sentence. Returns (tool, args, why)."""
     t = text.strip()
-    nid = _find_id(conn, t) or _cited(conn, t)
+    nid = _find_id(conn, t) or _cited(conn, t) or _case(conn, t)
     dom = _DOM.search(t).group(1).lower() if _DOM.search(t) else None
     low = t.lower()
     date = _DATE.search(t)
@@ -184,7 +200,9 @@ def route(text, conn=None):
         return "sovctx_dependents", {"id": nid}, "everything that rests on this node"
     if re.search(r"\bsupport\w*\b", low) and nid:
         return "sovctx_rests_on", {"id": nid}, "what the node rests on"
-    if nid and re.search(r"\b(why|proof|explain|flagged|how sure)\b", low):
+    if nid and re.search(
+        r"\b(why|proof|explain|flagged|how sure|good law|still (?:good|stands?|valid|current))\b", low
+    ):
         return "sovctx_why", {"id": nid}, "the proof behind a flag"
     if re.search(r"\b(agenda|first|priorit\w*|triage|review next|root causes?)\b", low):
         return "sovctx_agenda", {"domain": dom, "limit": 10}, "root causes to review first"
@@ -228,6 +246,65 @@ def answer_router(conn, text):
     return {"mode": "router", "answer": note + _summary(step), "steps": [step]}
 
 
+# A question that asks the tool to count, rank, filter, negate or compare what it returns needs more than one tool's rows:
+# send it to a model. `sovctx_as_of` is the one tool whose result is a count on a date, so counts and date words pass for it.
+_COUNT = re.compile(r"\b(how many|count|number of)\b", re.I)
+_DATEWORD = re.compile(r"\b(before|after|since|until|between|by then)\b", re.I)
+_AGGREGATE = re.compile(
+    r"\b(most|largest|fewest|least|at least|among|top (?:\d+|two|three|five|ten)|which (?:two|three|four|five)|"
+    r"within \d+\s*km|excluding|except|other than|only|distinct|union|and give|rank\w*|sort\w*|highest|lowest|"
+    r"newest|oldest|earliest|latest|compar\w*|differ\w*|not|never|\w+n[’']t)\b",
+    re.I,
+)
+_ID_TOOLS = {"sovctx_why", "sovctx_dependents", "sovctx_rests_on", "sovctx_qpp", "sovctx_timeline", "sovctx_as_of"}
+_ID_TOOLS |= {"sovctx_forecast", "sovctx_neighbors", "sovctx_explain"}
+_SCOPE_TOOLS = {"sovctx_agenda", "sovctx_at_risk", "sovctx_domains", "sovctx_stale_chains"}
+_COUNTS = {"sovctx_as_of"}  # its result carries the counts a question asks for (decisions in scope, outdated by then)
+
+
+def _references(conn, t):
+    """How many distinct things the sentence names (typed id, reporter citation, case name, statute citation). Resolved one
+    by one only when two or more are written; one that does not resolve counts as its own unknown."""
+    raw = [m.group(0) for m in lk.REPORTER.finditer(t)] + [lk.case_parts(m)[2] for m in lk.CASE.finditer(t)]
+    raw += [m.group(0) for m in lk.STATUTE.finditer(t)]
+    typed = _find_id(conn, t) if _ID.search(t) else None
+    n = len(raw) + (1 if typed else 0)
+    if n < 2 or conn is None:
+        return n
+    ops = lk._opinions(conn)
+    seen = {typed} if typed else set()
+    for i, r in enumerate(raw):
+        seen.add(lk.resolve(conn, r, ops).get("id") or f"?{i}")
+    return len(seen)
+
+
+def confident(conn, text, tool, args, step):
+    """(True, why) when the router's single tool answers the question as asked, else (False, why). The test, in order:
+    1. a rule matched (not the full-text fallback `sovctx_find`, not a bare `sovctx_resolve`);
+    2. a tool that takes an id got one that exists in the store (typed id, statute citation, reporter citation or case name);
+       a tool without an id is one of the scope tools (agenda, at risk, domains, stale chains);
+    3. the tool returned at least one row and no error;
+    4. the question names at most one case, statute or id (two, as in "does X rest on Y", need both resolved and joined);
+    5. the question asks for no rank, filter, negation or comparison (most, among, which three, within N km, only, not,
+       compare ...), and no count or date window unless the tool is `sovctx_as_of`, whose result is those counts on a date."""
+    if tool in ("sovctx_find", "sovctx_resolve"):
+        return False, "no rule matched the question"
+    if tool in _ID_TOOLS:
+        nid = args.get("id")
+        if not (isinstance(nid, str) and conn is not None and q._exists(conn, nid)):
+            return False, "the question names no id, citation or case found in the graph"
+    elif tool not in _SCOPE_TOOLS:
+        return False, f"{tool} is not on the confident list"
+    if step.get("error") or not step.get("row_count"):
+        return False, "the tool returned no rows"
+    if _references(conn, text) > 1:
+        return False, "the question names more than one case, statute or id; one tool answers about one"
+    agg = _AGGREGATE.search(text) or (None if tool in _COUNTS else _COUNT.search(text) or _DATEWORD.search(text))
+    if agg:
+        return False, f"the question asks to {agg.group(0).lower()!r}, which one tool's rows do not answer"
+    return True, f"rule {tool} with {('id ' + args['id']) if args.get('id') else 'a clear scope'}"
+
+
 # ---------------------------------------------------------------- model
 def endpoint():
     """First reachable OpenAI-compatible endpoint: SOVCTX_LLM_URL, else Ollama, else llama-server on loopback."""
@@ -262,18 +339,22 @@ def status(conn=None):
     }
 
 
+def trim_history(history, turns=HISTORY_TURNS, budget=HISTORY_CHARS, per=TURN_CHARS):
+    """The newest user and assistant turns that fit `budget` characters, each cut at `per`, in their original order."""
+    keep, used = [], 0
+    for h in reversed([h for h in (history or []) if isinstance(h, dict) and h.get("role") in ("user", "assistant")]):
+        c = str(h.get("content", ""))[:per]
+        if len(keep) >= turns or used + len(c) > budget:
+            break
+        keep.append({"role": h["role"], "content": c})
+        used += len(c)
+    return keep[::-1]
+
+
 def answer_model(conn, text, url, history=None):
     model = os.environ.get("SOVCTX_LLM_MODEL", "llama3.2")
     h = {"Authorization": f"Bearer {os.environ['SOVCTX_LLM_KEY']}"} if os.environ.get("SOVCTX_LLM_KEY") else {}
-    msgs = [
-        {"role": "system", "content": SYSTEM},
-        *[
-            {"role": h["role"], "content": str(h.get("content", ""))[:2000]}
-            for h in (history or [])[-6:]
-            if isinstance(h, dict) and h.get("role") in ("user", "assistant")
-        ],
-        {"role": "user", "content": text},
-    ]
+    msgs = [{"role": "system", "content": SYSTEM}, *trim_history(history), {"role": "user", "content": text}]
     steps = []
     for _ in range(MAX_STEPS):
         r = dc._post(
@@ -292,7 +373,7 @@ def answer_model(conn, text, url, history=None):
             try:
                 args = json.loads(c["function"].get("arguments") or "{}")
                 s = run_tool(conn, name, args)
-                payload = json.dumps(s["result"], default=str)[:3500]
+                payload = cp.dumps(cp.compact(s["result"], PREVIEW_ROWS, TOOL_BUDGET))
                 steps.append({k: v for k, v in s.items() if k != "result"})
             except (q.QueryError, KeyError, ValueError, TypeError) as e:
                 payload = json.dumps({"error": str(e)[:300]})
@@ -316,12 +397,26 @@ def chat(conn, text=None, tool=None, args=None, history=None):
         return {"mode": "action", "answer": _summary(s), "steps": [{k: v for k, v in s.items() if k != "result"}]}
     if not text or not text.strip():
         raise q.QueryError("empty question", "ask something, for example: what is at risk in law")
-    url = endpoint()
-    if url:
-        try:
-            return answer_model(conn, text, url, history)
-        except Exception as e:  # model down or malformed: fall back, and say so
-            out = answer_router(conn, text)
-            out["note"] = f"model unavailable ({str(e)[:80]}); answered by rules"
-            return out
-    return answer_router(conn, text)
+    try:
+        rules, err = answer_router(conn, text), None  # deterministic and cheap: always first
+    except q.QueryError as e:  # the rule's tool refused (an id or citation it cannot find): a model may still answer
+        rules, err = None, e
+    if rules is not None:
+        s = rules["steps"][0]
+        sure, why = confident(conn, text, s["tool"], s["args"], s)
+        if sure:
+            return {**rules, "route": "rules", "route_why": why}
+    else:
+        why = f"the rule's tool failed: {str(err)[:120]}"
+    url = endpoint()  # probed only when the rules are not enough
+    if not url:
+        if rules is None:
+            raise err
+        return {**rules, "route": "rules", "route_why": f"{why}; no model configured, best rule answer shown"}
+    try:
+        return {**answer_model(conn, text, url, history), "route": "model", "route_why": why}
+    except Exception as e:  # model down or malformed: fall back, and say so
+        if rules is None:
+            raise err from e
+        rules["note"] = f"model unavailable ({str(e)[:80]}); answered by rules, which may not answer it as asked"
+        return {**rules, "route": "rules (model unavailable)", "route_why": why}

@@ -2,6 +2,10 @@
  "schema": "sovctx-plugin/0.1",
  "id": "view.canvas",
  "kind": "view",
+ "tier": "example",
+ "code": [
+  "explorer/workspace.js"
+ ],
  "title": "Canvas",
  "icon": "canvas",
  "summary": "Pin statutes, decisions and companies and see how they connect.",

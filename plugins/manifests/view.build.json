@@ -2,6 +2,11 @@
  "schema": "sovctx-plugin/0.1",
  "id": "view.build",
  "kind": "view",
+ "tier": "example",
+ "code": [
+  "explorer/builder.js",
+  "explorer/builder_view.js"
+ ],
  "title": "Build",
  "icon": "canvas",
  "summary": "Lay out pages, attach read-only data sources by dragging, and see every connection. Saved as a file, never as rows.",

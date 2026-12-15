@@ -61,6 +61,18 @@ function links(doc,pageId){const out=[],pg=page(doc,pageId);if(!pg)return out;co
    if(typeof v==='string'){for(const m of v.matchAll(/\{\{!?([A-Za-z_]\w*)(?:\.(\w+))?/g)){if(names.has(m[1]))out.push({from:'src:'+m[1],to:it.id,prop});else if(m[1]==='state'&&m[2])out.push({from:'state:'+m[2],to:it.id,prop})}}
    if(prop==='bind'&&it.type==='Control'&&doc.state[v])out.push({from:'state:'+v,to:it.id,prop,write:true})}}
  return out}
+/* one status per widget, for the filter and the summary strip: unbound (typed values only), bound, failed (a source it reads errored), empty (a source it reads returned no rows) */
+function statusOf(doc,pageId,res){const out={},pg=page(doc,pageId),ln=links(doc,pageId);if(!pg)return out;
+ for(const it of pg.items){const mine=ln.filter(l=>l.to===it.id&&l.from.startsWith('src:')).map(l=>l.from.slice(4));
+  const reads=ln.some(l=>l.to===it.id&&!l.write);
+  const bad=mine.some(n=>res[n]&&res[n].error),none=mine.some(n=>res[n]&&res[n].rows&&!res[n].rows.length);
+  out[it.id]=bad?'failed':none?'empty':reads?'bound':'unbound'}return out}
+function summary(doc,pageId,res){const st=statusOf(doc,pageId,res),c={widgets:0,bound:0,unbound:0,failed:0,empty:0};for(const k in st){c.widgets++;c[st[k]]++}
+ c.sources=doc.sources.length;c.links=links(doc,pageId).length;c.attention=c.failed+c.empty;return c}
+/* what lights up with a hovered thing: a source or state key -> its widgets; a widget -> its sources and keys */
+function related(doc,pageId,ref){const ln=links(doc,pageId),w=new Set(),r=new Set();
+ if(/^(src|state):/.test(ref)){r.add(ref);ln.filter(l=>l.from===ref).forEach(l=>w.add(l.to))}else{w.add(ref);ln.filter(l=>l.to===ref).forEach(l=>r.add(l.from))}
+ return {widgets:w,refs:r}}
 function unbind(item,prop){const d=DEFAULTS[item.type]||{};item.props[prop]=clone(d[prop]!==undefined?d[prop]:'')}
 /* ---- document ---- */
 function checkDoc(doc,catalog,validate){const bad=[];
@@ -92,6 +104,6 @@ function starter(){const d=newDoc(),pid=d.pages[0].id;
  d.pages.push({id:newId('p'),name:'Detail',items:[]});
  const R=addItem(d,d.pages[1].id,'RefList',{x:16,y:16});autoBind(R,'changes');
  return d}
-return {GRID,VERSION,TYPES,SIZES,snapN,newDoc,addItem,rectOf,snapMove,snapSize,align,distribute,checkSource,paramsFor,shapes,autoBind,links,unbind,checkDoc,importDoc,createHistory,starter,page,clone};
+return {GRID,VERSION,TYPES,SIZES,snapN,newDoc,addItem,rectOf,snapMove,snapSize,align,distribute,checkSource,paramsFor,shapes,autoBind,links,unbind,checkDoc,importDoc,statusOf,summary,related,createHistory,starter,page,clone};
 })();
 if(typeof module!=='undefined')module.exports=Builder;

@@ -20,7 +20,7 @@
  },
  "sovctx_agenda": {
   "core": true,
-  "description": "Review queue ranked by strength; items with a final verdict are skipped. Use before acting on flagged nodes. domain optional.",
+  "description": "Review queue: decisions that interpret the amended statute first, then by strength; items with a final verdict are skipped. Use before acting on flagged nodes. domain optional.",
   "inputSchema": {
    "properties": {
     "domain": {
@@ -100,13 +100,9 @@
  },
  "sovctx_audit": {
   "core": false,
-  "description": "With id: which committed call wrote that node and which reads returned it since. Without: failed calls with errors, and per-tool cost.",
+  "description": "Consistency checks between facts (event before decision, missed outdating, untyped dates); each finding names a repair.",
   "inputSchema": {
-   "properties": {
-    "id": {
-     "type": "string"
-    }
-   },
+   "properties": {},
    "required": [],
    "type": "object"
   },
@@ -201,6 +197,20 @@
   },
   "writes": false
  },
+ "sovctx_call_audit": {
+  "core": false,
+  "description": "With id: which committed call wrote that node and which reads returned it since. Without: failed calls with errors, and per-tool cost.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
  "sovctx_calls": {
   "core": false,
   "description": "The newest tool calls of this agent session (newest first) with the node labels each touched. Failed calls show as rolled_back.",
@@ -214,6 +224,22 @@
     }
    },
    "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_check": {
+  "core": false,
+  "description": "Every citation in a brief (reporter citations, case names, statute citations), one row each: the node it matched, status (lost footing, re-check, still stands, several matches, not in the graph; a statute shows amended), reading (lost-footing or re-check for a flagged decision, else null), interprets or cites, verdict in words (a statute whose latest change repeals the section reads repealed), the first change after the decision, the lag in days and repealed_on (a section repealed in full after the decision). Counts: decisions, flagged = lost_footing + re_check, still_stands; statutes. Same as `sovctx check -`. text: the brief's text.",
+  "inputSchema": {
+   "properties": {
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "text"
+   ],
    "type": "object"
   },
   "writes": false
@@ -955,6 +981,29 @@
   },
   "writes": false
  },
+ "sovctx_steps": {
+  "core": false,
+  "description": "This agent's own steps, newest first: last n, the next page (skip), or everything since an ISO cutoff (since_iso).",
+  "inputSchema": {
+   "properties": {
+    "n": {
+     "type": "integer"
+    },
+    "session": {
+     "type": "string"
+    },
+    "since_iso": {
+     "type": "string"
+    },
+    "skip": {
+     "type": "integer"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
  "sovctx_summary": {
   "core": false,
   "description": "Counts of nodes and relationships by label/type.",
@@ -1016,23 +1065,16 @@
  },
  "sovctx_timeline": {
   "core": true,
-  "description": "This agent's own steps, newest first: last n, the next page (skip), or everything since an ISO cutoff (since_iso).",
+  "description": "Amendment events on a provision in time order with decisions outdated and repeal (section, part or null); accepts a statute id or a citation in any spelling.",
   "inputSchema": {
    "properties": {
-    "n": {
-     "type": "integer"
-    },
-    "session": {
+    "id": {
      "type": "string"
-    },
-    "since_iso": {
-     "type": "string"
-    },
-    "skip": {
-     "type": "integer"
     }
    },
-   "required": [],
+   "required": [
+    "id"
+   ],
    "type": "object"
   },
   "writes": false
@@ -1056,7 +1098,7 @@
  },
  "sovctx_why": {
   "core": true,
-  "description": "Proof that a node lost footing: rule, premises, strength, evidence basis, prior verdicts, notes and the ontology classes it maps to.",
+  "description": "Proof for a flag on a decision or statute: rule, premises (every amendment after the decision, a repeal marked), the amendment that fired it, strength, evidence basis, reads (interprets or cites the amended statute), reading (what to tell a person: lost-footing, or re-check when the decision only cites the amended statute; null when no rule fires) with verdict_text in words, verdict (the rule outcome: lost-footing whenever a rule fires, else no-derivation), repealed (statutes it rests on repealed after it), prior verdicts and notes. For a statute: statute (its amendments, a repeal, and the flagged decisions resting on it, interpreting first). id: a node id, reporter citation (18 P.3d 1277), case name or statute citation; several matches return candidates.",
   "inputSchema": {
    "properties": {
     "id": {

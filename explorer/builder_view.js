@@ -4,12 +4,13 @@ function renderBuilder(root){
  const save=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
  let doc=null;try{const t=localStorage.getItem(KEY);if(t)doc=B.importDoc(t,CAT,LS.validateSpec)}catch(e){doc=null}
  let example=false;if(!doc){doc=B.starter();example=true}
- let hist=B.createHistory(()=>doc),pageId=doc.pages[0].id,sel=[],mode='edit',selSrc=null,guides=[],res={},ST=null,timer=0,disposed=false;
+ let hist=B.createHistory(()=>doc),pageId=doc.pages[0].id,sel=[],filt='all',hot=null,mode='edit',selSrc=null,guides=[],res={},ST=null,timer=0,disposed=false;
  root.innerHTML=`<div class="apphead"><h2>Build</h2><p>Lay out pages, attach data sources by dragging them onto widgets, and see every connection. Sources are read-only and bounded; rows are never saved in the document.</p></div>
  <div class="bld-bar ctl" role="toolbar" aria-label="Builder tools"><span id="bd-tabs" role="tablist" aria-label="Pages"></span><button class="chip" id="bd-addp" type="button">New page</button>
   <span class="bd-sep"></span><button class="chip" id="bd-mode" type="button" aria-pressed="false">Preview</button><button class="chip" id="bd-undo" type="button">Undo</button><button class="chip" id="bd-redo" type="button">Redo</button>
   <span class="bd-sep"></span><span id="bd-align" role="group" aria-label="Align"></span><span class="bd-sep"></span>
   <button class="chip" id="bd-export" type="button">Export</button><label class="chip" for="bd-file">Import</label><input id="bd-file" type="file" accept=".json,.sovws" hidden><button class="chip" id="bd-start" type="button">Starter</button></div>
+ <div class="bd-sum" id="bd-sum"></div>
  <p class="stat" id="bd-note" role="status" aria-live="polite"></p>
  <div class="bld" id="bd-main"><aside class="bld-rail" id="bd-rail" aria-label="Sources, state and widgets"></aside><div class="bld-stagewrap"><div class="bld-page" id="bd-page" tabindex="0" aria-label="Page canvas. Arrow keys move the selected widget, Delete removes it."></div></div><aside class="bld-insp" id="bd-insp" aria-label="Inspector"></aside><svg class="bld-links" id="bd-links" aria-hidden="true"></svg></div>`;
  const pageEl=$('bd-page'),note=$('bd-note');
@@ -18,7 +19,7 @@ function renderBuilder(root){
  const commit=(label)=>{save(doc);if(label)say(label)};
  const mutate=(fn,label)=>{hist.push();fn();example=false;commit(label);draw()};
  /* ---- state store and sources ---- */
- function mkState(){ST=LS.createState(doc.state);ST.subscribe(()=>{if(mode==='preview'||true){clearTimeout(timer);timer=setTimeout(()=>{runDependents();drawItems()},90)}})}
+ function mkState(){ST=LS.createState(doc.state);ST.subscribe(()=>{if(mode==='preview'||true){clearTimeout(timer);timer=setTimeout(()=>{if(pageEl.isConnected){runDependents();drawItems()}},90)}})}
  const stateVals=()=>ST.all();
  function runSource(s){const bad=B.checkSource(s);if(bad.length){res[s.name]={error:bad.join('; ')};return}
   try{const p=B.paramsFor(s,stateVals(),LS.bindValue);res[s.name]={rows:Q(s.cypher,p)}}catch(e){res[s.name]={error:String(e.message||e)}}}
@@ -26,7 +27,16 @@ function renderBuilder(root){
  const runDependents=()=>doc.sources.forEach(s=>{if(JSON.stringify(s.params||{}).includes('{{state.'))runSource(s)});
  const scope=()=>{const sc={state:stateVals()};for(const s of doc.sources){const r=res[s.name];if(r&&r.rows)sc[s.name]=B.shapes(r.rows)}return sc};
  /* ---- drawing ---- */
- function draw(){drawTabs();drawRail();drawItems();drawInspector();drawAlign();$('bd-undo').disabled=!hist.canUndo();$('bd-redo').disabled=!hist.canRedo();$('bd-mode').textContent=mode==='edit'?'Preview':'Edit';$('bd-mode').setAttribute('aria-pressed',mode==='preview');root.classList.toggle('bld-preview',mode==='preview');requestAnimationFrame(drawLinks)}
+ function draw(){drawSummary();drawTabs();drawRail();drawItems();drawInspector();drawAlign();$('bd-undo').disabled=!hist.canUndo();$('bd-redo').disabled=!hist.canRedo();$('bd-mode').textContent=mode==='edit'?'Preview':'Edit';$('bd-mode').setAttribute('aria-pressed',mode==='preview');root.classList.toggle('bld-preview',mode==='preview');requestAnimationFrame(drawLinks)}
+ const FILT=[['all','All'],['bound','Bound'],['unbound','Not bound'],['attention','Needs attention']];
+ const keepIt=(st)=>filt==='all'||st===filt||(filt==='attention'&&(st==='failed'||st==='empty'));
+ function drawSummary(){const el=$('bd-sum');if(mode==='preview'){el.hidden=true;return}el.hidden=false;const c=B.summary(doc,pageId,res);
+  const n=k=>k==='all'?c.widgets:k==='bound'?c.bound:k==='unbound'?c.unbound:c.attention;
+  el.innerHTML=`<span class="stat"><b>${c.widgets}</b> widgets · <b>${c.sources}</b> sources · <b>${c.links}</b> connections${c.attention?` · <b class="bad">${c.attention}</b> need attention`:''}</span><span class="bd-filter" role="radiogroup" aria-label="Show widgets">${FILT.map(([k,l])=>`<button type="button" role="radio" class="chip" aria-checked="${filt===k}" data-f="${k}" ${k!=='all'&&!n(k)?'disabled':''}>${l} <small>${n(k)}</small></button>`).join('')}</span>`;
+  el.querySelectorAll('[data-f]').forEach(b=>{b.onclick=()=>{filt=b.dataset.f;draw()};b.onkeydown=e=>{const ks=FILT.map(x=>x[0]).filter(k=>k==='all'||n(k)),i=ks.indexOf(filt),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();filt=ks[(i+d+ks.length)%ks.length];draw();el.querySelector(`[data-f="${filt}"]`).focus()}}})}
+ function light(ref){hot=ref;const rel=ref?B.related(doc,pageId,ref):null;
+  pageEl.querySelectorAll('.bld-item').forEach(e=>e.classList.toggle('dim',!!rel&&!rel.widgets.has(e.dataset.id)));
+  root.querySelectorAll('[data-src],[data-state]').forEach(e=>{const k=e.dataset.src?'src:'+e.dataset.src:'state:'+e.dataset.state;e.classList.toggle('dim',!!rel&&!rel.refs.has(k))})}
  function drawTabs(){const t=$('bd-tabs');t.textContent='';doc.pages.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('role','tab');b.setAttribute('aria-selected',p.id===pageId);b.textContent=p.name;
    b.onclick=()=>{pageId=p.id;sel=[];draw()};b.ondblclick=()=>{const n=prompt('Page name',p.name);if(n)mutate(()=>{p.name=n.slice(0,40)})};t.appendChild(b)})}
  $('bd-addp').onclick=()=>mutate(()=>{const p={id:'p'+Date.now().toString(36),name:'Page '+(doc.pages.length+1),items:[]};doc.pages.push(p);pageId=p.id;sel=[]},'Page added. Double-click a tab to rename it.');
@@ -35,7 +45,8 @@ function renderBuilder(root){
   const states=Object.keys(doc.state).map(k=>`<div class="bd-chip st" data-state="${esc(k)}"><b>state.${esc(k)}</b><small>${esc(String(ST.get(k)))}</small></div>`).join('');
   r.innerHTML=`<h3>Sources</h3><div id="bd-srcs">${srcs}</div><button class="chip" id="bd-addsrc" type="button">Add source</button><h3>State</h3><div>${states}</div><button class="chip" id="bd-addst" type="button">Add state</button>
    <h3>Widgets</h3><div class="bd-pal">${B.TYPES.map(t=>`<button class="chip" type="button" draggable="true" data-w="${t}">${t}</button>`).join('')}</div>${example?'<p class="stat">The starter page is an example over this graph.</p>':''}`;
-  r.querySelectorAll('[data-src]').forEach(c=>{c.ondragstart=e=>e.dataTransfer.setData('text/x-src',c.dataset.src);c.onclick=()=>{selSrc=c.dataset.src;sel=[];draw()};c.onkeydown=e=>{if(e.key==='Enter')c.click()}});
+  r.querySelectorAll('[data-src]').forEach(c=>{c.ondragstart=e=>e.dataTransfer.setData('text/x-src',c.dataset.src);c.onclick=()=>{selSrc=c.dataset.src;sel=[];draw()};c.onmouseenter=()=>light('src:'+c.dataset.src);c.onmouseleave=()=>light(null);c.onfocus=()=>light('src:'+c.dataset.src);c.onblur=()=>light(null);c.onkeydown=e=>{if(e.key==='Enter')c.click()}});
+  r.querySelectorAll('[data-state]').forEach(c=>{c.onmouseenter=()=>light('state:'+c.dataset.state);c.onmouseleave=()=>light(null)});
   r.querySelectorAll('[data-w]').forEach(c=>{c.ondragstart=e=>e.dataTransfer.setData('text/x-widget',c.dataset.w);c.onclick=()=>addWidget(c.dataset.w)});
   $('bd-addsrc').onclick=()=>{selSrc='__new';sel=[];draw()};
   $('bd-addst').onclick=()=>{const k=prompt('State key (letters, digits, underscore)');if(k&&/^[A-Za-z_]\w*$/.test(k)&&k!=='state'&&!doc.state[k])mutate(()=>{doc.state[k]={type:'number',min:0,max:100,default:10,label:k};mkState()},'State key added.')}}
@@ -43,7 +54,8 @@ function renderBuilder(root){
  function drawItems(){pageEl.textContent='';const sc=scope(),ctx={state:ST,act:(a,p)=>{}};
   const items=pg().items.slice();if(mode==='preview'&&innerWidth<700)items.sort((a,b)=>a.y-b.y||a.x-b.x);
   let H=480;for(const it of pg().items)H=Math.max(H,it.y+it.h+40);if(mode==='edit')pageEl.style.minHeight=H+'px';else pageEl.style.minHeight='';
-  for(const it of items){const el=document.createElement('div');el.className='bld-item'+(sel.includes(it.id)?' sel':'');el.dataset.id=it.id;el.style.cssText=`left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px`;
+  const stt=B.statusOf(doc,pageId,res);
+  for(const it of items){const el=document.createElement('div');el.className='bld-item'+(sel.includes(it.id)?' sel':'')+(mode==='edit'&&!keepIt(stt[it.id])?' dim':'');el.dataset.id=it.id;el.style.cssText=`left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px`;
    const miss=[],props=LS.bindValue(it.props,sc,miss),waiting=Object.entries(it.props).some(([k,v])=>typeof v==='string'&&/\{\{!?(\w+)/.test(v)&&doc.sources.some(s=>v.includes('{{'+s.name+'.')&&!(res[s.name]&&res[s.name].rows)));
    const bad=doc.sources.find(s=>JSON.stringify(it.props).includes('{{'+s.name+'.')&&res[s.name]&&res[s.name].error);
    const inner=document.createElement('div');inner.className='bld-body';
@@ -51,7 +63,7 @@ function renderBuilder(root){
    else if(waiting){inner.innerHTML='<div class="cv-note">Waiting for data…</div>'}
    else{inner.appendChild(uiRender({type:it.type,props:props},ctx));const empty=Object.entries(it.props).some(([k,v])=>typeof v==='string'&&v.includes('.')&&Array.isArray(props[k])&&!props[k].length&&doc.sources.some(s=>v.includes('{{'+s.name+'.')));if(empty)inner.appendChild(Object.assign(document.createElement('div'),{className:'cv-note',textContent:'No rows.'}))}
    el.appendChild(inner);
-   if(mode==='edit'){const h=document.createElement('div');h.className='bld-h';h.title='Resize';el.appendChild(h);wire(el,it,h)}
+   if(mode==='edit'){el.onmouseenter=()=>light(it.id);el.onmouseleave=()=>light(null);const h=document.createElement('div');h.className='bld-h';h.title='Resize';el.appendChild(h);wire(el,it,h)}
    if(mode==='preview'&&innerWidth<700){el.style.cssText='position:static;width:auto;height:auto;margin-bottom:8px'}
    pageEl.appendChild(el)}
   const g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('class','bld-guides');g.id='bd-guides';pageEl.appendChild(g);drawGuides();
@@ -113,7 +125,7 @@ function renderBuilder(root){
   $('bi-del').onclick=()=>mutate(()=>{pg().items=pg().items.filter(i=>i!==it);sel=[]},'Removed.');
   $('bi-dup').onclick=()=>{let c;mutate(()=>{c=B.clone(it);c.id='w'+Date.now().toString(36);c.x+=16;c.y+=16;pg().items.push(c)});sel=[c.id];draw()}}
  /* ---- connection lines: source or state chip to every widget that reads it, drawn over the whole builder ---- */
- function drawLinks(){const svg=$('bd-links'),main=$('bd-main');svg.innerHTML='';if(mode==='preview'||innerWidth<900)return;const mr=main.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${mr.width} ${mr.height}`);svg.setAttribute('width',mr.width);svg.setAttribute('height',mr.height);
+ function drawLinks(){if(!pageEl.isConnected)return;const svg=$('bd-links'),main=$('bd-main');svg.innerHTML='';if(mode==='preview'||innerWidth<900)return;const mr=main.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${mr.width} ${mr.height}`);svg.setAttribute('width',mr.width);svg.setAttribute('height',mr.height);
   const out=[];for(const l of B.links(doc,pageId)){const [kind,name]=l.from.split(':'),a=root.querySelector(kind==='src'?`[data-src="${CSS.escape(name)}"]`:`[data-state="${CSS.escape(name)}"]`),b=pageEl.querySelector(`[data-id="${l.to}"]`);if(!a||!b)continue;
    const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),pr=pageEl.getBoundingClientRect();if(rb.right<pr.left||rb.left>pr.right)continue;
    const x1=ra.right-mr.left,y1=ra.top+ra.height/2-mr.top,x2=Math.max(rb.left,pr.left)-mr.left,y2=Math.min(Math.max(rb.top+18,pr.top),pr.bottom)-mr.top,mx=(x1+x2)/2;
@@ -124,7 +136,7 @@ function renderBuilder(root){
  $('bd-export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,1)],{type:'application/json'}));a.download='workspace.sovws';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);say('Exported. The file holds layout, statements and bindings, not rows.')};
  $('bd-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=B.importDoc(await f.text(),CAT,LS.validateSpec);hist.push();doc=d;pageId=d.pages[0].id;sel=[];example=false;save(doc);mkState();runAll();draw();say('Imported '+f.name+'.')}catch(err){say('Could not import: '+err.message)}e.target.value=''};
  $('bd-start').onclick=()=>{hist.push();doc=B.starter();pageId=doc.pages[0].id;sel=[];example=true;save(doc);mkState();runAll();draw();say('Starter loaded: an example over this graph.')};
- const ro=new ResizeObserver(()=>{if(!root.isConnected){ro.disconnect();return}drawLinks()});ro.observe($('bd-main'));
+ const ro=new ResizeObserver(()=>{if(!pageEl.isConnected){ro.disconnect();return}drawLinks()});ro.observe($('bd-main'));
  pageEl.parentElement.addEventListener('scroll',drawLinks);
  mkState();runAll();draw();
 }

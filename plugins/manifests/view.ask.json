@@ -2,6 +2,12 @@
  "schema": "sovctx-plugin/0.1",
  "id": "view.ask",
  "kind": "view",
+ "tier": "core",
+ "code": [
+  "explorer/door.js",
+  "explorer/question.js",
+  "explorer/intent_router.js"
+ ],
  "title": "Ask",
  "icon": "law",
  "summary": "One question workspace: answers, templates, editable queries and execution traces.",

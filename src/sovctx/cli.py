@@ -1,9 +1,14 @@
-"""sovctx CLI. JSON envelope by default; `--mode table` for humans. Exit codes follow the Relate CLI: 1 failure, 2 usage, 6 rejected."""
+"""sovctx CLI. JSON envelope by default; `--mode table` for humans. Exit codes follow the Relate CLI: 1 failure, 2 usage, 6 rejected.
+
+`agenda` and `why` are read by people first, so they print a short table or proof unless `--mode json` is given
+(`--mode envelope` is the same JSON). Every other command prints JSON unless `--mode table` is given.
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -12,6 +17,7 @@ import relate
 from . import context, coord, geo, ingest
 from . import decide as dc_
 from . import fork as fk_
+from . import lookup as lk_
 from . import queries as q
 from . import reason as rs_
 from . import reliance as rl_
@@ -89,9 +95,27 @@ def why_text(w):
     """A flag as a short proof a person can read: verdict, then each rule with its path and reason."""
     n = w.get("node") or {}
     lines = [f"{n.get('text', n.get('id', ''))}  [{n.get('label', '')}, {n.get('domain', '')}]"]
-    lines.append(f"Verdict: {w.get('verdict', '')} (strength {w.get('strength', '')})")
+    st = w.get("statute")
+    if w.get("derivations"):
+        said = w.get("verdict_text") or rs_.verdict_text(True, w.get("reads"))
+        reads = f"; it {w['reads']} the amended statute" if w.get("reads") and said != rs_.CITES_ONLY else ""
+        lines.append(f"Verdict: {said} (evidence strength {w.get('strength', '')}){reads}")
+    elif not st:
+        lines.append(f"Verdict: {w.get('verdict_text') or 'still stands'}")
+    if st:  # a statute is not flagged itself: say what happened to it, then what rests on it
+        lines += _statute_lines(w, st)
+    for r in w.get("repealed") or []:  # a repeal after the decision outranks every other change: say it first
+        what = "entire section" if r.get("repeal") == "section" else "in part"
+        st = str(r.get("statute") or "").removeprefix("statute:")
+        lag = f", {r['lag_days']} days after the decision" if r.get("lag_days") is not None else ""
+        lines.append(
+            f"REPEALED: {st}, {what}, {r.get('on') or ''}{lag}. This graph does not show whether it was re-enacted elsewhere."
+        )
     for d in w.get("derivations") or []:
-        lines.append(f"Proof {d.get('rule', '')}, {d.get('hops', 0)} hop(s), basis {d.get('basis', '')}:")
+        how = f", {d['reads']} it" if d.get("reads") else ""
+        h = d.get("hops") or 0
+        path = "direct" if not h else f"{h + 1} edges, inherited over {h} hop{'s' if h > 1 else ''}"
+        lines.append(f"Proof {d.get('rule', '')}, {path}, basis {d.get('basis', '')}{how}:")
         for p in d.get("premises") or []:
             if "edge" in p:
                 lines.append(f"  path    {p['edge']}")
@@ -99,12 +123,122 @@ def why_text(w):
                     lines.append(f"  reason  {p['reason']}")
             elif "event" in p:
                 lag = f", {p['lag_days']} days later" if p.get("lag_days") is not None else ""
-                lines.append(f"  event   {p['event']} ({p.get('source', '')}{lag})")
-    if not w.get("derivations"):
-        lines.append("No rule fires: nothing it rests on changed after it.")
+                rp = {"section": ", repealed the section", "part": ", repealed in part"}.get(p.get("repeal"), "")
+                fired = "  <- fired the rule" if p.get("fired") else ""
+                lines.append(f"  event   {p['event']} ({p.get('source', '')}{lag}{rp}){fired}")
+        # every change after the decision is listed above; only the ones on or before it are collapsed
+        before = d.get("events_before") or 0
+        if before > 0:
+            sup = str(d.get("support") or "")
+            lines.append(
+                f"  ...     {before} earlier amendment(s), before the decision: sovctx timeline '{sup}' --mode table"
+            )
+    if not w.get("derivations") and not st:
+        lines.append(
+            "No rule fires: nothing it rests on changed after it in this graph. That is not proof it is good law."
+        )
     for x in w.get("dispositions") or []:
         lines.append(f"Reviewed: {x}")
-    lines.append("JSON for agents: drop --mode table.")
+    lines.append("JSON for agents: add --mode json.")
+    return "\n".join(lines)
+
+
+def _statute_lines(w, st, shown=10):
+    """A statute's why: its amendments and repeal, then the flagged decisions that rest on it, interpreting ones first."""
+    sid = str((w.get("node") or {}).get("id") or "")
+    n = st.get("amendments") or 0
+    if not n:
+        out = ["Status: no change on file."]
+    else:
+        span = f"{st['first_change']} to {st['latest_change']}" if n > 1 else st["latest_change"]
+        out = [f"Status: {st['verdict']}. {n} amendment(s) on file, {span}."]
+    if st.get("repealed_on"):
+        out.append(
+            f"REPEALED: entire section, {st['repealed_on']}. This graph does not show whether it was re-enacted elsewhere."
+        )
+    flagged, total, dec = st.get("flagged") or 0, st.get("rests_on_it") or 0, st.get("decisions") or 0
+    other = f" and {total - dec} other item(s)" if total > dec else ""
+    out.append(
+        f"Rests on it: {dec} decision(s){other}; {flagged} flagged ({st.get('interprets', 0)} interpreting it, "
+        f"{flagged - st.get('interprets', 0)} citing it only)."
+    )
+    for d in (st.get("dependents") or [])[:shown]:
+        lag = f", {d['lag_days']} days later" if d.get("lag_days") is not None else ""
+        rp = f"; repealed {d['repealed_on']}" if d.get("repealed_on") else ""
+        out.append(f"  {d['verdict_text']}: {d['text']} ({d['id']}); changed {d.get('changed_on') or '?'}{lag}{rp}")
+    if flagged > shown:
+        out.append(f"  ... {flagged - shown} more: sovctx why '{sid}' --mode json")
+    out.append(f"Every amendment: sovctx timeline '{sid}' --mode table")
+    return out
+
+
+EPILOG = """the job, in three steps:
+  1. sovctx agenda                     what to review first (interpreting decisions first)
+  2. sovctx why "18 P.3d 1277"         the proof for one: citation, case name or id
+  3. sovctx receipt ID > r.json        freeze what you relied on; later: sovctx recheck r.json
+  or:  sovctx check brief.txt          every citation in a brief (- for pasted text), one row each
+
+Other commands are for agents and development (JSON by default; --mode table for people)."""
+
+AGENDA_TOP = 10
+HUMAN_FIRST = {"agenda", "why", "check", "plugins"}  # read by people first: a short table or proof unless --mode json
+FIRST_CHANGE = (
+    "MATCH (a {id: $a})<-[x:OUTDATES]-(e:Event)-[:AMENDS]->(b {id: $b}) "
+    "RETURN coalesce(e.start_d, e.at) AS on ORDER BY x.lag_days LIMIT 1"
+)
+
+
+def _changed_on(conn, item):
+    """The first change to the support after the dependent (the date lag_days counts to), else the reason's date."""
+    if item.get("lag_days") is not None:
+        rows = q.run(conn, FIRST_CHANGE, {"a": item.get("subject"), "b": item.get("support")}, 1)["rows"]
+        if rows and rows[0].get("on"):
+            return str(rows[0]["on"])
+    for p in item.get("premises") or []:
+        m = re.search(r"(?:amended(?: in)?|latest) (\d{4}(?:-\d{2}-\d{2})?)", p.get("reason") or "")
+        if m:
+            return m.group(1)
+    return ""
+
+
+def agenda_text(out, shown=AGENDA_TOP):
+    """The review queue as a short table a person can scan: what to read first, what it rests on, when that changed."""
+    items = (out or {}).get("items") or []
+    rows = [
+        {
+            "#": i,
+            "subject": it.get("text") or it.get("subject"),
+            "id": it.get("subject"),
+            "rests on": str(it.get("support") or "").split(":", 1)[-1],
+            "reads": it.get("reads") or "",
+            "changed on": it.get("changed_on", ""),
+            "lag days": "" if it.get("lag_days") is None else it["lag_days"],
+            "rule": str(it.get("rule") or "").split(" ", 1)[0],
+            "strength": it.get("strength_now", it.get("strength")),
+        }
+        for i, it in enumerate(items[:shown], 1)
+    ]
+    widths = {"subject": 38, "id": 36, "rests on": 30}
+    cols = list(rows[0]) if rows else []
+    cells = [[_cell(r[c], widths.get(c, 12)) for c in cols] for r in rows]
+    lines = [
+        f"Review first: {len(rows)} of {out.get('open', len(items))} open flags,"
+        " decisions that interpret the amended statute first, then strongest."
+    ]
+    if rows:
+        w = [max(len(c), *(len(row[i]) for row in cells)) for i, c in enumerate(cols)]
+        lines.append("  ".join(c.ljust(n) for c, n in zip(cols, w)).rstrip())
+        lines += ["  ".join(v.ljust(n) for v, n in zip(row, w)).rstrip() for row in cells]
+        lines.append(
+            "Reads: interprets = the court construed the amended provision; cites = it only cited it (lower risk)."
+            " Rule R1: what it rests on changed after it; R2: inherited from a support up to 4 hops away; R3: review window."
+        )
+        lines.append(
+            "Strength 1.0: the amendment is in the statute's own history; 0.6: the date comes from the decision data only;"
+            " 0.5: review window; x0.8 if over 10 years apart; x0.7 per inherited hop. A flag means check, not wrong."
+        )
+        more = "    More rows: --limit 50" if out.get("open", 0) > len(rows) else ""
+        lines.append(f"Proof for one: sovctx why {rows[0]['id']}{more}    All fields: --mode json")
     return "\n".join(lines)
 
 
@@ -230,16 +364,26 @@ def main(argv=None):
         from . import selfmap as sm_
 
         return sm_.main(raw[1:])
-    ap = argparse.ArgumentParser(prog="sovctx")
-    ap.add_argument("--db", default=str(DEFAULT_DB))
-    ap.add_argument("--limit", type=int, default=50)
-    ap.add_argument("--mode", choices=["envelope", "table"], default="envelope")
+    ap = argparse.ArgumentParser(
+        prog="sovctx",
+        description="Flags court decisions that rest on a statute amended after they were decided, with the proof.",
+        epilog=EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    ap.add_argument("--db", default=str(DEFAULT_DB), help="store path (default: the committed store/sovctx.rl)")
+    ap.add_argument("--limit", type=int, default=None, help="rows to return (default 50; agenda as a table shows 10)")
+    ap.add_argument(
+        "--mode",
+        choices=["envelope", "json", "table"],
+        default=None,
+        help="json (same as envelope) for agents, table for people; default json, except agenda, why and check",
+    )
     # the same three options are accepted after the subcommand too (`sovctx agenda --limit 10`)
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--db", default=argparse.SUPPRESS)
     common.add_argument("--limit", type=int, default=argparse.SUPPRESS)
-    common.add_argument("--mode", choices=["envelope", "table"], default=argparse.SUPPRESS)
-    sub = ap.add_subparsers(dest="cmd", required=True)
+    common.add_argument("--mode", choices=["envelope", "json", "table"], default=argparse.SUPPRESS)
+    sub = ap.add_subparsers(dest="cmd", required=True, metavar="command")
     _add = sub.add_parser
     sub.add_parser = lambda name, **k: _add(name, parents=[common], **k)
     it = sub.add_parser("init")
@@ -276,8 +420,8 @@ def main(argv=None):
     sc = sub.add_parser("stale-chains")
     sc.add_argument("--domain", choices=["law", "finance", "health", "assurance"])
     sc.add_argument("--pre", type=int, default=3)
-    tl = sub.add_parser("timeline")
-    tl.add_argument("id")
+    tl = sub.add_parser("timeline", help="every amendment on file for one statute, in date order (id or citation)")
+    tl.add_argument("id", metavar="statute", help="statute id or citation in any common spelling")
     ao = sub.add_parser("as-of")
     ao.add_argument("id")
     ao.add_argument("date")
@@ -306,19 +450,24 @@ def main(argv=None):
     ev.add_argument("end")
     for name in ("align-report", "jurisdictions"):
         sub.add_parser(name)
-    wy = sub.add_parser("why")
-    wy.add_argument("id")
-    rc = sub.add_parser("receipt")
-    rc.add_argument("id")
+    ag = sub.add_parser("agenda", help="what to review first: interpreting decisions first, then strongest flags")
+    ag.add_argument("--domain", choices=["law", "finance", "health", "assurance"])
+    wy = sub.add_parser("why", help="the proof for one decision or statute: citation (18 P.3d 1277), case name or id")
+    wy.add_argument("id", metavar="what", help="node id, reporter citation, case name or statute citation")
+    ck = sub.add_parser(
+        "check",
+        help="check every citation in a brief (FILE, or - for stdin): lost footing, re-check (cites only) or still stands",
+    )
+    ck.add_argument("file", help="a text file, or - to read stdin")
+    rc = sub.add_parser("receipt", help="freeze what one item rests on, with a content hash, to recheck later")
+    rc.add_argument("id", metavar="what", help="node id, reporter citation, case name or statute citation")
     rc.add_argument("--note", default="")
-    rk = sub.add_parser("recheck")
+    rk = sub.add_parser("recheck", help="compare a saved receipt with today's graph: same, changed or tampered")
     rk.add_argument("file", help="a receipt saved from `sovctx receipt`")
     rel = sub.add_parser("relied")
     rel.add_argument("text", nargs="+", help="a citation, typos allowed")
     st = sub.add_parser("steady")
     st.add_argument("--domain", choices=["law", "finance", "health"])
-    ag = sub.add_parser("agenda")
-    ag.add_argument("--domain", choices=["law", "finance", "health", "assurance"])
     de = sub.add_parser("derive")
     de.add_argument("--domain", choices=["law", "finance", "health", "assurance"])
     tg = sub.add_parser("triage")
@@ -352,14 +501,14 @@ def main(argv=None):
     dc.add_argument("--out", required=True)
     sm = sub.add_parser("sim")
     sm.add_argument("problem", nargs="?")
-    dm = sub.add_parser("decide")
+    dm = sub.add_parser("decide", help="propose a verdict on a flag (rules first; a model only with --allow-remote)")
     dm.add_argument("id", nargs="?")
     dm.add_argument("--stages", default="rules,openai")
     dm.add_argument("--allow-remote", action="store_true")
     dm.add_argument("--dry-run", action="store_true")
     dm.add_argument("--batch", type=int, default=0)
     dm.add_argument("--domain", choices=["law", "finance", "health", "assurance"])
-    rd = sub.add_parser("render")
+    rd = sub.add_parser("render", help="a brief, proof, plan or receipt as a json-render spec for a UI")
     rd.add_argument("kind", choices=["brief", "why", "plan", "receipt"])
     rd.add_argument("id", nargs="?")
     rd.add_argument("--domain", choices=["law", "finance", "health", "assurance"])
@@ -385,7 +534,7 @@ def main(argv=None):
     fc.add_argument("--months", type=int, default=12)
     fc.add_argument("--agent")
     fc.add_argument("--backtest", action="store_true")
-    c = sub.add_parser("cypher")
+    c = sub.add_parser("cypher", help="run one Cypher statement (read-only unless --write)")
     c.add_argument("statement")
     c.add_argument("--param", action="append", default=[])
     c.add_argument("--write", action="store_true")
@@ -397,11 +546,26 @@ def main(argv=None):
     ad = sub.add_parser("add-data", help="check a pack folder, then load it (dry run unless --apply)")
     ad.add_argument("dir")
     ad.add_argument("--apply", action="store_true")
+    sub.add_parser("plugins", help="the core and every plugin, with the code that implements each")
     dp = sub.add_parser("deploy")
     dp.add_argument("--target", choices=["vercel", "cloudflare", "aws"], required=True)
     dp.add_argument("--build", action="store_true", help="also run the static build as a check")
     a = ap.parse_args(argv)
+    explicit_limit = a.limit is not None
+    if a.limit is None:
+        a.limit = 50
+    if a.mode is None:
+        a.mode = "table" if a.cmd in HUMAN_FIRST else "envelope"
+    elif a.mode == "json":
+        a.mode = "envelope"
+    if a.cmd == "agenda" and a.mode == "table" and not explicit_limit:
+        a.limit = AGENDA_TOP
     try:
+        if a.cmd == "plugins":
+            from . import plugins as pl_
+
+            emit({"columns": ["tier", "id", "kind", "title", "what", "code"], "rows": pl_.rows()}, a.mode)
+            return 0
         if a.cmd == "deploy":
             from . import deploy as dpl
 
@@ -484,9 +648,17 @@ def main(argv=None):
             elif a.cmd == "jurisdictions":
                 out = q.jurisdictions(conn, a.limit)
             elif a.cmd == "why":
-                out = rs_.explain(conn, a.id)
+                out = rs_.explain(conn, lk_.resolve_id(conn, a.id))
+            elif a.cmd == "check":
+                try:
+                    text = sys.stdin.read() if a.file == "-" else Path(a.file).read_text(encoding="utf-8")
+                except OSError as e:
+                    raise q.QueryError(
+                        f"cannot read {a.file}: {e.strerror}", "pass a text file, or - to read stdin", 2
+                    ) from None
+                out = lk_.check(conn, text)
             elif a.cmd == "receipt":
-                out = rl_.receipt(conn, a.id, note=a.note)
+                out = rl_.receipt(conn, lk_.resolve_id(conn, a.id), note=a.note)
             elif a.cmd == "recheck":
                 out = rl_.recheck(conn, json.loads(Path(a.file).read_text()))
             elif a.cmd == "relied":
@@ -495,6 +667,9 @@ def main(argv=None):
                 out = rl_.steady(conn, a.domain, a.limit)
             elif a.cmd == "agenda":
                 out = rs_.agenda(conn, a.domain, a.limit)
+                if a.mode == "table":
+                    for it in out.get("items", [])[: a.limit]:
+                        it["changed_on"] = _changed_on(conn, it)
             elif a.cmd == "derive":
                 out = rs_.summarize(conn, a.domain)
             elif a.cmd == "triage":
@@ -565,17 +740,41 @@ def main(argv=None):
             conn.close()
         if a.cmd == "why" and a.mode == "table" and isinstance(out, dict) and "derivations" in out:
             print(why_text(out))
+        elif a.cmd == "agenda" and a.mode == "table" and isinstance(out, dict) and "items" in out:
+            print(agenda_text(out, a.limit))
+        elif a.cmd == "check" and a.mode == "table":
+            print(lk_.check_text(out))
         else:
             emit(out, a.mode)
         return 0
     except q.QueryError as e:
-        print(json.dumps({"error": str(e), "hint": e.hint}), file=sys.stderr)
+        err = {"error": str(e), "hint": e.hint}
+        if getattr(e, "candidates", None):
+            err["candidates"] = e.candidates
+        if a.mode == "table":  # a person reads it: plain lines, one candidate per line; agents get JSON
+            lines = [f"sovctx {a.cmd}: {e}"]
+            if err.get("candidates"):
+                lines.append("Pick one and run it again:")
+                lines += [f"  sovctx {a.cmd} {c['id']!r:<26}  {c['text']}" for c in err["candidates"]]
+            elif e.hint:
+                lines.append(f"Try: {e.hint}")
+            print("\n".join(lines), file=sys.stderr)
+        else:
+            print(json.dumps(err), file=sys.stderr)
         return e.code
     except relate.Error as e:
-        print(
-            json.dumps({"error": str(e), "hint": "check Cypher syntax; labels: " + ", ".join(q.LABELS)}),
-            file=sys.stderr,
-        )
+        if "locked" in str(e).lower():  # a .rl file opens in one process at a time
+            err = {
+                "error": f"the store is open in another process: {a.db}",
+                "hint": "a Relate store opens in one process at a time; wait for the other command, page or server "
+                "(make app, sovctx-mcp) to finish or stop it, then run this again",
+            }
+        else:
+            err = {"error": str(e), "hint": "check Cypher syntax; labels: " + ", ".join(q.LABELS)}
+        if a.mode == "table":
+            print(f"sovctx {a.cmd}: {err['error']}\nTry: {err['hint']}", file=sys.stderr)
+        else:
+            print(json.dumps(err), file=sys.stderr)
         return 1
 
 

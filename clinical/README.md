@@ -1,4 +1,4 @@
-# localguide
+# Clinical lens (`localguide` package): local-only guidance over your own records
 
 Local-only guidance over your own records. Uses MedGemma 2 for health, Gemma 4 for other domains, EmbeddingGemma 2 for search, and [Relate by Neo4j](https://relatedb.ai) as an embedded graph database: one `.rl` file, queried in Cypher, with vector search built in. Nothing leaves the machine. See [ARCHITECTURE.md](ARCHITECTURE.md).
 

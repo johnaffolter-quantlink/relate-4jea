@@ -1,5 +1,5 @@
 # UI checks run on `explorer/standalone.html`
-- axe-core 4.x on Ask, Review, Explore (spacetime, graph) and Query lab at 390, 820 and 1280 px wide, light theme: no violations; dark theme: no violations on Ask, Review, Space and time, Graph.
+- axe-core 4.x on Ask, Review, Explore (spacetime, graph) and the Query editor (then called Query lab) at 390, 820 and 1280 px wide, light theme: no violations; dark theme: no violations on Ask, Review, Space and time, Graph.
 - No horizontal scroll at any of those widths.
 - Keyboard: skip link, visible focus ring, arrow / Home / End move between tabs, scrollable tables are focusable.
 - Motion: only short color transitions; none when the system asks for reduced motion.

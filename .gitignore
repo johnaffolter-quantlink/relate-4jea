@@ -14,3 +14,4 @@ harness/bench/results/regress-intent.*
 demo-recording/
 .venv/
 node_modules/
+crates/*/target/

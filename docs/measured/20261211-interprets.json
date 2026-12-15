@@ -1,0 +1,28 @@
+{
+ "command": "python tools/measure_record.py interprets",
+ "id": "20261211-interprets",
+ "kind": "interprets",
+ "machine": {
+  "os": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "relate": "1.6.0"
+ },
+ "shown": {
+  "cites_only": "168 of 220",
+  "edges": "64 of 291",
+  "interprets_of_flagged": "52 of 220"
+ },
+ "store_sha256_16": "ac6454f41d066cda",
+ "values": {
+  "cites_only": 168,
+  "cypher": [
+   "MATCH (o:Opinion)-[r:RESTS_ON]->() WHERE r.stale = true WITH o, max(CASE WHEN r.interprets THEN 1 ELSE 0 END) AS i RETURN i, count(o) AS n ORDER BY i",
+   "MATCH (:Opinion)-[r:RESTS_ON]->() WHERE r.stale = true RETURN sum(CASE WHEN r.interprets THEN 1 ELSE 0 END) AS i, count(r) AS n"
+  ],
+  "flagged": 220,
+  "interpreting_edges": 64,
+  "interprets": 52,
+  "stale_edges": 291
+ },
+ "what": "flagged decisions that interpret the amended statute, against those that only cite it"
+}
