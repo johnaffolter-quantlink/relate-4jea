@@ -314,6 +314,7 @@ function renderAnswer(root, q) {
   if (q == null && FLOW.answerNode) { root.appendChild(FLOW.answerNode); return; }
   q = q == null ? doorLastQuestion : String(q).trim();
   doorLastQuestion = q;
+  setTimeout(() => { const i = document.getElementById('door-q'); if (i && !q && !matchMedia('(pointer:coarse)').matches) i.focus({ preventScroll: true }); }, 0);
   const page = document.createElement('div'); page.className = 'question-page'; root.appendChild(page); root = page;
   FLOW.answerNode = page; FLOW.question = q;
   root.innerHTML = '<div class="apphead"><h2>Check what you relied on</h2><p>Name a decision or statute. See whether it still stands, the dated proof path behind that, and what else rests on the same ground.</p></div>' +

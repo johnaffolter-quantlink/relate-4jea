@@ -4970,6 +4970,7 @@ function renderAnswer(root, q) {
   if (q == null && FLOW.answerNode) { root.appendChild(FLOW.answerNode); return; }
   q = q == null ? doorLastQuestion : String(q).trim();
   doorLastQuestion = q;
+  setTimeout(() => { const i = document.getElementById('door-q'); if (i && !q && !matchMedia('(pointer:coarse)').matches) i.focus({ preventScroll: true }); }, 0);
   const page = document.createElement('div'); page.className = 'question-page'; root.appendChild(page); root = page;
   FLOW.answerNode = page; FLOW.question = q;
   root.innerHTML = '<div class="apphead"><h2>Check what you relied on<\/h2><p>Name a decision or statute. See whether it still stands, the dated proof path behind that, and what else rests on the same ground.<\/p><\/div>' +
@@ -5970,7 +5971,7 @@ function groundHtml(g){const ids=nodeIds();const lbl={high:'Grounded',part:'Part
  return '<details class="gr gr-'+g.state+'"><summary><b>'+lbl+'</b> <span>'+(g.state==='agg'?'aggregate':Math.round(g.score*100)+'/100')+'</span> <span class="stat">Why trust this</span></summary><p>'+esc(msg)+'</p>'+(g.refs.length?'<ul>'+g.refs.map(x=>'<li><code>'+esc(x)+'</code> '+esc(ids.get(x)||'')+'</li>').join('')+'</ul>':'')+'<p class="stat">Score is the share of returned rows whose id exists in the graph. Source: this store, as of '+esc(ASOF)+'. Numbers come from the query, never from a model.</p></details>'}
 
 /* ---------- Required disclaimers (legal, finance, health): visible on every page and card that shows that domain ---------- */
-const ASOF='2026-12-11';
+const ASOF='2026-12-16';
 const DISC={
  law:{t:'Legal information, not legal advice.',x:'No attorney-client relationship is formed. Court and statute data may be incomplete or out of date. Check official sources and talk to a licensed attorney before relying on anything here.'},
  finance:{t:'Not investment, tax or accounting advice.',x:'This is a reliance and risk signal only, not a prediction of returns. Data comes from public filings and may be incomplete or out of date.'},
