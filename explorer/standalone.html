@@ -4959,18 +4959,21 @@ function chkSteps(page, slots, example) {
     proofEl.innerHTML = (example ? '<p class="chk-ex">Example until you ask. Your answer replaces it.<\/p>' : '') + r.proof + chkMeasured();
     restEl.innerHTML = r.rest;
   } else {
-    const why = slots && slots.candidates ? slots.candidates + ' decisions match those names. Add the citation, for example 18 P.3d 1277.' : 'Name a decision, citation or statute in step 1 to get a verdict with its proof path. The evidence for your question is below.';
+    const why = slots && slots.candidates ? slots.candidates + ' decisions match those names. Add the citation, for example 18 P.3d 1277.' : (FLOW.question && !example ? 'Nothing matched "' + FLOW.question + '". Check this: use a statute or decision name, or words like amended or rests on. ' : '') + 'Name a decision, citation or statute in step 1 to get a verdict with its proof path. The evidence for your question is below.';
     proofEl.innerHTML = '<p class="chk-say2">' + esc(why) + '<\/p>' + chkMeasured();
     restEl.innerHTML = '<p class="chk-say2">Other decisions, rules and recommendations on the same ground appear here once step 1 names one.<\/p>' + CHK_GOTO;
   }
   chkBind(proofEl); chkBind(restEl);
 }
 
+function doorFocus(when = true) {
+  setTimeout(() => { const i = document.getElementById('door-q'); if (when && i && !matchMedia('(pointer:coarse)').matches) i.focus({ preventScroll: true }); }, 0);
+}
 function renderAnswer(root, q) {
-  if (q == null && FLOW.answerNode) { root.appendChild(FLOW.answerNode); return; }
+  if (q == null && FLOW.answerNode) { root.appendChild(FLOW.answerNode); doorFocus(); return; }
   q = q == null ? doorLastQuestion : String(q).trim();
   doorLastQuestion = q;
-  setTimeout(() => { const i = document.getElementById('door-q'); if (i && !q && !matchMedia('(pointer:coarse)').matches) i.focus({ preventScroll: true }); }, 0);
+  doorFocus(!q);
   const page = document.createElement('div'); page.className = 'question-page'; root.appendChild(page); root = page;
   FLOW.answerNode = page; FLOW.question = q;
   root.innerHTML = '<div class="apphead"><h2>Check what you relied on<\/h2><p>Name a decision or statute. See whether it still stands, the dated proof path behind that, and what else rests on the same ground.<\/p><\/div>' +
