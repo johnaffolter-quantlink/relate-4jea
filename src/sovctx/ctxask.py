@@ -238,7 +238,13 @@ def ask(conn, question: str, k: int = 5, per_anchor: int = 6) -> dict:
     # a named citation is an anchor by itself; the 85% rule applies among the full-text seeds, so one citation cannot hide the rest
     anc = (cites + anchors(ft))[:k]
     evidence = [hop(conn, a, p["intents"], per_anchor) for a in anc]
+    miss = (
+        None
+        if (found or anc)
+        else "Nothing matched. Check this: use a statute or decision name, or words like amended or rests on."
+    )
     return {
+        **({"hint": miss} if miss else {}),
         "question": question,
         "terms": p["terms"],
         "intents": p["intents"],

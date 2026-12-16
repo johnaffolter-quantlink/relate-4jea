@@ -126,3 +126,8 @@ def test_question_log_is_idempotent(real):
     assert q1 == q2
     n = real.execute("MATCH (:Question {id: $i})-[a:ANCHOR]->() RETURN count(a) AS n", {"i": q1}).fetchall()[0]["n"]
     assert n == len(r["anchors"])
+
+
+def test_no_match_says_what_to_try(real):
+    out = ctxask.ask(real, "banana smoothie")
+    assert not out["evidence"] and out["hint"].startswith("Nothing matched")

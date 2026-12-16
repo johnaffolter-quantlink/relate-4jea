@@ -94,6 +94,8 @@ def test_locked_store_retries_reads_then_reports_a_fallback(monkeypatch):
 
     monkeypatch.setattr(m, "_cached_call", locked)
     monkeypatch.setattr(m, "LOCK_WAIT", 0)
-    r = m.handle({"method": "tools/call", "id": 1, "params": {"name": "sovctx_timeline", "arguments": {}}}, m.DEFAULT_DB)
+    r = m.handle(
+        {"method": "tools/call", "id": 1, "params": {"name": "sovctx_timeline", "arguments": {}}}, m.DEFAULT_DB
+    )
     body = json.loads(r["content"][0]["text"])
     assert len(calls) == m.LOCK_RETRIES + 1 and "fallback" in body
