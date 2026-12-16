@@ -122,3 +122,20 @@ def test_improve_with_labels_records_sim_and_skips_known_rejections(tmp_path):
     c = relate.connect(str(db))
     assert len(sim.memory(c)["edits"]) >= n1
     c.close()
+
+
+def test_audit_fix_repairs_only_safe_findings(tmp_path):
+    import relate
+
+    c = relate.connect(str(tmp_path / "f.rl"))
+    c.execute(
+        "CREATE (o:Opinion {id: 'op:1', decided_d: date('2020-01-01')}), (e:Event {id: 'ev:1', start_d: date('2019-01-01')}), (e)-[:OUTDATES]->(o)"
+    )
+    c.execute("CREATE (r:Rule {id: 'ru:1'}), (s:Statute {id: 'st:1'}), (r)-[:RESTS_ON {review: true}]->(s)")
+    from sovctx import reason as rs
+
+    dry = rs.audit_fix(c)
+    assert not dry["applied"] and {f["count"] for f in dry["fixes"]} == {1}
+    done = rs.audit_fix(c, apply=True)
+    assert done["applied"] and not any(k.startswith(("C2", "C4")) for k in done["left"])
+    assert c.execute("MATCH ()-[x:OUTDATES]->() RETURN count(x) AS n").fetchall()[0]["n"] == 0

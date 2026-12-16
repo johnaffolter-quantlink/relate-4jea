@@ -513,7 +513,9 @@ def main(argv=None):
     rd.add_argument("id", nargs="?")
     rd.add_argument("--domain", choices=["law", "finance", "health", "assurance"])
     rd.add_argument("--agents", default="agent-1,agent-2")
-    sub.add_parser("audit")
+    au = sub.add_parser("audit")
+    au.add_argument("--fix", action="store_true", help="repair the always-safe findings (dry run unless --apply)")
+    au.add_argument("--apply", action="store_true")
     on = sub.add_parser("ontology")
     on.add_argument("term", nargs="?")
     rv = sub.add_parser("review")
@@ -718,7 +720,7 @@ def main(argv=None):
 
                 out = fc_.backtest(conn) if a.backtest else fc_.forecast(conn, a.id, a.months, agent=a.agent)
             elif a.cmd == "audit":
-                out = rs_.audit(conn)
+                out = rs_.audit_fix(conn, apply=a.apply) if a.fix else rs_.audit(conn)
             elif a.cmd == "import":
                 from . import importer
 

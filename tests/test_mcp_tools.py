@@ -99,3 +99,18 @@ def test_locked_store_retries_reads_then_reports_a_fallback(monkeypatch):
     )
     body = json.loads(r["content"][0]["text"])
     assert len(calls) == m.LOCK_RETRIES + 1 and "fallback" in body
+
+
+def test_fallback_helpers():
+    from sovctx import fallbacks
+
+    assert fallbacks.closest("sovctx_timelin", ["sovctx_timeline", "sovctx_why"])[0] == "sovctx_timeline"
+    n = []
+
+    def flaky():
+        n.append(1)
+        if len(n) < 3:
+            raise RuntimeError("store is locked")
+        return "ok"
+
+    assert fallbacks.retry_locked(flaky, retries=3, wait=0) == "ok"

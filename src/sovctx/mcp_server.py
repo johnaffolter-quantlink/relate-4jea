@@ -7,7 +7,6 @@ several agents can share one file. Register in a client with the snippet in mcp.
 from __future__ import annotations
 
 import argparse
-import difflib
 import json
 import os
 import sys
@@ -18,7 +17,7 @@ from pathlib import Path
 from . import compact as cp_
 from . import context as ctx_
 from . import cookbookapi as cb_
-from . import coord
+from . import coord, fallbacks
 from . import decide as dc_
 from . import geo as geo_
 from . import lookup as lk_
@@ -446,7 +445,7 @@ def handle(msg, db):
         if p.get("name") not in TOOLS or (
             p.get("name") in WRITES and not listed
         ):  # hidden write tools cannot run by name
-            near = difflib.get_close_matches(str(p.get("name")), sorted(CORE), n=3, cutoff=0.5)
+            near = fallbacks.closest(p.get("name"), CORE)
             return {
                 "isError": True,
                 "content": [
@@ -466,16 +465,8 @@ def handle(msg, db):
         full = bool(args.pop("full", False))  # with SOVCTX_COMPACT=1: every row for this one call
         try:
             path = working_db(db, os.environ.get("SOVCTX_AGENT", "mcp"), p["name"] in WRITES)
-            for attempt in range(
-                LOCK_RETRIES + 1
-            ):  # a store opens in one process at a time: wait briefly, then give up
-                try:
-                    out, text = _cached_call(path, p["name"], args)
-                    break
-                except Exception as e:
-                    if "locked" not in str(e).lower() or p["name"] in WRITES or attempt == LOCK_RETRIES:
-                        raise
-                    time.sleep(LOCK_WAIT * (attempt + 1))
+            call = lambda: _cached_call(path, p["name"], args)  # noqa: E731
+            out, text = call() if p["name"] in WRITES else fallbacks.retry_locked(call, LOCK_RETRIES, LOCK_WAIT)
             return {"content": [{"type": "text", "text": _text(out, text, full)}]}
         except q.QueryError as e:
             return {
