@@ -71,3 +71,29 @@ def test_why_tool_reading_matches_the_words():
         "re-check: cites the amended statute only",
     )
     assert (c["reading"], c["verdict_text"]) == ("lost-footing", "lost footing")
+
+
+def test_unknown_tool_suggests_the_closest_names():
+    from sovctx import mcp_server as m
+
+    r = m.handle({"method": "tools/call", "id": 1, "params": {"name": "sovctx_timelin", "arguments": {}}}, m.DEFAULT_DB)
+    body = __import__("json").loads(r["content"][0]["text"])
+    assert r["isError"] and "sovctx_timeline" in body["did_you_mean"]
+
+
+def test_locked_store_retries_reads_then_reports_a_fallback(monkeypatch):
+    import json
+
+    from sovctx import mcp_server as m
+
+    calls = []
+
+    def locked(path, name, args):
+        calls.append(name)
+        raise RuntimeError("store is locked")
+
+    monkeypatch.setattr(m, "_cached_call", locked)
+    monkeypatch.setattr(m, "LOCK_WAIT", 0)
+    r = m.handle({"method": "tools/call", "id": 1, "params": {"name": "sovctx_timeline", "arguments": {}}}, m.DEFAULT_DB)
+    body = json.loads(r["content"][0]["text"])
+    assert len(calls) == m.LOCK_RETRIES + 1 and "fallback" in body

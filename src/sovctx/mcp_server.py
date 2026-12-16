@@ -7,6 +7,7 @@ several agents can share one file. Register in a client with the snippet in mcp.
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import os
 import sys
@@ -409,6 +410,10 @@ def call(conn, name, a):
     return f()
 
 
+LOCK_RETRIES = 3  # reads only; writes never retry
+LOCK_WAIT = 0.2  # seconds, grows with each try
+
+
 def handle(msg, db):
     m, id_ = msg.get("method"), msg.get("id")
     if m == "initialize":
@@ -441,15 +446,36 @@ def handle(msg, db):
         if p.get("name") not in TOOLS or (
             p.get("name") in WRITES and not listed
         ):  # hidden write tools cannot run by name
+            near = difflib.get_close_matches(str(p.get("name")), sorted(CORE), n=3, cutoff=0.5)
             return {
                 "isError": True,
-                "content": [{"type": "text", "text": json.dumps({"error": "unknown tool", "hint": "see tools/list"})}],
+                "content": [
+                    {
+                        "type": "text",
+                        "text": json.dumps(
+                            {
+                                "error": "unknown tool",
+                                "hint": "see tools/list" + (f"; did you mean {', '.join(near)}?" if near else ""),
+                                "did_you_mean": near,
+                            }
+                        ),
+                    }
+                ],
             }
         args = dict(p.get("arguments") or {})
         full = bool(args.pop("full", False))  # with SOVCTX_COMPACT=1: every row for this one call
         try:
             path = working_db(db, os.environ.get("SOVCTX_AGENT", "mcp"), p["name"] in WRITES)
-            out, text = _cached_call(path, p["name"], args)
+            for attempt in range(
+                LOCK_RETRIES + 1
+            ):  # a store opens in one process at a time: wait briefly, then give up
+                try:
+                    out, text = _cached_call(path, p["name"], args)
+                    break
+                except Exception as e:
+                    if "locked" not in str(e).lower() or p["name"] in WRITES or attempt == LOCK_RETRIES:
+                        raise
+                    time.sleep(LOCK_WAIT * (attempt + 1))
             return {"content": [{"type": "text", "text": _text(out, text, full)}]}
         except q.QueryError as e:
             return {
@@ -473,9 +499,14 @@ def handle(msg, db):
                 {
                     "error": "the store is open in another process",
                     "hint": "a Relate store opens in one process at a time; retry when the other process closes it",
+                    "fallback": "run the same question from a shell: sovctx ask <question>, or sovctx --db <copy of the store> <command>",
                 }
                 if "locked" in str(e).lower()
-                else {"error": str(e), "hint": "check arguments and Cypher syntax"}
+                else {
+                    "error": str(e),
+                    "hint": "check arguments and Cypher syntax",
+                    "fallback": "sovctx_ask takes a plain question and needs no Cypher",
+                }
             )
             return {"isError": True, "content": [{"type": "text", "text": json.dumps(err)}]}
     if m == "ping":
