@@ -33,10 +33,15 @@ function flowRefs(root, ids) {
   for (const ref of refs) list.appendChild(uiRender({ type: 'NodeRef', props: { id: ref.id, label: ref.label } }, { act: (_, p) => go('graph', p.id) }));
   root.appendChild(list);
 }
+function queryContext(state) {
+  const from = state.origin && state.origin.question;
+  if (from && FLOW.question && from !== FLOW.question) return '<p class="question-context"><span>From an earlier question</span> ' + esc(from) + '</p>';
+  return flowContext();
+}
 function renderQuery(root) {
   if (!FLOW.query) FLOW.query = { cy: DOM.lab.qs[0][2], params: '{}', title: 'Free query', result: null };
   const state = FLOW.query;
-  root.innerHTML = '<div class="apphead"><h2>Work with the query</h2><p>Start from an answer or write a query. Changes run in this browser’s copy of the graph.</p></div>' + flowContext() +
+  root.innerHTML = '<div class="apphead"><h2>Work with the query</h2><p>Start from an answer or write a query. Changes run in this browser’s copy of the graph.</p></div>' + queryContext(state) +
     '<section class="panel query-workspace"><div class="workbench-title"><h3 id="query-title"></h3><div class="bar"><button class="chip" id="query-trace" type="button">Trace run</button><button class="run" id="query-run" type="button">Run query</button></div></div>' +
     (state.origin && state.origin.queries.length > 1 ? '<label class="field">Answer part<select id="query-part">' + state.origin.queries.map((x, i) => '<option value="' + i + '">' + esc(x.title) + '</option>').join('') + '</select></label>' : '') +
     '<label class="field" for="query-cy">Cypher</label><textarea id="query-cy" class="cy" spellcheck="false"></textarea>' +
