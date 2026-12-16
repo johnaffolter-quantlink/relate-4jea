@@ -606,13 +606,12 @@ def brief(conn, domain=None, limit=10):
 
 FIXES = {
     "C2 event-before-decision": (
-        "MATCH (e:Event)-[x:OUTDATES]->(o:Opinion) WHERE e.start_d <= o.decided_d",
-        "DELETE x",
+        "MATCH (e:Event)-[x:OUTDATES]->(o:Opinion) WHERE e.start_d <= o.decided_d DELETE x",
         "removed OUTDATES edges for events that took effect before the decision",
     ),
     "C4 review-without-event": (
-        "MATCH (r:Rule)-[x:RESTS_ON {review: true}]->(s:Statute) WHERE NOT EXISTS { MATCH (:Event)-[:AMENDS]->(s) }",
-        "SET x.review = false",
+        "MATCH (r:Rule)-[x:RESTS_ON {review: true}]->(s:Statute) "
+        "WHERE NOT EXISTS { MATCH (:Event)-[:AMENDS]->(s) } SET x.review = false",
         "cleared review flags on statutes with no amendment events",
     ),
 }
@@ -624,10 +623,10 @@ def audit_fix(conn, apply=False):
     C1, C3 and C5 need a person or a re-run of the typed statements, so they are only reported."""
     before = {f["check"]: f["count"] for f in audit(conn)["findings"]}
     out = []
-    for check, (match, change, did) in FIXES.items():
+    for check, (cypher, did) in FIXES.items():
         n = before.get(check, 0)
         if apply and n:
-            conn.execute(f"{match} {change}")
+            conn.execute(cypher)
         out.append({"check": check, "count": n, "action": did if apply else "would have " + did[0].lower() + did[1:]})
     after = {f["check"]: f["count"] for f in audit(conn)["findings"]} if apply else before
     return {
