@@ -238,6 +238,22 @@ small{font-size:var(--t-sm)}
 .cv-axis{position:absolute;left:0;top:0;pointer-events:none}.cv-lane{position:absolute;left:-260px;border-top:1px solid var(--line);font:600 var(--t-xs) var(--ui);color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
 .cv-tick{position:absolute;top:-40px;border-left:1px dashed var(--hair)}.cv-tick span{position:absolute;top:0;left:4px;font:var(--t-xs) var(--ui);color:var(--mute)}
 .cv-rail{max-height:calc(100% - 80px);overflow-y:auto}
+/* Spacing and UX laws pass (openspec/changes/ui-spacing-laws): one 4px scale, no overlaps, only controls that can act, 32px targets */
+.cv-btn{margin:0;padding:var(--s1) var(--s3);min-height:32px}
+.cv-bar{bottom:var(--s4);gap:var(--s2);padding:var(--s2)}
+.cv-bar .cv-btn:disabled#cv-b-al{display:none}
+.cv-rail{gap:var(--s1);padding:var(--s2);max-height:calc(100% - 64px - 104px)}
+.cv-rail .cv-btn{padding:var(--s1) var(--s2)}.cv-rail .cv-btn:disabled{display:none}
+.cv-rsep{margin:var(--s1) 0}.cv-rsep:first-child,.cv-rsep:last-child,.cv-rsep+.cv-rsep{display:none}
+.cv-disc{left:var(--s4);bottom:76px}
+dl.kv{margin:var(--s3) 0}p{margin-top:var(--s3);margin-bottom:var(--s3)}
+.cv-insp{padding:var(--s4)}
+@media(max-width:700px){
+.cv-insp[data-empty]{display:none}
+.cv-rsep{margin:0 var(--s1)}
+.cv-rail{max-height:none;gap:var(--s2);-webkit-mask-image:linear-gradient(90deg,var(--ink) calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,var(--ink) calc(100% - 24px),transparent);padding-right:var(--s5)}
+}
+@media(pointer:coarse){.cv-btn{min-height:44px}}
 .cv-range{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;font:var(--t-sm) var(--ui);color:var(--ink2)}.cv-range input{grid-column:1/-1;width:100%}.cv-range output{font-weight:600;color:var(--ink)}
 .ls-wrap{position:relative;padding:0;overflow:hidden}.ls-stage{position:relative;height:min(68vh,640px);min-height:380px;touch-action:none;cursor:grab;outline-offset:-2px}.ls-c{position:absolute;inset:0}.ls-tip{position:absolute;pointer-events:none;max-width:260px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-sm);padding:4px 8px;font-size:var(--t-sm);z-index:3}.ls-busy{position:absolute;left:12px;top:12px;font-size:var(--t-sm);color:var(--mute)}
 </style></head><body>
@@ -5987,7 +6003,7 @@ function renderNav(){const n=$('nav');const g=GROUPS.find(x=>x[2].includes(cur))
  const modes=g[0]==='ask'?ASK_MODES:g[2],selected=ASK_LENSES.includes(cur)?'templates':cur;
  if(modes.length>1){const r=document.createElement('div');r.className='subtabs';r.setAttribute('role','tablist');r.setAttribute('aria-label',g[1]+' views');
   for(const k of modes){const b=document.createElement('button');b.className='sub';b.setAttribute('role','tab');b.setAttribute('aria-selected',k===selected);b.tabIndex=k===selected?0:-1;b.textContent=SUBNAME[k]||k;b.onclick=()=>go(k);r.append(b)}n.append(r);
-  if(modes.length>5){const label=document.createElement('label');label.className='nav-picker';label.textContent=g[1];const select=document.createElement('select');select.id='view-select';for(const k of modes){const o=document.createElement('option');o.value=k;o.textContent=SUBNAME[k];o.selected=k===cur;select.append(o)}select.onchange=()=>{go(select.value);$('view-select').focus()};label.append(select);n.append(label)}}
+  if(modes.length>5){const label=document.createElement('label');label.className='nav-picker';label.textContent='View';const select=document.createElement('select');select.id='view-select';for(const k of modes){const o=document.createElement('option');o.value=k;o.textContent=SUBNAME[k];o.selected=k===cur;select.append(o)}select.onchange=()=>{go(select.value);$('view-select').focus()};label.append(select);n.append(label)}}
  requestAnimationFrame(()=>{for(const list of n.querySelectorAll('[role=tablist]')){const b=list.querySelector('[aria-selected=true]');if(b&&list.scrollWidth>list.clientWidth)list.scrollLeft=Math.max(0,list.scrollLeft+b.getBoundingClientRect().left-list.getBoundingClientRect().left-(list.clientWidth-b.offsetWidth)/2)}})}
 function go(k,arg){viewScroll[cur]=scrollY;if(arg!=null)viewScroll[k]=0;const menu=document.body.classList.contains('menu-open');closeNav();cur=k;qi=0;document.querySelector('body>header h1').textContent=SUBNAME[k]||(APPS[k]&&APPS[k].name)||k;document.body.classList.toggle('compact',k!=='overview');document.body.classList.toggle('cvmode',k==='canvas');renderNav();const isApp=!!APPS[k];$('qa').style.display=isApp?'none':'grid';$('app').style.display=isApp?'block':'none';
  if(isApp){$('app').innerHTML='';try{APPS[k].render($('app'),arg)}catch(e){$('app').innerHTML=`<div class="err" role="alert">${esc(e.message||e)}</div>`}}else{renderQs();pick(0)}
@@ -7564,7 +7580,7 @@ function renderCanvas(root){
   else if((k==='Enter'||k===' ')&&e.target.classList&&e.target.classList.contains('cv-card')){e.preventDefault();sel=new Set([e.target.dataset.id]);draw()}});
  /* ----- inspector ----- */
  let inspKey='';
- function insp(){const el=$('cv-i'),ids=[...sel].filter(i=>S.cards[i]),key=ids.join('|')+'|'+(S.ripple?S.ripple.total:'')+'|'+ids.map(i=>(S.cards[i].locked?'L':'')+(tools&&tools.state.runs[i]?tools.state.runs[i].state:'')).join(',')+'|'+S.groups.length;if(key===inspKey&&el.childElementCount)return;inspKey=key;el.textContent='';
+ function insp(){const el=$('cv-i'),ids=[...sel].filter(i=>S.cards[i]),key=ids.join('|')+'|'+(S.ripple?S.ripple.total:'')+'|'+ids.map(i=>(S.cards[i].locked?'L':'')+(tools&&tools.state.runs[i]?tools.state.runs[i].state:'')).join(',')+'|'+S.groups.length;if(key===inspKey&&el.childElementCount)return;inspKey=key;el.textContent='';el.toggleAttribute('data-empty',!ids.length);
   const H=(t,s)=>{el.appendChild(uiEl('h2','cv-ih',t));if(s)el.appendChild(uiEl('p','cv-is',s))};const btn=(t,fn)=>{const b=uiEl('button','cv-btn',t);b.type='button';b.onclick=fn;el.appendChild(b)};
   if(!ids.length){H('Start here');const ul=uiEl('ul','cv-hint');['Click a card to inspect it.','Double-click adds what rests on it.','Scroll to zoom, drag to pan.'].forEach(t=>ul.appendChild(uiEl('li',null,t)));el.appendChild(ul);
    if(S.ripple){const r=S.ripple;el.appendChild(uiEl('p','cv-is','Last simulation: '+r.total+' items rest on the changed node ('+Object.keys(r.lab).map(k=>r.lab[k]+' '+k).join(', ')+').'))}return}
@@ -8698,6 +8714,181 @@ function installWorkspace() {
     b.onclick = openPal; hdr.append(b)
   }
   SOV.ready = true
+}
+
+/* sovctx workspace document: layout, block queries, notes and dispositions that merge without conflicts.
+ *
+ * Pure (no DOM, no Relate), so it runs under Node (tests/test_workspace_doc.py) and is inlined into the explorer's
+ * module script by sovctx.export (placeholder __WORKSPACE_DOC_JS__), like workspace.js.
+ *
+ * Why not a bigger CRDT library: the document is small and its shape is simple, so a per-field last-writer-wins map
+ * with a Lamport stamp gives the same merge guarantees the design asks of Yjs (two people changing different fields
+ * of one block keep both changes; merging in any order, or twice, gives the same document) with no new dependency.
+ * The shape is the one in openspec/changes/workspace-journeys/design.md, so a Yjs adapter can replace this later
+ * without changing callers: `blocks` is id -> fields, dispositions are append-only, graph facts are never copied in.
+ *
+ *   field stamp   [lamport, site]   greater wins; the site id breaks ties, so every replica picks the same winner
+ *   removal       a field `_gone` set the same way, so a later edit can bring a block back (the later stamp wins)
+ *   dispositions  a set keyed by receipt id (a content hash), so adding one twice is one entry
+ */
+
+const WS_SCHEMA = 'sovctx-workspace/0.1'
+const GONE = '_gone'
+
+function newDoc(site) {
+  if (!site || typeof site !== 'string') throw new Error('A document needs a site id.')
+  return { site, clock: 0, meta: {}, blocks: {}, dispositions: {}, past: [], future: [] }
+}
+
+const newer = (a, b) => !b || a[0] > b[0] || (a[0] === b[0] && a[1] > b[1])
+
+function tick(doc, seen) { doc.clock = Math.max(doc.clock, seen || 0) + 1; return [doc.clock, doc.site] }
+
+function put(doc, map, key, value) {
+  const prev = map[key]
+  map[key] = { v: value, t: tick(doc, prev && prev.t[0]) }
+  return prev
+}
+
+/** Sets one field of one block. One call is one undo step; `fields` sets several together as one step. */
+function setFields(doc, blockId, fields) {
+  const b = (doc.blocks[blockId] = doc.blocks[blockId] || {})
+  const undo = []
+  for (const [k, v] of Object.entries(fields)) {
+    if (k === GONE) continue
+    undo.push([blockId, k, b[k] ? { ...b[k] } : null])
+    put(doc, b, k, v)
+  }
+  put(doc, b, GONE, false)
+  doc.past.push(undo); doc.future = []
+  return doc
+}
+
+function removeBlock(doc, blockId) {
+  const b = doc.blocks[blockId]
+  if (!b) return doc
+  doc.past.push([[blockId, GONE, b[GONE] ? { ...b[GONE] } : null]]); doc.future = []
+  put(doc, b, GONE, true)
+  return doc
+}
+
+function setMeta(doc, key, value) { put(doc, doc.meta, key, value); return doc }
+
+/** A disposition is immutable: the receipt is the record, and its id is its hash. Superseding is a new receipt. */
+function addDisposition(doc, receipt) {
+  if (!receipt || !receipt.id || !receipt.hash) throw new Error('A disposition needs a receipt with an id and a hash.')
+  doc.dispositions[receipt.id] = receipt
+  return doc
+}
+
+/** Restores the field values a step replaced, as new writes, so a merged replica sees the undo like any other edit. */
+function revert(doc, step) {
+  const redo = []
+  for (const [blockId, k, prev] of step) {
+    const b = (doc.blocks[blockId] = doc.blocks[blockId] || {})
+    redo.push([blockId, k, b[k] ? { ...b[k] } : null])
+    if (prev) put(doc, b, k, prev.v)
+    else put(doc, b, k, k === GONE ? true : null)
+  }
+  return redo
+}
+function undo(doc) { const s = doc.past.pop(); if (!s) return false; doc.future.push(revert(doc, s)); return true }
+function redo(doc) { const s = doc.future.pop(); if (!s) return false; doc.past.push(revert(doc, s)); return true }
+
+/** Merges `b` into `a` and returns `a`. Commutative, associative and idempotent; undo history stays local. */
+function merge(a, b) {
+  const take = (into, from) => { for (const k of Object.keys(from)) if (newer(from[k].t, into[k] && into[k].t)) into[k] = { v: from[k].v, t: [...from[k].t] } }
+  take(a.meta, b.meta)
+  for (const id of Object.keys(b.blocks)) take((a.blocks[id] = a.blocks[id] || {}), b.blocks[id])
+  for (const id of Object.keys(b.dispositions)) if (!a.dispositions[id]) a.dispositions[id] = b.dispositions[id]
+  a.clock = Math.max(a.clock, b.clock)
+  return a
+}
+
+/** The wire form: everything that merges, nothing local (no undo stacks). */
+function encode(doc) { return { schema: WS_SCHEMA, site: doc.site, clock: doc.clock, meta: doc.meta, blocks: doc.blocks, dispositions: doc.dispositions } }
+function decode(data, site) {
+  if (!data || data.schema !== WS_SCHEMA) throw new Error('Not a sovctx workspace (schema ' + (data && data.schema) + ').')
+  const d = newDoc(site || data.site || 'import')
+  d.clock = Number(data.clock) || 0
+  d.meta = data.meta || {}; d.blocks = data.blocks || {}; d.dispositions = data.dispositions || {}
+  return d
+}
+
+const val = (b, k) => (b[k] ? b[k].v : undefined)
+
+/** The readable projection: live blocks in z order, each as a plain object, ready for the ui-catalog renderer. */
+function projectSpec(doc) {
+  return Object.keys(doc.blocks)
+    .filter((id) => !val(doc.blocks[id], GONE))
+    .map((id) => {
+      const o = { id }
+      for (const k of Object.keys(doc.blocks[id])) if (k !== GONE) o[k] = val(doc.blocks[id], k)
+      return o
+    })
+    .sort((x, y) => (Number(x.z) || 0) - (Number(y.z) || 0) || (x.id < y.id ? -1 : 1))
+}
+
+/** Each block's statement must be a bounded, parameterised read: LIMIT present, no string-built parameters, no writes. */
+function blockQueryProblems(blocks) {
+  const out = []
+  for (const b of blocks) {
+    const q = b.query && b.query.cypher
+    if (!q) continue
+    if (/\b(CREATE|MERGE|DELETE|SET|REMOVE|DROP|DETACH)\b/i.test(q)) out.push(b.id + ': a block query must only read')
+    if (!/\bLIMIT\s+(\$\w+|\d+)/i.test(q)) out.push(b.id + ': a block query needs a LIMIT')
+  }
+  return out
+}
+
+/** The `.sovws` file: the readable spec beside the lossless state, so a person can read it and a program can merge it. */
+function exportSovws(doc, o) {
+  o = o || {}
+  return JSON.stringify({ ...encode(doc), storeDigest: o.storeDigest || null, spec: projectSpec(doc), exportedAt: o.at || null }, null, 1)
+}
+
+/**
+ * Reads a `.sovws` file. `verify` (workspace.js verifyReceipt) is run on every disposition; an edited one is dropped and
+ * named in `rejected`, never merged. A store digest that differs is reported in `warnings` and does not block.
+ */
+async function importSovws(text, o) {
+  o = o || {}
+  let data
+  try { data = JSON.parse(text) } catch (e) { throw new Error('This file is not JSON.') }
+  const doc = decode(data, o.site)
+  const rejected = []
+  if (o.verify) {
+    for (const id of Object.keys(doc.dispositions)) {
+      if (!(await o.verify(doc.dispositions[id]))) { rejected.push(id); delete doc.dispositions[id] }
+    }
+  }
+  const warnings = []
+  if (o.storeDigest && data.storeDigest && o.storeDigest !== data.storeDigest) warnings.push('This workspace was made on a different store; its saved results may differ.')
+  const projected = JSON.stringify(data.spec || null)
+  if (data.spec && projected !== JSON.stringify(projectSpec(doc))) warnings.push('The readable spec and the saved state disagree; the saved state was used.')
+  const problems = blockQueryProblems(projectSpec(doc))
+  return { doc, rejected, warnings, problems }
+}
+
+/**
+ * Keeps replicas of one document in step through a channel with postMessage and onmessage (a BroadcastChannel between
+ * tabs, a WebSocket wrapper, a test double). It sends the whole encoded state, which is small, and merges what arrives.
+ * `changed` is called after a merge that altered the document, so the page repaints once.
+ */
+function attachChannel(doc, channel, changed) {
+  const sig = () => JSON.stringify([doc.meta, doc.blocks, Object.keys(doc.dispositions).sort()])
+  channel.onmessage = (ev) => {
+    const before = sig()
+    try { merge(doc, decode(ev.data, 'peer')) } catch (e) { return }
+    if (sig() !== before && changed) changed(doc)
+  }
+  const send = () => channel.postMessage(encode(doc))
+  send()
+  return { send, close: () => { channel.onmessage = null } }
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { WS_SCHEMA, newDoc, setFields, removeBlock, setMeta, addDisposition, undo, redo, merge, encode, decode, projectSpec, blockQueryProblems, exportSovws, importSovws, attachChannel }
 }
 
 installWorkspace();
