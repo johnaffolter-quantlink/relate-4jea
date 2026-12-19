@@ -197,6 +197,9 @@ body>header{display:flex;align-items:center}
 #sov-pal li[aria-selected=true]{background:var(--wash,var(--sunken));outline:1px solid var(--line)}#sov-pal small{color:var(--mute)}
 #sov-sched{position:fixed;top:8vh;left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));max-height:84vh;overflow:auto;background:var(--paper);border:1px solid var(--ink2);border-radius:var(--r-md);box-shadow:0 16px 48px rgba(0,0,0,.25);z-index:60;padding:var(--s4)}
 #sov-sched[hidden]{display:none}
+#sov-sched{overscroll-behavior:contain}
+.sov-sched-btn.drop{border-color:var(--ink);background:var(--wash);outline:2px solid var(--ink)}
+@media (prefers-reduced-motion:no-preference){#sov-sched:not([hidden]){animation:sched-in .12s ease-out}@keyframes sched-in{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}}
 .sched-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}.sched-head h2{margin:0;font:600 var(--t-lg) var(--ui)}
 .sched-x{width:40px;height:40px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink);cursor:pointer;font:var(--t-lg) var(--ui)}
 .sched-row{margin-top:var(--s4)}.sched-row h3{margin:0 0 var(--s2);font:600 var(--t-sm) var(--ui);color:var(--ink2)}

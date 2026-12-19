@@ -221,7 +221,16 @@ function installSchedule() {
   const host = el('div'); host.id = 'sov-sched'; host.hidden = true; host.setAttribute('role', 'dialog'); host.setAttribute('aria-modal', 'true'); host.setAttribute('aria-label', 'Schedule')
   document.body.append(host)
   let back = null
-  const close = () => { host.hidden = true; host.textContent = ''; if (back && back.focus) back.focus() }
+  const lockScroll = (on) => { document.documentElement.style.overflow = on ? 'hidden' : '' }
+  const close = () => { host.hidden = true; host.textContent = ''; lockScroll(false); if (back && back.focus) back.focus() }
+  host.addEventListener('keydown', (e) => { // keep Tab inside the dialog
+    if (e.key !== 'Tab') return
+    const f = [...host.querySelectorAll('button:not([disabled]),select,input:not([hidden]),a[href]')].filter((n) => n.offsetParent !== null)
+    if (!f.length) return
+    const first = f[0], last = f[f.length - 1]
+    if (e.shiftKey && (document.activeElement === first || !host.contains(document.activeElement))) { e.preventDefault(); last.focus() }
+    else if (!e.shiftKey && (document.activeElement === last || !host.contains(document.activeElement))) { e.preventDefault(); first.focus() }
+  })
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !host.hidden) { e.preventDefault(); close() } })
 
   const seg = (name, options, value, onPick) => { // one row of large buttons, one chosen
@@ -280,7 +289,7 @@ function installSchedule() {
       const cancel = el('button'); cancel.type = 'button'; cancel.append(T('cancel')); cancel.onclick = close
       bar.append(save, test, cancel); host.append(out, bar)
     }
-    draw(); host.hidden = false
+    draw(); host.hidden = false; lockScroll(true)
     const first = host.querySelector('.sched-seg button'); first && first.focus()
   }
 
@@ -335,7 +344,7 @@ function installSchedule() {
     const head = el('div', 'sched-head'), box = el('div')
     const x = el('button', 'sched-x'); x.type = 'button'; x.setAttribute('aria-label', T('cancel')); x.textContent = '×'; x.onclick = () => { stopList && stopList(); close() }
     head.append(el('h2', null, T('list.title')), x)
-    host.append(head, box); host.hidden = false
+    host.append(head, box); host.hidden = false; lockScroll(true)
     stopList = SOV.mountSchedules(box)
     box.querySelector('h2') && box.querySelector('h2').remove()
     markSeen(); x.focus()
@@ -349,6 +358,12 @@ function installSchedule() {
   const badge = el('span', 'sov-badge'); btn.append(badge)
   const paintBadge = () => { const n = unseen(); badge.textContent = n ? String(n) : ''; badge.hidden = !n; const label = T('list.title') + (n ? ': ' + T('badge', { n }) : ''); btn.setAttribute('aria-label', label); btn.title = label }
   btn.onclick = () => SOV.openSchedules()
+  /* drag any node link onto the clock to schedule it; the Schedule button and the palette are the keyboard way */
+  document.addEventListener('dragstart', (e) => { const a = e.target.closest && e.target.closest('a.node[data-id]'); if (a && e.dataTransfer) { e.dataTransfer.setData('text/x-sovctx-id', a.dataset.id); e.dataTransfer.effectAllowed = 'link' } })
+  const dragId = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('text/x-sovctx-id')
+  btn.addEventListener('dragover', (e) => { if (dragId(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'link'; btn.classList.add('drop') } })
+  btn.addEventListener('dragleave', () => btn.classList.remove('drop'))
+  btn.addEventListener('drop', (e) => { btn.classList.remove('drop'); if (!dragId(e)) return; e.preventDefault(); SOV.openSchedule({ id: e.dataTransfer.getData('text/x-sovctx-id') }) })
   if (hdr) hdr.append(btn)
   subs.add(paintBadge)
 

@@ -197,6 +197,9 @@ body>header{display:flex;align-items:center}
 #sov-pal li[aria-selected=true]{background:var(--wash,var(--sunken));outline:1px solid var(--line)}#sov-pal small{color:var(--mute)}
 #sov-sched{position:fixed;top:8vh;left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));max-height:84vh;overflow:auto;background:var(--paper);border:1px solid var(--ink2);border-radius:var(--r-md);box-shadow:0 16px 48px rgba(0,0,0,.25);z-index:60;padding:var(--s4)}
 #sov-sched[hidden]{display:none}
+#sov-sched{overscroll-behavior:contain}
+.sov-sched-btn.drop{border-color:var(--ink);background:var(--wash);outline:2px solid var(--ink)}
+@media (prefers-reduced-motion:no-preference){#sov-sched:not([hidden]){animation:sched-in .12s ease-out}@keyframes sched-in{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}}
 .sched-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}.sched-head h2{margin:0;font:600 var(--t-lg) var(--ui)}
 .sched-x{width:40px;height:40px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink);cursor:pointer;font:var(--t-lg) var(--ui)}
 .sched-row{margin-top:var(--s4)}.sched-row h3{margin:0 0 var(--s2);font:600 var(--t-sm) var(--ui);color:var(--ink2)}
@@ -8670,7 +8673,16 @@ function installSchedule() {
   const host = el('div'); host.id = 'sov-sched'; host.hidden = true; host.setAttribute('role', 'dialog'); host.setAttribute('aria-modal', 'true'); host.setAttribute('aria-label', 'Schedule')
   document.body.append(host)
   let back = null
-  const close = () => { host.hidden = true; host.textContent = ''; if (back && back.focus) back.focus() }
+  const lockScroll = (on) => { document.documentElement.style.overflow = on ? 'hidden' : '' }
+  const close = () => { host.hidden = true; host.textContent = ''; lockScroll(false); if (back && back.focus) back.focus() }
+  host.addEventListener('keydown', (e) => { // keep Tab inside the dialog
+    if (e.key !== 'Tab') return
+    const f = [...host.querySelectorAll('button:not([disabled]),select,input:not([hidden]),a[href]')].filter((n) => n.offsetParent !== null)
+    if (!f.length) return
+    const first = f[0], last = f[f.length - 1]
+    if (e.shiftKey && (document.activeElement === first || !host.contains(document.activeElement))) { e.preventDefault(); last.focus() }
+    else if (!e.shiftKey && (document.activeElement === last || !host.contains(document.activeElement))) { e.preventDefault(); first.focus() }
+  })
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !host.hidden) { e.preventDefault(); close() } })
 
   const seg = (name, options, value, onPick) => { // one row of large buttons, one chosen
@@ -8729,7 +8741,7 @@ function installSchedule() {
       const cancel = el('button'); cancel.type = 'button'; cancel.append(T('cancel')); cancel.onclick = close
       bar.append(save, test, cancel); host.append(out, bar)
     }
-    draw(); host.hidden = false
+    draw(); host.hidden = false; lockScroll(true)
     const first = host.querySelector('.sched-seg button'); first && first.focus()
   }
 
@@ -8784,7 +8796,7 @@ function installSchedule() {
     const head = el('div', 'sched-head'), box = el('div')
     const x = el('button', 'sched-x'); x.type = 'button'; x.setAttribute('aria-label', T('cancel')); x.textContent = '×'; x.onclick = () => { stopList && stopList(); close() }
     head.append(el('h2', null, T('list.title')), x)
-    host.append(head, box); host.hidden = false
+    host.append(head, box); host.hidden = false; lockScroll(true)
     stopList = SOV.mountSchedules(box)
     box.querySelector('h2') && box.querySelector('h2').remove()
     markSeen(); x.focus()
@@ -8798,6 +8810,12 @@ function installSchedule() {
   const badge = el('span', 'sov-badge'); btn.append(badge)
   const paintBadge = () => { const n = unseen(); badge.textContent = n ? String(n) : ''; badge.hidden = !n; const label = T('list.title') + (n ? ': ' + T('badge', { n }) : ''); btn.setAttribute('aria-label', label); btn.title = label }
   btn.onclick = () => SOV.openSchedules()
+  /* drag any node link onto the clock to schedule it; the Schedule button and the palette are the keyboard way */
+  document.addEventListener('dragstart', (e) => { const a = e.target.closest && e.target.closest('a.node[data-id]'); if (a && e.dataTransfer) { e.dataTransfer.setData('text/x-sovctx-id', a.dataset.id); e.dataTransfer.effectAllowed = 'link' } })
+  const dragId = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('text/x-sovctx-id')
+  btn.addEventListener('dragover', (e) => { if (dragId(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'link'; btn.classList.add('drop') } })
+  btn.addEventListener('dragleave', () => btn.classList.remove('drop'))
+  btn.addEventListener('drop', (e) => { btn.classList.remove('drop'); if (!dragId(e)) return; e.preventDefault(); SOV.openSchedule({ id: e.dataTransfer.getData('text/x-sovctx-id') }) })
   if (hdr) hdr.append(btn)
   subs.add(paintBadge)
 
