@@ -226,6 +226,14 @@ def _copy_starter(conn):
 
 def main(argv=None):
     raw = list(sys.argv[1:] if argv is None else argv)
+    if raw[:1] == ["micro"]:  # own flags; skip the store options
+        from . import micropredict as mp_
+
+        return mp_.main(raw[1:])
+    if raw[:1] == ["costs"]:  # own flags; skip the store options
+        from . import costs as co_
+
+        return co_.main(raw[1:])
     if raw[:1] == ["run-due"]:  # own flags; skip the store options
         from . import schedule_run as sr_
 

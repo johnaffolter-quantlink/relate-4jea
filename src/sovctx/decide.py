@@ -145,6 +145,11 @@ def decide(conn, subject, stages=("rules", "openai"), allow_remote=False, store=
     w = R.explain(conn, subject)
     if not w["derivations"]:
         raise q.QueryError(f"{subject} has no derivation", "only flagged nodes can be judged; see `sovctx agenda`")
+    with calls.context(agent="decide", purpose=subject):
+        return _cascade(conn, subject, w, stages, allow_remote, store, min_conf)
+
+
+def _cascade(conn, subject, w, stages, allow_remote, store, min_conf):
     attempts, final = [], None
     for name in stages:
         fn = STAGES.get(name)

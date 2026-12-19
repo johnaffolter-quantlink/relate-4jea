@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import json
 import os
 import threading
@@ -12,11 +14,13 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 
 from . import reason as R
 
 LOG = R.ROOT / "improve" / "model-calls.jsonl"
 PRICES = R.ROOT / "ontology" / "model-prices.json"
+BUDGETS = R.ROOT / "ontology" / "agent-budgets.json"
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 RETRIES = 3
 MAX_WAIT = 30.0
@@ -26,6 +30,68 @@ COOLDOWN = 60.0
 _lock = threading.Lock()
 _last_call: dict[str, float] = {}
 _fails: dict[str, list] = {}  # host -> [consecutive failures, refuse-until]
+
+
+# Who is spending: set once around a unit of work, read by every call inside it (see costs.py).
+_ctx: contextvars.ContextVar[dict | None] = contextvars.ContextVar("sovctx_call_ctx", default=None)
+
+
+def _cur() -> dict:
+    return _ctx.get() or {}
+
+
+@contextlib.contextmanager
+def context(agent=None, run=None, purpose=None):
+    """Tag every call made inside the block with an agent, a run id and a purpose. Nested blocks keep the outer run and
+    record it as the parent, so a run reads as a tree. Yields the active tags."""
+    outer = _cur()
+    tags = {
+        "agent": agent or outer.get("agent") or "unknown",
+        "run": run or outer.get("run") or uuid.uuid4().hex[:8],
+        "purpose": purpose or outer.get("purpose") or "",
+        "parent": outer.get("span"),
+        "span": uuid.uuid4().hex[:8],
+    }
+    tok = _ctx.set(tags)
+    try:
+        yield tags
+    finally:
+        _ctx.reset(tok)
+
+
+def agent_budget(agent: str, table: dict | None = None) -> float | None:
+    """Monthly USD cap for one agent from ontology/agent-budgets.json; None means only the global cap applies."""
+    try:
+        t = table if table is not None else json.loads(BUDGETS.read_text())
+    except FileNotFoundError:
+        return None
+    v = t.get("agents", {}).get(agent, t.get("default"))
+    return None if v is None else float(v)
+
+
+def agent_spend(agent: str, log=None, now=None) -> float:
+    log = log or LOG
+    month = time.strftime("%Y-%m", now or time.gmtime())
+    total = 0.0
+    try:
+        for line in open(log):
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get("agent") == agent and str(r.get("at", "")).startswith(month):
+                total += float(r.get("cost_usd") or 0)
+    except FileNotFoundError:
+        pass
+    return total
+
+
+def record_local(stage: str, ms: int, *, provider="local", model="", tokens_in=0, tokens_out=0, log=None) -> None:
+    """Trace work that costs nothing (a rule, a forecast, a graph read) so every agent shows up in the cost view."""
+    t = _cur()
+    row = _row(stage, provider, model, "local", tokens_in, tokens_out, ms, 1, 0.0, False, True, "")
+    row.update(_tags(t))
+    log_call(row, log)
 
 
 class CallError(RuntimeError):
@@ -165,6 +231,10 @@ def guarded_post(
         est_cost, _ = cost(provider, model, est_in, est_out, False, prices)
         if month_spend(log) + est_cost > cap_usd():
             raise CallError("cap", TEXT["cap"])
+        who = _cur().get("agent")
+        ab = agent_budget(who) if who else None
+        if ab is not None and agent_spend(who, log) + est_cost > ab:
+            raise CallError("cap", TEXT["cap"])
     with _lock:
         fails, until = _fails.get(host, [0, 0.0])
         if until > now():
@@ -200,15 +270,23 @@ def guarded_post(
             n = _fails.get(host, [0, 0.0])[0] + 1
             _fails[host] = [n, now() + COOLDOWN if n >= STOP_AFTER else 0.0]
         e = explain_error(err)
-        log_call(_row(stage, provider, model, host, est_in, 0, ms, attempts, 0.0, False, False, e["kind"]), log)
+        row = _row(stage, provider, model, host, est_in, 0, ms, attempts, 0.0, False, False, e["kind"])
+        row.update(_tags(_cur()))
+        log_call(row, log)
         raise err
     with _lock:
         _fails[host] = [0, 0.0]
     tin, tout = _usage(r, est_in, 0)
     c, est = cost(provider, model, tin, tout, local, prices)
     meta = {"tokens_in": tin, "tokens_out": tout, "ms": ms, "attempts": attempts, "cost_usd": c, "estimated": est}
-    log_call(_row(stage, provider, model, host, tin, tout, ms, attempts, c, est, True, ""), log)
+    row = _row(stage, provider, model, host, tin, tout, ms, attempts, c, est, True, "")
+    row.update(_tags(_cur()))
+    log_call(row, log)
     return r, meta
+
+
+def _tags(t: dict) -> dict:
+    return {k: t.get(k) for k in ("agent", "run", "purpose", "span", "parent")} if t else {}
 
 
 def _row(stage, provider, model, host, tin, tout, ms, attempts, c, est, ok, error):

@@ -1,0 +1,7 @@
+{
+  "schema": "sovctx-agent-budgets/0.1",
+  "unit": "usd per month, per agent, on top of the global SOVCTX_MONTHLY_CAP_USD",
+  "note": "Configuration, not code. An agent not listed uses `default`; null means only the global cap applies. Local work costs nothing and is never capped.",
+  "default": null,
+  "agents": { "decide": 0, "schedule": 0, "forecast": 0, "agent-a": 0, "agent-b": 0 }
+}

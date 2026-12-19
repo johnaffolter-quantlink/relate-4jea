@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 
 import relate
 
+from . import calls
 from . import queries as q
 from . import reason as R
 
@@ -249,7 +250,10 @@ def run_due(file=DEFAULT_FILE, db=None, now_ms=None, log=RUNS_LOG, dry=False) ->
             conn = relate.connect(str(db or DEFAULT_DB), read_only=True)
             for s, d in todo:
                 why = f"Caught up on {d['missed'] + 1} missed runs" if d["missed"] else ""
-                res = run_one(conn, s, why, d["runId"], now_iso, t)
+                t0 = time.monotonic()
+                with calls.context(agent="schedule", run=d["runId"], purpose=s["target"]["id"]):
+                    res = run_one(conn, s, why, d["runId"], now_iso, t)
+                    calls.record_local("schedule", int((time.monotonic() - t0) * 1000))
                 ran.append({"id": s["id"], "runId": d["runId"], "state": res["state"], "text": res["text"]})
                 log.parent.mkdir(exist_ok=True)
                 with open(log, "a") as f:

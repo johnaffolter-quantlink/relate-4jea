@@ -1,0 +1,39 @@
+{
+  "schema": "sovctx-datasets/0.1",
+  "note": "A dataset is data: where the numbers come from, what they mean, and how to forecast them. `kind` count forecasts the value; `level` forecasts the change from one period to the next. Every entry carries its licence and a citation line.",
+  "datasets": [
+    {
+      "id": "ds:store:statute-amendments-per-year",
+      "title": "Statute amendments per year",
+      "source": "this store (Event nodes of kind amended)",
+      "licence": "repository-owned corpus; see data/README.md",
+      "citation": "sovctx store, Event.at",
+      "unit": "amendments",
+      "cadence": "year",
+      "kind": "count",
+      "cypher": "MATCH (e:Event) RETURN substring(e.at, 0, 4) AS period, count(e) AS value ORDER BY period"
+    },
+    {
+      "id": "ds:store:opinions-decided-per-year",
+      "title": "Opinions decided per year",
+      "source": "this store (Opinion nodes)",
+      "licence": "repository-owned corpus; see data/README.md",
+      "citation": "sovctx store, Opinion.decided",
+      "unit": "opinions",
+      "cadence": "year",
+      "kind": "count",
+      "cypher": "MATCH (o:Opinion) RETURN substring(o.decided, 0, 4) AS period, count(o) AS value ORDER BY period"
+    },
+    {
+      "id": "ds:store:opinions-outdated-per-year",
+      "title": "Opinions outdated per year",
+      "source": "this store (OUTDATES links by event year)",
+      "licence": "repository-owned corpus; see data/README.md",
+      "citation": "sovctx store, Event.at with OUTDATES",
+      "unit": "opinions",
+      "cadence": "year",
+      "kind": "count",
+      "cypher": "MATCH (e:Event)-[:OUTDATES]->(o) RETURN substring(e.at, 0, 4) AS period, count(o) AS value ORDER BY period"
+    }
+  ]
+}

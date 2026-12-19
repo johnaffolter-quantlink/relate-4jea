@@ -37,7 +37,7 @@ sys.path.insert(0, str(SOVCTX_SRC))
 
 from sovharness import envelope, grounding, providers, qmem  # noqa: E402
 
-from sovctx import coord  # noqa: E402
+from sovctx import calls, coord  # noqa: E402
 from sovctx import fork as fk  # noqa: E402
 from sovctx import queries as q  # noqa: E402
 from sovctx import reason as rs  # noqa: E402
@@ -466,7 +466,10 @@ def run_episode(backend, base_db, condition, seed, tmp, log):
         for a in order:
             if a in done:
                 continue
-            act, u = backend.act(system_prompt(a, tools, w.grounded), hist[a], tools, seed * 100 + turn, agent=a)
+            with calls.context(
+                agent=a, run=f"{condition}-s{seed}", purpose=f"turn {turn}"
+            ):  # every model call is traced to this agent
+                act, u = backend.act(system_prompt(a, tools, w.grounded), hist[a], tools, seed * 100 + turn, agent=a)
             usage[a]["in"] += u["in"]
             usage[a]["out"] += u["out"]
             usage[a]["turns"] += 1
