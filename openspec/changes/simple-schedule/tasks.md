@@ -10,3 +10,4 @@
 - [ ] 10 Plain-language error map (rate limit, plan needed, offline, bad answer) and "needs your eye" fallback (P0)
 - [ ] 11 Run ids, Web Lock, catch-up once, zone-aware next-run times with a daylight-saving test (P0)
 - [ ] 12 Evaluate the typed-decision API against recorded flags before using it (P2)
+- [ ] 13 Watch strip for "Run it now": agent/provider chip, phase line, progress ring, Pause / Run by hand, on the page's own tokens (P1)
