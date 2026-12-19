@@ -2,7 +2,7 @@
 Each trial is a fresh Sonnet agent. It answers all 13 questions in `bench/questions.json` and writes `bench/runs/<arm>-t<N>.json`:
 `{"answers": {"Q1": ..., "Q13": ...}, "calls": <tool calls you made>, "minutes": <rough wall minutes>, "notes": "<anything uncertain>"}`.
 
-Common rules: run commands with `bash -c` or `python3 ...` (the mount is noexec); do not read `bench/truth.json`, `bench/truth_raw.py`, `bench/v2-archive/` or any other run file; answer from the allowed source only; if a question cannot be answered from it, answer null and say why in notes.
+Common rules: run commands with `bash -c` or `python3 ...` (the mount is noexec); do not read `bench/truth.json`, `bench/truth_raw.py` or any other run file; answer from the allowed source only; if a question cannot be answered from it, answer null and say why in notes.
 
 ## Arm "files"
 Allowed: `data/` (start with `data/README.md`) and Python you write yourself. Not allowed: `store/`, `src/`, `tools/`, the sovctx CLI.

@@ -131,9 +131,10 @@ def test_migration_from_datetime_ts_then_constraints(tmp_path):
 
 
 def test_registry_exposes_new_verbs_and_dispatches(conn):
-    for k in ("timeline", "budget", "recent", "audit"):
+    for k in ("steps", "budget", "recent", "call_audit"):
         assert k in cookbookapi.VERBS and f"sovctx_{k}" in cookbookapi.MCP_TOOLS
     _call(conn, cookbookapi.session(), 1)
-    out = cookbookapi.lookup(conn, "sovctx_timeline", {"n": 5})()
+    out = cookbookapi.lookup(conn, "sovctx_steps", {"n": 5})()
     assert out and out[0]["seq"] == 1
-    assert "tools" in cookbookapi.lookup(conn, "sovctx_audit", {})()
+    assert "tools" in cookbookapi.lookup(conn, "sovctx_call_audit", {})()
+    assert cookbookapi.lookup(conn, "sovctx_audit", {}) is None  # sovctx_audit stays the fact consistency check

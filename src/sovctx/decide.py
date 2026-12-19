@@ -154,6 +154,10 @@ def _log(stage, model, n_in, n_out, ok):
 
 def decide(conn, subject, stages=("rules", "openai"), allow_remote=False, store=True, min_conf=MIN_CONF):
     """Run the cascade on one flagged node. Returns the accepted proposal, every stage's attempt, and the stored disposition id."""
+    if not subject:
+        raise q.QueryError(
+            "no node id given", "pass a flagged id, e.g. `sovctx decide opinion:cap:9488519`, or --batch N"
+        )
     w = R.explain(conn, subject)
     if not w["derivations"]:
         raise q.QueryError(f"{subject} has no derivation", "only flagged nodes can be judged; see `sovctx agenda`")
@@ -164,12 +168,14 @@ def decide(conn, subject, stages=("rules", "openai"), allow_remote=False, store=
             raise q.QueryError(f"unknown stage {name}", f"one of {sorted(STAGES)}")
         try:
             st, model, res = fn(w, allow_remote=allow_remote)
-            _log(st, model, len(_prompt(w)), len(json.dumps(res)), True)
+            if store:  # a dry run leaves the tracked call log alone
+                _log(st, model, len(_prompt(w)), len(json.dumps(res)), True)
         except q.QueryError:
             raise
         except Exception as e:  # network or parse failures escalate instead of blocking the queue
             attempts.append({"stage": name, "error": str(e)[:200]})
-            _log(name, "?", len(_prompt(w)), 0, False)
+            if store:
+                _log(name, "?", len(_prompt(w)), 0, False)
             continue
         attempts.append({"stage": st, "model": model, **res})
         if res["confidence"] >= min_conf and res["verdict"] != "needs-info":

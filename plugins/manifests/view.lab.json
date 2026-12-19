@@ -2,6 +2,10 @@
  "schema": "sovctx-plugin/0.1",
  "id": "view.lab",
  "kind": "view",
+ "tier": "example",
+ "code": [
+  "src/sovctx/templates.py"
+ ],
  "title": "Query",
  "icon": "lab",
  "summary": "Advanced query mode in the question workspace, with the executed query and parameters.",

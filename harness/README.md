@@ -19,10 +19,12 @@ Output follows Relate 1.6's agent contract (relatedb.ai/docs/guides/agents/drive
 | | tool calling (12-tool core) | code mode (7-tool profile) |
 |---|---|---|
 | tool calls | 73 | 14 |
-| tokens of tool results read | 65,912 | 2,338 |
+| tokens of tool results read | 65,912 | 2,339 |
 | cumulative input tokens | 115,942 | 32,992 (-72%) |
 
 Code mode loses on a single lookup (T1: -47%), matching published findings that direct tools win for one-step questions. Keep both.
+Measured before the agent-steps tool stopped shadowing `sovctx_timeline` (it is now `sovctx_steps`) and before timeline rows gained a
+`repeal` field; not re-measured since, so today's tool-mode token counts may differ slightly ([docs/MEASURED.md](../docs/MEASURED.md)).
 
 **Intent alignment** (shipped chat router = before):
 

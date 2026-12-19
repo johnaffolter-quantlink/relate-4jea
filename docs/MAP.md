@@ -7,7 +7,7 @@ One idea: `(dependent)-[:RESTS_ON]->(support)` plus dated changes. Everything be
 |---|---|---|
 | Committed store | `store/sovctx.rl` | 3,023 nodes, 6,344 edges. The page and `make first` use it. |
 | Data packs | `packs/*` (21) | Nodes, edges and a demo query each. Law 7, finance 6, health 3, geo 2, shared 3. |
-| Load every pack | `make packs` | Fresh build with all packs, about 30 s: 41,686 nodes, 75,863 edges. Then `make app-union`. |
+| Load every pack | `make packs` | Fresh build with all packs, about 30 s: 61,673 nodes, 136,521 edges. Then `make app-union`. |
 | Left out on purpose | not in repo | `finance-exhibit21-subsidiaries` (79 MB), `health-fda-recalls` (16 MB), `law-housing-answers-footing` (CC BY-SA, share-alike undecided), `law-list-alignment` (terms unconfirmed). |
 
 Load order: `meta-model` first, `law-forms-intent` before `law-forms-ca-wide`, `geo-census-counties` before `geo-hazards`, `concepts-regimes` and `cross-domain-links` last. Merge nodes by id and edges by (src, type, dst). Year-precision dates mean "sometime that year".

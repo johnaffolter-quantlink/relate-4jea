@@ -47,10 +47,12 @@ def test_inherited_strength_decays(conn):
 
 def test_review_is_shared_memory(conn):
     top = R.agenda(conn, "law", 1)["items"][0]
-    before = R.agenda(conn, "law")["open"]
+    every = R.agenda(conn, "law", 10**6)
+    before = every["open"]
+    mine = sum(1 for i in every["items"] if i["subject"] == top["subject"])  # one flag per statute it rests on
     R.review(conn, top["subject"], "confirmed", "checked against the amendment text", "test")
     after = R.agenda(conn, "law")
-    assert after["open"] == before - 1 and after["settled"] >= 1
+    assert after["open"] == before - mine and after["settled"] >= 1
     why = R.explain(conn, top["subject"])
     assert why["dispositions"][0]["verdict"] == "confirmed" and why["derivations"]
 

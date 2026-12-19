@@ -2,6 +2,10 @@
  "schema": "sovctx-plugin/0.1",
  "id": "view.door",
  "kind": "view",
+ "tier": "core",
+ "code": [
+  "explorer/door.js"
+ ],
  "title": "Question box",
  "icon": "search",
  "summary": "Compatibility entry for the consolidated question workspace.",

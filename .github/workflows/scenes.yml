@@ -1,0 +1,92 @@
+name: video-scenes
+# Records the demo video scenes in demo/scenes.json from the built offline page (Playwright, no model calls),
+# converts them to MP4 and uploads them as raw material for editing. The final video and voice are John's own work.
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+    inputs:
+      scene:
+        description: "Scene ids to record, comma separated (empty records all)"
+        required: false
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: scenes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  scenes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -e .
+      - name: Build the page
+        run: python3 -m sovctx.export wasm
+      - name: Check the scene list against the page (no browser)
+        run: node demo/record.js --lint
+      - name: Brief output for the command-line scene
+        run: |
+          mkdir -p scenes
+          if python3 -m sovctx.cli check examples/brief.txt > scenes/brief-check.txt; then
+            cat scenes/brief-check.txt
+          else
+            rm -f scenes/brief-check.txt
+            echo "::warning::sovctx check examples/brief.txt failed; scene 06-brief will be skipped"
+          fi
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Record scenes
+        env:
+          SCENE: ${{ github.event.inputs.scene }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          args=(scenes)
+          if [ -f scenes/brief-check.txt ]; then args+=(--brief scenes/brief-check.txt); fi
+          if [ -n "$SCENE" ]; then args+=(--scene "$SCENE"); fi
+          node demo/record.js "${args[@]}"
+      - name: Convert to MP4 (trimmed) and a rough cut in scene order
+        if: always()
+        run: |
+          [ -f scenes/manifest.json ] || { echo "no manifest"; exit 0; }
+          python3 - <<'EOF'
+          import json, subprocess
+          from pathlib import Path
+          out = Path("scenes")
+          m = json.loads((out / "manifest.json").read_text())
+          cut = []
+          for s in m["scenes"]:
+              if not s.get("video") or not (out / s["video"]).exists():
+                  continue
+              mp4 = out / (s["id"] + ".mp4")
+              cmd = ["ffmpeg", "-y", "-loglevel", "error", "-ss", str(s["trim_start"]), "-i", str(out / s["video"]),
+                     "-t", str(s["recorded_seconds"] or s["seconds"]), "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                     "-r", "30", "-movflags", "+faststart", "-an", str(mp4)]
+              subprocess.run(cmd, check=True)
+              s["mp4"] = mp4.name
+              if s["status"] == "ok":
+                  cut.append(mp4.name)
+          if cut:
+              (out / "cut.txt").write_text("".join(f"file '{n}'\n" for n in cut))
+              subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(out / "cut.txt"),
+                              "-c", "copy", str(out / "rough-cut.mp4")], check=True)
+              m["rough_cut"] = "rough-cut.mp4"
+          (out / "manifest.json").write_text(json.dumps(m, indent=1) + "\n")
+          for s in m["scenes"]:
+              print(f'{s["id"]:12} {s["status"]:8} {s["seconds"]:>3}s  {s.get("mp4", "-")}  {s["caption"]}')
+          EOF
+      - name: Upload scenes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-scenes
+          path: scenes/
+          retention-days: 7
+          if-no-files-found: warn

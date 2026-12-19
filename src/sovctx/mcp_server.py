@@ -10,13 +10,17 @@ import argparse
 import json
 import os
 import sys
+import threading
+import time
 from pathlib import Path
 
+from . import compact as cp_
 from . import context as ctx_
 from . import cookbookapi as cb_
 from . import coord
 from . import decide as dc_
 from . import geo as geo_
+from . import lookup as lk_
 from . import queries as q
 from . import reason as rs_
 from . import render as rd_
@@ -80,7 +84,7 @@ TOOLS = {
         [],
     ),
     "sovctx_timeline": (
-        "Amendment events on a provision in time order with decisions outdated; accepts a statute id or a citation in any spelling.",
+        "Amendment events on a provision in time order with decisions outdated and repeal (section, part or null); accepts a statute id or a citation in any spelling.",
         {"id": S},
         ["id"],
     ),
@@ -112,12 +116,17 @@ TOOLS = {
     ),
     "sovctx_jurisdictions": ("Per state: decisions, flagged decisions, statutes.", {}, []),
     "sovctx_why": (
-        "Proof that a node lost footing: rule, premises, strength, evidence basis, prior verdicts, notes and the ontology classes it maps to.",
+        "Proof for a flag on a decision or statute: rule, premises (every amendment after the decision, a repeal marked), the amendment that fired it, strength, evidence basis, reads (interprets or cites the amended statute), reading (what to tell a person: lost-footing, or re-check when the decision only cites the amended statute; null when no rule fires) with verdict_text in words, verdict (the rule outcome: lost-footing whenever a rule fires, else no-derivation), repealed (statutes it rests on repealed after it), prior verdicts and notes. For a statute: statute (its amendments, a repeal, and the flagged decisions resting on it, interpreting first). id: a node id, reporter citation (18 P.3d 1277), case name or statute citation; several matches return candidates.",
         {"id": S},
         ["id"],
     ),
+    "sovctx_check": (
+        "Every citation in a brief (reporter citations, case names, statute citations), one row each: the node it matched, status (lost footing, re-check, still stands, several matches, not in the graph; a statute shows amended), reading (lost-footing or re-check for a flagged decision, else null), interprets or cites, verdict in words (a statute whose latest change repeals the section reads repealed), the first change after the decision, the lag in days and repealed_on (a section repealed in full after the decision). Counts: decisions, flagged = lost_footing + re_check, still_stands; statutes. Same as `sovctx check -`. text: the brief's text.",
+        {"text": S},
+        ["text"],
+    ),
     "sovctx_agenda": (
-        "Review queue ranked by strength; items with a final verdict are skipped. Use before acting on flagged nodes. domain optional.",
+        "Review queue: decisions that interpret the amended statute first, then by strength; items with a final verdict are skipped. Use before acting on flagged nodes. domain optional.",
         {"domain": S, "limit": {"type": "integer"}},
         [],
     ),
@@ -233,6 +242,92 @@ WRITES = {
 }
 
 
+# Read tools whose answer depends only on the store file and the arguments (no clock, no leases, no model): safe to cache.
+CACHEABLE = frozenset(
+    {
+        "sovctx_schema",
+        "sovctx_summary",
+        "sovctx_domains",
+        "sovctx_agenda",
+        "sovctx_why",
+        "sovctx_check",
+        "sovctx_at_risk",
+        "sovctx_dependents",
+        "sovctx_rests_on",
+        "sovctx_timeline",
+        "sovctx_as_of",
+        "sovctx_resolve",
+        "sovctx_qpp",
+        "sovctx_stale_chains",
+        "sovctx_neighbors",
+        "sovctx_explain",
+    }
+)
+_CACHE: dict = {}
+CACHE_MAX = 64
+
+
+_CACHE_LOCK = threading.Lock()  # the HTTP server is threaded; the store itself is opened per call
+# A file written in the last 2 s is not cached: two writes in one clock tick can keep its size and mtime.
+RACY_NS = 2_000_000_000
+
+
+def _cache_key(path, name, args):
+    """(file, inode, size, mtime_ns, ctime_ns, tool, every argument as sorted JSON): any write to, or replacement of, the
+    file the call reads changes the key. None = do not cache."""
+    if name not in CACHEABLE or os.environ.get("SOVCTX_CACHE") == "0":
+        return None
+    try:
+        st = os.stat(path)
+        args_json = json.dumps(args, sort_keys=True, default=str)
+    except (OSError, TypeError, ValueError):
+        return None
+    return (str(path), st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns, name, args_json)
+
+
+def _cached_call(path, name, args):
+    """The tool's result and its JSON text, from the in-process cache when the same read ran on the same file before.
+    A result is stored only when the file's key is the same after the call as before it and the file is not freshly written."""
+    key = _cache_key(path, name, args)
+    if key is not None:
+        with _CACHE_LOCK:
+            hit = _CACHE.get(key)
+        if hit is not None:
+            return hit
+    with open_store(
+        path, read_only=name == "sovctx_cypher"
+    ) as conn:  # the engine refuses writes; no keyword list to bypass
+        out = call(conn, name, args)
+    hit = (out, json.dumps(out, default=str))
+    if key is not None and _cache_key(path, name, args) == key and time.time_ns() - key[3] > RACY_NS:
+        with _CACHE_LOCK:
+            while len(_CACHE) >= CACHE_MAX:
+                _CACHE.pop(next(iter(_CACHE)))
+            _CACHE[key] = hit
+    return hit
+
+
+FULL_PROP = {
+    "type": "boolean",
+    "description": "Results are compacted (SOVCTX_COMPACT=1): rows capped, `<key>_cut` counts what was left out. "
+    "true returns every row for this call.",
+}
+
+
+def _with_full(name, props):
+    """The tool's properties, plus `full` when compaction is on, so an agent can find the way back to every row."""
+    if os.environ.get("SOVCTX_COMPACT") != "1" or name in WRITES:
+        return props
+    return {**props, "full": FULL_PROP}
+
+
+def _text(out, full_text, full):
+    """Full JSON, or with SOVCTX_COMPACT=1 the compacted form (rows capped, nulls and repeats dropped, ids and proof kept)."""
+    if full or os.environ.get("SOVCTX_COMPACT") != "1":
+        return full_text
+    return cp_.dumps(cp_.compact(out, int(os.environ.get("SOVCTX_COMPACT_ROWS", "12")), 8000))
+
+
 def call(conn, name, a):
     f = {
         "sovctx_summary": lambda: q.summary(conn),
@@ -251,7 +346,8 @@ def call(conn, name, a):
         "sovctx_search": lambda: q.search(conn, a["text"], a.get("kind", "claim")),
         "sovctx_find": lambda: q.find(conn, a["text"], a.get("label", "Opinion")),
         "sovctx_hybrid": lambda: q.hybrid(conn, a["text"]),
-        "sovctx_why": lambda: rs_.explain(conn, a["id"]),
+        "sovctx_why": lambda: rs_.explain(conn, lk_.resolve_id(conn, a["id"])),  # id, citation or case name
+        "sovctx_check": lambda: lk_.check(conn, a["text"]),  # one row per citation, as `sovctx check -`
         "sovctx_agenda": lambda: rs_.agenda(conn, a.get("domain"), int(a.get("limit", 20))),
         "sovctx_review": lambda: rs_.review(
             conn, a["id"], a["verdict"], a["reason"], "model:" + os.environ.get("SOVCTX_AGENT", "mcp")
@@ -327,7 +423,7 @@ def handle(msg, db):
                 {
                     "name": n,
                     "description": d,
-                    "inputSchema": {"type": "object", "properties": p, "required": r},
+                    "inputSchema": {"type": "object", "properties": _with_full(n, p), "required": r},
                     "annotations": {
                         "readOnlyHint": n not in WRITES,
                         "destructiveHint": False,
@@ -349,13 +445,12 @@ def handle(msg, db):
                 "isError": True,
                 "content": [{"type": "text", "text": json.dumps({"error": "unknown tool", "hint": "see tools/list"})}],
             }
+        args = dict(p.get("arguments") or {})
+        full = bool(args.pop("full", False))  # with SOVCTX_COMPACT=1: every row for this one call
         try:
-            with open_store(
-                working_db(db, os.environ.get("SOVCTX_AGENT", "mcp"), p["name"] in WRITES),
-                read_only=p["name"] == "sovctx_cypher",  # the engine refuses writes; no keyword list to bypass
-            ) as conn:
-                out = call(conn, p["name"], p.get("arguments") or {})
-            return {"content": [{"type": "text", "text": json.dumps(out, default=str)}]}
+            path = working_db(db, os.environ.get("SOVCTX_AGENT", "mcp"), p["name"] in WRITES)
+            out, text = _cached_call(path, p["name"], args)
+            return {"content": [{"type": "text", "text": _text(out, text, full)}]}
         except q.QueryError as e:
             return {
                 "isError": True,
@@ -374,12 +469,15 @@ def handle(msg, db):
                 ],
             }
         except Exception as e:  # engine errors become tool errors the agent can read
-            return {
-                "isError": True,
-                "content": [
-                    {"type": "text", "text": json.dumps({"error": str(e), "hint": "check arguments and Cypher syntax"})}
-                ],
-            }
+            err = (
+                {
+                    "error": "the store is open in another process",
+                    "hint": "a Relate store opens in one process at a time; retry when the other process closes it",
+                }
+                if "locked" in str(e).lower()
+                else {"error": str(e), "hint": "check arguments and Cypher syntax"}
+            )
+            return {"isError": True, "content": [{"type": "text", "text": json.dumps(err)}]}
     if m == "ping":
         return {}
     if id_ is None:

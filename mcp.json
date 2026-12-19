@@ -2,18 +2,6 @@
   "mcpServers": {
     "sovctx": {
       "command": "sovctx-mcp"
-    },
-    "relate": {
-      "command": "relate",
-      "args": [
-        "serve",
-        "--mcp",
-        "stdio",
-        "--read-only",
-        "--safe",
-        "--database",
-        "store/sovctx.rl"
-      ]
     }
   }
 }
