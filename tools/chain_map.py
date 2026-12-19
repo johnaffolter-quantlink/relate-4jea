@@ -1,0 +1,60 @@
+"""Print what each link of the data-shape chain holds today, counted from the files, so the map is reproducible.
+
+    python3 tools/chain_map.py
+
+Chain: OpenAPI -> logic -> document -> spec -> SDK. Read-only; changes nothing.
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "src")]
+
+
+def main() -> None:
+    from sovctx import geospec, mcp_server
+
+    geo = geospec.load()
+    gen = json.loads((ROOT / "ontology" / "openapi.json").read_text())
+    ops = lambda s: {o["operationId"] for p in s["paths"].values() for o in p.values()}  # noqa: E731
+    mcp = set(mcp_server.TOOLS)
+    contract = set(json.loads((ROOT / "docs" / "contracts" / "mcp-tools.json").read_text()))
+    serve = (ROOT / "src" / "sovctx" / "serve.py").read_text()
+    http = {}
+    for verb in ("GET", "POST"):
+        m = re.search(verb + r"\s*=\s*\{(.*?)\n\}", serve, re.S)
+        http[verb] = re.findall(r'^\s*"([a-z_/]+)"\s*:', m.group(1), re.M) if m else []
+    src = json.loads((ROOT / "ontology" / "sources.json").read_text())["sources"]
+    sg = json.loads((ROOT / "ontology" / "supergraph.json").read_text())
+    logic = [n["id"] for n in sg["nodes"] if n["layer"] == "logic"]
+    page_schema = json.loads((ROOT / "spec" / "ui" / "page-slots.schema.json").read_text())
+    resp = {c for s in (geo, gen) for p in s["paths"].values() for o in p.values() for c in o.get("responses", {})}
+
+    print("OpenAPI 3.1 specs")
+    print(f"  openapi/geo.yaml          {len(ops(geo))} ops (hand written; drives MCP tools, CLI args, graph catalogue); components: {list(geo.get('components', {}))}")
+    print(f"  ontology/openapi.json     {len(ops(gen))} ops (generated from ui-bindings.json); components: {list(gen.get('components', {}))}; servers: {gen.get('servers')}")
+    print(f"  response codes declared   {sorted(resp)}")
+    print("Callable surfaces")
+    print(f"  MCP tools                 {len(mcp)} (contract file lists {len(contract)}; same set: {mcp == contract})")
+    print(f"  HTTP routes (serve.py)    {len(http['GET'])} GET + {len(http['POST'])} POST, no OpenAPI")
+    geo_tools = set(geospec.mcp_tools(geo))
+    print(f"  with an OpenAPI source    {len(geo_tools & mcp)} of {len(mcp)} MCP tools (geo only)")
+    print("Logic")
+    print(f"  data sources              {len(src)} ({len(logic)} logic nodes in the supergraph); in generated OpenAPI: {len(src) == len(ops(gen))}")
+    print(f"  callable as MCP or HTTP   {sorted(ops(gen) & (mcp | set(http['GET']) | set(http['POST'])))}")
+    print("Document")
+    print("  Builder doc               {v:1, goal, pages[{id, blocks[]}]}; checked by hand-written parseDoc, JSON Schema: none")
+    print(f"  page-slots schema         {page_schema['$schema'].rsplit('/', 2)[-2]} $id {page_schema['$id']} (a different document)")
+    print("Spec")
+    print(f"  openspec changes          {len(list((ROOT / 'openspec' / 'changes').iterdir()))}; SHACL shapes {[p.name for p in (ROOT / 'spec' / 'shapes').glob('*.ttl')]}")
+    print("SDK")
+    print(f"  generated clients         {len(list(ROOT.glob('sdk*'))) + len(list(ROOT.glob('clients*')))} (none); examples/ai-sdk consumes the MCP server")
+
+
+if __name__ == "__main__":
+    main()
