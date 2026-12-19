@@ -89,3 +89,22 @@ About 400 lines of Python and 200 of page code. No dependency. No network. No sp
 - Federal Register: federalregister.gov/reader-aids/developer-resources/rest-api.
 - FRED terms: fred.stlouisfed.org/docs/api/terms_of_use.html and /legal/terms_of_use.html.
 - World Bank open data: libguides.worldbank.org/open_access (licence claim is from a secondary source).
+
+## Probe results (2026-12-19, throwaway script, not in the repo)
+
+Read-only GETs to public endpoints with a generic user agent, about 140 small requests, no key.
+- **Federal Register** `documents.json` and `documents/facets/daily`: 200, keyless, JSON. Daily counts of final rules aggregate to months.
+- **World Bank** indicators: 200, keyless. **USGS** `fdsnws/event/1/count`: 200, keyless. **FRED**: 400 "api_key is not set" (needs a key).
+- **Back-test, rolling origin, 80% split-conformal band on the last 24 errors, interval score, skill vs naive:**
+
+| Series | Scored | Best method | Coverage | Skill vs naive |
+|---|---|---|---|---|
+| Federal Register final rules per month, 2012 to 2026 | 119 | mean of last 12 | 77% | +0.19 |
+| USGS M5+ earthquakes per month, 2016 to 2026 | 83 | mean of last 12 | 81% | +0.24 |
+| World Bank US GDP per year | 36 | drift | 36% | +0.25 |
+
+Findings: the idea works on stationary count series (coverage within 6 points of 80%, and a trailing mean beats naive on both).
+It **fails on a trending level**: GDP coverage was about a third for every method, because the band is built from errors
+that grow with the level. So the dataset registry must say whether a series is a count or a level, and levels forecast the
+change (growth rate), not the value. Seasonal-naive helped little here and hurt on earthquakes. Small samples, one run, no
+tuning, and my own scoring code: treat as a go/no-go signal, not a result.
