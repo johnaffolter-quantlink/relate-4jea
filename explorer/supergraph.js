@@ -7,9 +7,9 @@
 const SuperGraph = (() => {
   // Which catalog component renders each Builder block type. Data, so a new block type is one row.
   const TYPE_COMPONENT = { heading: 'Text', text: 'Text', stat: 'Kpis', chart: 'Chart', table: 'Table', range: 'Range', filter: 'Select', nav: 'Button', decision: 'Callout' }
-  const LAYERS = ['doc', 'logic', 'schema', 'file', 'function']
+  const LAYERS = ['doc', 'logic', 'schema', 'file', 'function', 'domain']
   // Edges that mean "depends on": impact follows them backwards, reach follows them forwards.
-  const DEPENDS = new Set(['BINDS', 'RENDERS_AS', 'READS', 'RETURNS', 'USES_FIELD', 'USES_STATE', 'DECLARED_IN', 'DEFINES', 'IMPORTS', 'RENDERED_BY', 'HAS_PROP', 'LINKS_TO'])
+  const DEPENDS = new Set(['BINDS', 'RENDERS_AS', 'READS', 'RETURNS', 'USES_FIELD', 'USES_STATE', 'DECLARED_IN', 'DEFINES', 'IMPORTS', 'RENDERED_BY', 'HAS_PROP', 'LINKS_TO', 'IN_DOMAIN'])
 
   const stateOf = (p) => (typeof p === 'string' && p[0] === '$' ? p.slice(1) : null)
 
@@ -121,7 +121,7 @@ const SuperGraph = (() => {
     const id = 'doc:block:' + blockId
     if (!g.nodes.has(id)) return null
     const all = reach(g, id)
-    const by = { logic: [], schema: [], file: [] }
+    const by = { logic: [], schema: [], file: [], domain: [] }
     for (const n of all) if (by[n.layer]) by[n.layer].push(n)
     const files = by.file.filter((f) => f.path)
     const fns = new Set()
@@ -132,9 +132,22 @@ const SuperGraph = (() => {
       for (const u of impact(g, n.id)) if (u.layer === 'doc' && u.sub !== 'page' && u.id !== id) users.set(u.id, u)
       if (n.sub === 'state') for (const e of g.inn.get(n.id)) if (e.t === 'SETS') drivers.set(e.s, g.nodes.get(e.s))
     }
-    return { logic: by.logic, schema: by.schema, files, functions: fns.size, users: [...users.values()], drivers: [...drivers.values()], dangling: g.dangling.filter((e) => e.s === id) }
+    return { logic: by.logic, schema: by.schema, domains: by.domain, files, functions: fns.size, users: [...users.values()], drivers: [...drivers.values()], dangling: g.dangling.filter((e) => e.s === id) }
   }
 
-  return { build, docLayer, around, reach, impact, path, count, chain, TYPE_COMPONENT, LAYERS }
+  // Per domain: its declared coverage, the packs and kinds behind it, and which blocks of the document rest on it.
+  function domains(g) {
+    const res = []
+    for (const d of g.nodes.values()) {
+      if (d.layer !== 'domain') continue
+      const kinds = g.inn.get(d.id).filter((e) => e.t === 'IN_DOMAIN' && g.nodes.get(e.s).sub === 'kind').map((e) => e.s)
+      const packs = g.inn.get(d.id).filter((e) => e.t === 'IN_DOMAIN' && g.nodes.get(e.s).sub === 'pack').map((e) => g.nodes.get(e.s))
+      const blocks = impact(g, d.id).filter((n) => n.layer === 'doc' && n.sub !== 'page')
+      res.push({ id: d.id, name: d.name, coverage: d.coverage, caveat: d.caveat, kinds: kinds.length, packs: packs.length, records: packs.reduce((a, p) => a + (p.nodes || 0), 0), blocks })
+    }
+    return res
+  }
+
+  return { build, domains, docLayer, around, reach, impact, path, count, chain, TYPE_COMPONENT, LAYERS }
 })()
 if (typeof module !== 'undefined' && module.exports) module.exports = SuperGraph

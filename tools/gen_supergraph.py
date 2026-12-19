@@ -103,6 +103,32 @@ def build() -> dict:
             fid = f"schema:field:{s['id']}.{f['name']}"
             node(fid, "schema", f["name"], sub="field", role=f.get("role"), unit=f.get("unit"), grain=f.get("grain"))
             edges.add((qid, fid, "RETURNS"))
+    # domains: declared in ontology/domains.json; packs and kinds are attached by data, never by name matching in code
+    dom = json.loads((ROOT / "ontology" / "domains.json").read_text())["domains"]
+    node("file:ontology/domains.json", "file", "domains.json", path="ontology/domains.json")
+    for d in dom:
+        did = "domain:" + d["id"]
+        node(did, "domain", d["name"], coverage=d["coverage"], caveat=d["caveat"])
+        edges.add((did, "file:ontology/domains.json", "DECLARED_IN"))
+        for k in d["kinds"]:
+            node("schema:kind:" + k, "schema", k, sub="kind")
+            edges.add(("schema:kind:" + k, did, "IN_DOMAIN"))
+        for pk in sorted((ROOT / "packs").glob("*/nodes.jsonl")):
+            name = pk.parent.name
+            if not any(name.startswith(x) for x in d["packPrefixes"]):
+                continue
+            pid = "pack:" + name
+            labels: dict[str, int] = {}
+            for line in pk.read_text().splitlines():
+                lb = json.loads(line).get("label") or json.loads(line).get("kind") or json.loads(line).get("type")
+                labels[lb] = labels.get(lb, 0) + 1
+            node(pid, "file", name, sub="pack", path="packs/" + name, nodes=sum(labels.values()))
+            edges.add((pid, did, "IN_DOMAIN"))
+            for lb in labels:
+                node("schema:kind:" + lb, "schema", lb, sub="kind")
+                edges.add((pid, "schema:kind:" + lb, "HAS_KIND"))
+                if lb not in d["kinds"]:  # a kind a domain's data carries belongs to it too, so shared kinds such as Event join several
+                    edges.add(("schema:kind:" + lb, did, "IN_DOMAIN"))
     # a query id stated in another data file is declared there too
     for rel, t in texts.items():
         if rel.startswith("ontology/") and rel != "ontology/sources.json":

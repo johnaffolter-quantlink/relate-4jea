@@ -736,6 +736,7 @@ function renderBuilder(root) {
     if (fields.length) rows.push(['Shows', names(fields, 5)])
     if (kinds.length) rows.push(['Reads', names(kinds, 5)])
     if (comp.length) rows.push(['Rendered as', names(comp, 2)])
+    if (c.domains.length) rows.push(['Domain', c.domains.map((d) => d.name + (d.coverage === 'data' ? '' : ' (' + d.coverage + ')')).join(', ')])
     if (c.files.length) rows.push(['Declared in', c.files.map((f) => f.path).slice(0, 4).join(', ') + (c.functions ? ', ' + c.functions + ' functions in those files' : '')])
     if (c.drivers.length) rows.push(['Driven by', names(c.drivers, 3)])
     if (c.users.length) rows.push(['Shared with', names(c.users, 4)])
@@ -750,6 +751,7 @@ function renderBuilder(root) {
     const n = SuperGraph.count(g), q = el('details', 'bd-x')
     q.appendChild(el('summary', null, 'Supergraph: ' + g.nodes.size + ' nodes, ' + g.edges.length + ' edges' + (g.dangling.length ? ', ' + g.dangling.length + ' dangling' : '')))
     q.appendChild(el('p', 'stat', SuperGraph.LAYERS.map((l) => n[l] + ' ' + l).join(' · ') + '. The document layer is rebuilt from this page every time it changes.'))
+    const ul = el('ul', 'bd-dm'); SuperGraph.domains(g).sort((x, y) => y.blocks.length - x.blocks.length || x.name.localeCompare(y.name)).forEach((d) => { const li = el('li'); li.title = d.caveat; li.appendChild(el('strong', null, d.name + ' · ' + d.coverage)); li.appendChild(el('small', null, d.blocks.length + (d.blocks.length === 1 ? ' block' : ' blocks') + ' here, ' + (d.records ? d.records.toLocaleString() + ' records in ' + d.packs + (d.packs === 1 ? ' pack' : ' packs') : 'no pack records'))); ul.appendChild(li) }); q.appendChild(ul)
     if (g.dangling.length) q.open = true
     g.dangling.slice(0, 6).forEach((e) => q.appendChild(el('p', 'stat', e.s.replace(/^doc:block:/, 'Block ') + ' → ' + e.d.replace(/^[a-z]+:/, '') + ' (not found)')))
     return q

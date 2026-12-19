@@ -1,0 +1,159 @@
+{
+ "$schema": "sovctx-domains/0.1",
+ "note": "The five domains the supergraph aligns to. Declared by hand because a domain is a judgement; everything it points at (kinds, packs, queries) is read from the files that own it. `coverage` says what data exists today, not what is planned: data (loaded packs), partial (some of the domain), declared (kinds exist, none or almost none loaded), none (nothing models it yet).",
+ "domains": [
+  {
+   "id": "logic",
+   "name": "Logic and law",
+   "coverage": "data",
+   "caveat": "Statutes, court opinions, forms and bills as dated sources a decision rests on. Not legal advice.",
+   "kinds": [
+    "Opinion",
+    "Statute",
+    "Authority",
+    "Bill",
+    "Regulation",
+    "Form",
+    "Legislator"
+   ],
+   "packPrefixes": [
+    "law-"
+   ]
+  },
+  {
+   "id": "finance",
+   "name": "Finance",
+   "coverage": "data",
+   "caveat": "Public tax rules and SEC filings: facts that rest on filings the issuer later declared non-reliable. Not financial advice.",
+   "kinds": [
+    "Rule",
+    "Computation",
+    "Company",
+    "LegalEntity",
+    "Filing",
+    "Fact",
+    "Insider",
+    "Contract",
+    "Subaward",
+    "QAItem",
+    "Analysis"
+   ],
+   "packPrefixes": [
+    "finance-"
+   ]
+  },
+  {
+   "id": "real_estate",
+   "name": "Real estate",
+   "coverage": "partial",
+   "caveat": "Place and risk only: counties and recorded hazard events. There are no parcels, titles, listings or valuations in the graph.",
+   "kinds": [
+    "Jurisdiction",
+    "HazardEvent"
+   ],
+   "packPrefixes": [
+    "geo-"
+   ]
+  },
+  {
+   "id": "health",
+   "name": "Health",
+   "coverage": "data",
+   "caveat": "Retractions, trials, variant classifications and guidelines as sources a recommendation rests on. Parts are synthetic. Not medical advice.",
+   "kinds": [
+    "Study",
+    "Guideline",
+    "Recommendation",
+    "OrderSet",
+    "IcdCode",
+    "Trial",
+    "Publication",
+    "Variant",
+    "SNP"
+   ],
+   "packPrefixes": [
+    "health-"
+   ]
+  },
+  {
+   "id": "innovation",
+   "name": "Innovation and planning",
+   "coverage": "declared",
+   "caveat": "Planning as the project models it: proposals, requirements, scenarios, tasks, edits and the reasons for them. The committed store holds a project and a dataset; no patent, grant or market data is loaded.",
+   "kinds": [
+    "Project",
+    "Change",
+    "Requirement",
+    "Scenario",
+    "Task",
+    "Problem",
+    "Fork",
+    "Edit",
+    "Rationale",
+    "Dataset"
+   ],
+   "packPrefixes": []
+  },
+  {
+   "id": "ip",
+   "name": "Intellectual property",
+   "coverage": "declared",
+   "caveat": "Only the rights side of sources is modelled: each pack and source carries a licence and provenance. There are no patents, trademarks or filings in the graph. Not legal advice.",
+   "kinds": [
+    "Source",
+    "MetaSource",
+    "MetaMapping"
+   ],
+   "packPrefixes": [
+    "meta-"
+   ]
+  },
+  {
+   "id": "proofs",
+   "name": "Axioms and proofs",
+   "coverage": "data",
+   "caveat": "Claims, Lean files, declarations and axioms, linked so a claim names what it rests on. The committed store holds a small set (7 claims, 14 declarations, 4 Lean files, 1 axiom).",
+   "kinds": [
+    "Claim",
+    "Decl",
+    "LeanFile",
+    "Axiom"
+   ],
+   "packPrefixes": []
+  },
+  {
+   "id": "hypotheses",
+   "name": "Hypothesis testing",
+   "coverage": "declared",
+   "caveat": "Predictions, observations and the context they were checked in are modelled (forecast.py scores them). The committed store holds none yet.",
+   "kinds": [
+    "Prediction",
+    "Observation",
+    "EvalContext",
+    "Disposition"
+   ],
+   "packPrefixes": []
+  },
+  {
+   "id": "rewards",
+   "name": "Reward systems",
+   "coverage": "none",
+   "caveat": "Nothing in the graph models rewards, incentives or scoring of agents yet. This domain is a place to attach them, not data.",
+   "kinds": [],
+   "packPrefixes": []
+  },
+  {
+   "id": "learning",
+   "name": "Learning facts",
+   "coverage": "data",
+   "caveat": "Definitions and remembered notes: concept nodes from the regimes pack, and notes an agent leaves on a target. Definitions, not instruction.",
+   "kinds": [
+    "Concept",
+    "Note"
+   ],
+   "packPrefixes": [
+    "concepts-"
+   ]
+  }
+ ]
+}

@@ -268,3 +268,29 @@ def test_path_and_impact_cross_layers():
     const imp=G.impact(g,'logic:q:amend_by_statute').filter(n=>n.layer==='doc').map(n=>n.id);
     console.log(JSON.stringify({p,imp,none:G.path(g,'doc:block:c','nope')}))""")
     assert out["p"][0] == "doc:block:c" and out["p"][-1] == "file:ontology/sources.json" and "doc:block:c" in out["imp"] and out["none"] is None
+
+
+@node
+def test_domains_align_blocks_kinds_and_packs():
+    out = sg(DOC + """const g=G.build(S,doc),ds=G.domains(g),by=Object.fromEntries(ds.map(d=>[d.id.slice(7),d]));
+    const ch=G.chain(g,'c').domains.map(d=>d.id);
+    console.log(JSON.stringify({ids:Object.keys(by).sort(),cov:Object.fromEntries(ds.map(d=>[d.id.slice(7),d.coverage])),
+    chart:ch.sort(),logicBlocks:by.logic.blocks.map(b=>b.id),fin:by.finance.records>0,re:by.real_estate.records>0,inn:by.innovation.records,
+    finBlocks:by.finance.blocks.length}))""")
+    assert out["ids"] == ["finance", "health", "hypotheses", "innovation", "ip", "learning", "logic", "proofs", "real_estate", "rewards"]
+    assert out["cov"]["real_estate"] == "partial" and out["cov"]["innovation"] == "declared" and out["cov"]["rewards"] == "none"
+    assert out["inn"] == 0 and out["fin"] and out["re"]
+    assert "domain:logic" in out["chart"]  # the chart reads Event, which law packs carry
+    assert "doc:block:c" in out["logicBlocks"] and out["finBlocks"] >= 1  # Event is shared, so finance sees it too
+
+
+def test_every_domain_kind_is_a_known_label():
+    import re
+    known = set(re.findall(r'"(\w+)",', (ROOT / "src/sovctx/queries.py").read_text().split("LABELS = [")[1].split("]")[0]))
+    for f in (ROOT / "packs").glob("*/nodes.jsonl"):
+        known |= {(json.loads(l).get("label") or "") for l in f.read_text().splitlines()}
+    ont = (ROOT / "src/sovctx/schema_data/ontology.yaml").read_text()
+    known |= set(re.findall(r"^  (\w+):$", ont, re.M))
+    for d in json.loads((ROOT / "ontology/domains.json").read_text())["domains"]:
+        assert d["coverage"] in {"data", "partial", "declared", "none"}
+        assert not [k for k in d["kinds"] if k not in known], (d["id"], [k for k in d["kinds"] if k not in known])
