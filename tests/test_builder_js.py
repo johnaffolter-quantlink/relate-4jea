@@ -212,3 +212,59 @@ def test_collisions_land_nearby_and_arrows_hop_over_neighbours():
     assert out["sy"] <= 1 and out["clear"] and out["r"] == 6
     assert out["edge"] == 9 and out["top"] == 0 and out["grp"] == "p6,q8,z4"
     assert out["rz"] == 3 and out["rz2"] == 4 and out["rz3"] == 12
+
+
+def sg(js: str):
+    pre = f"const G=require('{ROOT}/explorer/supergraph.js'),S=require('{ROOT}/ontology/supergraph.json');"
+    r = subprocess.run(["node", "-e", pre + js], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+DOC = """const doc={goal:'g',pages:[{id:'p1',name:'One',blocks:[
+{id:'f',type:'filter',props:{state:'statute',label:'S',options:''}},
+{id:'c',type:'chart',props:{title:'T'},src:{id:'q:amend_by_statute',params:{id:'$statute'},shape:{as:'chart',x:'y',y:'n'}}},
+{id:'n',type:'nav',props:{label:'Go',page:'p2'}},
+{id:'z',type:'stat',props:{label:'Z'},src:{id:'q:gone',params:{},shape:{as:'value',col:'v'}}}]},{id:'p2',name:'Two',blocks:[]}]};"""
+
+
+def test_supergraph_is_current_and_wired():
+    r = subprocess.run(["python3", str(ROOT / "tools/gen_supergraph.py"), "--check"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert "__SUPERGRAPH_JS__" in (ROOT / "explorer/wasm_template.html").read_text()
+    assert "__SUPERGRAPH__" in (ROOT / "explorer/wasm_template.html").read_text()
+
+
+@node
+def test_supergraph_has_every_layer_and_edges_resolve():
+    out = sg("""const g=G.build(S,null);const c=G.count(g);console.log(JSON.stringify({c,dangling:g.dangling.length,
+    fn:[...g.nodes.values()].some(n=>n.layer==='function'&&n.lang==='js'),py:[...g.nodes.values()].some(n=>n.layer==='function'&&n.lang==='py')}))""")
+    assert out["c"]["file"] and out["c"]["function"] and out["c"]["schema"] and out["c"]["logic"] and out["c"]["doc"] == 0
+    assert out["dangling"] == 0 and out["fn"] and out["py"]
+
+
+@node
+def test_doc_joins_logic_schema_files_dynamically():
+    out = sg(DOC + """const g=G.build(S,doc),ch=G.chain(g,'c');
+    console.log(JSON.stringify({q:ch.logic.filter(n=>n.sub==='query').map(n=>n.id),st:ch.logic.filter(n=>n.sub==='state').map(n=>n.name),
+    comp:ch.schema.filter(n=>n.sub==='component').map(n=>n.name),fields:ch.schema.filter(n=>n.sub==='field').map(n=>n.name).sort(),
+    files:ch.files.map(f=>f.path),fnNames:G.reach(g,'doc:block:c').filter(n=>n.layer==='function').map(n=>n.name),drivers:ch.drivers.map(u=>u.id),fns:ch.functions>0}))""")
+    assert out["q"] == ["logic:q:amend_by_statute"] and out["st"] == ["$statute"] and out["comp"] == ["Chart"]
+    assert out["fields"] == ["n", "y"] and "ontology/sources.json" in out["files"] and "uiRender" in out["fnNames"]
+    assert out["drivers"] == ["doc:block:f"]  # the filter that sets $statute is joined to the chart that reads it
+
+
+@node
+def test_missing_query_is_dangling_not_dropped_and_edit_moves_the_join():
+    out = sg(DOC + """const g=G.build(S,doc);const before=G.chain(g,'z').dangling.map(e=>e.d);
+    doc.pages[0].blocks[3].src={id:'q:headline',params:{},shape:{as:'value',col:'total'}};const h=G.build(S,doc);
+    console.log(JSON.stringify({before,after:G.chain(h,'z').dangling.length,bound:G.chain(h,'z').logic.map(n=>n.id)}))""")
+    assert "logic:q:gone" in out["before"] and out["after"] == 0 and "logic:q:headline" in out["bound"]
+
+
+@node
+def test_path_and_impact_cross_layers():
+    out = sg(DOC + """const g=G.build(S,doc);const p=G.path(g,'doc:block:c','file:ontology/sources.json');
+    const imp=G.impact(g,'logic:q:amend_by_statute').filter(n=>n.layer==='doc').map(n=>n.id);
+    console.log(JSON.stringify({p,imp,none:G.path(g,'doc:block:c','nope')}))""")
+    assert out["p"][0] == "doc:block:c" and out["p"][-1] == "file:ontology/sources.json" and "doc:block:c" in out["imp"] and out["none"] is None

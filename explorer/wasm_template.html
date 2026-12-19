@@ -271,9 +271,9 @@ body>header{display:flex;align-items:center}
 .bd-plan input{width:100%;margin:var(--s2) 0;min-height:32px;font:var(--t-sm) var(--ui);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s2)}
 .bd-prog{height:4px;background:var(--hair);border-radius:2px;margin:0 0 var(--s3);overflow:hidden}.bd-prog i{display:block;height:100%;background:var(--seal)}
 #bd-pn .bd-ps{grid-template-columns:1fr;border:0;background:var(--wash)}.bd-all{margin-top:var(--s2)}.bd-all .bd-ps{border:0;padding:var(--s1) 0;grid-template-columns:20px 1fr auto;align-items:center}.bd-all .bd-ps .chip{grid-column:auto}
+.bd-sg{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3);margin:var(--s2) 0 var(--s3);font:var(--t-sm) var(--ui)}.bd-sg dt{color:var(--mute)}.bd-sg dd{margin:0;overflow-wrap:anywhere}
 .bd-insp .bd-x{margin-top:var(--s3)}.bd-insp .bd-x h3{margin-top:var(--s4)}
 .bd.ide .bd-src{grid-template-columns:1fr auto;align-items:center;row-gap:var(--s1)}.bd.ide .bd-src strong,.bd.ide .bd-src>small{grid-column:1/-1}.bd.ide .bd-src .chip{justify-self:end;margin:0;grid-column:2;grid-row:3}.bd.ide .bd-src .bd-hops{grid-column:1;grid-row:3}
-.bd-hint2{color:var(--mute);font:var(--t-sm) var(--ui);margin-right:auto}
 .bd-tools{padding:var(--s2) var(--s3);gap:var(--s2)}.bd-top{gap:var(--s3)}
 .bd-f{margin-bottom:var(--s4)}.bd-f input,.bd-f select,.bd-f textarea{min-height:32px}
 @media(max-width:700px),(pointer:coarse){.bd-ri,.bd-ti,.bd-exp,.bd-tab,.bd-seg button,.bd-add,.bd-stb,.bd-tr,.bd-sd>summary,.bd-plan>summary,.bd-all>summary,.bd-insp summary{min-height:44px;min-width:44px}.bd select,.bd input:not([type=range]),.bd textarea,.bd .chip{min-height:44px}.bd-tools{gap:var(--s1)}}
@@ -306,6 +306,7 @@ body>header{display:flex;align-items:center}
 <script type="text/plain" id="wasmb64">__WASM_B64__</script>
 <script type="application/json" id="ui-spec">__UISPEC__</script>
 <script type="application/json" id="sources-data">__SOURCES__</script>
+<script type="application/json" id="supergraph-data">__SUPERGRAPH__</script>
 <script type="application/json" id="guides-data">__GUIDES__</script>
 <script type="application/json" id="tpl-data">__TEMPLATES__</script>
 <script type="application/json" id="glossary">__GLOSSARY__</script>
@@ -441,6 +442,7 @@ __QUESTION_JS__
 __DOOR_JS__
 __LANDSCAPE_JS__
 __LANDSCAPE_VIEW__
+__SUPERGRAPH_JS__
 __BUILDER_JS__
 const APPS={answer:{name:'Ask',render:renderAnswer},canvas:{name:'Canvas',render:renderCanvas},builder:{name:'Builder',render:renderBuilder},schema:{name:'Model',render:renderSchema},replay:{name:'Replay',render:renderReplay},overview:{name:'Overview',render:renderOverview},chat:{name:'Chat',render:renderChat},timeline:{name:'Timeline',render:renderTimeline},spacetime:{name:'Spacetime',render:renderSpace},why:{name:'Review',render:renderWhy},map:{name:'Map',render:renderMap},align:{name:'Alignment',render:renderAlign},paths:{name:'Paths',render:renderPaths},graph:{name:'Explorer',render:renderGraph},landscape:{name:'Landscape',render:renderLandscape},lab:{name:'Query',render:renderQuery},trace:{name:'Trace',render:renderTrace},templates:{name:'Templates',render:renderTemplates},guides:{name:'Guides',render:renderGuides}};
 const ASK_MODES=['answer','templates','lab','trace','guides',...(location.protocol!=='file:'?['chat']:[])];

@@ -667,6 +667,7 @@ function renderBuilder(root) {
         const row = el('div', 'bd-row'); row.appendChild(btn('Duplicate page', () => { snap(); const c = JSON.parse(JSON.stringify(page())); c.id = B.newPage().id; c.name = page().name + ' copy'; c.blocks.forEach((x) => { x.id = B.newBlock(x.type).id }); doc.pages.push(c); pageId = c.id; commit(false) }))
         const del = btn('Delete page', () => { if (doc.pages.length < 2) return say('A document needs at least one page.'); if (!confirm('Delete "' + page().name + '"?')) return; snap(); doc.pages = doc.pages.filter((p) => p.id !== pageId); pageId = doc.pages[0].id; commit(false) }); row.appendChild(del); i.appendChild(row)
         const w = B.wires(doc); i.appendChild(el('h3', null, 'Connections')); i.appendChild(el('p', 'stat', (n => n[0] + ' data binding' + (n[0] === 1 ? '' : 's') + ', ' + n[1] + ' page link' + (n[1] === 1 ? '' : 's') + ', ' + n[2] + ' slider or filter' + (n[2] === 1 ? '' : 's') + ' sharing state across ' + doc.pages.length + ' page' + (doc.pages.length === 1 ? '' : 's') + '.')(['data', 'page', 'state'].map((k) => w.filter((x) => x.kind === k).length))))
+        { const gs = graphSummary(); if (gs) i.appendChild(gs) }
         const fx = el('details', 'bd-x'); fx.appendChild(el('summary', null, 'Export or import')); const ta = el('textarea'); ta.rows = 6; ta.value = JSON.stringify(doc); ta.setAttribute('aria-label', 'Builder document JSON'); fx.appendChild(ta)
         const rr = el('div', 'bd-row'); rr.appendChild(btn('Load this JSON', () => { try { const d = B.parseDoc(ta.value); snap(); doc = d; pageId = d.pages[0].id; sel.clear(); commit(false); say('Loaded ' + d.pages.length + ' pages.') } catch (e) { say(e.message) } })); rr.appendChild(btn('Start over', () => { if (!confirm('Replace everything with a fresh document?')) return; snap(); doc = B.newDoc(); pageId = doc.pages[0].id; sel.clear(); commit(false) })); fx.appendChild(rr); i.appendChild(fx)
       }
@@ -714,8 +715,44 @@ function renderBuilder(root) {
         const cy = el('details', 'bd-x'); cy.appendChild(el('summary', null, 'The query behind it')); cy.appendChild(el('pre', 'cv-pre', s.cypher)); i.appendChild(cy)
       }
     }
+    { const cn = connected(b); if (cn) i.appendChild(cn) }
     i.appendChild(el('h3', null, 'Position'))
     const g = el('div', 'bd-geo'); ['x', 'y', 'w', 'h'].forEach((k) => { const f = el('label', null, { x: 'Column', y: 'Row', w: 'Wide', h: 'Tall' }[k]); const n = el('input'); n.type = 'number'; n.value = k === 'x' || k === 'y' ? b[k] + 1 : b[k]; n.min = 1; n.onchange = () => { snap(); const v = Number(n.value) - (k === 'x' || k === 'y' ? 1 : 0); const bl = page().blocks.map((o) => (o.id === b.id ? B.settle(page().blocks, { ...o, [k]: v }) : o)); setBlocks(bl); commit(false) }; f.appendChild(n); g.appendChild(f) }); i.appendChild(g)
+  }
+
+  /* ---- supergraph: the doc joined to logic, schema, files and functions; rebuilt from the live doc each time it is asked ---- */
+  let SGSTAT = null
+  try { SGSTAT = JSON.parse($('supergraph-data').textContent) } catch (e) { /* no generated graph: the Connected sections stay out */ }
+  const superGraph = () => (SGSTAT && typeof SuperGraph !== 'undefined' ? SuperGraph.build(SGSTAT, doc) : null)
+  const names = (a, n) => a.slice(0, n).map((x) => x.name).join(', ') + (a.length > n ? ' and ' + (a.length - n) + ' more' : '')
+  function connected(b) {
+    const g = superGraph(); if (!g) return null
+    const c = SuperGraph.chain(g, b.id); if (!c) return null
+    const q = el('details', 'bd-x'); const rows = []
+    const logic = c.logic.filter((n) => n.sub === 'query'), state = c.logic.filter((n) => n.sub === 'state')
+    const fields = c.schema.filter((n) => n.sub === 'field'), comp = c.schema.filter((n) => n.sub === 'component'), kinds = c.schema.filter((n) => n.sub === 'kind' || n.sub === 'relation')
+    if (logic.length) rows.push(['Query', names(logic, 3)])
+    if (state.length) rows.push(['Follows', names(state, 4)])
+    if (fields.length) rows.push(['Shows', names(fields, 5)])
+    if (kinds.length) rows.push(['Reads', names(kinds, 5)])
+    if (comp.length) rows.push(['Rendered as', names(comp, 2)])
+    if (c.files.length) rows.push(['Declared in', c.files.map((f) => f.path).slice(0, 4).join(', ') + (c.functions ? ', ' + c.functions + ' functions in those files' : '')])
+    if (c.drivers.length) rows.push(['Driven by', names(c.drivers, 3)])
+    if (c.users.length) rows.push(['Shared with', names(c.users, 4)])
+    if (c.dangling.length) rows.push(['Missing', c.dangling.map((e) => e.d.replace(/^[a-z]+:/, '')).join(', ')])
+    q.appendChild(el('summary', null, 'Connected: ' + (rows.length - (c.dangling.length ? 1 : 0)) + ' links' + (c.dangling.length ? ', ' + c.dangling.length + ' missing' : '')))
+    const dl = el('dl', 'bd-sg'); rows.forEach(([k, v]) => { dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)) }); q.appendChild(dl)
+    if (c.dangling.length) q.open = true
+    return q
+  }
+  function graphSummary() {
+    const g = superGraph(); if (!g) return null
+    const n = SuperGraph.count(g), q = el('details', 'bd-x')
+    q.appendChild(el('summary', null, 'Supergraph: ' + g.nodes.size + ' nodes, ' + g.edges.length + ' edges' + (g.dangling.length ? ', ' + g.dangling.length + ' dangling' : '')))
+    q.appendChild(el('p', 'stat', SuperGraph.LAYERS.map((l) => n[l] + ' ' + l).join(' · ') + '. The document layer is rebuilt from this page every time it changes.'))
+    if (g.dangling.length) q.open = true
+    g.dangling.slice(0, 6).forEach((e) => q.appendChild(el('p', 'stat', e.s.replace(/^doc:block:/, 'Block ') + ' → ' + e.d.replace(/^[a-z]+:/, '') + ' (not found)')))
+    return q
   }
 
   /* ---- explorer tree, problems panel, status bar, sources view ---- */
