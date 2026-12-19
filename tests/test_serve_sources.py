@@ -1,4 +1,4 @@
-"""The 11 generated sources are served from the spec that describes them: same routes, same parameter types, same row shapes."""
+"""The generated sources are served from the spec that describes them: same routes, same parameter types, same row shapes."""
 import json
 import threading
 import urllib.error

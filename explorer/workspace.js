@@ -266,6 +266,7 @@ function shapeRows(rows, as, b) {
     case 'median': { const m = median(num(args[0]).map((v) => v / div)); return m == null ? null : fix(m) }
     case 'countlt': return num(args[0]).filter((v) => v / div < Number(args[1])).length
     case 'chart': return rows.map((r) => ({ label: String(r[args[0]]), value: r[args[1]] }))
+    case 'calendar': return rows.map((r) => ({ title: String(r[args[0]]), start: String(r[args[1]] == null ? '' : r[args[1]]).slice(0, 10) })).filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.start))
     case 'table': return rows.map((r) => args.map((c) => { const v = r[c]; return b.strip && typeof v === 'string' && v.startsWith(b.strip) ? v.slice(b.strip.length) : v }))
     case 'hist': return histogram(num(args[0]).map((v) => v / div), Number(args[1]) || 1).map((h) => ({ label: h.label, value: h.value }))
     case 'join': return rows.map((r) => r[args[0]] + ' from ' + r[args[1]]).join(', ')

@@ -71,6 +71,7 @@
       "stat",
       "chart",
       "trend",
+      "calendar",
       "table",
       "range",
       "filter",
@@ -289,6 +290,48 @@
           "properties": {
            "as": {
             "const": "chart"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "calendar"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "properties": {
+       "props": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": {
+         "type": [
+          "string",
+          "number",
+          "boolean"
+         ]
+        }
+       },
+       "src": {
+        "properties": {
+         "shape": {
+          "properties": {
+           "as": {
+            "const": "calendar"
            }
           }
          }
@@ -565,6 +608,25 @@
          "type": "string"
         },
         "y": {
+         "type": "string"
+        }
+       }
+      },
+      {
+       "type": "object",
+       "required": [
+        "as",
+        "title",
+        "start"
+       ],
+       "properties": {
+        "as": {
+         "const": "calendar"
+        },
+        "title": {
+         "type": "string"
+        },
+        "start": {
          "type": "string"
         }
        }

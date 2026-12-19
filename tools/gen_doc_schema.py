@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "spec" / "ui" / "builder-doc.schema.json"
-SHAPE_FOR_NEED = {"value": "value", "chart": "chart", "table": "table"}
+SHAPE_FOR_NEED = {"value": "value", "chart": "chart", "calendar": "calendar", "table": "table"}
 
 
 def core() -> dict:
@@ -93,6 +93,7 @@ def build() -> dict:
                         "oneOf": [
                             {"type": "object", "required": ["as", "col"], "properties": {"as": {"const": "value"}, "col": {"type": "string"}}},
                             {"type": "object", "required": ["as", "x", "y"], "properties": {"as": {"const": "chart"}, "x": {"type": "string"}, "y": {"type": "string"}}},
+                            {"type": "object", "required": ["as", "title", "start"], "properties": {"as": {"const": "calendar"}, "title": {"type": "string"}, "start": {"type": "string"}}},
                             {"type": "object", "required": ["as", "cols"], "properties": {"as": {"const": "table"}, "cols": {"type": "array", "items": {"type": "string"}, "minItems": 1}}},
                         ]
                     },

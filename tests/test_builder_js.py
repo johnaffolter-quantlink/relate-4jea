@@ -311,3 +311,31 @@ def test_trend_block_binds_like_a_chart_and_exports_its_numbers():
     const spec=B.blockSpec(b,[],{});console.log(JSON.stringify({needs:B.TYPES.trend.needs,fits:B.fitsSource(['y','n'],{y:'a',n:1}),
     comp:spec.children[0].type,bind:spec.children[0].props.data.as,periods:spec.children[0].props.periods}))""")
     assert out == {"needs": "chart", "fits": ["stat", "chart", "trend", "table"], "comp": "Trend", "bind": "chart:y,n", "periods": 3}
+
+
+@node
+def test_calendar_grid_matches_the_real_calendar_and_skips_bad_dates():
+    out = run("""const ev=[{title:'a',start:'2026-06-01'},{title:'b',start:'2026-06-01'},{title:'c',start:'2026-06-04'},{title:'d',start:'2026-05-29'},{title:'bad',start:'soon'},{title:'e',start:'2026-02-10'}];
+    const c=B.calendarOf(ev,'');const may=B.calendarOf(ev,'2026-05');
+    console.log(JSON.stringify({ym:c.ym,label:c.label,count:c.count,prev:c.prev,next:c.next,lead:c.weeks[0].findIndex((x)=>x),first:c.weeks[0].find((x)=>x).items,
+    cells:c.weeks.flat().filter((x)=>x).length,rows:c.weeks.length,mayPrev:may.prev,mayNext:may.next,none:B.calendarOf([{title:'x',start:'n/a'}],''),unknown:B.calendarOf(ev,'1999-01').ym}))""")
+    # 1 June 2026 is a Monday, so the first cell is empty (Sunday) and the month has 30 days over 5 weeks
+    assert out == {"ym": "2026-06", "label": "June 2026", "count": 3, "prev": "2026-05", "next": None, "lead": 1, "first": ["a", "b"], "cells": 30, "rows": 5, "mayPrev": "2026-02", "mayNext": "2026-06", "none": None, "unknown": "2026-06"}
+
+
+@node
+def test_calendar_block_needs_a_date_column_and_binds_to_the_calendar_form():
+    out = run("""const cols=['id','at'],row={id:'statute:x',at:'2026-06-04'};
+    const b={...B.newBlock('calendar'),src:{id:'q:amend_dates',shape:B.suggestShape('calendar',cols,row)}};
+    const spec=B.blockSpec(b,[],{});
+    console.log(JSON.stringify({needs:B.TYPES.calendar.needs,shape:b.src.shape,fits:B.fitsSource(cols,row),nodate:B.suggestShape('calendar',['a','n'],{a:'x',n:1}),
+    bind:spec.children[0].props.events.as,comp:spec.children[0].type}))""")
+    assert out == {"needs": "calendar", "shape": {"as": "calendar", "title": "id", "start": "at"}, "fits": ["stat", "calendar", "table"], "nodate": None, "bind": "calendar:id,at", "comp": "Calendar"}
+
+
+@node
+def test_calendar_binding_form_resolves_rows_and_drops_undated_ones():
+    r = subprocess.run(["node", "-e", f"""const w=require('{ROOT}/explorer/workspace.js');
+    console.log(JSON.stringify(w.shapeRows([{{id:'s1',at:'2026-06-04'}},{{id:'s2',at:null}},{{id:'s3',at:'2026-06-01T10:00'}}],'calendar:id,at')))"""], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    assert json.loads(r.stdout) == [{"title": "s1", "start": "2026-06-04"}, {"title": "s3", "start": "2026-06-01"}]

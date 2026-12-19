@@ -94,3 +94,19 @@ def test_parseDoc_refuses_what_is_not_a_document_at_all():
         r = subprocess.run(["node", "-e", f"const B=require('{ROOT}/explorer/builder.js');try{{B.parseDoc({json.dumps(text)});console.log('ok')}}catch(e){{console.log('refused')}}"], capture_output=True, text=True)
         assert r.stdout.strip() == "refused", text
         assert not V.is_valid(json.loads(text))
+
+
+def test_trend_and_calendar_blocks_are_in_the_schema_and_checked_against_their_shapes():
+    d = dashboard()
+    blocks = d["pages"][0]["blocks"]
+    tr = {"id": "t1", "type": "trend", "x": 0, "y": 20, "w": 6, "h": 5, "props": {"title": "T", "periods": 3},
+          "src": {"id": "q:amend_all_years", "shape": {"as": "chart", "x": "y", "y": "n"}}}
+    ca = {"id": "c1", "type": "calendar", "x": 6, "y": 20, "w": 6, "h": 6, "props": {"title": "C"},
+          "src": {"id": "q:amend_dates", "shape": {"as": "calendar", "title": "id", "start": "at"}}}
+    ok = copy.deepcopy(d); ok["pages"][0]["blocks"] = blocks + [tr, ca]
+    assert V.is_valid(ok)
+    for blk, wrong in ((tr, {"as": "table", "cols": ["a"]}), (ca, {"as": "chart", "x": "y", "y": "n"}), (ca, {"as": "calendar", "title": "id"})):
+        mutated = copy.deepcopy(ok)
+        next(b for b in mutated["pages"][0]["blocks"] if b["id"] == blk["id"])["src"]["shape"] = wrong
+        assert not V.is_valid(mutated), (blk["type"], wrong)
+    assert node(f"const d={json.dumps(ok)};console.log(JSON.stringify(B.parseDoc(JSON.stringify(d)).pages[0].blocks.filter(b=>['trend','calendar'].includes(b.type)).map(b=>b.type)))") == ["trend", "calendar"]

@@ -327,6 +327,14 @@
    "limit": 10
   },
   {
+   "id": "q:amend_dates",
+   "title": "Dated amendments, newest first",
+   "cypher": "MATCH (e:Event)-[:AMENDS]->(s) RETURN s.id AS id, e.at AS at ORDER BY at DESC LIMIT 200",
+   "shape": "rows",
+   "params": [],
+   "limit": 200
+  },
+  {
    "id": "q:lag_days",
    "title": "Days from a decision to the amendment that outdates it",
    "cypher": "MATCH (:Event)-[x:OUTDATES]->(:Opinion) RETURN x.lag_days AS d LIMIT 5000",

@@ -243,6 +243,50 @@
     }
    }
   },
+  "/get_amend_dates": {
+   "get": {
+    "operationId": "get_amend_dates",
+    "summary": "Dated amendments, newest first",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Rows",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "maxItems": 200,
+         "items": {
+          "$ref": "#/components/schemas/AmendDatesRow"
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "x-sovctx": {
+     "kinds": [
+      "Event"
+     ],
+     "relations": [
+      "AMENDS"
+     ],
+     "hops": {
+      "kinds": true,
+      "params": true,
+      "fields": false,
+      "grain": true,
+      "unit": true,
+      "workload": true
+     },
+     "ready": false,
+     "readOnly": true
+    }
+   }
+  },
   "/get_lag_days": {
    "get": {
     "operationId": "get_lag_days",
@@ -640,6 +684,26 @@
       "type": "integer",
       "x-role": "measure",
       "x-unit": "count"
+     }
+    }
+   },
+   "AmendDatesRow": {
+    "type": "object",
+    "description": "Dated amendments, newest first",
+    "required": [
+     "id",
+     "at"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "x-role": "dimension",
+      "x-grain": "identifier"
+     },
+     "at": {
+      "type": "string",
+      "x-role": "dimension",
+      "x-grain": "label"
      }
     }
    },

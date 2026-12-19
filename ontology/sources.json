@@ -459,6 +459,95 @@
    }
   },
   {
+   "id": "q:amend_dates",
+   "title": "Dated amendments, newest first",
+   "operationId": "get_amend_dates",
+   "params": [],
+   "fields": [
+    {
+     "name": "id",
+     "expression": "s.id",
+     "origin": null,
+     "declared": false,
+     "role": "dimension",
+     "grain": "identifier",
+     "unit": null,
+     "type": "string"
+    },
+    {
+     "name": "at",
+     "expression": "e.at",
+     "origin": "Event.at",
+     "declared": true,
+     "role": "dimension",
+     "grain": "label",
+     "unit": null,
+     "type": "string"
+    }
+   ],
+   "kinds": [
+    "Event"
+   ],
+   "relations": [
+    "AMENDS"
+   ],
+   "hops": {
+    "kinds": {
+     "ok": true,
+     "why": ""
+    },
+    "params": {
+     "ok": true,
+     "why": ""
+    },
+    "fields": {
+     "ok": false,
+     "why": "columns not traceable to a declared property or aggregate: id"
+    },
+    "grain": {
+     "ok": true,
+     "why": ""
+    },
+    "unit": {
+     "ok": true,
+     "why": ""
+    },
+    "workload": {
+     "ok": true,
+     "why": ""
+    }
+   },
+   "ready": false,
+   "pipeline": [
+    {
+     "step": "read",
+     "what": "Run the parameterized query on the local graph",
+     "reads": [
+      "Event",
+      "AMENDS"
+     ]
+    },
+    {
+     "step": "shape",
+     "what": "Pick the columns a block shows (value, chart, table)",
+     "columns": [
+      "id",
+      "at"
+     ]
+    },
+    {
+     "step": "bind",
+     "what": "Hand the shaped rows to a block; page state refreshes it"
+    }
+   ],
+   "workload": {
+    "read_only": true,
+    "limit": 200,
+    "rows": 200,
+    "ms": "<50"
+   }
+  },
+  {
    "id": "q:lag_days",
    "title": "Days from a decision to the amendment that outdates it",
    "operationId": "get_lag_days",
