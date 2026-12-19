@@ -5555,6 +5555,7 @@ function renderLandscape(root){
   if(hasTime){$('ls-asof').textContent='As of '+fmtDay(d);$('ls-agree').textContent=b('agreement',ag)}else{$('ls-asof').textContent='';$('ls-agree').textContent='No dated nodes in this graph, so the timeline is off.'}
   drawStatus.text=b('status',{shown,total:M.n,asOf:d,flagged:fl})}
  /* example analyses: bounded queries from the graph's own templates, in-memory work for the rest */
+ function pin(k,w,title){const q=UG?UG.query(k):LUI.queries[k];pinToBuild({name:k,cypher:q.cypher,params:q.params,title},w)}
  function drawAnalyses(){const c=$('ls-ana');
   const run=k=>{try{const q=UG?UG.query(k):LUI.queries[k];return Q(q.cypher,q.params)}catch(e){return []}};
   const rc=run('rootCauses'),st=run('statutes'),n=bins?bins.years.length:0,sk=Math.max(1,Math.ceil(n/10));
@@ -5563,7 +5564,8 @@ function renderLandscape(root){
   const br=[...Array(M.n).keys()].filter(i=>dom[i]>=3).sort((a,b)=>dom[b]-dom[a]||M.degree(b)-M.degree(a)).slice(0,8).map(i=>({ref:M.nodes[i].id,label:String(M.nodes[i].t).slice(0,40),meta:dom[i]+' domains'}));
   const ag=LS.agreement(M,Infinity),scope={rootCauses:rc,rootRows:rc.map(r=>[String(r.text).slice(0,60),r.n]),rootRefs:rc.map(r=>r.id),statutes:st,statuteRows:st.map(r=>[String(r.text).slice(0,60),r.n]),statuteRefs:st.map(r=>r.id),
    flagSeries:flagSeries.length?flagSeries:[{label:'none',value:0}],bridges:br,agreementText:LS.bindString(LABEL('agreement'),ag)};
-  c.textContent='';c.appendChild(uiRender(LS.expandSpec(TPL('analyses'),scope),UICTX))}
+  c.textContent='';c.appendChild(uiRender(LS.expandSpec(TPL('analyses'),scope),UICTX));
+  const bar=document.createElement('div');bar.className='ctl';for(const [k,w,l] of [['rootCauses','Table','Add amendments to Build'],['statutes','Chart','Add statutes chart to Build']]){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l;b.onclick=()=>pin(k,w,l);bar.appendChild(b)}c.appendChild(bar)}
  function drawBindings(){const el=$('ls-bind');if(!UG){el.innerHTML='<p class="stat">The in-tab bindings graph is not available here, so the page reads its templates straight from the file.<\/p>';return}
   const k=UG.counts(),rows=Object.keys(ST.defs).map(key=>({State:key,Value:String(ST.get(key)),'Bound by':UG.binders(key).join(', ')||'none'}));
   el.innerHTML=`<p class="stat">${k.nodes} nodes and ${k.edges} links hold this view's templates, queries, state and labels. They are separate from the data graph above.<\/p>`+table(['State','Value','Bound by'],rows)}
@@ -5696,6 +5698,17 @@ return {GRID,VERSION,TYPES,SIZES,snapN,newDoc,addItem,rectOf,snapMove,snapSize,a
 if(typeof module!=='undefined')module.exports=Builder;
 
 /* Builder view: pages, layouts, sources and bindings, drawn with the page's own components. Uses Builder, Landscape, Q, esc, $, uiRender, UI_SPEC from the page. */
+/* Pin to Build: any view can hand Build a source and a widget. The document is read from and saved to the same browser key Build uses. */
+function pinToBuild(src,widget){
+ const B=Builder,LS=Landscape,KEY='sovctx-builder-v1';let doc;
+ try{const t=localStorage.getItem(KEY);doc=t?B.importDoc(t,UI_SPEC,LS.validateSpec):B.newDoc()}catch(e){doc=B.newDoc()}
+ let name=src.name,n=1;while(doc.sources.some(x=>x.name===name))name=src.name+(++n);
+ const bad=B.checkSource({...src,name});if(bad.length)throw new Error(bad.join('; '));
+ doc.sources.push({name,cypher:src.cypher,params:src.params||{}});
+ const pg=doc.pages[0];let y=16;for(const i of pg.items)y=Math.max(y,i.y+i.h+16);
+ const it=B.addItem(doc,pg.id,widget||'Table',{x:16,y});B.autoBind(it,name);if(src.title&&it.props.title!==undefined)it.props.title=src.title;
+ try{localStorage.setItem(KEY,JSON.stringify(doc))}catch(e){}
+ go('builder');return name}
 function renderBuilder(root){
  const B=Builder,LS=Landscape,KEY='sovctx-builder-v1',CAT=UI_SPEC;
  const save=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
@@ -5887,7 +5900,7 @@ function renderLanes(root){
  if(!lanesEngine)lanesEngine=Lanes.engine($('lanes-wasm').textContent.trim());
  const E=lanesEngine;let filt=0,span=3650,pointed=-1,bin=-1,board=null;
  root.innerHTML=`<div class="apphead"><h2>Radar<\/h2><p>Amendments by jurisdiction and code book on one clock. A recent amendment that outdated decisions needs review. Review state is not kept here, so it stays until you open it.<\/p><\/div>
- <div class="ctl"><span id="ln-filter" role="radiogroup" aria-label="Show lanes"><\/span><label>Reach <select id="ln-span" aria-label="How far back"><option value="1095">3 years<\/option><option value="3650" selected>10 years<\/option><option value="36500">All<\/option><\/select><\/label><span class="stat" id="ln-eng"><\/span><\/div>
+ <div class="ctl"><span id="ln-filter" role="radiogroup" aria-label="Show lanes"><\/span><label>Reach <select id="ln-span" aria-label="How far back"><option value="1095">3 years<\/option><option value="3650" selected>10 years<\/option><option value="36500">All<\/option><\/select><\/label><button class="chip" id="ln-pin" type="button">Add to Build<\/button><span class="stat" id="ln-eng"><\/span><\/div>
  <p class="stat" id="ln-sum" role="status" aria-live="polite">Loading…<\/p><div class="panel"><svg id="ln-curve" height="64" width="100%" role="img" aria-label="Amendments per period, by status"><\/svg><\/div>
  <div class="ln-grid"><div class="panel" id="ln-lanes" aria-label="Lanes"><\/div><div class="panel" id="ln-inbox" aria-label="Needs review"><\/div><\/div>`;
  let rows;try{rows=Q("MATCH (e:Event) OPTIONAL MATCH (e)-[:OUTDATES]->(o:Opinion) RETURN e.id AS id, coalesce(e.start_d, e.at) AS w, count(o) AS n, coalesce(e.text, e.id) AS t LIMIT $lim",{lim:8000})}catch(err){$('ln-sum').textContent='Could not read the graph: '+(err.message||err);return}
@@ -5920,6 +5933,7 @@ function renderLanes(root){
   lanesDim(since)}
  function lanesDim(since){const inBin=new Set();if(bin>=0){const w=(board.until-since)/40;board.tasks.forEach(t=>{if(t.d>=since&&Math.min(39,Math.floor((t.d-since)/w))===bin)inBin.add(t.li)})}
   root.querySelectorAll('.ln-lane,.ln-card').forEach(e=>{const i=+e.dataset.l,dim=(pointed>=0&&i!==pointed)||(bin>=0&&!inBin.has(i));e.classList.toggle('dim',dim)})}
+ $('ln-pin').onclick=()=>pinToBuild({name:'amendments',cypher:'MATCH (e:Event) OPTIONAL MATCH (e)-[:OUTDATES]->(o:Opinion) RETURN e.id AS id, coalesce(e.text, e.id) AS amendment, count(o) AS decisions ORDER BY decisions DESC LIMIT $lim',params:{lim:10}},'Table');
  $('ln-span').onchange=e=>{span=+e.target.value;draw()};
  const curve=$('ln-curve'),ro=new ResizeObserver(()=>{if(!curve.isConnected){ro.disconnect();return}draw()});ro.observe(curve);
  draw();
@@ -5970,7 +5984,7 @@ function groundHtml(g){const ids=nodeIds();const lbl={high:'Grounded',part:'Part
  return '<details class="gr gr-'+g.state+'"><summary><b>'+lbl+'</b> <span>'+(g.state==='agg'?'aggregate':Math.round(g.score*100)+'/100')+'</span> <span class="stat">Why trust this</span></summary><p>'+esc(msg)+'</p>'+(g.refs.length?'<ul>'+g.refs.map(x=>'<li><code>'+esc(x)+'</code> '+esc(ids.get(x)||'')+'</li>').join('')+'</ul>':'')+'<p class="stat">Score is the share of returned rows whose id exists in the graph. Source: this store, as of '+esc(ASOF)+'. Numbers come from the query, never from a model.</p></details>'}
 
 /* ---------- Required disclaimers (legal, finance, health): visible on every page and card that shows that domain ---------- */
-const ASOF='2026-12-11';
+const ASOF='2026-12-19';
 const DISC={
  law:{t:'Legal information, not legal advice.',x:'No attorney-client relationship is formed. Court and statute data may be incomplete or out of date. Check official sources and talk to a licensed attorney before relying on anything here.'},
  finance:{t:'Not investment, tax or accounting advice.',x:'This is a reliance and risk signal only, not a prediction of returns. Data comes from public filings and may be incomplete or out of date.'},

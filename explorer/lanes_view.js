@@ -5,7 +5,7 @@ function renderLanes(root){
  if(!lanesEngine)lanesEngine=Lanes.engine($('lanes-wasm').textContent.trim());
  const E=lanesEngine;let filt=0,span=3650,pointed=-1,bin=-1,board=null;
  root.innerHTML=`<div class="apphead"><h2>Radar</h2><p>Amendments by jurisdiction and code book on one clock. A recent amendment that outdated decisions needs review. Review state is not kept here, so it stays until you open it.</p></div>
- <div class="ctl"><span id="ln-filter" role="radiogroup" aria-label="Show lanes"></span><label>Reach <select id="ln-span" aria-label="How far back"><option value="1095">3 years</option><option value="3650" selected>10 years</option><option value="36500">All</option></select></label><span class="stat" id="ln-eng"></span></div>
+ <div class="ctl"><span id="ln-filter" role="radiogroup" aria-label="Show lanes"></span><label>Reach <select id="ln-span" aria-label="How far back"><option value="1095">3 years</option><option value="3650" selected>10 years</option><option value="36500">All</option></select></label><button class="chip" id="ln-pin" type="button">Add to Build</button><span class="stat" id="ln-eng"></span></div>
  <p class="stat" id="ln-sum" role="status" aria-live="polite">Loading…</p><div class="panel"><svg id="ln-curve" height="64" width="100%" role="img" aria-label="Amendments per period, by status"></svg></div>
  <div class="ln-grid"><div class="panel" id="ln-lanes" aria-label="Lanes"></div><div class="panel" id="ln-inbox" aria-label="Needs review"></div></div>`;
  let rows;try{rows=Q("MATCH (e:Event) OPTIONAL MATCH (e)-[:OUTDATES]->(o:Opinion) RETURN e.id AS id, coalesce(e.start_d, e.at) AS w, count(o) AS n, coalesce(e.text, e.id) AS t LIMIT $lim",{lim:8000})}catch(err){$('ln-sum').textContent='Could not read the graph: '+(err.message||err);return}
@@ -38,6 +38,7 @@ function renderLanes(root){
   lanesDim(since)}
  function lanesDim(since){const inBin=new Set();if(bin>=0){const w=(board.until-since)/40;board.tasks.forEach(t=>{if(t.d>=since&&Math.min(39,Math.floor((t.d-since)/w))===bin)inBin.add(t.li)})}
   root.querySelectorAll('.ln-lane,.ln-card').forEach(e=>{const i=+e.dataset.l,dim=(pointed>=0&&i!==pointed)||(bin>=0&&!inBin.has(i));e.classList.toggle('dim',dim)})}
+ $('ln-pin').onclick=()=>pinToBuild({name:'amendments',cypher:'MATCH (e:Event) OPTIONAL MATCH (e)-[:OUTDATES]->(o:Opinion) RETURN e.id AS id, coalesce(e.text, e.id) AS amendment, count(o) AS decisions ORDER BY decisions DESC LIMIT $lim',params:{lim:10}},'Table');
  $('ln-span').onchange=e=>{span=+e.target.value;draw()};
  const curve=$('ln-curve'),ro=new ResizeObserver(()=>{if(!curve.isConnected){ro.disconnect();return}draw()});ro.observe(curve);
  draw();

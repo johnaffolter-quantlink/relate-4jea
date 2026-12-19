@@ -49,6 +49,10 @@ if (process.argv.includes('--browser')) (async () => {
       await p.mouse.move(2, 2); await p.click('#ln-filter [data-f="0"]');
       await p.selectOption('#ln-span', '36500'); await p.waitForTimeout(150);
       assert.ok((await p.locator('.ln-tick').count()) > 100, 'a longer reach shows more amendments');
+      await p.click('#ln-pin'); await p.waitForSelector('#bd-page .bld-item table', { timeout: 30000 });
+      assert.ok(await p.locator('[data-src=amendments]').count(), 'pinning from Radar adds its source to Build');
+      assert.ok((await p.locator('#bd-links path').count()) >= 1, 'and a connection to the table');
+      await p.evaluate(() => { location.hash = '#lanes'; }); await p.waitForSelector('#ln-lanes .ln-lane', { timeout: 30000 });
     }
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, w + ' no horizontal scroll');
     assert.deepEqual(errs, [], w + ' page errors');

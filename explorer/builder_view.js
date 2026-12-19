@@ -1,4 +1,15 @@
 /* Builder view: pages, layouts, sources and bindings, drawn with the page's own components. Uses Builder, Landscape, Q, esc, $, uiRender, UI_SPEC from the page. */
+/* Pin to Build: any view can hand Build a source and a widget. The document is read from and saved to the same browser key Build uses. */
+function pinToBuild(src,widget){
+ const B=Builder,LS=Landscape,KEY='sovctx-builder-v1';let doc;
+ try{const t=localStorage.getItem(KEY);doc=t?B.importDoc(t,UI_SPEC,LS.validateSpec):B.newDoc()}catch(e){doc=B.newDoc()}
+ let name=src.name,n=1;while(doc.sources.some(x=>x.name===name))name=src.name+(++n);
+ const bad=B.checkSource({...src,name});if(bad.length)throw new Error(bad.join('; '));
+ doc.sources.push({name,cypher:src.cypher,params:src.params||{}});
+ const pg=doc.pages[0];let y=16;for(const i of pg.items)y=Math.max(y,i.y+i.h+16);
+ const it=B.addItem(doc,pg.id,widget||'Table',{x:16,y});B.autoBind(it,name);if(src.title&&it.props.title!==undefined)it.props.title=src.title;
+ try{localStorage.setItem(KEY,JSON.stringify(doc))}catch(e){}
+ go('builder');return name}
 function renderBuilder(root){
  const B=Builder,LS=Landscape,KEY='sovctx-builder-v1',CAT=UI_SPEC;
  const save=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};

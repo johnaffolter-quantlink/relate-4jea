@@ -190,6 +190,7 @@ function renderLandscape(root){
   if(hasTime){$('ls-asof').textContent='As of '+fmtDay(d);$('ls-agree').textContent=b('agreement',ag)}else{$('ls-asof').textContent='';$('ls-agree').textContent='No dated nodes in this graph, so the timeline is off.'}
   drawStatus.text=b('status',{shown,total:M.n,asOf:d,flagged:fl})}
  /* example analyses: bounded queries from the graph's own templates, in-memory work for the rest */
+ function pin(k,w,title){const q=UG?UG.query(k):LUI.queries[k];pinToBuild({name:k,cypher:q.cypher,params:q.params,title},w)}
  function drawAnalyses(){const c=$('ls-ana');
   const run=k=>{try{const q=UG?UG.query(k):LUI.queries[k];return Q(q.cypher,q.params)}catch(e){return []}};
   const rc=run('rootCauses'),st=run('statutes'),n=bins?bins.years.length:0,sk=Math.max(1,Math.ceil(n/10));
@@ -198,7 +199,8 @@ function renderLandscape(root){
   const br=[...Array(M.n).keys()].filter(i=>dom[i]>=3).sort((a,b)=>dom[b]-dom[a]||M.degree(b)-M.degree(a)).slice(0,8).map(i=>({ref:M.nodes[i].id,label:String(M.nodes[i].t).slice(0,40),meta:dom[i]+' domains'}));
   const ag=LS.agreement(M,Infinity),scope={rootCauses:rc,rootRows:rc.map(r=>[String(r.text).slice(0,60),r.n]),rootRefs:rc.map(r=>r.id),statutes:st,statuteRows:st.map(r=>[String(r.text).slice(0,60),r.n]),statuteRefs:st.map(r=>r.id),
    flagSeries:flagSeries.length?flagSeries:[{label:'none',value:0}],bridges:br,agreementText:LS.bindString(LABEL('agreement'),ag)};
-  c.textContent='';c.appendChild(uiRender(LS.expandSpec(TPL('analyses'),scope),UICTX))}
+  c.textContent='';c.appendChild(uiRender(LS.expandSpec(TPL('analyses'),scope),UICTX));
+  const bar=document.createElement('div');bar.className='ctl';for(const [k,w,l] of [['rootCauses','Table','Add amendments to Build'],['statutes','Chart','Add statutes chart to Build']]){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l;b.onclick=()=>pin(k,w,l);bar.appendChild(b)}c.appendChild(bar)}
  function drawBindings(){const el=$('ls-bind');if(!UG){el.innerHTML='<p class="stat">The in-tab bindings graph is not available here, so the page reads its templates straight from the file.</p>';return}
   const k=UG.counts(),rows=Object.keys(ST.defs).map(key=>({State:key,Value:String(ST.get(key)),'Bound by':UG.binders(key).join(', ')||'none'}));
   el.innerHTML=`<p class="stat">${k.nodes} nodes and ${k.edges} links hold this view's templates, queries, state and labels. They are separate from the data graph above.</p>`+table(['State','Value','Bound by'],rows)}
