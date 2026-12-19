@@ -853,10 +853,76 @@ def build() -> dict:
         }
     )
 
+    # ---------------------------------------------------------------- layer 6b: sufficient conditions
+    # These fire on part of the record, before every input is present. Each is a condition that settles the
+    # diagnosis on its own under IMWG 2014, so a reviewer (or a test-ordering policy) can stop early. They are
+    # NOT a partition: they say when the answer is already fixed, never when it is not, and every one of them
+    # concludes MM. test_myeloma.py checks soundness over random records: whenever one fires on a subset, the
+    # full rules on the complete record must agree. That check removed an earlier rule which read "no M-protein
+    # and under 10% plasma cells means no disorder": a plasmacytoma or light-chain disease makes it false.
+    L6 += [
+        R(
+            "mm_early_s60",
+            ["mm_dx_early", "MM"],
+            [lt(("bmpc", "P"))],
+            ["?P >= 60"],
+            "Clonal marrow plasma cells {P}% are 60% or more: a myeloma-defining event on its own, and above the "
+            "10% clonal threshold, so this is multiple myeloma whatever the rest of the record shows",
+            "imwg2014",
+        ),
+        R(
+            "mm_early_bone",
+            ["mm_dx_early", "MM"],
+            [lt(("bmpc", "P")), lt(("lytic_lesions", "B"))],
+            ["?P >= 10", "?B >= 1"],
+            "Marrow plasma cells {P}% with {B} lytic lesion(s): clonal plus a CRAB event, so multiple myeloma",
+            "imwg2014",
+        ),
+        R(
+            "mm_early_ca",
+            ["mm_dx_early", "MM"],
+            [lt(("bmpc", "P")), lt(("calcium", "C"))],
+            ["?P >= 10", "?C > 11"],
+            "Marrow plasma cells {P}% with calcium {C} mg/dL: clonal plus hypercalcemia, so multiple myeloma",
+            "imwg2014",
+        ),
+        R(
+            "mm_early_renal",
+            ["mm_dx_early", "MM"],
+            [lt(("bmpc", "P")), lt(("creatinine", "Cr"))],
+            ["?P >= 10", "?Cr > 2"],
+            "Marrow plasma cells {P}% with creatinine {Cr} mg/dL: clonal plus renal insufficiency, so multiple myeloma",
+            "imwg2014",
+        ),
+        R(
+            "mm_early_flc",
+            ["mm_dx_early", "MM"],
+            [lt(("bmpc", "P")), lt(("flc_ratio", "F")), lt(("flc_involved", "Lv"))],
+            ["?P >= 10", "?F >= 100", "?Lv >= 100"],
+            "Marrow plasma cells {P}% with light-chain ratio {F} and involved light chain {Lv} mg/L: clonal plus a "
+            "SLiM event, so multiple myeloma",
+            "imwg2014",
+        ),
+        R(
+            "mm_early_mri",
+            ["mm_dx_early", "MM"],
+            [lt(("bmpc", "P")), lt(("mri_focal", "M"))],
+            ["?P >= 10", "?M > 1"],
+            "Marrow plasma cells {P}% with {M} focal MRI lesions: clonal plus a SLiM event, so multiple myeloma",
+            "imwg2014",
+        ),
+    ]
+
     # ---------------------------------------------------------------- layer 8: Decision Cards
     def flag(name, body, ex, src="", guard=()):
         L8.append(R(f"flag_{name}", ["flag", name], body, guard, ex, src))
 
+    flag(
+        "mm_dx_early",
+        [["mm_dx_early", "MM"]],
+        "Meets criteria for multiple myeloma on part of the record; the remaining tests cannot change it",
+        "imwg2014",
+    )
     flag("mm_dx_mm", [["mm_dx", "MM"]], "Meets IMWG criteria for multiple myeloma", "imwg2014")
     flag("mm_dx_smm", [["mm_dx", "SMM"]], "Meets IMWG criteria for smoldering myeloma", "imwg2014")
     flag("mm_dx_mgus", [["mm_dx", "MGUS"]], "Meets IMWG criteria for MGUS", "imwg2014")
@@ -940,6 +1006,11 @@ def build() -> dict:
             "mm_r2iss4": {"title": "R2-ISS group IV", "verdict": "review", "order": 35},
             "mm_riss3": {"title": "R-ISS stage III", "verdict": "review", "order": 36},
             "mm_dx_mm": {"title": "Meets criteria for multiple myeloma", "verdict": "review", "order": 37},
+            "mm_dx_early": {
+                "title": "Diagnosis already settled by part of the record",
+                "verdict": "review",
+                "order": 29,
+            },
             "mm_smm_high": {"title": "High-risk smoldering myeloma (2/20/20)", "verdict": "review", "order": 38},
             "mm_dx_smm": {"title": "Meets criteria for smoldering myeloma", "verdict": "review", "order": 39},
             "mm_mgus_high": {"title": "High-risk MGUS (Mayo model)", "verdict": "review", "order": 40},

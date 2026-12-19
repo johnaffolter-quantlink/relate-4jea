@@ -1841,6 +1841,104 @@ layers:
       - ?M <= 0
       explain: No serum M-spike and marrow plasma cells {P}% under 10%
       src: imwg2014
+    - id: mm_early_s60
+      head:
+      - mm_dx_early
+      - MM
+      body:
+      - - dx
+        - bmpc
+        - ?P
+      guard:
+      - ?P >= 60
+      explain: 'Clonal marrow plasma cells {P}% are 60% or more: a myeloma-defining event on its own, and above the 10% clonal threshold, so this
+        is multiple myeloma whatever the rest of the record shows'
+      src: imwg2014
+    - id: mm_early_bone
+      head:
+      - mm_dx_early
+      - MM
+      body:
+      - - dx
+        - bmpc
+        - ?P
+      - - dx
+        - lytic_lesions
+        - ?B
+      guard:
+      - ?P >= 10
+      - ?B >= 1
+      explain: 'Marrow plasma cells {P}% with {B} lytic lesion(s): clonal plus a CRAB event, so multiple myeloma'
+      src: imwg2014
+    - id: mm_early_ca
+      head:
+      - mm_dx_early
+      - MM
+      body:
+      - - dx
+        - bmpc
+        - ?P
+      - - dx
+        - calcium
+        - ?C
+      guard:
+      - ?P >= 10
+      - ?C > 11
+      explain: 'Marrow plasma cells {P}% with calcium {C} mg/dL: clonal plus hypercalcemia, so multiple myeloma'
+      src: imwg2014
+    - id: mm_early_renal
+      head:
+      - mm_dx_early
+      - MM
+      body:
+      - - dx
+        - bmpc
+        - ?P
+      - - dx
+        - creatinine
+        - ?Cr
+      guard:
+      - ?P >= 10
+      - ?Cr > 2
+      explain: 'Marrow plasma cells {P}% with creatinine {Cr} mg/dL: clonal plus renal insufficiency, so multiple myeloma'
+      src: imwg2014
+    - id: mm_early_flc
+      head:
+      - mm_dx_early
+      - MM
+      body:
+      - - dx
+        - bmpc
+        - ?P
+      - - dx
+        - flc_ratio
+        - ?F
+      - - dx
+        - flc_involved
+        - ?Lv
+      guard:
+      - ?P >= 10
+      - ?F >= 100
+      - ?Lv >= 100
+      explain: 'Marrow plasma cells {P}% with light-chain ratio {F} and involved light chain {Lv} mg/L: clonal plus a SLiM event, so multiple
+        myeloma'
+      src: imwg2014
+    - id: mm_early_mri
+      head:
+      - mm_dx_early
+      - MM
+      body:
+      - - dx
+        - bmpc
+        - ?P
+      - - dx
+        - mri_focal
+        - ?M
+      guard:
+      - ?P >= 10
+      - ?M > 1
+      explain: 'Marrow plasma cells {P}% with {M} focal MRI lesions: clonal plus a SLiM event, so multiple myeloma'
+      src: imwg2014
   7:
     name: precursor risk
     rules:
@@ -2093,6 +2191,15 @@ layers:
   8:
     name: myeloma decision cards
     rules:
+    - id: flag_mm_dx_early
+      head:
+      - flag
+      - mm_dx_early
+      body:
+      - - mm_dx_early
+        - MM
+      explain: Meets criteria for multiple myeloma on part of the record; the remaining tests cannot change it
+      src: imwg2014
     - id: flag_mm_dx_mm
       head:
       - flag
@@ -2577,6 +2684,10 @@ flags:
     title: Meets criteria for multiple myeloma
     verdict: review
     order: 37
+  mm_dx_early:
+    title: Diagnosis already settled by part of the record
+    verdict: review
+    order: 29
   mm_smm_high:
     title: High-risk smoldering myeloma (2/20/20)
     verdict: review

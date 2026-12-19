@@ -163,3 +163,42 @@ def test_evidence_records_are_not_rules():
     for e in PACK["evidence"]:
         assert e["id"] not in rule_heads
         assert {"population", "comparison", "outcome", "follow_up", "citation"} <= set(e)
+
+
+def test_sufficient_conditions_never_disagree_with_the_full_rules():
+    """A sufficient condition fires on part of a record. Whenever it does, the full rules on the whole record
+    must reach the same diagnosis. This check removed a rule that read 'no M-protein and under 10% plasma
+    cells means no disorder': a plasmacytoma or light-chain disease makes it false."""
+    import random
+
+    grid = {
+        "mspike": [0, 0.5, 2, 3.5],
+        "bmpc": [0, 5, 15, 45, 70],
+        "plasmacytoma": [0, 1],
+        "calcium": [9, 11.5],
+        "creatinine": [1, 2.5],
+        "crcl": [80, 30],
+        "hgb": [12, 9],
+        "anemia_attr": [0, 1, 2],
+        "lytic_lesions": [0, 2],
+        "flc_ratio": [5, 150],
+        "flc_involved": [20, 150],
+        "mri_focal": [0, 2],
+    }
+    rnd = random.Random(7)
+    keys = list(grid)
+    fired = 0
+    for _ in range(1500):
+        vals = {k: rnd.choice(grid[k]) for k in keys}
+        full = {f[0]: f[1] for f in evaluate(RB, [("dx", k, to_int(v)) for k, v in vals.items()]) if f[0] == "mm_dx"}
+        sub = [("dx", k, to_int(vals[k])) for k in rnd.sample(keys, rnd.randint(2, len(keys)))]
+        early = [f[1] for f in evaluate(RB, sub) if f[0] == "mm_dx_early"]
+        if early:
+            fired += 1
+            assert early[0] == full.get("mm_dx"), (early, full, vals)
+    assert fired > 200, "the sufficient conditions never fired, so this proved nothing"
+
+
+def test_sufficient_conditions_only_ever_conclude_myeloma():
+    heads = {r.head[1] for r in RB.rules if r.head[0] == "mm_dx_early"}
+    assert heads == {"MM"}  # they say when the answer is fixed, never when there is nothing there
