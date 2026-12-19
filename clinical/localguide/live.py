@@ -35,6 +35,47 @@ UNAVAILABLE = {  # Decision Cards for conclusions that need data the record lack
 }
 
 
+MM_DX_INPUTS = (
+    "mspike",
+    "bmpc",
+    "plasmacytoma",
+    "calcium",
+    "creatinine",
+    "crcl",
+    "hgb",
+    "lytic_lesions",
+    "flc_ratio",
+    "flc_involved",
+    "mri_focal",
+)
+
+
+def _myeloma_unavailable(base: list[tuple], have: set[str]) -> list[tuple[str, str, str]]:
+    """Cards for myeloma conclusions the record cannot reach yet, naming what is missing."""
+    dx = {f[1]: f[2] for f in base if f[0] == "dx"}
+    out = []
+    if "mm_dx" not in have:
+        miss = [m for m in MM_DX_INPUTS if m not in dx]
+        if "hgb" in dx and dx["hgb"] < 10 * SCALE and "anemia_attr" not in dx:
+            why = (
+                f"Hemoglobin {_num(dx['hgb'])} g/dL is under 10, and no reviewer has attributed it to the "
+                "plasma-cell disorder or to another cause, so it cannot be counted for or against a myeloma-defining event."
+            )
+        else:
+            why = "Missing on or before this date: " + ", ".join(miss) + "." if miss else "Inputs incomplete."
+        out.append(("mm_dx", "Diagnosis unavailable", why))
+    lines = [f for f in base if f[0] == "mm_line"]
+    if lines and "mm_resp_2016" not in have and not any(f[0] == "mm_track" and f[2] < SCALE for f in base):
+        out.append(
+            (
+                "mm_resp_2016",
+                "Response unavailable",
+                "A treatment line has started but there is no M-spike after it, or immunofixation, marrow or MRD is missing.",
+            )
+        )
+    return out
+
+
 def _num(x: int) -> str:
     return format(x / SCALE, "g")
 
@@ -65,6 +106,7 @@ def facts_from_records(
         if len(rows) >= 3 and m in AVG3:
             three = rows[-3:]
             put(("avg3", m, round(sum(to_int(o["value"]) for o in three) / 3)), [o["id"] for o in three])
+    _myeloma_facts(by_m, events, asof, put)
     for m in sorted(set(shared)):
         if m in by_m:
             put(("shared_measure", m), [])
@@ -77,6 +119,50 @@ def facts_from_records(
     for c in cpms:
         put(("cpm_active", c), [])
     return facts, src
+
+
+MM_TRACK = ("mspike", "dflc")
+
+
+def _myeloma_facts(by_m: dict, events: list[dict], asof: str, put) -> None:
+    """Treatment line and M-protein course since the first line started.
+    mm_line(L): highest treatment line started on or before the date.
+    mm_track(m, B, N, R, Q, A): baseline B (last value on or before the current line started), lowest value N since
+    then (baseline included), reduction R% from baseline, rise Q% and absolute rise A from the lowest value.
+    When the lowest value is zero and the M-protein reappears, Q is recorded as 999."""
+    lines = [e for e in events if e.get("line") and e["date"] <= asof]
+    first = min((e["date"] for e in lines), default=None)
+    if not ({"mspike", "flc_ratio"} & set(by_m)):
+        return  # not a plasma-cell disorder record
+    for m, rows in sorted(by_m.items()):
+        at = [o for o in rows if first is None or o["date"] <= first]
+        if at:
+            o = at[-1]
+            put(("dx", m, to_int(o["value"])), [o["id"]])
+            if o.get("lo") is not None and o.get("hi") is not None:
+                put(("dx_ranged", m, to_int(o["value"]), to_int(o["lo"]), to_int(o["hi"])), [o["id"]])
+    if not lines:
+        return
+    put(("mm_line", to_int(max(int(e["line"]) for e in lines))), [f"event:{e['id']}" for e in lines])
+    cur = max(int(e["line"]) for e in lines)
+    start = min(e["date"] for e in lines if int(e["line"]) == cur)
+    for m in MM_TRACK:
+        rows = by_m.get(m, [])
+        pre = [o for o in rows if o["date"] <= start]
+        post = [o for o in rows if o["date"] > start]
+        if not post:
+            continue
+        b = pre[-1] if pre else rows[0]
+        last = post[-1]
+        nad = min([b, *post], key=lambda o: (float(o["value"]), o["date"]))
+        B, N, X = float(b["value"]), float(nad["value"]), float(last["value"])
+        red = round((B - X) / B * 100, 3) if B > 0 else 0.0
+        rise = round(X - N, 3)
+        q = round(rise / N * 100, 3) if N > 0 else (999.0 if rise > 0 else 0.0)
+        put(
+            ("mm_track", m, to_int(B), to_int(N), to_int(red), to_int(q), to_int(rise)),
+            sorted({b["id"], nad["id"], last["id"]}, key=str),
+        )
 
 
 def explain(rb: RuleBase, p: Proof, labels: dict) -> str:
@@ -172,8 +258,12 @@ def snapshot(
                 }
             )
     have = {c["pred"] for c in concl}
-    for pred, (title, why) in UNAVAILABLE.items():
-        if pred not in have:
+    if patient.get("domain") == "myeloma":
+        todo = _myeloma_unavailable(base, have)
+    else:
+        todo = [(pred, t, w) for pred, (t, w) in UNAVAILABLE.items() if pred not in have]
+    for pred, title, why in todo:
+        if True:
             cards.append(
                 {
                     "id": f"missing_{pred}",

@@ -131,6 +131,7 @@ class RuleBase:
         version: str = "",
     ):
         self.rules, self.functional = rules, list(functional)
+        self.multi: list[dict] = []
         self.meta, self.flags, self.version = meta or {}, flags or {}, version
         self._check()
 
@@ -154,8 +155,25 @@ class RuleBase:
                         tuple(Guard.parse(g) for g in r.get("guard", [])),
                     )
                 )
-                meta[r["id"]] = {k: r[k] for k in ("explain",) if k in r}
-        return cls(rules + list(extra), d.get("functional", []), meta, d.get("flags", {}), str(d.get("version", "")))
+                meta[r["id"]] = {k: r[k] for k in ("explain", "src") if k in r}
+        rb = cls(rules + list(extra), d.get("functional", []), meta, d.get("flags", {}), str(d.get("version", "")))
+        rb.multi = list(d.get("multi_partitions", []))
+        return rb
+
+    @classmethod
+    def from_files(cls, *docs: dict, extra: list[Rule] = ()) -> RuleBase:
+        """Merge several rule documents (layers, functional, flags, multi_partitions) into one rule base."""
+        merged: dict = {"layers": {}, "functional": [], "flags": {}, "multi_partitions": [], "version": []}
+        for d in docs:
+            for k, spec in d["layers"].items():
+                lay = merged["layers"].setdefault(int(k), {"name": spec.get("name", ""), "rules": []})
+                lay["rules"] += spec["rules"]
+            merged["functional"] += [f for f in d.get("functional", []) if f not in merged["functional"]]
+            merged["flags"].update(d.get("flags", {}))
+            merged["multi_partitions"] += d.get("multi_partitions", [])
+            merged["version"].append(str(d.get("version", "")))
+        merged["version"] = "+".join(merged["version"])
+        return cls.from_dict(merged, extra)
 
     def _check(self):
         ids = [r.id for r in self.rules]
@@ -278,8 +296,11 @@ def partitions(rb: RuleBase) -> list[dict]:
     """Groups of rules that must partition one numeric input: all rules for a functional predicate
     (or one CPM decision node) reading the same single number. Returns guards for each group."""
     groups: dict[tuple, list[Rule]] = {}
+    declared = {x for m in getattr(rb, "multi", []) for x in m["rules"]}
     for r in rb.rules:
         key = None
+        if r.id in declared:
+            continue
         if r.head[0] in rb.functional and len(r.body) == 1 and len(r.int_vars()) == 1:
             key = (r.head[0], r.body[0][:2])
         if r.head[0] == "reach" and r.id.count("__") == 2:  # compiled CPM edge
@@ -301,7 +322,85 @@ def partitions(rb: RuleBase) -> list[dict]:
                 ],
             }
         )
+    return out + multi_partitions(rb)
+
+
+def _guard_triple(g: Guard) -> tuple[str, str, int]:
+    """(var, op, const) with the variable on the left; multi-variable partitions allow only var-vs-const guards."""
+    flip = {">=": "<=", "<=": ">=", ">": "<", "<": ">", "==": "==", "!=": "!="}
+    if isinstance(g.left, str) and isinstance(g.right, int):
+        return g.left, g.op, g.right
+    if isinstance(g.right, str) and isinstance(g.left, int):
+        return g.right, flip[g.op], g.left
+    raise RuleBaseError(f"multi-variable partition guards must compare a variable with a constant: {g}")
+
+
+def multi_partitions(rb: RuleBase) -> list[dict]:
+    """Declared groups (rules file key `multi_partitions`): rules for one functional predicate whose guards,
+    over several variables read from the same functional facts, must cover every input exactly once."""
+    out = []
+    by_id = {r.id: r for r in rb.rules}
+    for m in getattr(rb, "multi", []):
+        missing = [x for x in m["rules"] if x not in by_id]
+        if missing:
+            raise RuleBaseError(f"partition {m['name']} names unknown rules {missing}")
+        conj = [[_guard_triple(g) for g in by_id[x].guards] for x in m["rules"]]
+        dom = [_guard_triple(Guard.parse(s)) for s in m.get("domain", [])]
+        names = sorted({v for c in conj for v, _, _ in c} | {v for v, _, _ in dom})
+        out.append(
+            {
+                "key": ("multi", m["name"]),
+                "kind": "multi",
+                "vars": names,
+                "rules": list(m["rules"]),
+                "conj": conj,
+                "domain": dom,
+                "note": m.get("note", ""),
+            }
+        )
     return out
+
+
+def _sat3(conj, env):
+    for v, op, c in conj:
+        a = env[v]
+        if not {">=": a >= c, "<=": a <= c, ">": a > c, "<": a < c, "==": a == c, "!=": a != c}[op]:
+            return False
+    return True
+
+
+def check_multi(group: dict) -> dict:
+    """Exact for conjunctions of variable-vs-constant guards: each variable's behaviour is constant between its
+    critical points, so the product of every variable's critical points decides gaps and overlaps."""
+    pts = {}
+    for v in group["vars"]:
+        cs = {c for conj in [*group["conj"], group["domain"]] for w, _, c in conj if w == v}
+        s = sorted({c + d for c in cs for d in (-1, 0, 1)}) or [0]
+        pts[v] = [s[0] - 10**9, *s, s[-1] + 10**9]
+    gaps, overlaps, n_pts = [], [], 0
+    for combo in itertools.product(*(pts[v] for v in group["vars"])):
+        env = dict(zip(group["vars"], combo))
+        if not _sat3(group["domain"], env):
+            continue
+        n_pts += 1
+        hits = [i for i, c in enumerate(group["conj"]) if _sat3(c, env)]
+        if not hits and not gaps:
+            gaps.append({k: v / SCALE for k, v in env.items()})
+        if len(hits) > 1 and not overlaps:
+            overlaps.append(
+                {"point": {k: v / SCALE for k, v in env.items()}, "rules": [group["rules"][i] for i in hits]}
+            )
+    return {
+        "key": list(group["key"]),
+        "kind": "multi",
+        "exhaustive": not gaps,
+        "exclusive": not overlaps,
+        "gap_example": gaps[:1] and gaps[0],
+        "overlap_example": overlaps[:1] and overlaps[0],
+        "rules": len(group["rules"]),
+        "points_checked": n_pts,
+        "note": group.get("note", ""),
+    }
 
 
 def _sat(guards, x):
@@ -312,7 +411,20 @@ def _sat(guards, x):
     return True
 
 
+_MULTI_CACHE: dict[str, dict] = {}
+
+
 def check_partition(group: dict) -> dict:
+    if group.get("kind") == "multi":
+        # the check is a pure function of the group's guards; cache it so each snapshot does not repeat it
+        k = repr((group["key"], group["rules"], group["conj"], group["domain"]))
+        if k not in _MULTI_CACHE:
+            _MULTI_CACHE[k] = check_multi(group)
+        return dict(_MULTI_CACHE[k])
+    return _check_single(group)
+
+
+def _check_single(group: dict) -> dict:
     """Exact over the integers: behaviour is constant between consecutive critical points, so testing
     each critical point, its neighbours and both far sides decides exhaustiveness and exclusivity."""
     pts = sorted({c + d for g in group["guards"] for _, c, _ in g for d in (-1, 0, 1)})
@@ -541,6 +653,23 @@ def _lean_guard(g: Guard) -> str:
     return f"{side(g.left)} {_CMP[g.op]} {side(g.right)}"
 
 
+MAX_LEAN_PAIRS_RULES = 14
+
+
+def _split_tactic(g: dict) -> str:
+    """Exhaustiveness by cases: split every variable at each threshold its guards use, then in each cell pick
+    the disjunct that holds (omega closes cells the domain hypotheses rule out). A single omega call on the
+    whole disjunction blows up on decision lists with many variables."""
+    cuts = []
+    for c3 in g["conj"]:
+        for v, op, c in c3:
+            ts = {">=": [c], ">": [c + 1], "<": [c], "<=": [c + 1], "==": [c, c + 1], "!=": [c, c + 1]}[op]
+            cuts += [(v, t) for t in ts]
+    splits = [f"by_cases s{i} : {lv(v)} < {_lint(t)}" for i, (v, t) in enumerate(sorted(set(cuts)))]
+    leaf = "(repeat (first | (left; omega) | right)) <;> omega"
+    return " <;> ".join([*splits, leaf]) if splits else "omega"
+
+
 def to_lean(rb: RuleBase, base: list[tuple], proofs: list[Proof], groups: list[dict]) -> str:
     base_sorted = sorted(set(base), key=repr)
     L = [
@@ -586,6 +715,25 @@ def to_lean(rb: RuleBase, base: list[tuple], proofs: list[Proof], groups: list[d
         L.append(f"  {term(p)}")
         L.append("")
     for k, g in enumerate(groups):
+        if g.get("kind") == "multi":
+            if len(g["rules"]) > MAX_LEAN_PAIRS_RULES:
+                L.append(f"-- {g['key'][1]}: {len(g['rules'])} rules; checked exactly in Python, not exported pairwise")
+                L.append("")
+                continue
+            vs = " ".join(lv(v) for v in g["vars"])
+            hyp = " ".join(f"(h{j} : {lv(v)} {_CMP[op]} {_lint(c)})" for j, (v, op, c) in enumerate(g["domain"]))
+            cj = [
+                "(" + (" ∧ ".join(f"{lv(v)} {_CMP[op]} {_lint(c)}" for v, op, c in c3) or "True") + ")"
+                for c3 in g["conj"]
+            ]
+            name = _safe(g["key"][1])
+            L.append(f"-- {g['key'][1]}: exactly one of {len(cj)} rules applies to every input in the domain")
+            L.append(f"theorem exhaustive_{name} ({vs} : Int) {hyp} : {' ∨ '.join(cj)} := by")
+            L.append("  " + _split_tactic(g))
+            for a, b in itertools.combinations(range(len(cj)), 2):
+                L.append(f"theorem exclusive_{name}_{a}_{b} ({vs} : Int) {hyp} : ¬ ({cj[a]} ∧ {cj[b]}) := by omega")
+            L.append("")
+            continue
         conj = []
         for gs in g["guards"]:
             parts = [(f"v {_CMP[op]} {_lint(c)}" if vl else f"{_lint(c)} {_CMP[op]} v") for op, c, vl in gs] or ["True"]

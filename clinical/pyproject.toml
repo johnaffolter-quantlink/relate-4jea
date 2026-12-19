@@ -8,6 +8,8 @@ dependencies = ["pyyaml", "relate-db==1.6.0"]  # pinned: Relate stores migrate f
 [project.optional-dependencies]
 models = ["sentence-transformers>=3"]
 test = ["pytest"]
+# research harvest, review layers and real-data checks (examples/validate_mgus.py, localguide/research/*)
+research = ["scipy", "networkx", "scikit-learn", "lifelines", "pyreadr"]
 
 [tool.setuptools.package-data]
 localguide = ["schema.cypher", "packs/*.yaml"]
