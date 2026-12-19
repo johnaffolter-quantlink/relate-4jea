@@ -27,6 +27,23 @@ def test_openapi_is_read_only_and_bounded():
         assert schema["maxItems"] and ops["get"]["x-sovctx"]["readOnly"]
 
 
+def test_every_row_has_a_named_schema_and_an_error_response():
+    """A generated client needs a name for a returned row and a shape for a refusal; every field the source returns is required."""
+    schemas = API["components"]["schemas"]
+    assert API["servers"][0]["url"].startswith("http://127.0.0.1:")
+    for s in S:
+        op = API["paths"]["/" + s["operationId"]]["get"]
+        ref = op["responses"]["200"]["content"]["application/json"]["schema"]["items"]["$ref"]
+        row = schemas[ref.rsplit("/", 1)[1]]
+        assert row["required"] == [f["name"] for f in s["fields"]] == list(row["properties"]), s["id"]
+        assert op["responses"]["400"]["$ref"] == "#/components/responses/Error"
+    assert set(schemas) == {G.row_name(s["operationId"]) for s in S} | {"Error"}
+
+
+def test_openapi_validates_as_openapi_31():
+    pytest.importorskip("openapi_spec_validator").validate(API)
+
+
 def test_every_declared_kind_is_in_the_ontology():
     nodes, rels = G.read_ontology()
     for s in S:
