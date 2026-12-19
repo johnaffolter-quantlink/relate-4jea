@@ -453,20 +453,20 @@ function renderBuilder(root) {
    <nav class="bd-rail" aria-label="Builder sections"><button type="button" class="bd-ri" id="bd-r-ex" title="Explorer" aria-label="Explorer" aria-pressed="true"><svg viewBox="0 0 16 16"><path d="M2 3h5l1 2h6v8H2z"/></svg></button>
     <button type="button" class="bd-ri" id="bd-r-src" title="Data sources" aria-label="Data sources" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M3 4c0-1 10-1 10 0v8c0 1-10 1-10 0zM3 8c0 1 10 1 10 0"/></svg></button>
     <button type="button" class="bd-ri" id="bd-r-ck" title="Problems" aria-label="Problems" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M8 2l6 11H2zM8 6v3M8 11v.5"/></svg></button></nav>
-   <aside class="bd-side" id="bd-side" aria-label="Explorer"><details class="bd-sd bd-plan" open><summary>Plan <em id="bd-pl-n"></em></summary><label class="bd-f">Goal<textarea id="bd-goal" rows="2" maxlength="200" placeholder="What should a reader be able to do with this?"></textarea></label><ol id="bd-pl" class="bd-pl"></ol></details><div class="bd-sh"><strong>Explorer</strong></div><div id="bd-tree" role="tree" aria-label="Pages and blocks"></div>
-    <details class="bd-sd" open><summary>Templates</summary><div id="bd-tpls"></div></details>
+   <aside class="bd-side" id="bd-side" aria-label="Explorer"><details class="bd-sd bd-plan" open><summary>Plan <em id="bd-pl-n"></em></summary><input id="bd-goal" type="text" maxlength="200" aria-label="Goal" placeholder="Goal: what can a reader do?"><div class="bd-prog" aria-hidden="true"><i id="bd-pg"></i></div><div id="bd-pn"></div><details class="bd-all"><summary>All steps</summary><ol id="bd-pl" class="bd-pl"></ol></details></details><div class="bd-sh"><strong>Explorer</strong></div><div id="bd-tree" role="tree" aria-label="Pages and blocks"></div>
+    <details class="bd-sd"><summary>Templates</summary><div id="bd-tpls"></div></details>
     <details class="bd-sd" open><summary>Data sources</summary><p class="stat" id="bd-srcn"></p><div class="bd-srcs" id="bd-srcs"></div></details></aside>
    <div class="bd-mid"><div class="bd-top"><div class="bd-tabs" id="bd-tabs" role="tablist" aria-label="Pages"></div>
      <div class="bd-seg" role="group" aria-label="View"><button type="button" data-mode="design">Design</button><button type="button" data-mode="preview">Preview</button><button type="button" data-mode="sources">Sources</button></div><span class="bd-expg" role="group" aria-label="Export as HTML"><span aria-hidden="true">Export</span><button type="button" class="bd-exp" id="bd-exp1" aria-label="Export the open page as HTML" title="Save the open page as an HTML file you can open or send">Page</button><button type="button" class="bd-exp" id="bd-exp" aria-label="Export all pages as HTML" title="Save every page as one HTML file you can open or send">All</button></span></div>
     <div class="bd-tools" id="bd-tools" role="toolbar" aria-label="Add blocks"></div>
     <div class="bd-align" id="bd-align" role="toolbar" aria-label="Align and arrange"></div>
-    <div class="bd-wrap" id="bd-wrap"><svg class="bd-wires" id="bd-wires" aria-hidden="true"></svg><div class="bd-stage" id="bd-stage" tabindex="-1" role="group" aria-label="Page layout. Press Enter on a block to select it, then arrow keys move it, Shift with arrows resizes it, Delete removes it and Escape clears the selection."></div></div>
+    <div class="bd-wrap" id="bd-wrap"><div class="bd-stage" id="bd-stage" tabindex="-1" role="group" aria-label="Page layout. Press Enter on a block to select it, then arrow keys move it, Shift with arrows resizes it, Delete removes it and Escape clears the selection."></div></div>
     <div class="bd-sources" id="bd-sources" hidden></div>
     <section class="bd-panel" id="bd-panel" hidden aria-label="Problems"></section>
     <div class="bd-status" id="bd-status"><span id="bd-st-l">Local · offline</span><span id="bd-st-m"></span><span id="bd-st-r"></span><button type="button" class="bd-stb bd-next" id="bd-next"></button><button type="button" class="bd-stb" id="bd-st-p" aria-controls="bd-panel"></button></div></div>
    <aside class="bd-insp" id="bd-insp" aria-label="Block settings"></aside></div>`
   const $b = (id) => root.querySelector('#' + id)
-  const stage = $b('bd-stage'), wrap = $b('bd-wrap'), svg = $b('bd-wires')
+  const stage = $b('bd-stage'), wrap = $b('bd-wrap')
   let msg = '', msgT = 0
   const flags = { previewed: false, exported: false }
   const say = (t) => { msg = t; $b('bd-st-m').textContent = t; clearTimeout(msgT); msgT = setTimeout(() => { msg = ''; if (document.body.contains(root)) renderChrome() }, 5000) }
@@ -536,7 +536,6 @@ function renderBuilder(root) {
     op('Delete', 'Remove the selected blocks', () => { snap(); setBlocks(page().blocks.filter((b) => !sel.has(b.id))); sel.clear(); commit(false) })
     /* a choice that does not apply is left out, not greyed: fewer things to read, and no separator left standing alone */
     ;[...a.children].forEach((c, i, all) => { if (c.classList.contains('bd-sep') && (i === 0 || i === all.length - 1 || all[i - 1].classList.contains('bd-sep'))) c.remove() })
-    if (n < 2) a.insertBefore(Object.assign(el('span', 'bd-hint2', 'Select two or more blocks to align them.'), {}), a.firstChild)
   }
 
   /* ---- the stage ---- */
@@ -640,7 +639,7 @@ function renderBuilder(root) {
       if (drag.mode === 'move') group.forEach((id) => { const o = bl.find((x) => x.id === id), z = drag.orig.find((x) => x.id === id); Object.assign(o, B.fit({ ...z, x: z.x + dx, y: z.y + dy })) })
       else Object.assign(me, B.fit({ ...me, w: drag.orig.find((x) => x.id === me.id).w + dx, h: drag.orig.find((x) => x.id === me.id).h + dy }))
       page().blocks = bl; drag.guides = B.guides(bl, bl.find((o) => o.id === drag.id))
-      renderStage(); drawGuides(drag.guides); drawWires()
+      renderStage(); drawGuides(drag.guides)
     }
     const up = () => {
       stage.removeEventListener('pointermove', mv); stage.removeEventListener('pointerup', up); stage.removeEventListener('pointercancel', up)
@@ -654,23 +653,6 @@ function renderBuilder(root) {
     gs.forEach((g) => { const l = el('i', 'bd-g ' + g.axis); if (g.axis === 'x') l.style.left = 'calc((100% - 88px) / 12 * ' + g.at + ' + ' + (g.at * 8 - 4) + 'px)'; else l.style.top = g.at * 52 - 4 + 'px'; l.title = 'Lines up: ' + g.kind; stage.appendChild(l) })
   }
 
-  /* ---- wires: which source feeds which block, which block links to which page ---- */
-  function drawWires() {
-    svg.textContent = ''
-    if (preview) return
-    const wr = wrap.getBoundingClientRect(); svg.setAttribute('width', wr.width); svg.setAttribute('height', wr.height)
-    const NS = 'http://www.w3.org/2000/svg'
-    B.wires(doc).filter((w) => w.page === pageId && w.kind === 'data' && sel.has(w.block)).forEach((w) => {
-      const a = root.querySelector('.bd-src[data-src="' + w.source + '"]'), z = stage.querySelector('.bd-b[data-id="' + w.block + '"]')
-      if (!a || !z) return
-      const ar = a.getBoundingClientRect(), zr = z.getBoundingClientRect()
-      const x1 = ar.right - wr.left, y1 = ar.top + ar.height / 2 - wr.top, x2 = zr.left - wr.left, y2 = zr.top + 14 - wr.top, mx = Math.max(24, Math.abs(x2 - x1) / 2)
-      if (x2 < 0 || x1 > wr.width) return
-      const p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C' + (x1 + mx) + ' ' + y1 + ',' + (x2 - mx) + ' ' + y2 + ',' + x2 + ' ' + y2)
-      p.setAttribute('class', 'bd-w on'); svg.appendChild(p)
-      const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('cx', x2); dot.setAttribute('cy', y2); dot.setAttribute('r', 4); dot.setAttribute('class', 'bd-wd'); svg.appendChild(dot)
-    })
-  }
 
   /* ---- right: settings for the selected block, and the page and file ---- */
   function renderInspector() {
@@ -719,13 +701,15 @@ function renderBuilder(root) {
         if (sh.as === 'table') { const f = el('fieldset', 'bd-f'); f.appendChild(el('legend', null, 'Columns')); cols.forEach((c) => { const l = el('label', 'bd-ck2'); const k = el('input'); k.type = 'checkbox'; k.checked = sh.cols.includes(c); k.onchange = () => { snap(); sh.cols = cols.filter((x) => (x === c ? k.checked : sh.cols.includes(x))); if (!sh.cols.length) sh.cols = [c]; commit(false) }; l.appendChild(k); l.appendChild(document.createTextNode(' ' + c)); f.appendChild(l) }); i.appendChild(f) }
         const m = META.get(b.src.id)
         if (m) {
-          i.appendChild(el('h3', null, 'Alignment'))
-          const ul = el('ul', 'bd-hl'); B.HOPS.forEach(([k, n, q]) => { const h = m.hops[k], li = el('li', h.ok ? 'ok' : 'gap'); li.appendChild(el('strong', null, (h.ok ? '✓ ' : '✗ ') + n)); li.appendChild(el('small', null, h.ok ? q : h.why)); ul.appendChild(li) }); i.appendChild(ul)
-          i.appendChild(el('h3', null, 'Pipeline'))
-          const pl = el('ol', 'bd-pl'); m.pipeline.forEach((st) => { const li = el('li'); li.appendChild(el('strong', null, st.step)); li.appendChild(el('small', null, st.what + (st.reads ? ': ' + st.reads.join(', ') : ''))); pl.appendChild(li) }); i.appendChild(pl)
-          i.appendChild(el('h3', null, 'Fields'))
-          const ft = el('ul', 'bd-fl'); m.fields.forEach((f) => ft.appendChild(el('li', null, f.name + ' · ' + (f.type || '?') + ' · ' + f.role + (f.grain ? ' by ' + f.grain : '') + (f.unit ? ' · ' + f.unit : ' · no unit') + (f.origin ? ' · from ' + f.origin : '')))); i.appendChild(ft)
-          i.appendChild(el('p', 'stat', 'Workload: ' + (m.workload.read_only ? 'read only' : 'WRITES') + ', up to ' + m.workload.limit + ' rows, ' + m.workload.rows + ' on a sample run, ' + m.workload.ms + ' ms.'))
+          const gp = B.gaps(m), q = el('details', 'bd-x'); q.appendChild(el('summary', null, gp.length ? 'Checks: ' + gp.length + (gp.length === 1 ? ' gap' : ' gaps') + ' (' + gp.map((x) => x.name.toLowerCase()).join(', ') + ')' : 'Checks: all 6 steps pass')); if (gp.length) q.open = true
+          q.appendChild(el('h3', null, 'Alignment'))
+          const ul = el('ul', 'bd-hl'); B.HOPS.forEach(([k, n, qn]) => { const h = m.hops[k], li = el('li', h.ok ? 'ok' : 'gap'); li.appendChild(el('strong', null, (h.ok ? '✓ ' : '✗ ') + n)); li.appendChild(el('small', null, h.ok ? qn : h.why)); ul.appendChild(li) }); q.appendChild(ul)
+          q.appendChild(el('h3', null, 'Pipeline'))
+          const pl = el('ol', 'bd-pl'); m.pipeline.forEach((st) => { const li = el('li'); li.appendChild(el('strong', null, st.step)); li.appendChild(el('small', null, st.what + (st.reads ? ': ' + st.reads.join(', ') : ''))); pl.appendChild(li) }); q.appendChild(pl)
+          q.appendChild(el('h3', null, 'Fields'))
+          const ft = el('ul', 'bd-fl'); m.fields.forEach((f) => ft.appendChild(el('li', null, f.name + ' · ' + (f.type || '?') + ' · ' + f.role + (f.grain ? ' by ' + f.grain : '') + (f.unit ? ' · ' + f.unit : ' · no unit') + (f.origin ? ' · from ' + f.origin : '')))); q.appendChild(ft)
+          q.appendChild(el('p', 'stat', 'Workload: ' + (m.workload.read_only ? 'read only' : 'WRITES') + ', up to ' + m.workload.limit + ' rows, ' + m.workload.rows + ' on a sample run, ' + m.workload.ms + ' ms.'))
+          i.appendChild(q)
         }
         const cy = el('details', 'bd-x'); cy.appendChild(el('summary', null, 'The query behind it')); cy.appendChild(el('pre', 'cv-pre', s.cypher)); i.appendChild(cy)
       }
@@ -781,15 +765,21 @@ function renderBuilder(root) {
     if (id === 'ship') return exportHtml(null)
   }
   function renderPlan() {
-    const pl = PLAN(), ol = $b('bd-pl'), g = $b('bd-goal')
+    const pl = PLAN(), ol = $b('bd-pl'), g = $b('bd-goal'), pn = $b('bd-pn')
     if (document.activeElement !== g) g.value = doc.goal || ''
     $b('bd-pl-n').textContent = pl.done + ' of ' + pl.total
+    $b('bd-pg').style.width = Math.round((pl.done / pl.total) * 100) + '%'
+    pn.textContent = ''
+    if (pl.next) {
+      const c = el('div', 'bd-ps next'); const body = el('div', 'bd-pb'); body.appendChild(el('strong', null, pl.next.title)); body.appendChild(el('small', null, pl.next.why)); c.appendChild(body)
+      c.appendChild(btn('Do it', () => runStep(pl.next.id), 'chip', 'Do this step: ' + pl.next.title)); pn.appendChild(c)
+    } else pn.appendChild(el('p', 'stat', 'Plan complete. Everything needed is in place.'))
     ol.textContent = ''
     pl.steps.forEach((st) => {
       const li = el('li', 'bd-ps' + (st.done ? ' done' : '') + (pl.next && pl.next.id === st.id ? ' next' : ''))
       const mark = el('span', 'bd-pm', st.done ? '✓' : ''); mark.setAttribute('aria-hidden', 'true'); li.appendChild(mark)
-      const body = el('div', 'bd-pb'); body.appendChild(el('strong', null, st.title + (st.optional && !st.done ? ' (optional)' : ''))); if (!st.done) body.appendChild(el('small', null, st.why)); li.appendChild(body)
-      if (!st.done || st.id === 'pages' || st.id === 'control') li.appendChild(btn(st.done ? 'Add another' : 'Do it', () => runStep(st.id), 'chip', (st.done ? 'Again: ' : 'Do this step: ') + st.title))
+      const body = el('div', 'bd-pb'); body.appendChild(el('strong', null, st.title + (st.optional && !st.done ? ' (optional)' : ''))); li.appendChild(body)
+      if (st.optional || !st.done) li.appendChild(btn(st.done ? 'Add' : 'Do it', () => runStep(st.id), 'chip', (st.done ? 'Again: ' : 'Do this step: ') + st.title))
       ol.appendChild(li)
     })
   }
@@ -869,10 +859,9 @@ function renderBuilder(root) {
     wrap.hidden = mode === 'sources'; $b('bd-sources').hidden = mode !== 'sources'
     if (mode === 'sources') renderSourcesView(); else renderStage()
     $b('bd').classList.toggle('pv', preview)
-    requestAnimationFrame(drawWires)
   }
   stage.onpointerdown = (ev) => { if (ev.target === stage && !preview) { sel.clear(); renderAll() } }
-  const unsub = SOV.state.subscribe(() => { if (preview || page().blocks.some((b) => b.type === 'stat' || b.type === 'chart' || b.type === 'table')) { const a = document.activeElement; renderStage(); drawWires(); if (a && a.dataset && a.dataset.state) { const n = stage.querySelector('input[data-state="' + a.dataset.state + '"]'); if (n) n.focus() } } })
+  const unsub = SOV.state.subscribe(() => { if (preview || page().blocks.some((b) => b.type === 'stat' || b.type === 'chart' || b.type === 'table')) { const a = document.activeElement; renderStage(); if (a && a.dataset && a.dataset.state) { const n = stage.querySelector('input[data-state="' + a.dataset.state + '"]'); if (n) n.focus() } } })
   const layoutKeys = (ev) => {
     if (preview || ev.target.closest('input,select,textarea') || ev.defaultPrevented) return
     const mod = ev.metaKey || ev.ctrlKey
@@ -888,8 +877,7 @@ function renderBuilder(root) {
   }
   stage.onkeydown = layoutKeys; $b('bd-tree').onkeydown = layoutKeys
   $b('bd-skip').onclick = () => { const t = stage.querySelector('.bd-b.sel') || stage.querySelector('.bd-b') || stage; t.focus() }
-  window.addEventListener('resize', drawWires)
-  const obs = new MutationObserver(() => { if (!document.body.contains(root) || !root.querySelector('#bd')) { unsub(); window.removeEventListener('resize', drawWires); obs.disconnect() } })
+  const obs = new MutationObserver(() => { if (!document.body.contains(root) || !root.querySelector('#bd')) { unsub(); obs.disconnect() } })
   obs.observe(root, { childList: true })
   renderAll()
 }
