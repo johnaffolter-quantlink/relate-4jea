@@ -347,6 +347,30 @@
    "group": "view"
   },
   {
+   "id": "label:nav:ask",
+   "term": "ask",
+   "text": "Ask",
+   "plural": "Ask",
+   "hint": "",
+   "group": "nav"
+  },
+  {
+   "id": "label:nav:canvas",
+   "term": "canvas",
+   "text": "Canvas",
+   "plural": "Canvas",
+   "hint": "",
+   "group": "nav"
+  },
+  {
+   "id": "label:nav:review",
+   "term": "review",
+   "text": "Review",
+   "plural": "Review",
+   "hint": "",
+   "group": "nav"
+  },
+  {
    "id": "label:view:law",
    "term": "law",
    "text": "Law",
