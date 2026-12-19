@@ -352,6 +352,7 @@ function installSchedule() {
 
   /** The list in its own dialog, opened from the header button or the palette. */
   SOV.openSchedules = () => SOV.panel(T('list.title'), (box, _close, head) => {
+    if (SOV.openAgents) { const ab = el('button', 'sched-link'); ab.type = 'button'; ab.append(SOV.labelFor('btn', false, 'ag') || 'Agents'); ab.onclick = () => SOV.openAgents(); head.insertBefore(ab, head.lastChild) }
     if (SOV.openForecasts) { const fb = el('button', 'sched-link'); fb.type = 'button'; fb.append(SOV.labelFor('btn', false, 'fc') || 'Forecasts'); fb.onclick = () => SOV.openForecasts(); head.insertBefore(fb, head.lastChild) }
     const stop = SOV.mountSchedules(box)
     box.querySelector('h2') && box.querySelector('h2').remove()

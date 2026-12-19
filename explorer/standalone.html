@@ -215,6 +215,12 @@ body>header{display:flex;align-items:center}
 .sov-sched-btn{position:relative;margin-left:auto;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink);cursor:pointer}
 .sov-badge{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:var(--r-sm);background:var(--red);color:var(--paper);font:600 var(--t-sm)/16px var(--ui);text-align:center}.sov-badge[hidden]{display:none}
 .sched-foot{position:sticky;bottom:calc(-1 * var(--s4));background:var(--paper);padding:var(--s3) 0;margin:var(--s3) 0 0;border-top:1px solid var(--line)}
+.ag-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin-top:var(--s3)}.ag-stat{display:grid;gap:2px;align-content:start;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r-md);background:var(--raised)}.ag-k{font:var(--t-sm) var(--ui);color:var(--mute)}.ag-v{font:600 var(--t-lg) var(--ui)}.ag-n{font:var(--t-sm) var(--ui);color:var(--mute)}.ag-stat[data-alert] .ag-n{color:var(--warn-ink)}.ag-spark{display:block;width:100%;height:24px;margin-top:var(--s1,4px)}.ag-spark polyline{fill:none;stroke:var(--blue);stroke-width:1.5}
+.ag-board{margin-top:var(--s4)}.ag-h{margin:var(--s3) 0 var(--s2);font:600 var(--t-sm) var(--ui);color:var(--mute)}.ag-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:var(--s2)}
+.ag-card{display:grid;gap:2px;min-height:48px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r-md);background:var(--raised);color:var(--ink);text-align:left;cursor:pointer;font:var(--t-md) var(--ui);transition:opacity .15s}.ag-card b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ag-card .ag-sub,.ag-card .ag-state{font:var(--t-sm) var(--ui);color:var(--mute)}.ag-card[aria-pressed="true"]{border-color:var(--ink)}.ag-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.ag-card[data-state="over"] .ag-state{color:var(--warn-ink)}
+.ag-board[data-tracing] [data-lit="0"]{opacity:.35}
+.ag-info{min-height:var(--s2);margin-top:var(--s3)}.ag-info h3{margin:0 0 var(--s2);font:600 var(--t-md) var(--ui)}.ag-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin:0}.ag-facts div{display:grid}.ag-facts dt{font:var(--t-sm) var(--ui);color:var(--mute)}.ag-facts dd{margin:0;font:600 var(--t-md) var(--ui)}
+@media (prefers-reduced-motion:reduce){.ag-card{transition:none}}
 .fc-card{margin-top:var(--s4);padding:var(--s3);border:1px solid var(--line);border-radius:var(--r-md);background:var(--raised)}.fc-card h3{margin:0 0 var(--s2);font:600 var(--t-md) var(--ui)}
 .fc-svg{width:100%;height:auto;display:block}.fc-band{fill:var(--blue);opacity:.18}.fc-line{fill:none;stroke:var(--blue);stroke-width:1.5}.fc-bar{stroke:var(--red);stroke-width:2}.fc-dot{fill:var(--red)}
 .fc-axis{display:flex;justify-content:space-between;margin:0;font:var(--t-sm) var(--ui);color:var(--mute)}.fc-big{margin:var(--s2) 0 0;font:600 var(--t-md) var(--ui)}.fc-big span{font-weight:400;color:var(--mute);font-size:var(--t-sm)}
@@ -6526,6 +6532,36 @@ const UIG={
   {"id": "label:fc:hash", "term": "hash", "text": "Fingerprint", "plural": "Fingerprint", "hint": "", "group": "fc"},
   {"id": "label:fc:none", "term": "none", "text": "Not enough history to forecast this yet.", "plural": "Not enough history to forecast this yet.", "hint": "", "group": "fc"},
   {"id": "label:fc:foot", "term": "foot", "text": "Made when this page was built, from this store. Nothing is sent anywhere.", "plural": "Made when this page was built, from this store. Nothing is sent anywhere.", "hint": "", "group": "fc"},
+  {"id": "label:ag:title", "term": "title", "text": "Agents", "plural": "Agents", "hint": "", "group": "ag"},
+  {"id": "label:ag:btn", "term": "btn", "text": "Agents", "plural": "Agents", "hint": "", "group": "ag"},
+  {"id": "label:ag:sub", "term": "sub", "text": "Who ran, what it cost and what failed. Read from this machine's call log. Nothing is sent anywhere.", "plural": "Who ran, what it cost and what failed. Read from this machine's call log. Nothing is sent anywhere.", "hint": "", "group": "ag"},
+  {"id": "label:ag:stat.calls", "term": "stat.calls", "text": "Calls", "plural": "Calls", "hint": "", "group": "ag"},
+  {"id": "label:ag:stat.spend", "term": "stat.spend", "text": "Spent", "plural": "Spent", "hint": "", "group": "ag"},
+  {"id": "label:ag:stat.failed", "term": "stat.failed", "text": "Failed", "plural": "Failed", "hint": "", "group": "ag"},
+  {"id": "label:ag:stat.agents", "term": "stat.agents", "text": "Agents", "plural": "Agents", "hint": "", "group": "ag"},
+  {"id": "label:ag:note.calls", "term": "note.calls", "text": "Over the last {n} days of the log", "plural": "Over the last {n} days of the log", "hint": "", "group": "ag"},
+  {"id": "label:ag:note.cap", "term": "note.cap", "text": "of a {cap} monthly cap", "plural": "of a {cap} monthly cap", "hint": "", "group": "ag"},
+  {"id": "label:ag:note.nocap", "term": "note.nocap", "text": "No paid calls are allowed", "plural": "No paid calls are allowed", "hint": "", "group": "ag"},
+  {"id": "label:ag:note.failed", "term": "note.failed", "text": "{pct}% of calls", "plural": "{pct}% of calls", "hint": "", "group": "ag"},
+  {"id": "label:ag:note.agents", "term": "note.agents", "text": "{n} held to local work", "plural": "{n} held to local work", "hint": "", "group": "ag"},
+  {"id": "label:ag:agents.h", "term": "agents.h", "text": "Agents", "plural": "Agents", "hint": "", "group": "ag"},
+  {"id": "label:ag:runs.h", "term": "runs.h", "text": "Latest runs", "plural": "Latest runs", "hint": "", "group": "ag"},
+  {"id": "label:ag:calls", "term": "calls", "text": "{n} calls", "plural": "{n} calls", "hint": "", "group": "ag"},
+  {"id": "label:ag:failed.n", "term": "failed.n", "text": "{n} failed", "plural": "{n} failed", "hint": "", "group": "ag"},
+  {"id": "label:ag:state.local", "term": "state.local", "text": "Local work only", "plural": "Local work only", "hint": "", "group": "ag"},
+  {"id": "label:ag:state.over", "term": "state.over", "text": "Over its budget", "plural": "Over its budget", "hint": "", "group": "ag"},
+  {"id": "label:ag:state.ready", "term": "state.ready", "text": "May make paid calls", "plural": "May make paid calls", "hint": "", "group": "ag"},
+  {"id": "label:ag:f.calls", "term": "f.calls", "text": "Calls", "plural": "Calls", "hint": "", "group": "ag"},
+  {"id": "label:ag:f.failed", "term": "f.failed", "text": "Failed", "plural": "Failed", "hint": "", "group": "ag"},
+  {"id": "label:ag:f.spent", "term": "f.spent", "text": "Spent", "plural": "Spent", "hint": "", "group": "ag"},
+  {"id": "label:ag:f.budget", "term": "f.budget", "text": "Monthly budget", "plural": "Monthly budget", "hint": "", "group": "ag"},
+  {"id": "label:ag:f.nocap", "term": "f.nocap", "text": "Only the shared cap", "plural": "Only the shared cap", "hint": "", "group": "ag"},
+  {"id": "label:ag:f.state", "term": "f.state", "text": "Allowed", "plural": "Allowed", "hint": "", "group": "ag"},
+  {"id": "label:ag:f.agent", "term": "f.agent", "text": "Agent", "plural": "Agent", "hint": "", "group": "ag"},
+  {"id": "label:ag:f.time", "term": "f.time", "text": "Time", "plural": "Time", "hint": "", "group": "ag"},
+  {"id": "label:ag:none", "term": "none", "text": "No runs in the log yet.", "plural": "No runs in the log yet.", "hint": "", "group": "ag"},
+  {"id": "label:ag:asof", "term": "asof", "text": "The log runs up to {day}.", "plural": "The log runs up to {day}.", "hint": "", "group": "ag"},
+  {"id": "label:ag:foot", "term": "foot", "text": "Calls made before tracing began show as unknown. A budget of $0 means the agent does free local work only.", "plural": "Calls made before tracing began show as unknown. A budget of $0 means the agent does free local work only.", "hint": "", "group": "ag"},
   {"id": "label:sched:test.first", "term": "test.first", "text": "First look saved for comparison.", "plural": "First look saved for comparison.", "hint": "", "group": "sched"},
   {"id": "label:sched:test.same", "term": "test.same", "text": "Nothing changed.", "plural": "Nothing changed.", "hint": "", "group": "sched"},
   {"id": "label:sched:test.changed", "term": "test.changed", "text": "Something changed.", "plural": "Something changed.", "hint": "", "group": "sched"},
@@ -8418,6 +8454,7 @@ function installWorkspace() {
       out.push({ id: 'a:insp', label: 'Show the inspector', hint: 'evidence', group: 'Selection', run: () => { dismissed = null; paintDock() } })
     }
     if (SOV.sel.id && SOV.openSchedule) out.push({ id: 'a:sched', label: 'Schedule a watch on the selection', hint: 'schedule repeat watch', group: 'Selection', run: () => SOV.openSchedule({ id: SOV.sel.id }) })
+    if (SOV.openAgents) out.push({ id: 'a:ag', label: 'Agents', hint: 'agents cost spend calls budget board runs', group: 'Review', run: () => SOV.openAgents() })
     if (SOV.openForecasts) out.push({ id: 'a:fc', label: 'Forecasts', hint: 'forecast predict micro prediction public data', group: 'Review', run: () => SOV.openForecasts() })
     if (SOV.openSchedules) out.push({ id: 'a:scheds', label: 'Schedules', hint: 'schedule list watch', group: 'Review', run: () => SOV.openSchedules() })
     out.push({ id: 'a:rcpt', label: 'Recorded decisions', hint: 'receipts export review', group: 'Review', run: () => { go('why'); setTimeout(() => { const t = document.getElementById('sov-rcpt'); t && t.scrollIntoView({ block: 'center' }) }, 60) } })
@@ -8830,6 +8867,7 @@ function installSchedule() {
 
   /** The list in its own dialog, opened from the header button or the palette. */
   SOV.openSchedules = () => SOV.panel(T('list.title'), (box, _close, head) => {
+    if (SOV.openAgents) { const ab = el('button', 'sched-link'); ab.type = 'button'; ab.append(SOV.labelFor('btn', false, 'ag') || 'Agents'); ab.onclick = () => SOV.openAgents(); head.insertBefore(ab, head.lastChild) }
     if (SOV.openForecasts) { const fb = el('button', 'sched-link'); fb.type = 'button'; fb.append(SOV.labelFor('btn', false, 'fc') || 'Forecasts'); fb.onclick = () => SOV.openForecasts(); head.insertBefore(fb, head.lastChild) }
     const stop = SOV.mountSchedules(box)
     box.querySelector('h2') && box.querySelector('h2').remove()
@@ -8862,7 +8900,7 @@ function installSchedule() {
 }
 
 installSchedule();
-const FORECASTS=[{"id": "ds:store:statute-amendments-per-year", "title": "Statute amendments per year", "unit": "amendments", "cadence": "year", "kind": "count", "licence": "repository-owned corpus; see data/README.md", "citation": "sovctx store, Event.at", "points": [[1987, 11.0, 0.0, 19.35], [1988, 0.0, 0.0, 15.95], [1989, 6.0, 0.0, 15.75], [1990, 1.0, 0.0, 15.35], [1991, 4.0, 0.0, 14.35], [1992, 2.0, 0.0, 15.15], [1993, 5.0, 0.0, 9.1], [1994, 3.0, 0.0, 10.1], [1995, 11.0, 0.0, 9.5], [1996, 0.0, 0.0, 13.0], [1997, 7.0, 0.0, 12.2], [1998, 0.0, 0.0, 11.7], [1999, 7.0, 0.0, 10.7], [2000, 7.0, 0.0, 11.5], [2001, 14.0, 0.0, 10.7], [2002, 7.0, 0.0, 15.0], [2003, 22.0, 0.5, 13.5], [2004, 11.0, 3.4, 19.4], [2005, 21.0, 4.2, 20.2], [2006, 12.0, 6.2, 23.8], [2007, 28.0, 5.8, 23.4], [2008, 11.0, 10.0, 27.6], [2009, 31.0, 7.8, 25.4], [2010, 14.0, 10.8, 30.4], [2011, 31.0, 10.4, 28.0], [2012, 10.0, 13.2, 32.8], [2013, 36.0, 7.6, 31.2], [2014, 11.0, 11.4, 37.4], [2015, 25.0, 7.0, 33.8], [2016, 14.0, 9.2, 36.0], [2017, 26.0, 5.8, 32.6], [2018, 15.0, 9.0, 35.8], [2019, 32.0, 4.8, 31.6], [2020, 11.0, 9.0, 35.8], [2021, 34.0, 6.2, 33.0], [2022, 13.0, 9.8, 37.4], [2023, 25.0, 7.2, 34.8], [2024, 18.0, 9.2, 36.8], [2025, 24.0, 6.4, 34.0], [2026, 3.0, 9.0, 36.6]], "forecast": {"period": 2027, "method": "mean", "coverage": 0.8, "point": 16.6, "low": 2.2, "high": 31.0, "backtest": {"coverage": 0.6, "width": 21.0467, "score": 34.9133, "scored": 30, "skill": 0.3136}, "undercovers": true, "hash": "sha256:dfc2c72518cd84b394967694f9b1b320851a677934885096d6345e310e2600a6"}}, {"id": "ds:store:opinions-decided-per-year", "title": "Opinions decided per year", "unit": "opinions", "cadence": "year", "kind": "count", "licence": "repository-owned corpus; see data/README.md", "citation": "sovctx store, Opinion.decided", "points": [[1985, 6.0, 4.0, 4.0], [1986, 5.0, 4.0, 8.0], [1987, 8.0, 3.0, 7.0], [1988, 5.0, 5.0, 11.0], [1989, 9.0, 2.0, 8.0], [1990, 4.0, 5.0, 13.0], [1991, 4.0, 0.0, 9.0], [1992, 6.0, 0.0, 9.0], [1993, 9.0, 1.0, 11.0], [1994, 14.0, 5.0, 13.0], [1995, 21.0, 9.0, 19.0], [1996, 7.0, 16.0, 26.0], [1997, 5.0, 0.0, 14.0], [1998, 11.0, 0.0, 12.0], [1999, 18.0, 5.0, 17.0], [2000, 27.0, 11.0, 25.0], [2001, 28.0, 20.0, 34.0], [2002, 23.0, 21.0, 35.0], [2003, 19.0, 16.0, 30.0], [2004, 36.0, 12.0, 26.0], [2005, 39.0, 29.0, 43.0], [2006, 22.0, 32.0, 46.0], [2007, 30.0, 13.0, 31.0], [2008, 26.0, 21.0, 39.0], [2009, 22.0, 18.0, 34.0], [2010, 20.0, 14.0, 30.0], [2011, 34.0, 12.0, 28.0], [2012, 31.0, 25.0, 43.0], [2013, 25.0, 22.0, 40.0], [2014, 32.0, 16.0, 34.0], [2015, 33.0, 23.0, 41.0], [2016, 28.0, 24.0, 42.0], [2017, 17.0, 19.0, 37.0], [2018, 19.0, 6.0, 28.0], [2019, 3.0, 8.0, 30.0]], "forecast": {"period": 2020, "method": "naive", "coverage": 0.8, "point": 3.0, "low": 0.0, "high": 17.0, "backtest": {"coverage": 0.64, "width": 15.76, "score": 34.56, "scored": 25, "skill": 0.0}, "undercovers": true, "hash": "sha256:a132de930d413459ab7bf4acaf373811dcc95ae57fab72fc8fb3619d17b2804d"}}, {"id": "ds:store:opinions-outdated-per-year", "title": "Opinions outdated per year", "unit": "opinions", "cadence": "year", "kind": "count", "licence": "repository-owned corpus; see data/README.md", "citation": "sovctx store, Event.at with OUTDATES", "points": [[1997, 0.0, 0.5, 0.5], [1998, 0.0, 0.0, 0.8333], [1999, 0.0, 0.0, 0.75], [2000, 1.0, 0.0, 0.7], [2001, 5.0, 0.0, 1.0], [2002, 3.0, 0.0, 6.0], [2003, 12.0, 0.0, 6.6], [2004, 13.0, 0.0, 14.4], [2005, 26.0, 0.0, 17.0], [2006, 10.0, 1.6, 22.0], [2007, 29.0, 2.6, 23.0], [2008, 9.0, 1.8, 34.2], [2009, 42.0, 1.2, 33.6], [2010, 20.0, 4.0, 42.4], [2011, 44.0, 5.8, 38.2], [2012, 15.0, 9.6, 48.0], [2013, 67.0, 6.8, 45.2], [2014, 25.0, 15.6, 59.6], [2015, 55.0, 12.2, 56.2], [2016, 26.0, 20.4, 62.0], [2017, 54.0, 16.8, 58.4], [2018, 18.0, 24.6, 66.2], [2019, 55.0, 13.6, 57.6], [2020, 11.0, 19.6, 63.6], [2021, 55.0, 10.8, 54.8], [2022, 16.0, 16.4, 60.8], [2023, 54.0, 8.4, 53.6], [2024, 32.0, 15.2, 61.2], [2025, 70.0, 10.6, 56.6], [2026, 3.0, 20.8, 70.0]], "forecast": {"period": 2027, "method": "mean", "coverage": 0.8, "point": 35.0, "low": 7.6, "high": 62.4, "backtest": {"coverage": 0.4545, "width": 38.6, "score": 83.3273, "scored": 22, "skill": 0.3093}, "undercovers": true, "hash": "sha256:b2839d2ff5a4d12d8ec49738a6655803b3831f67076faa73ddb05ab3e66964f1"}}]
+const FORECASTS=[{"id": "ds:store:statute-amendments-per-year", "title": "Statute amendments per year", "unit": "amendments", "cadence": "year", "kind": "count", "licence": "repository-owned corpus; see data/README.md", "citation": "sovctx store, Event.at", "points": [[1987, 11.0, 0.0, 19.35], [1988, 0.0, 0.0, 15.95], [1989, 6.0, 0.0, 15.75], [1990, 1.0, 0.0, 15.35], [1991, 4.0, 0.0, 14.35], [1992, 2.0, 0.0, 15.15], [1993, 5.0, 0.0, 9.1], [1994, 3.0, 0.0, 10.1], [1995, 11.0, 0.0, 9.5], [1996, 0.0, 0.0, 13.0], [1997, 7.0, 0.0, 12.2], [1998, 0.0, 0.0, 11.7], [1999, 7.0, 0.0, 10.7], [2000, 7.0, 0.0, 11.5], [2001, 14.0, 0.0, 10.7], [2002, 7.0, 0.0, 15.0], [2003, 22.0, 0.5, 13.5], [2004, 11.0, 3.4, 19.4], [2005, 21.0, 4.2, 20.2], [2006, 12.0, 6.2, 23.8], [2007, 28.0, 5.8, 23.4], [2008, 11.0, 10.0, 27.6], [2009, 31.0, 7.8, 25.4], [2010, 14.0, 10.8, 30.4], [2011, 31.0, 10.4, 28.0], [2012, 10.0, 13.2, 32.8], [2013, 36.0, 7.6, 31.2], [2014, 11.0, 11.4, 37.4], [2015, 25.0, 7.0, 33.8], [2016, 14.0, 9.2, 36.0], [2017, 26.0, 5.8, 32.6], [2018, 15.0, 9.0, 35.8], [2019, 32.0, 4.8, 31.6], [2020, 11.0, 9.0, 35.8], [2021, 34.0, 6.2, 33.0], [2022, 13.0, 9.8, 37.4], [2023, 25.0, 7.2, 34.8], [2024, 18.0, 9.2, 36.8], [2025, 24.0, 6.4, 34.0], [2026, 3.0, 9.0, 36.6]], "forecast": {"period": 2027, "method": "mean", "coverage": 0.8, "point": 16.6, "low": 2.2, "high": 31.0, "backtest": {"coverage": 0.6, "width": 21.0467, "score": 34.9133, "scored": 30, "skill": 0.3136}, "undercovers": true, "hash": "sha256:c912ec5dc46138146b68e9095838a98644e92d708d201bee2303949311c92e57"}}, {"id": "ds:store:opinions-decided-per-year", "title": "Opinions decided per year", "unit": "opinions", "cadence": "year", "kind": "count", "licence": "repository-owned corpus; see data/README.md", "citation": "sovctx store, Opinion.decided", "points": [[1985, 6.0, 4.0, 4.0], [1986, 5.0, 4.0, 8.0], [1987, 8.0, 3.0, 7.0], [1988, 5.0, 5.0, 11.0], [1989, 9.0, 2.0, 8.0], [1990, 4.0, 5.0, 13.0], [1991, 4.0, 0.0, 9.0], [1992, 6.0, 0.0, 9.0], [1993, 9.0, 1.0, 11.0], [1994, 14.0, 5.0, 13.0], [1995, 21.0, 9.0, 19.0], [1996, 7.0, 16.0, 26.0], [1997, 5.0, 0.0, 14.0], [1998, 11.0, 0.0, 12.0], [1999, 18.0, 5.0, 17.0], [2000, 27.0, 11.0, 25.0], [2001, 28.0, 20.0, 34.0], [2002, 23.0, 21.0, 35.0], [2003, 19.0, 16.0, 30.0], [2004, 36.0, 12.0, 26.0], [2005, 39.0, 29.0, 43.0], [2006, 22.0, 32.0, 46.0], [2007, 30.0, 13.0, 31.0], [2008, 26.0, 21.0, 39.0], [2009, 22.0, 18.0, 34.0], [2010, 20.0, 14.0, 30.0], [2011, 34.0, 12.0, 28.0], [2012, 31.0, 25.0, 43.0], [2013, 25.0, 22.0, 40.0], [2014, 32.0, 16.0, 34.0], [2015, 33.0, 23.0, 41.0], [2016, 28.0, 24.0, 42.0], [2017, 17.0, 19.0, 37.0], [2018, 19.0, 6.0, 28.0], [2019, 3.0, 8.0, 30.0]], "forecast": {"period": 2020, "method": "naive", "coverage": 0.8, "point": 3.0, "low": 0.0, "high": 17.0, "backtest": {"coverage": 0.64, "width": 15.76, "score": 34.56, "scored": 25, "skill": 0.0}, "undercovers": true, "hash": "sha256:90b535c5c0226fb90d9296695919e37ce501a55a33fab132678d497fb8c78cca"}}, {"id": "ds:store:opinions-outdated-per-year", "title": "Opinions outdated per year", "unit": "opinions", "cadence": "year", "kind": "count", "licence": "repository-owned corpus; see data/README.md", "citation": "sovctx store, Event.at with OUTDATES", "points": [[1997, 0.0, 0.5, 0.5], [1998, 0.0, 0.0, 0.8333], [1999, 0.0, 0.0, 0.75], [2000, 1.0, 0.0, 0.7], [2001, 5.0, 0.0, 1.0], [2002, 3.0, 0.0, 6.0], [2003, 12.0, 0.0, 6.6], [2004, 13.0, 0.0, 14.4], [2005, 26.0, 0.0, 17.0], [2006, 10.0, 1.6, 22.0], [2007, 29.0, 2.6, 23.0], [2008, 9.0, 1.8, 34.2], [2009, 42.0, 1.2, 33.6], [2010, 20.0, 4.0, 42.4], [2011, 44.0, 5.8, 38.2], [2012, 15.0, 9.6, 48.0], [2013, 67.0, 6.8, 45.2], [2014, 25.0, 15.6, 59.6], [2015, 55.0, 12.2, 56.2], [2016, 26.0, 20.4, 62.0], [2017, 54.0, 16.8, 58.4], [2018, 18.0, 24.6, 66.2], [2019, 55.0, 13.6, 57.6], [2020, 11.0, 19.6, 63.6], [2021, 55.0, 10.8, 54.8], [2022, 16.0, 16.4, 60.8], [2023, 54.0, 8.4, 53.6], [2024, 32.0, 15.2, 61.2], [2025, 70.0, 10.6, 56.6], [2026, 3.0, 20.8, 70.0]], "forecast": {"period": 2027, "method": "mean", "coverage": 0.8, "point": 35.0, "low": 7.6, "high": 62.4, "backtest": {"coverage": 0.4545, "width": 38.6, "score": 83.3273, "scored": 22, "skill": 0.3093}, "undercovers": true, "hash": "sha256:98270118975aff3f3bea91bc20cce524f2452825af2bfb8fadd5dc549bfb81a3"}}]
 /* sovctx forecast cards: a small honest forecast of the next period of a dataset, drawn as a band, with how it did in back-tests.
  *
  * Inlined by sovctx.export (placeholder __FORECASTS_JS__) after schedule.js; the data is `FORECASTS` (built by
@@ -8949,6 +8987,113 @@ function installForecasts(data) {
 }
 
 installForecasts(FORECASTS);
+const AGENT_BOARD={"asof": "2026-12-09", "cap_usd": 0.0, "totals": {"calls": 192, "cost_usd": 0.0, "estimated_usd": 0.0, "agents": 1, "failed": 48}, "days": [{"day": "2026-12-08", "calls": 20, "cost_usd": 0.0, "failed": 5}, {"day": "2026-12-09", "calls": 172, "cost_usd": 0.0, "failed": 43}], "agents": [{"id": "agent-a", "calls": 0, "failed": 0, "ms": 0, "cost_usd": 0.0, "cap_usd": 0.0, "state": "local"}, {"id": "agent-b", "calls": 0, "failed": 0, "ms": 0, "cost_usd": 0.0, "cap_usd": 0.0, "state": "local"}, {"id": "decide", "calls": 0, "failed": 0, "ms": 0, "cost_usd": 0.0, "cap_usd": 0.0, "state": "local"}, {"id": "forecast", "calls": 0, "failed": 0, "ms": 0, "cost_usd": 0.0, "cap_usd": 0.0, "state": "local"}, {"id": "schedule", "calls": 0, "failed": 0, "ms": 0, "cost_usd": 0.0, "cap_usd": 0.0, "state": "local"}, {"id": "unknown", "calls": 192, "failed": 48, "ms": 0, "cost_usd": 0.0, "cap_usd": null, "state": "local"}], "runs": []}
+/* sovctx agents board: who ran, what it cost, what failed, and what is held to local-only work. Read-only.
+ *
+ * Inlined by sovctx.export (placeholder __AGENTS_JS__) after forecasts.js; the data is `AGENTS` (sovctx.costs.board at export time,
+ * so the page needs no Python and sends nothing anywhere). The first half is pure and runs under Node (tests/test_agents_js.py);
+ * the second half draws the board in the shared dialog (SOV.panel). Every word is a label (group `ag`).
+ * Hover or focus an agent and its runs stay lit while the rest fades; Enter opens the facts under the board.
+ */
+
+/* ------------------------------------------------------------------ pure core */
+
+const usd = (v) => (v === 0 ? '$0.00' : v < 0.01 ? '<$0.01' : '$' + v.toFixed(2))
+const nf = (n) => Number(n).toLocaleString('en-US')
+
+/** A sparkline as polyline points inside w x h with a pad p; a flat or single series draws a level line. */
+function sparkPoints(values, w, h, p) {
+  if (!values.length) return ''
+  const lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || 1
+  const x = (i) => (values.length === 1 ? w / 2 : p + (i * (w - 2 * p)) / (values.length - 1))
+  const y = (v) => (hi === lo ? h / 2 : h - p - ((v - lo) / span) * (h - 2 * p))
+  const r = (v) => Math.round(v * 10) / 10
+  return values.map((v, i) => r(x(i)) + ',' + r(y(v))).join(' ')
+}
+
+/** The four stat cards: label key, value, note key with slots, and the series drawn beside the number. */
+function statCards(b) {
+  const t = b.totals, days = b.days, local = b.agents.filter((a) => a.state === 'local').length
+  const rate = t.calls ? Math.round((t.failed / t.calls) * 100) : 0
+  return [
+    { id: 'calls', value: nf(t.calls), note: 'note.calls', slots: { n: nf(b.days.length) }, series: days.map((d) => d.calls) },
+    { id: 'spend', value: usd(t.cost_usd), note: b.cap_usd > 0 ? 'note.cap' : 'note.nocap', slots: { cap: usd(b.cap_usd) }, series: days.map((d) => d.cost_usd) },
+    { id: 'failed', value: nf(t.failed), note: 'note.failed', slots: { pct: rate }, series: days.map((d) => d.failed), alert: rate >= 25 },
+    { id: 'agents', value: nf(b.agents.length), note: 'note.agents', slots: { n: nf(local) }, series: [] },
+  ]
+}
+
+/** The runs an agent owns: the ones that stay lit while it is traced. */
+function litRuns(b, agentId) {
+  return new Set(b.runs.filter((r) => r.agent === agentId).map((r) => r.id))
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { usd, nf, sparkPoints, statCards, litRuns }
+
+/* ------------------------------------------------------------------ the board (page only) */
+function installAgents(b) {
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n }
+  const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (v && v[k] != null ? v[k] : ''))
+  const T = (k, v) => { const x = SOV.labelFor(k, false, 'ag'); return fill(x == null ? k : x, v) }
+  const NS = 'http://www.w3.org/2000/svg'
+  const svg = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n }
+
+  function stat(c) {
+    const card = el('div', 'ag-stat'); if (c.alert) card.dataset.alert = ''
+    card.append(el('span', 'ag-k', T('stat.' + c.id)), el('b', 'ag-v', c.value), el('span', 'ag-n', T(c.note, c.slots)))
+    if (c.series.length > 1) {
+      const s = svg('svg', { viewBox: '0 0 80 24', preserveAspectRatio: 'none', class: 'ag-spark', 'aria-hidden': 'true' })
+      s.append(svg('polyline', { points: sparkPoints(c.series, 80, 24, 2) })); card.append(s)
+    }
+    return card
+  }
+
+  function draw(body) {
+    const stats = el('div', 'ag-stats'); statCards(b).forEach((c) => stats.append(stat(c))); body.append(stats)
+    const board = el('div', 'ag-board'), info = el('div', 'ag-info'); info.setAttribute('aria-live', 'polite')
+    const agentRow = el('div', 'ag-row'), runRow = el('div', 'ag-row')
+    const cards = [], runEls = []
+    let pinned = null
+    const trace = (id) => {
+      const on = id ? litRuns(b, id) : null
+      board.dataset.tracing = id ? '' : undefined; if (!id) delete board.dataset.tracing
+      cards.forEach((c) => { c.el.dataset.lit = !id || c.id === id ? '1' : '0' })
+      runEls.forEach((r) => { r.el.dataset.lit = !id || on.has(r.id) ? '1' : '0' })
+    }
+    const facts = (pairs) => { const dl = el('dl', 'ag-facts'); pairs.forEach(([k, v]) => { const d = el('div'); d.append(el('dt', null, k), el('dd', null, v)); dl.append(d) }); return dl }
+    const show = (node, title, pairs) => { info.textContent = ''; if (!node) return; info.append(el('h3', null, title), facts(pairs)) }
+    const toggle = (id, node, title, pairs) => {
+      pinned = pinned === id ? null : id
+      cards.forEach((c) => c.el.setAttribute('aria-pressed', String(pinned === c.id)))
+      runEls.forEach((r) => r.el.setAttribute('aria-pressed', String(pinned === r.id)))
+      show(pinned ? node : null, title, pairs)
+    }
+    b.agents.forEach((a) => {
+      const c = el('button', 'ag-card'); c.type = 'button'; c.setAttribute('aria-pressed', 'false'); c.dataset.state = a.state
+      c.append(el('b', null, a.id), el('span', 'ag-sub', T('calls', { n: nf(a.calls) }) + (a.failed ? ' · ' + T('failed.n', { n: nf(a.failed) }) : '')), el('span', 'ag-state', T('state.' + a.state)))
+      const pairs = [[T('f.calls'), nf(a.calls)], [T('f.failed'), nf(a.failed)], [T('f.spent'), usd(a.cost_usd)], [T('f.budget'), a.cap_usd == null ? T('f.nocap') : usd(a.cap_usd)], [T('f.state'), T('state.' + a.state)]]
+      c.onclick = () => toggle(a.id, c, a.id, pairs)
+      c.onpointerenter = c.onfocus = () => { if (!pinned) trace(a.id) }
+      c.onpointerleave = c.onblur = () => { if (!pinned) trace(null) }
+      cards.push({ id: a.id, el: c }); agentRow.append(c)
+    })
+    b.runs.forEach((r) => {
+      const c = el('button', 'ag-card ag-run'); c.type = 'button'; c.setAttribute('aria-pressed', 'false')
+      c.append(el('b', null, r.purpose || r.id), el('span', 'ag-sub', r.agent + ' · ' + T('calls', { n: nf(r.calls) })))
+      const pairs = [[T('f.agent'), r.agent], [T('f.calls'), nf(r.calls)], [T('f.failed'), nf(r.failed)], [T('f.time'), nf(r.ms) + ' ms'], [T('f.spent'), usd(r.cost_usd)]]
+      c.onclick = () => toggle(r.id, c, r.purpose || r.id, pairs)
+      runEls.push({ id: r.id, el: c, agent: r.agent }); runRow.append(c)
+    })
+    board.append(el('h3', 'ag-h', T('agents.h')), agentRow)
+    if (b.runs.length) board.append(el('h3', 'ag-h', T('runs.h')), runRow); else board.append(el('p', 'stat', T('none')))
+    body.append(board, info, el('p', 'stat', T('asof', { day: b.asof || '-' })), el('p', 'stat', T('foot')))
+  }
+
+  SOV.openAgents = () => SOV.panel(T('title'), (body) => { body.append(el('p', 'stat', T('sub'))); draw(body) })
+  SOV.agentsBoard = () => b
+}
+
+installAgents(AGENT_BOARD);
 addEventListener('hashchange',()=>{const k=location.hash.slice(1).split(/[-\/]/)[0];if((APPS[k]||DOM[k])&&k!==cur)go(k)});
 if($('foot'))$('foot').textContent='Information only, not legal, investment, tax or medical advice. Data is public and may be incomplete or out of date. As of '+ASOF+'. Check before relying.';
 $('nav-toggle').onclick=()=>{const open=document.body.classList.toggle('menu-open');$('nav-toggle').setAttribute('aria-expanded',String(open));if(open)$('nav').querySelector('.tabs [aria-selected=true]').focus()};

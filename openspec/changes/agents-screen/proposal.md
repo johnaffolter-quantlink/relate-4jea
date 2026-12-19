@@ -95,3 +95,7 @@ Fits Ask, not the agents. Their chat searches the web; ours answers from the gra
 | Sample replies to anything | none: no invented answers; an unanswerable question says so and offers the nearest guide |
 
 Rule kept: the page makes no web search and sends nothing out. If a web-reading agent is ever wanted, it goes through `calls.guarded_post` with the host allowlist and the $0 default cap, after its own spec and your go-ahead.
+
+## Status
+Step 1 built: board and stat cards over the cost log (`costs.board`, `explorer/agents.js`, labels group `ag`), opened from the palette ("Agents") and a button in the Schedules dialog. Read-only. Checked end to end: a traced call through `calls.guarded_post` reaches the log, the board data, the export and the page (tests/test_agents_js.py), and in a browser at 390 and 1280 px (palette, hover trace, pin, Escape, both entry points).
+Note: the shipped log predates tracing, so "Latest runs" is empty until agents run with a context; the design audit does not open this panel yet.

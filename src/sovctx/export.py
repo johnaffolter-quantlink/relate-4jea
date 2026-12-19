@@ -53,6 +53,23 @@ def schema_docs() -> dict:
     return {k: (f.read_text() if f.exists() else "") for k, f in names.items()}
 
 
+def agents_board():
+    """The agents board (cost log, budgets) as data for the page; empty when nothing can be read."""
+    try:
+        from . import costs
+
+        return costs.board()
+    except Exception:
+        return {
+            "asof": "",
+            "cap_usd": 0.0,
+            "totals": {"calls": 0, "cost_usd": 0.0, "estimated_usd": 0.0, "agents": 0, "failed": 0},
+            "days": [],
+            "agents": [],
+            "runs": [],
+        }
+
+
 def forecast_cards():
     """Micropredictions for the page, from the in-store datasets. [] if the store cannot answer."""
     from . import micropredict
@@ -191,6 +208,8 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
         .replace("__UI_GRAPH__", (ROOT / "ontology" / "ui-bindings.json").read_text().replace("</", "<\\/"))
         .replace("__WORKSPACE_JS__", (ROOT / "explorer" / "workspace.js").read_text().replace("</", "<\\/"))
         .replace("__SCHEDULE_JS__", (ROOT / "explorer" / "schedule.js").read_text().replace("</", "<\\/"))
+        .replace("__AGENTS_JS__", (ROOT / "explorer" / "agents.js").read_text().replace("</", "<\\/"))
+        .replace("__AGENT_BOARD__", json.dumps(agents_board()).replace("</", "<\\/"))
         .replace("__FORECASTS_JS__", (ROOT / "explorer" / "forecasts.js").read_text().replace("</", "<\\/"))
         .replace("__FORECASTS__", json.dumps(forecast_cards()).replace("</", "<\\/"))
         .replace("__QUESTION_JS__", (ROOT / "explorer" / "question.js").read_text().replace("</", "<\\/"))

@@ -35,3 +35,16 @@ def test_fc_labels_exist_and_are_used():
         re.findall(r"labelFor\('([\w.]+)', false, 'fc'\)", (ROOT / "explorer" / "schedule.js").read_text())
     )
     assert not have - u - from_schedule, f"unused labels: {sorted(have - u - from_schedule)}"
+
+
+def test_ag_labels_exist_and_are_used():
+    u, have = used("agents.js", "ag"), keys("ag")
+    u |= {f"state.{k}" for k in ("local", "over", "ready")} | {
+        f"stat.{k}" for k in ("calls", "spend", "failed", "agents")
+    }
+    u |= {"note.calls", "note.cap", "note.nocap", "note.failed", "note.agents"}  # keys the pure core returns as data
+    from_schedule = set(
+        re.findall(r"labelFor\('([\w.]+)', false, 'ag'\)", (ROOT / "explorer" / "schedule.js").read_text())
+    )
+    assert not (used("agents.js", "ag") - have), f"missing labels: {sorted(used('agents.js', 'ag') - have)}"
+    assert not have - u - from_schedule, f"unused labels: {sorted(have - u - from_schedule)}"

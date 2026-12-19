@@ -131,6 +131,84 @@ def trace(rs, run: str):
     return lines
 
 
+def board(rs=None, table=None, days: int = 10, runs: int = 12):
+    """The agents board as plain data for the page: stat cards, one card per agent, the latest runs. Reads only; the latest day
+    in the log is "today" so the same log always gives the same board (the export is repeatable)."""
+    rs = rows() if rs is None else rs
+    t = table if table is not None else _budget_table()
+    stamps = sorted(str(r.get("at", ""))[:10] for r in rs if r.get("at"))
+    last = stamps[-1] if stamps else ""
+    window = sorted({d for d in stamps if d})[-days:]
+    by_day = {d: {"calls": 0, "cost_usd": 0.0, "failed": 0} for d in window}
+    for r in rs:
+        d = str(r.get("at", ""))[:10]
+        if d in by_day:
+            by_day[d]["calls"] += 1
+            by_day[d]["cost_usd"] += float(r.get("cost_usd") or 0)
+            by_day[d]["failed"] += 0 if r.get("ok", True) else 1
+    gcap = calls.cap_usd()  # the shared monthly cap: 0 means no paid calls for anyone
+    names = sorted(set(t.get("agents", {})) | {x["agent"] for x in summarise(rs, "agent")})
+    seen = {x["agent"]: x for x in summarise(rs, "agent")}
+    agents = []
+    for n in names:
+        x = seen.get(n, {"calls": 0, "failed": 0, "cost_usd": 0.0, "ms": 0})
+        cap = calls.agent_budget(n, t)
+        state = "local" if cap == 0 or gcap == 0 else "over" if cap is not None and x["cost_usd"] > cap else "ready"
+        agents.append(
+            {
+                "id": n,
+                "calls": x["calls"],
+                "failed": x["failed"],
+                "ms": x["ms"],
+                "cost_usd": round(x["cost_usd"], 6),
+                "cap_usd": cap,
+                "state": state,
+            }
+        )
+    by_run: dict[str, dict] = {}
+    for r in sorted(rs, key=lambda r: str(r.get("at", ""))):
+        run = r.get("run")
+        if not run:
+            continue
+        x = by_run.setdefault(
+            run,
+            {
+                "id": run,
+                "agent": r.get("agent") or "unknown",
+                "purpose": r.get("purpose") or r.get("stage") or "",
+                "calls": 0,
+                "ms": 0,
+                "cost_usd": 0.0,
+                "failed": 0,
+                "at": r.get("at", ""),
+            },
+        )
+        x["calls"] += 1
+        x["ms"] += int(r.get("ms") or 0)
+        x["cost_usd"] = round(x["cost_usd"] + float(r.get("cost_usd") or 0), 6)
+        x["failed"] += 0 if r.get("ok", True) else 1
+        x["at"] = r.get("at", x["at"])
+    latest = sorted(by_run.values(), key=lambda x: x["at"], reverse=True)[:runs]
+    return {
+        "asof": last,
+        "cap_usd": gcap,
+        "totals": {**totals(rs), "failed": sum(1 for r in rs if not r.get("ok", True))},
+        "days": [
+            {"day": d, **{k: (round(v, 6) if isinstance(v, float) else v) for k, v in by_day[d].items()}}
+            for d in window
+        ],
+        "agents": agents,
+        "runs": latest,
+    }
+
+
+def _budget_table():
+    try:
+        return json.loads(Path(calls.BUDGETS).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
 def main(argv) -> int:
     ap = argparse.ArgumentParser(prog="sovctx costs")
     ap.add_argument("--by", choices=BY, default="agent")
