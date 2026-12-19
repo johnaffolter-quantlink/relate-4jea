@@ -53,6 +53,17 @@ def schema_docs() -> dict:
     return {k: (f.read_text() if f.exists() else "") for k, f in names.items()}
 
 
+def forecast_cards():
+    """Micropredictions for the page, from the in-store datasets. [] if the store cannot answer."""
+    from . import micropredict
+
+    try:
+        with open_store(ROOT / "store" / "sovctx.rl") as c:
+            return micropredict.cards(c)
+    except Exception:
+        return []
+
+
 def agent_rows():
     """Rows of the saved two-agent memory run (measure, no memory, with memory), or [] if it was not run."""
     f = ROOT / "harness" / "bench" / "results" / "two_agent.md"
@@ -180,6 +191,8 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
         .replace("__UI_GRAPH__", (ROOT / "ontology" / "ui-bindings.json").read_text().replace("</", "<\\/"))
         .replace("__WORKSPACE_JS__", (ROOT / "explorer" / "workspace.js").read_text().replace("</", "<\\/"))
         .replace("__SCHEDULE_JS__", (ROOT / "explorer" / "schedule.js").read_text().replace("</", "<\\/"))
+        .replace("__FORECASTS_JS__", (ROOT / "explorer" / "forecasts.js").read_text().replace("</", "<\\/"))
+        .replace("__FORECASTS__", json.dumps(forecast_cards()).replace("</", "<\\/"))
         .replace("__QUESTION_JS__", (ROOT / "explorer" / "question.js").read_text().replace("</", "<\\/"))
         .replace("__TRACE_EXAMPLE__", (ROOT / "docs" / "trace-example.json").read_text().replace("</", "<\\/"))
         .replace("__GLOSSARY__", (ROOT / "ontology" / "glossary.json").read_text().replace("</", "<\\/"))

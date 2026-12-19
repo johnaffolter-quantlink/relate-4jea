@@ -336,6 +336,17 @@ function installSchedule() {
     return () => subs.delete(draw)
   }
 
+  /** The one dialog shell, for other layers too (forecast cards): a title, a close button, the focus trap, the scroll lock. */
+  SOV.panel = (title, fill) => {
+    back = document.activeElement
+    host.textContent = ''
+    const head = el('div', 'sched-head'), body = el('div')
+    const x = el('button', 'sched-x'); x.type = 'button'; x.setAttribute('aria-label', T('cancel')); x.textContent = '×'; x.onclick = close
+    head.append(el('h2', null, title), x)
+    fill(body, close)
+    host.append(head, body); host.hidden = false; lockScroll(true); x.focus()
+  }
+
   /** The list in its own dialog, opened from the header button or the palette. */
   let stopList = null
   SOV.openSchedules = () => {
@@ -344,6 +355,7 @@ function installSchedule() {
     const head = el('div', 'sched-head'), box = el('div')
     const x = el('button', 'sched-x'); x.type = 'button'; x.setAttribute('aria-label', T('cancel')); x.textContent = '×'; x.onclick = () => { stopList && stopList(); close() }
     head.append(el('h2', null, T('list.title')), x)
+    if (SOV.openForecasts) { const fb = el('button', 'sched-link'); fb.type = 'button'; fb.append((SOV.labelFor('btn', false, 'fc') || 'Forecasts')); fb.onclick = () => { stopList && stopList(); SOV.openForecasts() }; head.insertBefore(fb, x) }
     host.append(head, box); host.hidden = false; lockScroll(true)
     stopList = SOV.mountSchedules(box)
     box.querySelector('h2') && box.querySelector('h2').remove()

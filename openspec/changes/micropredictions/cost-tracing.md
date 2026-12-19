@@ -26,7 +26,8 @@ Agents wired: `decide` (the cascade, one run per flag), `schedule` (the closed-p
   forecast fails its hash and is never scored. Counts are clamped at 0.
 - Honest flag: when back-tested coverage is more than 15 points under the stated level, the forecast says **"band is too narrow
   here, trust it less"**. On these small annual series all three trip it (45% to 64% against 80%), which is the real result.
-- Not in this slice: the page UI for forecasts, a live feed, the leaderboard, a model-based method.
+- Forecast cards are on the page (palette "Forecasts", and a button in the Schedules dialog): `explorer/forecasts.js`, data baked at export by `micropredict.cards`.
+- Not in this slice: a live feed, the leaderboard, a model-based method.
 
 Ontology: no new term yet; `Dataset`, `Forecast`, `Agent`, `CostSpan` register with the workspace document, as with `Schedule`.
 Acceptance: `tests/test_costs.py`, `tests/test_micropredict.py`.

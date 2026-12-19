@@ -1024,6 +1024,7 @@ function installWorkspace() {
       out.push({ id: 'a:insp', label: 'Show the inspector', hint: 'evidence', group: 'Selection', run: () => { dismissed = null; paintDock() } })
     }
     if (SOV.sel.id && SOV.openSchedule) out.push({ id: 'a:sched', label: 'Schedule a watch on the selection', hint: 'schedule repeat watch', group: 'Selection', run: () => SOV.openSchedule({ id: SOV.sel.id }) })
+    if (SOV.openForecasts) out.push({ id: 'a:fc', label: 'Forecasts', hint: 'forecast predict micro prediction public data', group: 'Review', run: () => SOV.openForecasts() })
     if (SOV.openSchedules) out.push({ id: 'a:scheds', label: 'Schedules', hint: 'schedule list watch', group: 'Review', run: () => SOV.openSchedules() })
     out.push({ id: 'a:rcpt', label: 'Recorded decisions', hint: 'receipts export review', group: 'Review', run: () => { go('why'); setTimeout(() => { const t = document.getElementById('sov-rcpt'); t && t.scrollIntoView({ block: 'center' }) }, 60) } })
     return out

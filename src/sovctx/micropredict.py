@@ -230,6 +230,48 @@ def run(conn, ds_id=None, log=None, commit_it=False, dsfile=None) -> list[dict]:
     return out
 
 
+def cards(conn, dsfile=None, n=40) -> list[dict]:
+    """What the page draws: per dataset the last `n` periods, the back-tested band behind them, and the next forecast.
+    Computed at build time (sovctx.export) so the page needs no Python. A level series has no drawn band (forecasts a change)."""
+    out = []
+    for ds in datasets(dsfile):
+        periods, values = read_series(conn, ds)
+        rec = make_forecast(ds, periods, values) if periods else None
+        if not rec:
+            out.append({"id": ds["id"], "title": ds["title"], "forecast": None})
+            continue
+        y = to_target(values, ds["kind"])
+        m = rec["method"]
+        lo_i = max(2, len(y) - n)
+        pts = []
+        for t in range(lo_i, len(y)):
+            p, lo, hi = band(y, t, m)
+            if ds["kind"] == "count":
+                lo, hi = max(lo, 0.0), max(hi, 0.0)
+            pts.append(
+                [periods[-len(y) + t], round(y[t], 4), round(lo, 4), round(hi, 4)]
+                if ds["kind"] == "count"
+                else [periods[-len(y) + t], round(y[t], 4), None, None]
+            )
+        out.append(
+            {
+                "id": ds["id"],
+                "title": ds["title"],
+                "unit": ds["unit"],
+                "cadence": ds["cadence"],
+                "kind": ds["kind"],
+                "licence": ds["licence"],
+                "citation": ds["citation"],
+                "points": pts,
+                "forecast": {
+                    k: rec[k]
+                    for k in ("period", "method", "coverage", "point", "low", "high", "backtest", "undercovers", "hash")
+                },
+            }
+        )
+    return out
+
+
 def main(argv) -> int:
     import argparse
 
