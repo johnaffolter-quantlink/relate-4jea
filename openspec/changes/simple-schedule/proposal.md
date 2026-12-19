@@ -29,8 +29,9 @@ Cloud schedulers, email or push delivery, calendars, accounts, sharing a schedul
 
 ## Ontology and contract ids
 New `sovctx-schedule/0.1` (file envelope: `id`, `target` (a catalog block id or statement id), `rule`, `onChange`, `sink`,
-`paused`, `lastRun`, `lastDigest`). `ontology/sovctx.jsonld` gains `Schedule`; `ontology/sovctx.ogs.yaml` gains its shape
-(target must exist, rule parses, sink is one of three). Label terms in `ui-bindings.json` group `sched`. The "rule" is
+`paused`, `lastRun`, `lastDigest`). The `Schedule` graph term and its shape wait until schedules join the workspace document
+(`workspace-journeys` task 7): `sovctx.jsonld` and `sovctx.ogs.yaml` are generated from the store, so a hand edit would be lost.
+Until then the envelope validator (`validateSchedule`) is the check: target is a node, rule parses, sink is one of three. Label terms in `ui-bindings.json` group `sched`. The "rule" is
 stored as a small structured value (`{every:'weekday', at:'09:00'}`), never a cron string; cron is only generated for the helper.
 
 ## Line and dependency cost

@@ -195,6 +195,22 @@ body>header{display:flex;align-items:center}
 #sov-pal ul{list-style:none;margin:var(--s2) 0 0;padding:0;max-height:50vh;overflow:auto}
 #sov-pal li[role=option]{display:flex;justify-content:space-between;gap:var(--s3);padding:8px var(--s3);border-radius:var(--r-sm);cursor:pointer;font:var(--t-sm) var(--ui)}
 #sov-pal li[aria-selected=true]{background:var(--wash,var(--sunken));outline:1px solid var(--line)}#sov-pal small{color:var(--mute)}
+#sov-sched{position:fixed;top:8vh;left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));max-height:84vh;overflow:auto;background:var(--paper);border:1px solid var(--ink2);border-radius:var(--r-md);box-shadow:0 16px 48px rgba(0,0,0,.25);z-index:60;padding:var(--s4)}
+#sov-sched[hidden]{display:none}
+.sched-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}.sched-head h2{margin:0;font:600 var(--t-lg) var(--ui)}
+.sched-x{width:40px;height:40px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink);cursor:pointer;font:var(--t-lg) var(--ui)}
+.sched-row{margin-top:var(--s4)}.sched-row h3{margin:0 0 var(--s2);font:600 var(--t-sm) var(--ui);color:var(--ink2)}
+.sched-what{margin:0;font:var(--t-md) var(--ui);overflow-wrap:anywhere}
+.sched-seg{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.sched-seg button,.sched-go,#sov-sched .sov-actions button{min-height:40px;padding:0 var(--s3);display:inline-flex;align-items:center;gap:var(--s2);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink);font:var(--t-sm) var(--ui);cursor:pointer}
+.sched-seg button[aria-checked=true],.sched-seg button[aria-pressed=true]{border-color:var(--ink);background:var(--wash,var(--sunken));font-weight:600}
+.sched-go{background:var(--ink)!important;color:var(--paper)!important}.sched-go:disabled{opacity:.4;cursor:default}
+#sov-sched select,#sov-sched input[type=date]{height:40px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink);font:var(--t-md) var(--ui);max-width:100%}
+.sched-sum{margin:var(--s4) 0 var(--s2);font:600 var(--t-md) var(--ui)}.sched-sum.bad{color:var(--red)}
+.sched-res{margin:var(--s2) 0;font:var(--t-sm) var(--ui)}
+.sov-sched-btn{position:relative;margin-left:auto;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink);cursor:pointer}
+.sov-badge{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:var(--r-sm);background:var(--red);color:var(--paper);font:600 var(--t-sm)/16px var(--ui);text-align:center}.sov-badge[hidden]{display:none}
+@media(max-width:800px){.sov-sched-btn{margin-right:44px}}
 .sov-pg{font:500 var(--t-sm) var(--ui);color:var(--mute);padding:var(--s2) var(--s3) 0;text-transform:uppercase;letter-spacing:.04em}
 
 .cv-rail{position:absolute;left:12px;top:64px;z-index:6;width:92px;display:flex;flex-direction:column;gap:3px;padding:6px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-md);box-shadow:0 2px 8px rgba(26,24,20,.08)}
@@ -1155,6 +1171,8 @@ new MutationObserver(infoize).observe($('app'),{childList:true,subtree:true});
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('#app .info-pop.open').forEach(p=>{p.classList.remove('open');const b=document.querySelector(`[aria-controls="${p.id}"]`);b&&b.setAttribute('aria-expanded','false')})});
 __WORKSPACE_JS__
 installWorkspace();
+__SCHEDULE_JS__
+installSchedule();
 addEventListener('hashchange',()=>{const k=location.hash.slice(1).split(/[-\/]/)[0];if((APPS[k]||DOM[k])&&k!==cur)go(k)});
 if($('foot'))$('foot').textContent='Information only, not legal, investment, tax or medical advice. Data is public and may be incomplete or out of date. As of '+ASOF+'. Check before relying.';
 $('nav-toggle').onclick=()=>{const open=document.body.classList.toggle('menu-open');$('nav-toggle').setAttribute('aria-expanded',String(open));if(open)$('nav').querySelector('.tabs [aria-selected=true]').focus()};

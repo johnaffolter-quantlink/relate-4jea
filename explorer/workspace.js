@@ -892,6 +892,7 @@ function installWorkspace() {
       const act = (t, fn, cls) => { const b = el('button', 'chip' + (cls ? ' ' + cls : ''), t); b.type = 'button'; b.onclick = fn; bar.append(b); return b }
       act('Pin to canvas', () => { window.__cvAdd = id; go('canvas') })
       act('Open in explorer', () => go('graph', id))
+      if (SOV.openSchedule) act((SOV.labelFor('btn', false, 'sched') || 'Schedule'), () => SOV.openSchedule({ id }))
       host.append(bar)
 
       const sec = (title, count) => { const s = el('section', 'sov-sec'); const h = el('h3', null, title); if (count != null) h.append(el('span', 'sov-n', String(count))); s.append(h); host.append(s); return s }
@@ -1022,6 +1023,8 @@ function installWorkspace() {
       out.push({ id: 'a:open', label: 'Open the selection in the explorer', hint: 'graph', group: 'Selection', run: () => go('graph', SOV.sel.id) })
       out.push({ id: 'a:insp', label: 'Show the inspector', hint: 'evidence', group: 'Selection', run: () => { dismissed = null; paintDock() } })
     }
+    if (SOV.sel.id && SOV.openSchedule) out.push({ id: 'a:sched', label: 'Schedule a watch on the selection', hint: 'schedule repeat watch', group: 'Selection', run: () => SOV.openSchedule({ id: SOV.sel.id }) })
+    if (SOV.openSchedules) out.push({ id: 'a:scheds', label: 'Schedules', hint: 'schedule list watch', group: 'Review', run: () => SOV.openSchedules() })
     out.push({ id: 'a:rcpt', label: 'Recorded decisions', hint: 'receipts export review', group: 'Review', run: () => { go('why'); setTimeout(() => { const t = document.getElementById('sov-rcpt'); t && t.scrollIntoView({ block: 'center' }) }, 60) } })
     return out
   }
