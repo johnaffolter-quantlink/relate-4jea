@@ -351,14 +351,24 @@ function installCanvasTools(api) {
   const T = { mode: 'pointer', linkType: 'NOTE', runs: {}, token: 0, pending: null }
   const btn = (label, key, title) => { const b = uiEl('button', 'cv-btn cv-rb-btn', label); b.type = 'button'; b.dataset.t = key; b.title = title || label; b.setAttribute('aria-label', title || label); return b }
   const rail = uiEl('div', 'cv-rail'); rail.setAttribute('role', 'toolbar'); rail.setAttribute('aria-label', 'Canvas tools'); rail.setAttribute('aria-orientation', 'vertical')
-  const sep = () => { const s = uiEl('span', 'cv-rsep'); s.setAttribute('aria-hidden', 'true'); return s }
-  const defs = [['Pointer', 'mode:pointer', 'Pointer (V)'], ['Lasso', 'mode:lasso', 'Lasso select (L). Alt-drag also lassos'], ['Connect', 'mode:connect', 'Connect two cards (C)'], '|',
-    ['Freeze', 'freeze', 'Freeze or unfreeze the selection (F)'], ['Group', 'group', 'Group the selection (G)'], ['Ungroup', 'ungroup', 'Ungroup the selection (Shift G)'], ['Format', 'format', 'Colour and size of the selection'], '|',
-    ['Run', 'run', 'Run the selection, or everything (R)'], ['Stop', 'stop', 'Stop the run (Esc)'], ['Review', 'review', 'Select what needs review'], '|',
-    ['Overlay', 'overlay', 'Colour cards by staleness, age or a year'], ['By time', 'bytime', 'Lay the cards out along a time axis'], ['Zoom to', 'zoomsel', 'Zoom to the selection (Z)'], ['Keys', 'keys', 'Keyboard shortcuts (?)']]
+  // Fifteen tools in one column is fifteen things to read before choosing one. They
+  // were already separated into four by '|' markers, but an unlabelled 1px line is a
+  // weak signal and a screen reader got a flat list of fifteen. Naming each group and
+  // spacing them apart means the eye picks a group first and the choice inside it is
+  // one of three or four (Hick), and the same four names reach assistive software.
+  const GROUPS = [
+    ['Select', [['Pointer', 'mode:pointer', 'Pointer (V)'], ['Lasso', 'mode:lasso', 'Lasso select (L). Alt-drag also lassos'], ['Connect', 'mode:connect', 'Connect two cards (C)']]],
+    ['Arrange', [['Freeze', 'freeze', 'Freeze or unfreeze the selection (F)'], ['Group', 'group', 'Group the selection (G)'], ['Ungroup', 'ungroup', 'Ungroup the selection (Shift G)'], ['Format', 'format', 'Colour and size of the selection']]],
+    ['Run', [['Run', 'run', 'Run the selection, or everything (R)'], ['Stop', 'stop', 'Stop the run (Esc)'], ['Review', 'review', 'Select what needs review']]],
+    ['View', [['Overlay', 'overlay', 'Colour cards by staleness, age or a year'], ['By time', 'bytime', 'Lay the cards out along a time axis'], ['Zoom to', 'zoomsel', 'Zoom to the selection (Z)'], ['Keys', 'keys', 'Keyboard shortcuts (?)']]],
+  ]
   const btns = {}
   const lab = (group, term, text, hint) => { const x = api.labelFor && api.labelFor(term, false, group, true); return x ? [x.text, x.hint || x.text] : [text, hint || text] }
-  defs.forEach((d) => { if (d === '|') { rail.appendChild(sep()); return } const [txt, ttl] = lab('tool', d[1].replace('mode:', ''), d[0], d[2]); const b = btn(txt, d[1], ttl); btns[d[1]] = b; rail.appendChild(b) })
+  GROUPS.forEach(([name, items]) => {
+    const g = uiEl('div', 'cv-rgroup'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', name)
+    items.forEach((d) => { const [txt, ttl] = lab('tool', d[1].replace('mode:', ''), d[0], d[2]); const b = btn(txt, d[1], ttl); btns[d[1]] = b; g.appendChild(b) })
+    rail.appendChild(g)
+  })
   cv.appendChild(rail)
   const lasso = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); lasso.setAttribute('class', 'cv-lasso'); lasso.setAttribute('aria-hidden', 'true'); lasso.hidden = true
   lasso.innerHTML = '<polygon class="cv-lp"/><line class="cv-ll" x1="0" y1="0" x2="0" y2="0" hidden/>'
@@ -623,7 +633,7 @@ function installCanvasTools(api) {
   const typeSel = document.createElement('select'); typeSel.className = 'cv-rtype'; typeSel.setAttribute('aria-label', 'Link type')
   LINK_TYPES.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; const [tx, hi] = lab('link', v, l); o.textContent = tx; o.title = hi; typeSel.appendChild(o) })
   typeSel.onchange = () => { T.linkType = typeSel.value }
-  rail.insertBefore(typeSel, btns['mode:connect'].nextSibling)
+  btns['mode:connect'].parentNode.insertBefore(typeSel, btns['mode:connect'].nextSibling)
 
   /* ---- keyboard (capture so the canvas's own handler sees only what is left) ---- */
   cv.addEventListener('keydown', (e) => {

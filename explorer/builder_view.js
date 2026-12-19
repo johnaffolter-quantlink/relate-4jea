@@ -17,10 +17,11 @@ function renderBuilder(root){
  let example=false;if(!doc){doc=B.starter();example=true}
  let hist=B.createHistory(()=>doc),pageId=doc.pages[0].id,sel=[],filt='all',hot=null,mode='edit',selSrc=null,guides=[],res={},ST=null,timer=0,disposed=false;
  root.innerHTML=`<div class="apphead"><h2>Build</h2><p>Lay out pages, attach data sources by dragging them onto widgets, and see every connection. Sources are read-only and bounded; rows are never saved in the document.</p></div>
- <div class="bld-bar ctl" role="toolbar" aria-label="Builder tools"><span id="bd-tabs" role="tablist" aria-label="Pages"></span><button class="chip" id="bd-addp" type="button">New page</button><button class="chip" id="bd-gal-btn" type="button" aria-expanded="false">Add something</button>
-  <span class="bd-sep"></span><button class="chip" id="bd-mode" type="button" aria-pressed="false">Preview</button><button class="chip" id="bd-undo" type="button">Undo</button><button class="chip" id="bd-redo" type="button">Redo</button>
-  <span class="bd-sep"></span><span id="bd-align" role="group" aria-label="Align"></span><span class="bd-sep"></span>
-  <button class="chip" id="bd-export" type="button">Export</button><label class="chip" for="bd-file">Import</label><input id="bd-file" type="file" accept=".json,.sovws" hidden><button class="chip" id="bd-start" type="button">Starter</button></div>
+ <div class="bld-bar ctl" role="toolbar" aria-label="Builder tools"><span id="bd-tabs" role="tablist" aria-label="Pages"></span>
+  <span class="bd-group" role="group" aria-label="Pages"><button class="chip" id="bd-addp" type="button">New page</button><button class="chip" id="bd-gal-btn" type="button" aria-expanded="false">Add something</button></span>
+  <span class="bd-group" role="group" aria-label="Edit"><button class="chip" id="bd-mode" type="button" aria-pressed="false">Preview</button><button class="chip" id="bd-undo" type="button">Undo</button><button class="chip" id="bd-redo" type="button">Redo</button></span>
+  <span id="bd-align" class="bd-group" role="group" aria-label="Align"></span>
+  <span class="bd-group" role="group" aria-label="File"><button class="chip" id="bd-export" type="button">Export</button><label class="chip" for="bd-file">Import</label><input id="bd-file" type="file" accept=".json,.sovws" hidden><button class="chip" id="bd-start" type="button">Starter</button></span></div>
  <div class="bd-gal" id="bd-gal" hidden></div>
  <div class="bd-sched ctl"><label for="bd-sched">Keep this up to date</label><select id="bd-sched"></select><button class="chip" id="bd-now" type="button">Refresh now</button><button class="chip" id="bd-take" type="button" aria-pressed="false">Take over</button><span class="stat" id="bd-last" role="status"></span></div>
  <div class="bd-run" id="bd-run" hidden aria-hidden="true"></div>
