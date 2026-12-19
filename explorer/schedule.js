@@ -297,6 +297,7 @@ function installSchedule() {
 
   SOV.schedules = () => store.all.slice()
   store.load(); paintBadge()
-  setTimeout(catchUp, 1500)
+  setTimeout(() => { paintBadge(); catchUp() }, 1500) // labels are readable by then, so the button's name is a word, not a key
+  setTimeout(paintBadge, 6000)
   setInterval(catchUp, 60000)
 }
