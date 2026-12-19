@@ -1024,6 +1024,7 @@ function installWorkspace() {
       out.push({ id: 'a:insp', label: 'Show the inspector', hint: 'evidence', group: 'Selection', run: () => { dismissed = null; paintDock() } })
     }
     if (SOV.sel.id && SOV.openSchedule) out.push({ id: 'a:sched', label: 'Schedule a watch on the selection', hint: 'schedule repeat watch', group: 'Selection', run: () => SOV.openSchedule({ id: SOV.sel.id }) })
+    if (SOV.openReview) out.push({ id: 'a:rq', label: 'Review queue', hint: 'review queue flags claim settle agenda kanban board', group: 'Review', run: () => SOV.openReview() })
     if (SOV.openRuns) out.push({ id: 'a:ru', label: 'Runs', hint: 'runs table calls log cost agent run trace', group: 'Review', run: () => SOV.openRuns() })
     if (SOV.openAgents) out.push({ id: 'a:ag', label: 'Agents', hint: 'agents cost spend calls budget board runs', group: 'Review', run: () => SOV.openAgents() })
     if (SOV.openForecasts) out.push({ id: 'a:fc', label: 'Forecasts', hint: 'forecast predict micro prediction public data', group: 'Review', run: () => SOV.openForecasts() })

@@ -53,6 +53,21 @@ def schema_docs() -> dict:
     return {k: (f.read_text() if f.exists() else "") for k, f in names.items()}
 
 
+def review_board():
+    """The review queue (four columns over the agenda) as data for the page; empty columns when the store cannot be read."""
+    empty = {
+        "asof_domain": "",
+        "columns": [{"id": k, "count": 0, "cards": [], "more": 0} for k in ("new", "looking", "claimed", "settled")],
+    }
+    try:
+        from . import coord, reason
+
+        with open_store(ROOT / "store" / "sovctx.rl", read_only=True) as c:
+            return reason.queue(c, leases=coord.leases(c)["leases"])
+    except Exception:
+        return empty
+
+
 def agents_board():
     """The agents board (cost log, budgets) as data for the page; empty when nothing can be read."""
     try:
@@ -208,6 +223,8 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
         .replace("__UI_GRAPH__", (ROOT / "ontology" / "ui-bindings.json").read_text().replace("</", "<\\/"))
         .replace("__WORKSPACE_JS__", (ROOT / "explorer" / "workspace.js").read_text().replace("</", "<\\/"))
         .replace("__SCHEDULE_JS__", (ROOT / "explorer" / "schedule.js").read_text().replace("</", "<\\/"))
+        .replace("__REVIEW_JS__", (ROOT / "explorer" / "review.js").read_text().replace("</", "<\\/"))
+        .replace("__REVIEW_BOARD__", json.dumps(review_board()).replace("</", "<\\/"))
         .replace("__RUNS_JS__", (ROOT / "explorer" / "runs.js").read_text().replace("</", "<\\/"))
         .replace("__AGENTS_JS__", (ROOT / "explorer" / "agents.js").read_text().replace("</", "<\\/"))
         .replace("__AGENT_BOARD__", json.dumps(agents_board()).replace("</", "<\\/"))

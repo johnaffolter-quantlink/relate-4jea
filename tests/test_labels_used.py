@@ -57,3 +57,19 @@ def test_ru_labels_exist_and_are_used():
     }  # button; column keys sit in a table
     assert not (used("runs.js", "ru") - have), f"missing labels: {sorted(used('runs.js', 'ru') - have)}"
     assert not have - u, f"unused labels: {sorted(have - u)}"
+
+
+def test_rq_labels_exist_and_are_used():
+    u, have = used("review.js", "rq"), keys("rq")
+    u |= {"btn", "age.days", "age.none"} | {
+        f"{p}.{k}"
+        for p, ks in {
+            "col": ("new", "looking", "claimed", "settled"),
+            "empty": ("new", "looking", "claimed", "settled"),
+            "w": ("strong", "medium", "weak"),
+            "s": ("disputed", "proposal", "needs-info", "confirmed", "dismissed"),
+        }.items()
+        for k in ks
+    }
+    assert not (used("review.js", "rq") - have), f"missing labels: {sorted(used('review.js', 'rq') - have)}"
+    assert not have - u, f"unused labels: {sorted(have - u)}"

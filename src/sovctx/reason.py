@@ -213,6 +213,82 @@ def agenda(conn, domain=None, limit=20):
     return {"open": len(items), "settled": len(human), "items": items[:limit]}
 
 
+def strength_word(x):
+    """strong / medium / weak, the same 0.9 line `summary` uses for strong."""
+    return "strong" if x >= 0.9 else "medium" if x >= 0.6 else "weak"
+
+
+def queue(conn, domain=None, per_column=50, leases=None):
+    """Review board data: four columns over the same flags `agenda` ranks. Read-only; nothing here records a verdict.
+
+    new      no verdict and nobody holding it
+    looking  a model proposal, needs-info, or two people disagree
+    claimed  an active lease holds the node (leases: rows from coord.leases, passed in so tests need no store)
+    settled  a person confirmed or dismissed it and nobody disagrees (most recent first)
+    A card says what changed (basis, lag), how strong it is in words, and who holds or settled it. A flag means a source this rests on
+    changed after it, never that the decision is wrong.
+    """
+    held = {x["target"]: x for x in (leases or [])}
+    ag = agenda(conn, domain, 10**6)
+    cols = {"new": [], "looking": [], "claimed": [], "settled": []}
+    for d in ag["items"]:
+        last, lease = d["last_disposition"], held.get(d["subject"])
+        card = {
+            "id": d["subject"],
+            "text": d["text"],
+            "label": d["label"],
+            "domain": d["domain"],
+            "rule": d["rule"],
+            "strength": d["strength"],
+            "word": strength_word(d["strength"]),
+            "basis": d["basis"],
+            "lag_days": d["lag_days"],
+            "support": d.get("support", ""),
+            "note": (last or {}).get("reason", "") if last else "",
+            "who": (lease or {}).get("agent", "") or ((last or {}).get("author", "") if last else ""),
+        }
+        if lease:
+            cols["claimed"].append({**card, "who": lease["agent"], "note": lease.get("intent") or card["note"]})
+        elif d["disputed"] or d["model_proposal"] or (last and last["verdict"] == "needs-info"):
+            card["state"] = "disputed" if d["disputed"] else "proposal" if d["model_proposal"] else "needs-info"
+            cols["looking"].append(card)
+        else:
+            cols["new"].append(card)
+    human = {}
+    for x in _dispositions(conn):
+        if x["verdict"] in ("confirmed", "dismissed") and not str(x["author"]).startswith("model:"):
+            human[x["target"]] = x
+    open_ids = {d["subject"] for d in ag["items"]}
+    settled = [x for t, x in human.items() if t not in open_ids]
+    settled.sort(key=lambda x: str(x["at"]), reverse=True)
+    for x in settled:
+        cols["settled"].append(
+            {
+                "id": x["target"],
+                "text": x["target"],
+                "label": "",
+                "domain": "",
+                "rule": "",
+                "strength": 0.0,
+                "word": "",
+                "basis": "",
+                "lag_days": None,
+                "support": "",
+                "note": x["reason"],
+                "who": x["author"],
+                "state": x["verdict"],
+                "at": x["at"],
+            }
+        )
+    out = {"asof_domain": domain or "", "columns": []}
+    for key in ("new", "looking", "claimed", "settled"):
+        rows = cols[key]
+        out["columns"].append(
+            {"id": key, "count": len(rows), "cards": rows[:per_column], "more": max(0, len(rows) - per_column)}
+        )
+    return out
+
+
 def explain(conn, id_):
     """Proof for one node: every derivation concerning it, premises, verdicts, notes, and ontology classes it maps to."""
     q.require(conn, id_)

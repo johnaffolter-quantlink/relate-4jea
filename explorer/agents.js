@@ -101,6 +101,7 @@ function installAgents(b) {
 
   SOV.openAgents = () => SOV.panel(T('title'), (body, _close, head) => {
     if (SOV.openRuns) { const rb = el('button', 'sched-link'); rb.type = 'button'; rb.append(SOV.labelFor('btn', false, 'ru') || 'Runs'); rb.onclick = () => SOV.openRuns(); head.insertBefore(rb, head.lastChild) }
+    if (SOV.openReview) { const qb = el('button', 'sched-link'); qb.type = 'button'; qb.append(SOV.labelFor('btn', false, 'rq') || 'Review'); qb.onclick = () => SOV.openReview(); head.insertBefore(qb, head.lastChild) }
     body.append(el('p', 'stat', T('sub'))); draw(body)
   })
   SOV.agentsBoard = () => b
