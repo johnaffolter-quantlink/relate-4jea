@@ -482,7 +482,7 @@ function renderBuilder(root) {
     Object.keys(B.TYPES).forEach((k) => {
       const t = B.TYPES[k], b = el('button', 'bd-ti'); b.type = 'button'; b.title = 'Add ' + t.label.toLowerCase(); b.setAttribute('aria-label', 'Add ' + t.label.toLowerCase())
       b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + B.ICONS[k] + '"/></svg>'; b.onclick = () => addBlock(k)
-      b.draggable = true; b.ondragstart = (ev) => { ev.dataTransfer.setData('text/x-bd-type', k); ev.dataTransfer.effectAllowed = 'copy' }
+      b.draggable = true; b.ondragstart = (ev) => { ev.dataTransfer.setData('text/x-bd-type', k); ev.dataTransfer.effectAllowed = 'copy'; dragKind = { type: k } }; b.ondragend = () => { dragKind = null; clearGhost() }
       pal.appendChild(b)
     })
     pal.appendChild(el('span', 'bd-sep'))
@@ -495,8 +495,7 @@ function renderBuilder(root) {
       c.appendChild(el('strong', null, s.title)); c.appendChild(el('small', null, s.id + (s.params.length ? ' · needs ' + s.params.join(', ') : '')))
       const g = B.gaps(META.get(s.id)), dots = el('span', 'bd-hops'); dots.setAttribute('role', 'img'); dots.setAttribute('aria-label', g.length ? 'Gaps: ' + g.map((x) => x.name + ' (' + x.why + ')').join('; ') : 'Aligned with the ontology on every hop')
       B.HOPS.forEach(([k, n]) => { const d = el('i', g.some((x) => x.hop === k || x.hop === 'all') ? 'gap' : 'ok'); d.title = n; dots.appendChild(d) }); dots.appendChild(el('em', null, g.length ? g.length + (g.length === 1 ? ' gap' : ' gaps') : 'aligned')); c.appendChild(dots)
-      c.ondragstart = (ev) => { ev.dataTransfer.setData('text/x-bd-src', s.id); ev.dataTransfer.effectAllowed = 'link'; wrap.classList.add('dragging-src') }
-      c.ondragend = () => wrap.classList.remove('dragging-src')
+      c.ondragstart = (ev) => { ev.dataTransfer.setData('text/x-bd-src', s.id); ev.dataTransfer.effectAllowed = 'link'; wrap.classList.add('dragging-src'); dragKind = { src: s.id } }; c.ondragend = () => { dragKind = null; clearGhost(); wrap.classList.remove('dragging-src') }
       const at = btn('Attach', () => attachToSelection(s.id), 'chip', 'Bind the selected block to ' + s.title)
       c.appendChild(at); sp.appendChild(c)
     })
@@ -567,9 +566,9 @@ function renderBuilder(root) {
     const tag = el('span', 'bd-tag', B.TYPES[b.type].label + (b.src ? ' ← ' + (SRC.get(b.src.id) || { title: b.src.id }).title : '')); d.appendChild(tag)
     const grip = el('span', 'bd-grip'); grip.title = 'Resize'; d.appendChild(grip)
     d.tabIndex = 0; if (sel.has(b.id)) d.setAttribute('aria-current', 'true'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', B.TYPES[b.type].label + ' at column ' + (b.x + 1) + ', row ' + (b.y + 1))
-    d.ondragover = (ev) => { if ([...ev.dataTransfer.types].includes('text/x-bd-src') && B.TYPES[b.type].needs) { ev.preventDefault(); d.classList.add('drop') } }
-    d.ondragleave = () => d.classList.remove('drop')
-    d.ondrop = (ev) => { ev.preventDefault(); ev.stopPropagation(); d.classList.remove('drop'); const id = ev.dataTransfer.getData('text/x-bd-src'); if (id) attach(b.id, id) }
+    d.ondragover = (ev) => { if ([...ev.dataTransfer.types].includes('text/x-bd-src')) { if (B.TYPES[b.type].needs) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'link'; d.classList.add('drop') } else { ev.dataTransfer.dropEffect = 'none'; d.classList.add('refuse') } } }
+    d.ondragleave = () => { d.classList.remove('drop'); d.classList.remove('refuse') }
+    d.ondrop = (ev) => { d.classList.remove('drop'); d.classList.remove('refuse'); const id = ev.dataTransfer.getData('text/x-bd-src'); if (id && B.TYPES[b.type].needs) { ev.preventDefault(); ev.stopPropagation(); attach(b.id, id) } }
     d.onkeydown = (ev) => { if (ev.target !== d || (ev.key !== 'Enter' && ev.key !== ' ')) return; ev.preventDefault(); ev.stopPropagation(); ev.shiftKey ? (sel.has(b.id) ? sel.delete(b.id) : sel.add(b.id)) : (sel = new Set([b.id])); renderInspector(); renderAlign(); renderChrome(); stage.querySelectorAll('.bd-b').forEach((n) => { n.classList.toggle('sel', sel.has(n.dataset.id)); sel.has(n.dataset.id) ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current') }) }
     d.onpointerdown = (ev) => startDrag(ev, b, ev.target === grip ? 'resize' : 'move')
     return d
@@ -586,15 +585,37 @@ function renderBuilder(root) {
     if (!preview) { const c = btn('Copy request', () => { const s = JSON.stringify(req, null, 2); (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => say('Request copied. It has not been sent anywhere.'), () => say('Copy blocked. The request is in the block settings.')) }); c.onpointerdown = (e) => e.stopPropagation(); w.appendChild(c) }
     return w
   }
+  /* ---- motion: neighbours slide to their new cells and a landed block flashes; both stand down for reduced motion ---- */
+  const calm = () => typeof Element.prototype.animate === 'function' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)
+  function flash(id) {
+    if (!calm()) return
+    const n = stage.querySelector('.bd-b[data-id="' + id + '"]'); if (!n) return
+    n.animate([{ boxShadow: '0 0 0 6px color-mix(in srgb, var(--blue) 40%, transparent)' }, { boxShadow: '0 0 0 2px color-mix(in srgb, var(--blue) 0%, transparent)' }], { duration: 360, easing: 'ease-out' })
+  }
+  /** While a palette item or a source is dragged over the stage: a ghost of the block where it would land, on the grid. */
+  let dragKind = null
+  function ghostAt(ev) {
+    let g = stage.querySelector('.bd-ghost')
+    if (!g) { g = el('i', 'bd-ghost'); stage.appendChild(g) }
+    const at = cellAt(ev), nb = dragKind && dragKind.type ? B.newBlock(dragKind.type) : { w: 4, h: 3 }, f = B.fit({ x: at.x, y: at.y, w: nb.w, h: nb.h })
+    g.style.left = 'calc((100% - 88px) / 12 * ' + f.x + ' + ' + f.x * 8 + 'px)'; g.style.top = f.y * 52 + 'px'
+    g.style.width = 'calc((100% - 88px) / 12 * ' + f.w + ' + ' + (f.w - 1) * 8 + 'px)'; g.style.height = f.h * 52 - 8 + 'px'
+  }
+  const clearGhost = () => { const g = stage.querySelector('.bd-ghost'); if (g) g.remove(); stage.classList.remove('armed') }
   function renderStage() {
+    const before = new Map([...stage.querySelectorAll('.bd-b')].map((n) => [n.dataset.id, n.getBoundingClientRect()]))
     stage.textContent = ''; stage.classList.toggle('preview', preview)
     const blocks = page().blocks
     stage.style.setProperty('--bd-rows', Math.max(8, ...blocks.map((b) => b.y + b.h), 0) + (preview ? 0 : 3))
     const order = B.readingOrder(blocks)
     order.forEach((id, i) => { const b = blocks.find((x) => x.id === id); if (!b) return; const d = drawBlock(b); d.style.order = i; stage.appendChild(d) })
+    if (before.size && calm()) stage.querySelectorAll('.bd-b').forEach((n) => { const o = before.get(n.dataset.id); if (!o) return; const r = n.getBoundingClientRect(), dx = o.left - r.left, dy = o.top - r.top; if (Math.abs(dx) + Math.abs(dy) > 1) n.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 100, easing: 'ease-out' }) })
+    if (drag && drag.moved) { stage.classList.add('dragging'); stage.querySelectorAll('.bd-b').forEach((n) => n.classList.toggle('lift', sel.has(n.dataset.id))) } else stage.classList.remove('dragging')
     if (!blocks.length) stage.appendChild(el('p', 'bd-empty', preview ? 'This page is empty.' : 'An empty page. Add a block from the left, or drop a data source here to start from the data.'))
-    stage.ondragover = (ev) => { const ty = [...ev.dataTransfer.types]; if (!preview && (ty.includes('text/x-bd-type') || ty.includes('text/x-bd-src'))) ev.preventDefault() }
+    stage.ondragover = (ev) => { const ty = [...ev.dataTransfer.types]; if (!preview && (ty.includes('text/x-bd-type') || ty.includes('text/x-bd-src'))) { ev.preventDefault(); if (!ev.target.closest || !ev.target.closest('.bd-b.drop')) { stage.classList.add('armed'); ghostAt(ev) } else clearGhost() } }
+    stage.ondragleave = (ev) => { if (!ev.relatedTarget || !stage.contains(ev.relatedTarget)) clearGhost() }
     stage.ondrop = (ev) => {
+      clearGhost()
       if (preview) return; ev.preventDefault()
       const at = cellAt(ev), t = ev.dataTransfer.getData('text/x-bd-type'), s = ev.dataTransfer.getData('text/x-bd-src')
       if (t) addBlock(t, at)
@@ -609,12 +630,12 @@ function renderBuilder(root) {
     snap(); const b = B.newBlock(type), bl = page().blocks.slice()
     Object.assign(b, at ? { x: at.x, y: at.y } : B.freeSpot(bl, b.w, b.h))
     if (srcId) { const m = makeSrc(srcId, type); if (m.error) { say(m.error); hist.pop(); return } b.src = m.src; b.props.title = b.props.label = SRC.get(srcId).title }
-    bl.push(B.settle(bl, b)); setBlocks(bl); sel = new Set([b.id]); wantFocus = b.id; commit(false); say('Added a ' + B.TYPES[type].label.toLowerCase() + '.')
+    bl.push(B.settle(bl, b)); setBlocks(bl); sel = new Set([b.id]); wantFocus = b.id; commit(false); flash(b.id); say('Added a ' + B.TYPES[type].label.toLowerCase() + '.')
   }
   function attach(blockId, srcId) {
     const b = page().blocks.find((x) => x.id === blockId); if (!b || !B.TYPES[b.type].needs) return
     const m = makeSrc(srcId, b.type); if (m.error) return say(m.error)
-    snap(); b.src = m.src; b.props.title = b.props.label = SRC.get(srcId).title; sel = new Set([b.id]); commit(false); say('Bound to ' + SRC.get(srcId).title + '.')
+    snap(); b.src = m.src; b.props.title = b.props.label = SRC.get(srcId).title; sel = new Set([b.id]); commit(false); flash(b.id); say('Bound to ' + SRC.get(srcId).title + '.')
   }
   function attachToSelection(srcId) {
     const ids = [...sel]; if (ids.length !== 1) return say('Select one number, chart or table first.')
@@ -630,8 +651,10 @@ function renderBuilder(root) {
     const r = stage.getBoundingClientRect(), cw = (r.width - 88) / 12 + 8, rh = 52
     drag = { mode, id: b.id, sx: ev.clientX, sy: ev.clientY, orig: JSON.parse(JSON.stringify(page().blocks)), cw, rh, moved: false, snapped: false }
     stage.setPointerCapture && stage.setPointerCapture(ev.pointerId)
+    drag.top = wrap.scrollTop; let last = ev
     const mv = (e) => {
-      const dx = Math.round((e.clientX - drag.sx) / drag.cw), dy = Math.round((e.clientY - drag.sy) / drag.rh)
+      last = e
+      const dx = Math.round((e.clientX - drag.sx) / drag.cw), dy = Math.round((e.clientY - drag.sy + wrap.scrollTop - drag.top) / drag.rh)
       if (!drag.moved && !dx && !dy) return
       drag.moved = true
       let bl = drag.orig.map((o) => ({ ...o }))
@@ -641,9 +664,15 @@ function renderBuilder(root) {
       page().blocks = bl; drag.guides = B.guides(bl, bl.find((o) => o.id === drag.id))
       renderStage(); drawGuides(drag.guides)
     }
+    /* near the top or bottom edge of the page area the page scrolls itself, so a block can be carried further than the screen shows */
+    const edge = setInterval(() => { const wr = wrap.getBoundingClientRect(), z = 56, up_ = wr.top + z - last.clientY, dn = last.clientY - (wr.bottom - z), v = Math.round(Math.min(1, Math.max(up_, dn, 0) / z) * 18) * (up_ > 0 ? -1 : 1); if (v && drag && drag.moved) { const s0 = wrap.scrollTop; wrap.scrollTop += v; if (wrap.scrollTop !== s0) mv(last) } }, 32)
+    const esc = (e) => { if (e.key === 'Escape' && drag) { e.preventDefault(); e.stopPropagation(); if (drag.moved) { page().blocks = drag.orig; drag.moved = false; say('Move cancelled.') } up() } }
+    document.addEventListener('keydown', esc, true)
     const up = () => {
+      clearInterval(edge); document.removeEventListener('keydown', esc, true)
       stage.removeEventListener('pointermove', mv); stage.removeEventListener('pointerup', up); stage.removeEventListener('pointercancel', up)
       if (drag && drag.moved) { hist.push(JSON.stringify({ ...doc, pages: doc.pages.map((p) => (p.id === pageId ? { ...p, blocks: drag.orig } : p)) })); fut = []; save(); say('Moved. Guides showed what lines up.') }
+      if (drag) wantFocus = drag.id  /* the block just carried keeps the keyboard, so Ctrl+Z and the arrows act on it */
       drag = null; renderAll()
     }
     stage.addEventListener('pointermove', mv); stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up)
