@@ -1,0 +1,257 @@
+{
+ "rounds": [
+  {
+   "round": 1,
+   "seal": "f3e62668642ff8bb",
+   "n": 3370,
+   "baseline": 0.7765348063673082,
+   "arms": [
+    {
+     "arm": "sage_rewired",
+     "note": "degree-preserving shuffle: the null graph",
+     "effect": 0.017552981705868276,
+     "lo": 0.008520689346999965,
+     "hi": 0.02687532641909506,
+     "p": 0.0025,
+     "verdict": "too small to matter: below the 0.02 declared beforehand",
+     "primary": false
+    },
+    {
+     "arm": "sage_all",
+     "note": "similarity and dataset edges",
+     "effect": 0.005357091945830339,
+     "lo": -0.0037015119273629657,
+     "hi": 0.014755917913908626,
+     "p": 0.536,
+     "verdict": "no effect measured: the interval includes zero",
+     "primary": true
+    },
+    {
+     "arm": "sage_dataset",
+     "note": "shared-dataset edges only",
+     "effect": 0.004719173200285032,
+     "lo": -0.0041763097318892215,
+     "hi": 0.013686145306339466,
+     "p": 0.536,
+     "verdict": "no effect measured: the interval includes zero",
+     "primary": false
+    },
+    {
+     "arm": "sage_similarity",
+     "note": "near-duplicate edges only",
+     "effect": -0.021316702304585378,
+     "lo": -0.030419465193452296,
+     "hi": -0.011515426924386668,
+     "p": 0.0025,
+     "verdict": "supported, but exploratory: this arm was not the stated claim",
+     "primary": false
+    },
+    {
+     "arm": "sage_none",
+     "note": "same network, no edges: an MLP",
+     "effect": -0.021733547160845856,
+     "lo": -0.03078104719768614,
+     "hi": -0.01192304694281104,
+     "p": 0.0025,
+     "verdict": "supported, but exploratory: this arm was not the stated claim",
+     "primary": false
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "seal": "8d92f14ec3cf32da",
+   "n": 3370,
+   "baseline": 0.7765348063673082,
+   "arms": [
+    {
+     "arm": "sage_rewired",
+     "note": "degree-preserving shuffle",
+     "effect": 0.017552981705868276,
+     "lo": 0.009338833651384864,
+     "hi": 0.02720231440424015,
+     "p": 0.013333333333333334,
+     "verdict": "too small to matter: below the 0.02 declared beforehand",
+     "primary": false
+    },
+    {
+     "arm": "sage_uniform_12",
+     "note": "12 random neighbours",
+     "effect": 0.017206699928724034,
+     "lo": 0.00942068986790337,
+     "hi": 0.026989064827125875,
+     "p": 0.013333333333333334,
+     "verdict": "too small to matter: below the 0.02 declared beforehand",
+     "primary": false
+    },
+    {
+     "arm": "sage_uniform_4",
+     "note": "4 random neighbours per node",
+     "effect": 0.00778878593490151,
+     "lo": -0.0006033852429620179,
+     "hi": 0.01713593154073027,
+     "p": 0.28,
+     "verdict": "no effect measured: the interval includes zero",
+     "primary": false
+    },
+    {
+     "arm": "sage_all",
+     "note": "the real graph",
+     "effect": 0.005357091945830339,
+     "lo": -0.0030884400706482876,
+     "hi": 0.01520689860155784,
+     "p": 0.5266666666666666,
+     "verdict": "no effect measured: the interval includes zero",
+     "primary": true
+    },
+    {
+     "arm": "sage_rewired_half",
+     "note": "half the edges",
+     "effect": 0.004483250178189624,
+     "lo": -0.004094307153537199,
+     "hi": 0.01343517466456321,
+     "p": 0.5266666666666666,
+     "verdict": "no effect measured: the interval includes zero",
+     "primary": false
+    },
+    {
+     "arm": "shrunk_25",
+     "note": "no graph: features shrunk 25% to the mean",
+     "effect": -4.038964124497557e-05,
+     "lo": -8.528847436463094e-05,
+     "hi": 1.7200464791644601e-06,
+     "p": 0.28,
+     "verdict": "no effect measured: the interval includes zero",
+     "primary": false
+    },
+    {
+     "arm": "shrunk_50",
+     "note": "no graph: shrunk 50%",
+     "effect": -0.00011879306248518962,
+     "lo": -0.00020714882700254288,
+     "hi": -3.2973332614488765e-05,
+     "p": 0.016666666666666666,
+     "verdict": "too small to matter: below the 0.02 declared beforehand",
+     "primary": false
+    },
+    {
+     "arm": "logistic_C0.05",
+     "note": "the baseline, regularised harder",
+     "effect": -0.0008713471133287021,
+     "lo": -0.0012282831698307516,
+     "hi": -0.0005236856107319139,
+     "p": 0.013333333333333334,
+     "verdict": "too small to matter: below the 0.02 declared beforehand",
+     "primary": false
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "seal": "137c7397fe7c5114",
+   "n": 3370,
+   "baseline": 0.7765348063673082,
+   "arms": [
+    {
+     "arm": "fixed_const",
+     "note": "aggregate replaced by ones: no graph",
+     "effect": 0.03330351627464967,
+     "lo": 0.023693552208160513,
+     "hi": 0.04345425450523839,
+     "p": 0.01,
+     "verdict": "supported, but exploratory: this arm was not the stated claim",
+     "primary": false
+    },
+    {
+     "arm": "fixed_mean",
+     "note": "aggregate replaced by the global mean",
+     "effect": 0.027047873604181483,
+     "lo": 0.018311163100000128,
+     "hi": 0.037578878938175936,
+     "p": 0.01,
+     "verdict": "supported, but exploratory: this arm was not the stated claim",
+     "primary": false
+    },
+    {
+     "arm": "sage_uniform_12",
+     "note": "12 neighbours at random",
+     "effect": 0.017206699928724034,
+     "lo": 0.00942068986790337,
+     "hi": 0.026989064827125875,
+     "p": 0.01,
+     "verdict": "too small to matter: below the 0.02 declared beforehand",
+     "primary": false
+    },
+    {
+     "arm": "sage_uniform_48",
+     "note": "48 neighbours at random",
+     "effect": 0.015564623425991964,
+     "lo": 0.007142851053721813,
+     "hi": 0.025305246045816986,
+     "p": 0.01,
+     "verdict": "too small to matter: below the 0.02 declared beforehand",
+     "primary": false
+    },
+    {
+     "arm": "sage_all",
+     "note": "the real graph",
+     "effect": 0.005357091945830339,
+     "lo": -0.0030884400706482876,
+     "hi": 0.01520689860155784,
+     "p": 0.2633333333333333,
+     "verdict": "no effect measured: the interval includes zero",
+     "primary": true
+    },
+    {
+     "arm": "fixed_noise",
+     "note": "aggregate replaced by fixed noise",
+     "effect": -0.037169874079353904,
+     "lo": -0.044184723751635145,
+     "hi": -0.029958071920582953,
+     "p": 0.01,
+     "verdict": "supported, but exploratory: this arm was not the stated claim",
+     "primary": false
+    }
+   ]
+  }
+ ],
+ "questions": [
+  "Does the peptide graph add predictive signal beyond amino-acid composition?",
+  "Round 1 found a random rewire beating the real graph. Is the aggregation step acting as a smoother?",
+  "Is the gain a property of the architecture rather than of the graph?"
+ ],
+ "finding": "Replacing the neighbour aggregate with a vector of ones \u2014 which removes the graph entirely and keeps every shape and every trainable parameter \u2014 scores higher than the real graph by a wide margin. The gain falls as the aggregate carries more variation across nodes, and turns sharply negative when it carries noise. Nothing in these edges predicts whether a peptide is anticancer.",
+ "consequence": "The graph is dropped from the peptide predictor. Logistic regression on composition is the model this benchmark supports, and the earlier +0.0155 figure is withdrawn: it was one seed on one split, and a paired interval over five seeds includes zero.",
+ "ordering": [
+  [
+   "aggregate replaced by ones (no graph)",
+   0.0333
+  ],
+  [
+   "aggregate replaced by the global mean",
+   0.027
+  ],
+  [
+   "12 neighbours drawn at random",
+   0.0172
+  ],
+  [
+   "48 neighbours drawn at random",
+   0.0156
+  ],
+  [
+   "the real graph",
+   0.0054
+  ],
+  [
+   "aggregate replaced by noise",
+   -0.0372
+  ]
+ ],
+ "harness": {
+  "arms_file": "localguide/research/arms/peptide_graph.yaml",
+  "arms": 16,
+  "seeds": 5,
+  "method": "Each round's plan is hashed before any arm runs. Arms are compared with the baseline by a paired bootstrap over the held-out peptides, not over predictions, with Holm's correction across arms. An arm passes only if the interval excludes zero and the effect clears a floor declared in advance."
+ }
+}

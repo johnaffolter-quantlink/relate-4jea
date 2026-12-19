@@ -268,3 +268,35 @@ def table(rep: dict) -> str:
             f"{r['p_holm']:8.3f}  {r['verdict']}"
         )
     return "\n".join(out)
+
+
+# --------------------------------------------------------- arms as a template
+
+
+def from_yaml(path) -> Design:
+    """Load a design from YAML, so adding an arm is an edit to data rather than to code.
+
+    The file mirrors `Design`. Every arm is a name, a dictionary of knobs and a note; the knobs go to the run
+    function untouched, so the harness never needs to know what an arm means:
+
+        question: ...
+        unit: peptide in the held-out set
+        metric: AUC
+        baseline: logistic
+        primary: sage_all
+        mde: 0.02
+        seeds: [11, 23, 37, 51, 67]
+        arms:
+          - name: logistic
+            note: composition only
+            knobs: {model: logistic}
+          - name: sage_all
+            note: the real graph
+            knobs: {model: sage, edges: all}
+    """
+    import yaml
+
+    d = yaml.safe_load(open(path))
+    arms = [Arm(a["name"], a.get("knobs", {}), a.get("note", "")) for a in d["arms"]]
+    kw = {k: d[k] for k in ("seeds", "alpha") if k in d}
+    return Design(d["question"], d["unit"], d["metric"], arms, d["baseline"], d["primary"], float(d["mde"]), **kw)

@@ -78,7 +78,7 @@ async def main():
         await b.close()
     print(
         "\n".join(bad)
-        or "UI checks passed: 9 sections plus 21 myeloma and research views x 3 widths x 2 themes, axe clean, engine starts only on click, live head matches, in-browser trial re-run reproduces the build"
+        or "UI checks passed: 9 sections plus 22 myeloma and research views x 3 widths x 2 themes, axe clean, engine starts only on click, live head matches, in-browser trial re-run reproduces the build"
     )
     sys.exit(1 if bad else 0)
 
