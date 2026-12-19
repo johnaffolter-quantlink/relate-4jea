@@ -4,10 +4,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-import numpy as np
 import pytest
-from localguide.research import graphlearn as gl
-from localguide.research import peptides as pep
+
+np = pytest.importorskip("numpy", reason="the research extra is not installed")
+gl = pytest.importorskip("localguide.research.graphlearn", reason="the research extra is not installed")
+pep = pytest.importorskip("localguide.research.peptides", reason="the research extra is not installed")
 
 ROOT = Path(__file__).parents[1]
 REPOS = Path("/home/claude/peptide_repos")
