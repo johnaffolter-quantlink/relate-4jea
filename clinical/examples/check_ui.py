@@ -44,6 +44,26 @@ async def main():
                         bad.append(f"{theme} {w} {tab}: {v}")
                     if sw > w:
                         bad.append(f"{theme} {w} {tab}: horizontal scroll {sw}px")
+                for tab, sel in (("myeloma", "data-ms"), ("research", "data-rsl")):
+                    await pg.evaluate(f"location.hash='{tab}'")
+                    await pg.wait_for_function(f"!!document.querySelector('[{sel}]')", timeout=30000)
+                    keys = await pg.evaluate(
+                        f"[...document.querySelectorAll('[{sel}]')].map(b=>b.getAttribute('{sel}'))"
+                    )
+                    for k in keys:
+                        if tab == "research":  # sidebar entries are plain links; follow the address they point to
+                            await pg.evaluate(f"location.hash='research/{k}'")
+                        else:
+                            await pg.click(f"[{sel}='{k}']")
+                        await pg.wait_for_timeout(250 if tab == "myeloma" else 900)
+                        v = await pg.evaluate(
+                            "axe.run(document,{resultTypes:['violations']}).then(r=>r.violations.map(v=>v.id+':'+v.nodes.length))"
+                        )
+                        sw = await pg.evaluate("document.documentElement.scrollWidth")
+                        if v:
+                            bad.append(f"{theme} {w} {tab}/{k}: {v}")
+                        if sw > w:
+                            bad.append(f"{theme} {w} {tab}/{k}: horizontal scroll {sw}px")
                 if w == 1440 and theme == "light":
                     await pg.evaluate("location.hash='predictions'")
                     await pg.wait_for_timeout(1500)
@@ -58,7 +78,7 @@ async def main():
         await b.close()
     print(
         "\n".join(bad)
-        or "UI checks passed: 9 sections x 3 widths x 2 themes, axe clean, engine starts only on click, live head matches, in-browser trial re-run reproduces the build"
+        or "UI checks passed: 9 sections plus 18 myeloma and research views x 3 widths x 2 themes, axe clean, engine starts only on click, live head matches, in-browser trial re-run reproduces the build"
     )
     sys.exit(1 if bad else 0)
 

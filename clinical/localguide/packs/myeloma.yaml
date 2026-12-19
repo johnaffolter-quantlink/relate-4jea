@@ -1,0 +1,183 @@
+# Plasma-cell disorders: measures, report types, regimens, evidence and questions for the hematologist.
+# Evidence records describe what a study found in whom. They are never rules: the engine attaches a record to a
+# Decision Card only as context, with a population check showing which of the record's conditions the
+# person's record meets, fails or does not say. Not clinically reviewed; not medical advice.
+id: myeloma
+name: Plasma-cell disorders (MGUS, smoldering and multiple myeloma)
+version: "0.1.0"
+model: medgemma2-e4b
+system_prompt: >-
+  You help a person read their own plasma-cell disorder records. Use only the numbered context items and cite every
+  number with its id, e.g. [obs:3]. Say which criteria version a statement uses. A trial result describes the
+  people in that trial; never turn it into advice for this person. Do not diagnose, stage or choose treatment;
+  name the question to bring to the treating hematologist.
+keywords: [myeloma, mgus, smoldering, plasma cell, m-spike, m spike, spep, immunofixation, light chain, flc, marrow,
+  mrd, daratumumab, transplant, asct, iss, fish, del17p, "t(4;14)", bispecific, car-t]
+red_flags:
+  - pattern: "can'?t (move|feel) my legs|legs? (are|is) (weak|numb)|lost control of (my )?(bladder|bowel)"
+    message: "New leg weakness or numbness, or loss of bladder or bowel control, can be spinal cord compression. Call 911 (or your local emergency number) now."
+  - pattern: "spreading redness|red streak|severe(ly)? (worse|worsening) pain|confus|chest pain|trouble breathing|can'?t breathe"
+    message: "Rapidly spreading redness or swelling, severe worsening pain, confusion, chest pain or trouble breathing need emergency care now, not a records review."
+  - pattern: "fever.*(chemo|treatment|daratumumab|bispecific|car-?t)|(chemo|treatment|bispecific).*fever"
+    message: "Fever during myeloma treatment can be a serious infection. Call your treatment team's urgent line now, or 911 if very unwell."
+concerns:
+  - {id: mgus, label: "Monoclonal gammopathy of undetermined significance", code_system: ICD-10, code: D47.2,
+     measures: [mspike, flc_kl, igg_isotype, bmpc, hgb, calcium, creatinine]}
+  - {id: smm, label: "Smoldering multiple myeloma", code_system: ICD-10, code: C90.00,
+     measures: [mspike, flc_ratio, bmpc, hgb, calcium, creatinine, mri_focal]}
+  - {id: mm, label: "Multiple myeloma", code_system: ICD-10, code: C90.00,
+     measures: [mspike, ife, bmpc, mrd, b2m, albumin, ldh, hgb, calcium, creatinine, crcl, lytic_lesions]}
+measures:
+  # serum protein studies
+  - {id: mspike, label: "M-spike (SPEP)", unit: "g/dL", system: plasma_cell, kind: biochemical, report: spep}
+  - {id: ife, label: "Immunofixation (1 positive, 0 negative)", unit: "", system: plasma_cell, kind: biochemical, report: spep}
+  - {id: igg_isotype, label: "Heavy chain is IgG (1 yes, 0 no)", unit: "", system: plasma_cell, kind: biochemical, report: spep}
+  - {id: flc_involved, label: "Involved free light chain", unit: "mg/L", system: plasma_cell, kind: biochemical, report: flc}
+  - {id: flc_ratio, label: "Involved:uninvolved light-chain ratio", unit: "", system: plasma_cell, kind: biochemical, report: flc}
+  - {id: flc_kl, label: "Kappa:lambda ratio", unit: "", system: plasma_cell, kind: biochemical, report: flc, lo: 0.26, hi: 1.65}
+  - {id: dflc, label: "Difference in free light chains (dFLC)", unit: "mg/dL", system: plasma_cell, kind: biochemical, report: flc}
+  # marrow
+  - {id: bmpc, label: "Clonal marrow plasma cells", unit: "%", system: plasma_cell, kind: biochemical, report: marrow}
+  - {id: mrd, label: "MRD by NGS (0 not done, 1 positive, 2 negative 1e-5, 3 negative 1e-6)", unit: "", system: plasma_cell, kind: biochemical, report: marrow}
+  - {id: plasmacytoma, label: "Biopsy-proven plasmacytoma (1 yes)", unit: "", system: plasma_cell, kind: biochemical, report: marrow}
+  # cytogenetics (FISH on CD138-selected cells, NGS for TP53)
+  - {id: del17p_ccf, label: "del(17p) cancer-cell fraction", unit: "%", system: plasma_cell, kind: biochemical, report: fish}
+  - {id: tp53_mut, label: "TP53 mutation (1 yes)", unit: "", system: plasma_cell, kind: biochemical, report: fish}
+  - {id: t_4_14, label: "t(4;14) (1 present)", unit: "", system: plasma_cell, kind: biochemical, report: fish}
+  - {id: t_14_16, label: "t(14;16) (1 present)", unit: "", system: plasma_cell, kind: biochemical, report: fish}
+  - {id: t_14_20, label: "t(14;20) (1 present)", unit: "", system: plasma_cell, kind: biochemical, report: fish}
+  - {id: gain_1q, label: "Copies of 1q21", unit: "copies", system: plasma_cell, kind: biochemical, report: fish}
+  - {id: del_1p32, label: "del(1p32) copies lost (0, 1, 2)", unit: "", system: plasma_cell, kind: biochemical, report: fish}
+  # imaging
+  - {id: lytic_lesions, label: "Lytic lesions (CT or PET-CT)", unit: "count", system: bone, kind: biophysical, report: imaging}
+  - {id: mri_focal, label: "Focal lesions over 5 mm (MRI)", unit: "count", system: bone, kind: biophysical, report: imaging}
+  # chemistry and blood count
+  - {id: calcium, shared: health, label: "Calcium", unit: "mg/dL", system: bone, kind: biochemical, report: chem}
+  - {id: creatinine, shared: health, label: "Creatinine", unit: "mg/dL", system: kidney, kind: biochemical, report: chem}
+  - {id: crcl, label: "Creatinine clearance", unit: "mL/min", system: kidney, kind: biochemical, report: chem}
+  - {id: albumin, label: "Albumin", unit: "g/dL", system: plasma_cell, kind: biochemical, report: chem}
+  - {id: b2m, label: "Beta-2 microglobulin", unit: "mg/L", system: plasma_cell, kind: biochemical, report: chem}
+  - {id: ldh, label: "LDH", unit: "U/L", system: plasma_cell, kind: biochemical, report: chem, lo: 135, hi: 225}
+  - {id: hgb, shared: health, label: "Hemoglobin", unit: "g/dL", system: blood, kind: biochemical, report: cbc}
+  - {id: anemia_attr, label: "Anemia attribution (0 pending, 1 plasma-cell disorder, 2 another cause)", unit: "", system: blood, kind: biochemical, report: review}
+
+reports:
+  spep: "Serum protein electrophoresis with immunofixation"
+  flc: "Serum free light chains"
+  marrow: "Bone marrow aspirate and biopsy (flow, morphology, NGS MRD)"
+  fish: "FISH on CD138-selected plasma cells, with TP53 sequencing"
+  imaging: "Whole-body low-dose CT or PET-CT; MRI spine and pelvis"
+  chem: "Chemistry"
+  cbc: "Complete blood count"
+  review: "Hematology review note"
+
+regimens:
+  - {id: d_vrd, label: "D-VRd (daratumumab, bortezomib, lenalidomide, dexamethasone)", classes: [anti_cd38, pi, imid, steroid]}
+  - {id: asct, label: "High-dose melphalan with autologous stem-cell transplant", classes: [transplant]}
+  - {id: len_maint, label: "Lenalidomide maintenance", classes: [imid]}
+  - {id: dara_mono, label: "Daratumumab (subcutaneous) monotherapy", classes: [anti_cd38]}
+  - {id: bispecific_trial, label: "Bispecific antibody (clinical trial)", classes: [bispecific]}
+
+# Each record: who was studied, against what, what was measured, how long, and (when one exists) the FDA
+# indication it supports. `population` lists conditions the engine checks against the record as yes/no/unknown.
+evidence:
+  - id: aquila
+    title: "AQUILA: daratumumab vs active monitoring in high-risk smoldering myeloma"
+    citation: "Dimopoulos MA et al. N Engl J Med 2025;392:1777-88. NCT03301220"
+    population: [{fact: "mm_dx(SMM)", label: "smoldering myeloma"}, {fact: "mm_smm_risk(high)", label: "high risk (2/20/20 shown; the trial used older Mayo/PETHEMA-era criteria)"}, {measure: crcl, op: ">=", value: 40, label: "creatinine clearance 40 mL/min or more"}, {unknown: "ECOG 0 or 1"}]
+    comparison: "Subcutaneous daratumumab up to 36 months vs active monitoring (390 patients)"
+    outcome: "5-year progression-free survival 63.1% vs 40.8% (HR 0.49); 5-year overall survival 93.0% vs 86.9%"
+    follow_up: "Median 65.2 months"
+    indication: "FDA 6 Nov 2025: daratumumab and hyaluronidase-fihj for adults with high-risk smoldering myeloma only"
+    sponsor: {lead: "Janssen Research & Development (industry)", collaborators: [], registry: NCT03301220}
+    nuances:
+      - "Enrolled by the older Mayo/PETHEMA-era high-risk definitions; only 41% met two or more of today's 2/20/20 factors, so the result fits 2/20/20-high people less directly than the label suggests."
+      - "Open-label, with active monitoring as the comparator; progression was adjudicated by an independent committee."
+      - "Excluded creatinine clearance under 40 mL/min and ECOG 2 or worse, so people with kidney impairment or reduced fitness are not represented."
+      - "The overall survival gap (93.0% vs 86.9%) is smaller in absolute terms than the progression gap, and treatment ran a fixed 36 months."
+      - "Industry-sponsored and industry-analysed; the FDA label restricts use to high-risk smoldering myeloma."
+    cards: [mm_smm_high]
+  - id: cepheus
+    title: "CEPHEUS: D-VRd vs VRd, transplant-ineligible or transplant-deferred"
+    citation: "Usmani SZ et al. Nat Med 2025. NCT03652064"
+    population: [{fact: "mm_dx(MM)", label: "newly diagnosed myeloma"}, {fact: "mm_line(1)", label: "first line"}, {measure: crcl, op: ">=", value: 40, label: "creatinine clearance 40 mL/min or more"}, {unknown: "not frail (myeloma geriatric frailty index under 2)"}, {unknown: "transplant-ineligible or deferred"}]
+    comparison: "D-VRd vs VRd (395 patients; about 73% transplant-ineligible, 27% deferred)"
+    outcome: "Overall MRD negativity at 1e-5: 60.9% vs 39.4%"
+    follow_up: "Median about 59 months"
+    indication: "FDA 27 Jan 2026: D-VRd for newly diagnosed myeloma ineligible for transplant"
+    sponsor: {lead: "Janssen Research & Development (industry)", collaborators: [], registry: NCT03652064}
+    nuances:
+      - "Mixed population: about 73% transplant-ineligible and 27% transplant-deferred; the FDA label covers only the ineligible."
+      - "Excluded a frailty index of 2 or more on the myeloma geriatric assessment, so frail people, who are often the transplant-ineligible in practice, were not studied."
+      - "Primary endpoint is MRD negativity, a surrogate; the approval rests on it plus a progression-free survival hazard ratio, with overall survival immature."
+      - "Excluded creatinine clearance under 40 mL/min and grade 2 or higher neuropathy with pain."
+      - "Reported MRD rates differ by population and definition (60.9% vs 39.4% overall at 1e-5; 52.3% vs 34.8% in the label's analysis), so the figure depends on which analysis is quoted."
+    cards: [mm_dx_mm]
+  - id: determination
+    title: "DETERMINATION: RVd with or without early transplant, then lenalidomide"
+    citation: "Richardson PG et al. N Engl J Med 2022;387:132-47"
+    population: [{fact: "mm_dx(MM)", label: "newly diagnosed myeloma"}, {fact: "mm_line(1)", label: "first line"}, {age: [18, 65], label: "age 18 to 65"}, {measure: crcl, op: ">=", value: 50, label: "creatinine clearance 50 mL/min or more"}]
+    comparison: "RVd plus early ASCT vs RVd alone, both with lenalidomide until progression (ages 18 to 65)"
+    outcome: "Median progression-free survival 67.5 vs 46.2 months; no overall survival difference (5-year 80.7% vs 79.2%)"
+    follow_up: "Median 76 months"
+    indication: ""
+    sponsor: {lead: "Paul G. Richardson, Dana-Farber Cancer Institute (academic)", collaborators: ["Celgene", "Millennium Pharmaceuticals", "about 40 US centres"], registry: NCT01208662}
+    nuances:
+      - "Ages 18 to 65 only, and excluded creatinine clearance under 50 mL/min; most people with myeloma are older than 65."
+      - "Triplet RVd without an anti-CD38 antibody; today's induction is usually a quadruplet, so the size of the transplant benefit now is uncertain."
+      - "Progression-free survival improved by about 21 months but overall survival did not differ; many in the RVd-alone arm received a transplant at relapse."
+      - "Less progression-free benefit was reported for Black participants, those with BMI over 25 and higher-stage disease (subgroup findings)."
+      - "Maintenance lenalidomide ran until progression in both arms, which differs from the companion IFM 2009 trial."
+    cards: [mm_dx_mm]
+  - id: midas
+    title: "MIDAS (IFM2020-02): MRD-adapted consolidation after Isa-KRd"
+    citation: "Perrot A et al. N Engl J Med 2025. NCT04934475"
+    population: [{fact: "mm_dx(MM)", label: "newly diagnosed, transplant-eligible myeloma"}, {fact: "mm_resp_2016(CR_MRDneg)", label: "MRD-negative at 1e-5 after induction (the randomized group studied here)"}, {age: [18, 66], label: "age 18 to 66"}, {measure: crcl, op: ">=", value: 40, label: "creatinine clearance 40 mL/min or more"}]
+    comparison: "In 485 MRD-negative patients: ASCT plus 2 cycles Isa-KRd vs 6 more cycles Isa-KRd"
+    outcome: "Pre-maintenance MRD negativity at 1e-6: 86% vs 84%, not significantly different"
+    follow_up: "Median about 16.8 months; survival not yet reported"
+    indication: ""
+    sponsor: {lead: "Intergroupe Francophone du Myelome (academic network)", collaborators: ["Amgen", "Sanofi", "Bristol-Myers Squibb"], registry: NCT04934475}
+    nuances:
+      - "Ages up to 66 and transplant-eligible only, induction with Isa-KRd (a carfilzomib quadruplet) rather than D-VRd."
+      - "Primary endpoint is MRD at 1e-6 before maintenance, a surrogate, at a median 16.8 months; survival results are not yet reported."
+      - "A result of 'no significant difference' in MRD does not show that the two strategies are equivalent in survival."
+      - "Excluded creatinine clearance under 40 mL/min."
+    cards: [mm_mrd_neg]
+  - id: master
+    title: "MASTER: Dara-KRd, ASCT and MRD-guided stopping"
+    citation: "Costa LJ et al. Lancet Haematol 2023;10:e890-901. NCT03224507"
+    population: [{fact: "mm_dx(MM)", label: "newly diagnosed myeloma"}, {fact: "mm_resp_2016(CR_MRDneg)", label: "two consecutive MRD-negative results (stopping cohort)"}, {measure: crcl, op: ">=", value: 40, label: "creatinine clearance 40 mL/min or more"}]
+    comparison: "Single arm, phase 2, enriched for high-risk cytogenetics"
+    outcome: "24-month progression after stopping: 9% (0 high-risk abnormalities), 9% (1), 47% (2 or more)"
+    follow_up: "Median 42.2 months"
+    indication: ""
+    sponsor: {lead: "University of Alabama at Birmingham (academic)", collaborators: ["Amgen", "Janssen Scientific Affairs"], registry: NCT03224507}
+    nuances:
+      - "Single-arm phase 2 with 123 people and no randomized comparison; stopping therapy was tested only in those reaching two negative MRD results."
+      - "Enriched for high-risk cytogenetics; with two or more high-risk abnormalities 47% progressed within two years of stopping, so stopping is not supported there."
+      - "Excluded creatinine clearance under 40 mL/min."
+    cards: [mm_mrd_neg, mm_ims_high]
+  - id: fda_tec_tal_2026
+    title: "FDA 10 Dec 2026: teclistamab and talquetamab at first relapse"
+    citation: "FDA; ASCO Post 11 Dec 2026"
+    population: [{fact: "mm_resp_2016(PD)", label: "relapsed or refractory myeloma"}, {unknown: "number and classes of prior lines (IMiD, PI, anti-CD38)"}, {unknown: "ECOG 0 to 2"}]
+    comparison: "Teclistamab alone after 1 or more prior lines including an IMiD and an anti-CD38 antibody; talquetamab with daratumumab (with or without pomalidomide) after 1 or more prior lines including a PI and an IMiD"
+    outcome: "Indications only; trial results are on the labels"
+    follow_up: ""
+    indication: "As described; talquetamab monotherapy after 4 or more prior lines converted to traditional approval (MonumenTAL-3)"
+    sponsor: {lead: "Janssen Research & Development (industry)", collaborators: [], registry: NCT05455320}
+    nuances:
+      - "MonumenTAL-3 (talquetamab with daratumumab) excluded AL amyloidosis and POEMS and required ECOG 0 to 2."
+      - "An indication says who may be treated, not who should be; infection, cytopenia and neurotoxicity risks need weighing for each person."
+    cards: [mm_progression]
+
+# Questions a record can answer, and the ones only the treating hematologist can.
+consult:
+  - {q: "Which criteria does the record meet: MGUS, smoldering, or myeloma?", answered_by: "mm_dx", needs: "IMWG 2014 inputs on the record"}
+  - {q: "Is the anemia from the plasma-cell disorder?", answered_by: null, needs: "Hematologist: a CBC timeline (before illness, lowest value, after recovery), iron studies, B12/folate, kidney function, marrow"}
+  - {q: "What is the risk of progression?", answered_by: "mm_smm_risk|mm_mgus_risk", needs: "Model inputs; the model's derivation cohort is not this person"}
+  - {q: "How high-risk is the disease?", answered_by: "mm_ims|mm_r2iss|mm_riss", needs: "FISH on CD138-selected cells and TP53 sequencing"}
+  - {q: "How deep is the response?", answered_by: "mm_resp_2016|mm_resp_2026", needs: "SPEP, IFE, marrow, MRD; 2016 and the 2026 draft can differ"}
+  - {q: "Is treatment or a transplant right for this person?", answered_by: null, needs: "Hematologist: fitness, goals, and the trial evidence's population match"}
+  - {q: "Was a procedure a lumbar puncture or a bone marrow biopsy?", answered_by: null, needs: "The procedure note; the record type decides which results exist"}

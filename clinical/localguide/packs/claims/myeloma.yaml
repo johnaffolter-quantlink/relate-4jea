@@ -1,0 +1,50 @@
+# Grounded claims ledger. Every number the myeloma evidence records show must appear here with its source and
+# the date it was checked. tests/test_myeloma_research.py fails if a number in an evidence record has no claim.
+# status: confirmed (read in the source on `checked`), conflict (sources disagree; both kept), pending.
+checked_by: "localguide build, web sources read 2026-12-18"
+claims:
+  - {evidence: aquila, values: [63.1, 40.8, 0.49, 5], text: "5-year PFS 63.1% vs 40.8%, HR 0.49", status: confirmed, checked: 2026-12-18,
+     source: "https://ascopost.com/articles/2025/01-january/aquila-trial-daratumumab-proves-beneficial-in-smoldering-multiple-myeloma/"}
+  - {evidence: aquila, values: [93.0, 86.9], text: "5-year OS 93.0% vs 86.9%", status: confirmed, checked: 2026-12-18,
+     source: "https://profiles.wustl.edu/en/publications/daratumumab-or-active-monitoring-for-high-risk-smoldering-multipl/"}
+  - {evidence: aquila, values: [390, 36, 65.2], text: "390 patients; up to 36 months; median follow-up 65.2 months", status: confirmed,
+     checked: 2026-12-18, source: "https://esmo.org/oncology-news/subcutaneous-daratumumab-monotherapy-for-patients-with-high-risk-smoldering-multiple-myeloma"}
+  - {evidence: aquila, values: [41, 2, 20, 20], text: "41% had 2 or more of M-protein >2, FLC ratio >20, BMPC >20%", status: confirmed,
+     checked: 2026-12-18, source: "https://www.fda.gov/drugs/resources-information-approved-drugs/fda-approves-daratumumab-and-hyaluronidase-fihj-high-risk-smoldering-multiple-myeloma"}
+  - {evidence: aquila, values: [6, 2025], text: "FDA approval 6 Nov 2025, high-risk SMM only", status: confirmed, checked: 2026-12-18,
+     source: "https://www.fda.gov/drugs/resources-information-approved-drugs/fda-approves-daratumumab-and-hyaluronidase-fihj-high-risk-smoldering-multiple-myeloma"}
+  - {evidence: aquila, values: [40, 1], text: "Excluded CrCl <40 mL/min; ECOG 0 or 1", status: confirmed, checked: 2026-12-18,
+     source: "https://clinicaltrials.gov/study/NCT03301220"}
+  - {evidence: cepheus, values: [60.9, 39.4, 395, 73, 27], text: "MRD 1e-5 60.9% vs 39.4%; 395 patients; ~73% ineligible, 27% deferred", status: confirmed,
+     checked: 2026-12-18, source: "https://www.onclive.com/view/daratumumab-plus-vrd-improves-mrd-negativity-in-newly-diagnosed-transplant-ineligible-or--deferred-myeloma"}
+  - {evidence: cepheus, values: [59], text: "Median follow-up about 59 months", status: confirmed, checked: 2026-12-18,
+     source: "https://www.mskcc.org/clinical-updates/quadruplet-therapy-significantly-improved-outcomes-in-transplant-ineligible-myeloma"}
+  - {evidence: cepheus, values: [52.3, 34.8], text: "Label analysis MRD 52.3% vs 34.8%", status: conflict, checked: 2026-12-18,
+     note: "Differs from 60.9% vs 39.4%: different analysis population and definition. Both shown, labelled.",
+     source: "https://onclive.com/view/fda-approves-daratumumab-and-hyaluronidase-plus-vrd-for-newly-diagnosed-multiple-myeloma"}
+  - {evidence: cepheus, values: [27, 2026], text: "FDA approval 27 Jan 2026 for transplant-ineligible NDMM", status: confirmed, checked: 2026-12-18,
+     source: "https://ascopost.com/articles/2026/01-january/multiple-myeloma-fda-approves-daratumumab-and-hyaluronidase-fihj-in-combination-with-vrd/"}
+  - {evidence: cepheus, values: [40, 2], text: "Excluded CrCl <40; frailty index >=2; neuropathy grade 2 or higher with pain", status: confirmed,
+     checked: 2026-12-18, source: "https://clinicaltrials.gov/study/NCT03652064"}
+  - {evidence: determination, values: [67.5, 46.2, 80.7, 79.2, 76, 21, 18, 65, 5], text: "Median PFS 67.5 vs 46.2 months; 5-year OS 80.7% vs 79.2%; median follow-up 76 months; ages 18 to 65", status: confirmed,
+     checked: 2026-12-18, source: "https://ascopost.com/news/june-2022/early-transplant-with-triplet-therapy-may-delay-progression-of-myeloma-but-individualized-approach-recommended/"}
+  - {evidence: determination, values: [50, 25], text: "Excluded CrCl <50; less benefit with BMI over 25 (subgroup)", status: confirmed, checked: 2026-12-18,
+     source: "https://clinicaltrials.gov/study/NCT01208662"}
+  - {evidence: midas, values: [485, 86, 84, 16.8, 2, 6, 66, 40], text: "485 MRD-negative; 86% vs 84% MRD 1e-6; 16.8 months; ASCT + 2 vs 6 cycles; age up to 66; CrCl <40 excluded", status: confirmed,
+     checked: 2026-12-18, source: "https://oncodaily.com/url/309599"}
+  - {evidence: master, values: [9, 9, 47, 42.2, 24, 123, 40, 0, 1, 2], text: "24-month progression after stopping 9%, 9%, 47% (0, 1, 2+ HRCA); median 42.2 months; 123 patients", status: confirmed,
+     checked: 2026-12-18, source: "https://ohsu.elsevierpure.com/en/publications/minimal-residual-disease-response-adapted-therapy-in-newly-diagno"}
+  - {evidence: master, values: [2023, 10, 890, 901], text: "Lancet Haematol 2023;10:e890-901", status: confirmed, checked: 2026-12-18,
+     source: "https://ohsu.elsevierpure.com/en/publications/minimal-residual-disease-response-adapted-therapy-in-newly-diagno"}
+  - {evidence: fda_tec_tal_2026, values: [10, 2026, 11, 1, 4, 3, 0, 2], text: "FDA 10 Dec 2026: teclistamab and talquetamab after 1 or more prior lines; talquetamab monotherapy after 4 or more lines (MonumenTAL-3)", status: confirmed,
+     checked: 2026-12-18, source: "https://www.hmpgloballearningnetwork.com/site/onc/fda-approval/fda-expands-talquetamab-approval-relapsed-or-refractory-multiple-myeloma"}
+  - {evidence: aquila, values: [2025, 392, 1777, 88], text: "N Engl J Med 2025;392:1777-88", status: confirmed, checked: 2026-12-18,
+     source: "https://heibib.ub.uni-heidelberg.de/search/Record/1942752563"}
+  - {evidence: determination, values: [2022, 387, 132, 47], text: "N Engl J Med 2022;387:132-47", status: confirmed, checked: 2026-12-18,
+     source: "https://synapse.mskcc.org/synapse/works/196337"}
+  - {evidence: cepheus, values: [2025], text: "Nature Medicine 2025", status: confirmed, checked: 2026-12-18,
+     source: "https://www.ajmc.com/view/depth-of-responses-pfs-in-transplant-ineligible-patients-match-overall-findings-in-cepheus"}
+  - {evidence: midas, values: [2025], text: "NEJM 2025", status: confirmed, checked: 2026-12-18,
+     source: "https://www.targetedonc.com/view/asct-fails-to-improve-mrd-negativity-after-isa-krd-in-multiple-myeloma"}
+  - {evidence: context_seer, values: [69, 2019, 2023, 17.9, 8.4, 13.4, 5.2], text: "SEER 21, 2019-2023: median age at diagnosis 69; new myeloma cases per 100,000 (age-adjusted) men non-Hispanic Black 17.9 vs non-Hispanic White 8.4, women 13.4 vs 5.2", status: confirmed, checked: 2026-12-19,
+     source: "https://seer.cancer.gov/statfacts/html/mulmy.html"}
