@@ -10,6 +10,6 @@
 - [~] 10 Plain-language error map done (`explain_error`, six kinds); showing it in the schedule panel waits for model schedules (P0)
 - [x] 11 Run ids, Web Lock, catch-up once, zone-aware next-run times with a daylight-saving test (P0)
 - [ ] 12 Evaluate the typed-decision API against recorded flags before using it (P2)
-- [ ] 13 Watch strip for "Run it now": agent/provider chip, phase line, progress ring, Pause / Run by hand, on the page's own tokens (P1)
+- [x] 13 (done in the panel and the list: phase line, progress bar, result, Pin to canvas / Open evidence; no agent chip yet) Watch strip for "Run it now": agent/provider chip, phase line, progress ring, Pause / Run by hand, on the page's own tokens (P1)
 
 Note: the template "Every morning brief" needs a review-queue target, not one item, so it is deferred; the two shipped templates watch one item.

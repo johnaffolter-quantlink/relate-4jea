@@ -142,19 +142,23 @@ function installSchedule() {
   const newId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 
   /** One run: read the evidence, compare its digest with the last one, say so in words. Never throws. */
-  async function runOnce(s, why, runId) {
+  async function runOnce(s, why, runId, onPhase) {
     const at = new Date().toISOString()
     let res
+    const phase = async (k) => { if (onPhase) { onPhase(k); await new Promise((r) => setTimeout(r, 260)) } }
     try {
+      await phase('read')
       const ev = SOV.loadEvidence(s.target.id)
       if (!ev) res = { state: 'failed', text: T('err.gone') }
       else {
+        await phase('compare')
         const facts = evidenceFacts(ev), digest = await sovDigest(canonicalJson(facts))
         if (!s.last) res = { state: 'first', text: T('res.first.note'), facts, digest }
         else if (digest === s.last.digest) res = { state: 'same', text: T('res.same.note'), facts, digest }
         else res = { state: 'changed', text: describeChange(s.last.facts, facts, T) || T('res.changed.note'), facts, digest }
       }
     } catch (e) { res = { state: 'failed', text: T('err.run') } }
+    await phase('save')
     s.lastRunAt = at
     if (res.state !== 'failed') s.last = { digest: res.digest, facts: res.facts }
     s.history = [{ at, state: res.state, text: res.text, why, runId }, ...(s.history || [])].slice(0, 10)
@@ -173,6 +177,27 @@ function installSchedule() {
         else await runOnce(s, '', d.runId)
       }
     } finally { running = false }
+  }
+
+  /** The watch strip: what the run is doing now, in one line, then the result and what to do with it. */
+  const PHASES = ['read', 'compare', 'save']
+  function strip(parent, target) {
+    const box = el('div', 'sched-strip'); box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite')
+    const bar = el('div', 'sched-bar'), fill = el('i'); bar.append(fill)
+    const line = el('p', 'sched-line'), acts = el('div', 'sov-actions')
+    box.append(bar, line, acts); parent.append(box)
+    return {
+      phase(k) { const i = PHASES.indexOf(k); fill.style.width = Math.round(((i + 1) / (PHASES.length + 1)) * 100) + '%'; line.textContent = T('strip.' + k); acts.textContent = '' },
+      done(res) {
+        fill.style.width = '100%'; box.dataset.state = res.state
+        line.textContent = ''; line.append(el('span', 'tag' + (res.state === 'changed' ? ' amber' : res.state === 'failed' ? ' red' : ''), T('res.' + res.state)), document.createTextNode(' ' + res.text))
+        acts.textContent = ''
+        if (res.state === 'failed') return
+        const b = (label, fn) => { const x = el('button', null, label); x.type = 'button'; x.onclick = fn; acts.append(x) }
+        b(T('strip.pin'), () => { close(); window.__cvAdd = target.id; go('canvas') })
+        b(T('strip.open'), () => { close(); go('graph', target.id) })
+      },
+    }
   }
 
   /* --- panel --- */
@@ -233,8 +258,8 @@ function installSchedule() {
       const save = el('button', 'sched-go'); save.type = 'button'; save.insertAdjacentHTML('afterbegin', IC.clock); save.append(T('save')); save.disabled = !ok.ok
       save.onclick = () => { s.tz = z; const i = store.all.findIndex((q) => q.id === s.id); if (i >= 0) store.all[i] = s; else store.all.push(s); store.save(); notify(); close() }
       const test = el('button'); test.type = 'button'; test.insertAdjacentHTML('afterbegin', IC.play); test.append(T('runnow'))
-      const out = el('p', 'stat'); out.setAttribute('role', 'status')
-      test.onclick = async () => { const copy = { ...s, last: null, history: [] }; const res = await runOnce(copy, ''); out.textContent = T('test.' + res.state) + (res.state === 'failed' ? ': ' + res.text : '') }
+      const out = el('div'); let w = null
+      test.onclick = async () => { out.textContent = ''; w = strip(out, tgt); test.disabled = true; const copy = { ...s, last: null, history: [] }; const res = await runOnce(copy, '', undefined, w.phase); w.done(res); test.disabled = false }
       const cancel = el('button'); cancel.type = 'button'; cancel.append(T('cancel')); cancel.onclick = close
       bar.append(save, test, cancel); host.append(bar, out)
     }
@@ -257,7 +282,7 @@ function installSchedule() {
         if (last) { const p = el('p', 'sched-res'); p.append(el('span', 'tag' + (last.state === 'changed' ? ' amber' : last.state === 'failed' ? ' red' : ''), T('res.' + last.state)), document.createTextNode(' ' + last.text)); card.append(p) }
         const bar = el('div', 'sov-actions')
         const btn = (icon, label, fn) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', label); b.title = label; b.insertAdjacentHTML('afterbegin', icon); b.append(label); b.onclick = fn; bar.append(b) }
-        btn(IC.play, T('runnow'), async () => { await runOnce(s, ''); })
+        btn(IC.play, T('runnow'), async () => { const w = strip(card, s.target); const res = await runOnce(s, '', undefined, w.phase); if (!card.isConnected) return; w.done(res) })
         btn(s.paused ? IC.play : IC.pause, s.paused ? T('resume') : T('pause'), () => { s.paused = !s.paused; if (!s.paused) s.lastRunAt = new Date().toISOString(); store.save(); notify() })
         btn(IC.clock, T('edit'), () => SOV.openSchedule(null, s))
         if (last && last.state === 'changed' && s.sink === 'canvas') btn(IC.play, T('sink.canvas.act'), () => { window.__cvAdd = s.target.id; go('canvas') })

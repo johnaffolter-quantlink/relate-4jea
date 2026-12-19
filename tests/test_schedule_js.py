@@ -33,6 +33,8 @@ def test_every_label_the_code_asks_for_exists():
     keys = set(re.findall(r"\bT\('([a-z][\w.]*[a-z])'", js))
     missing = {k for k in keys if k not in LABELS}
     assert not missing, missing
+    for k in ("read", "compare", "save", "pin", "open"):
+        assert f"strip.{k}" in LABELS
     for e in ("once", "day", "weekday", "week", "month"):
         assert f"every.{e}" in LABELS and f"sum.{e}" in LABELS
     for c in ("changed", "always", "quiet"):
