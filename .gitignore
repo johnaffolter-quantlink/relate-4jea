@@ -14,3 +14,9 @@ harness/bench/results/regress-intent.*
 demo-recording/
 .venv/
 node_modules/
+
+# per-person schedules and what the helper did (openspec/changes/simple-schedule/helper.md)
+improve/schedules.json
+improve/schedules.lock
+improve/schedule-runs.jsonl
+improve/run-due.log

@@ -226,6 +226,10 @@ def _copy_starter(conn):
 
 def main(argv=None):
     raw = list(sys.argv[1:] if argv is None else argv)
+    if raw[:1] == ["run-due"]:  # own flags; skip the store options
+        from . import schedule_run as sr_
+
+        return sr_.main(raw[1:])
     if raw[:1] == ["selfmap"]:  # own flags; skip the store options
         from . import selfmap as sm_
 

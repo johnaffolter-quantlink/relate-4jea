@@ -105,3 +105,23 @@ def test_envelope_drops_what_it_cannot_read():
         "s.validateEnvelope({schema:s.SCHED_SCHEMA,schedules:[{nope:1}]})]))"
     )
     assert out == [[], [], []]
+
+
+@node
+def test_a_time_skipped_by_the_clock_change_runs_after_the_gap_not_before():
+    out = run(
+        "const m=s.nextRuns({every:'day',at:'02:30'},Date.parse('2026-03-07T05:00:00Z'),2,'America/New_York');"
+        "console.log(JSON.stringify(m.map(x=>new Date(x).toISOString())))"
+    )
+    assert out[1] == "2026-03-08T07:30:00.000Z"  # 03:30 EDT, an hour after the clock jumped, not 01:30 EST
+
+
+@node
+def test_results_from_the_helper_merge_by_run_id_and_never_twice():
+    out = run(
+        "const base={id:'a',target:{id:'n'},lastRunAt:'2026-12-01T09:00:00.000Z',history:[{runId:'a@1',at:'2026-12-01T09:00:00.000Z'}],last:{digest:'x'}};"
+        "const rem={id:'a',target:{id:'n'},lastRunAt:'2026-12-02T09:00:00.000Z',history:[{runId:'a@1',at:'2026-12-01T09:00:00.000Z'},{runId:'a@2',at:'2026-12-02T09:00:00.000Z'}],last:{digest:'y'}};"
+        "const one=s.mergeResults([base],[rem]);const two=s.mergeResults(one.schedules,[rem]);"
+        "console.log(JSON.stringify([one.added,one.schedules[0].history.map(h=>h.runId),one.schedules[0].last.digest,two.added,s.mergeResults([base],[{id:'zzz',target:{id:'n'},history:[{runId:'q'}]}]).added]))"
+    )
+    assert out == [1, ["a@2", "a@1"], "y", 0, 0]

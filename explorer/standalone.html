@@ -6491,6 +6491,12 @@ const UIG={
   {"id": "label:sched:strip.save", "term": "strip.save", "text": "Saving the result\u2026", "plural": "Saving the result\u2026", "hint": "", "group": "sched"},
   {"id": "label:sched:strip.pin", "term": "strip.pin", "text": "Pin to canvas", "plural": "Pin to canvas", "hint": "", "group": "sched"},
   {"id": "label:sched:strip.open", "term": "strip.open", "text": "Open evidence", "plural": "Open evidence", "hint": "", "group": "sched"},
+  {"id": "label:sched:file.save", "term": "file.save", "text": "Save schedules file", "plural": "Save schedules file", "hint": "", "group": "sched"},
+  {"id": "label:sched:file.load", "term": "file.load", "text": "Bring in results", "plural": "Bring in results", "hint": "", "group": "sched"},
+  {"id": "label:sched:file.loaded", "term": "file.loaded", "text": "{n} new results brought in.", "plural": "{n} new results brought in.", "hint": "", "group": "sched"},
+  {"id": "label:sched:file.none", "term": "file.none", "text": "Nothing new in that file.", "plural": "Nothing new in that file.", "hint": "", "group": "sched"},
+  {"id": "label:sched:file.bad", "term": "file.bad", "text": "That is not a schedules file.", "plural": "That is not a schedules file.", "hint": "", "group": "sched"},
+  {"id": "label:sched:file.help", "term": "file.help", "text": "To run while this page is closed, save the file as improve/schedules.json and run: sovctx run-due. Then bring the results back in here.", "plural": "To run while this page is closed, save the file as improve/schedules.json and run: sovctx run-due. Then bring the results back in here.", "hint": "", "group": "sched"},
   {"id": "label:sched:test.first", "term": "test.first", "text": "First look saved for comparison.", "plural": "First look saved for comparison.", "hint": "", "group": "sched"},
   {"id": "label:sched:test.same", "term": "test.same", "text": "Nothing changed.", "plural": "Nothing changed.", "hint": "", "group": "sched"},
   {"id": "label:sched:test.changed", "term": "test.changed", "text": "Something changed.", "plural": "Something changed.", "hint": "", "group": "sched"},
@@ -8507,7 +8513,7 @@ function wallToInstant(y, mo, d, h, mi, tz) {
     const early = inst - 3600000, e = zoneParts(early, tz) // the earlier of two equal wall times, if the hour repeats
     return e.hour === h && e.minute === mi && e.day === d ? early : inst
   }
-  return inst + (Date.UTC(y, mo - 1, d, h, mi) - Date.UTC(back.year, back.month - 1, back.day, back.hour, back.minute)) // inside a gap: move forward by its length
+  return inst // inside a gap the old offset already lands after it (02:30 becomes 03:30)
 }
 
 /** The next `n` run instants (ms) strictly after `fromMs`, in the person's zone. */
@@ -8554,6 +8560,23 @@ function describeChange(prev, next, t) {
   return parts.length ? parts.join('; ') : null
 }
 
+/** Bring a helper's results into the page's list. The page owns the list; the file only adds runs it has not seen (by run id). */
+function mergeResults(local, remote) {
+  let added = 0
+  const schedules = local.map((s) => {
+    const r = remote.find((x) => x.id === s.id && x.target && x.target.id === s.target.id)
+    if (!r) return s
+    const seen = new Set((s.history || []).map((h) => h.runId).filter(Boolean))
+    const fresh = (r.history || []).filter((h) => h.runId && !seen.has(h.runId))
+    if (!fresh.length) return s
+    added += fresh.length
+    const history = [...(s.history || []), ...fresh].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 10)
+    const newer = Date.parse(r.lastRunAt || 0) > Date.parse(s.lastRunAt || 0)
+    return { ...s, history, lastRunAt: newer ? r.lastRunAt : s.lastRunAt, last: newer && r.last ? r.last : s.last }
+  })
+  return { schedules, added }
+}
+
 /** Checks an envelope read from storage or a file: anything off is dropped, never run. */
 function validateSchedule(s) {
   if (!s || typeof s.id !== 'string' || !s.id || !s.target || s.target.kind !== 'node' || typeof s.target.id !== 'string') return false
@@ -8565,7 +8588,7 @@ function validateEnvelope(env) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { SCHED_SCHEMA, validateRule, summarize, nextRuns, dueRuns, describeChange, evidenceFacts, validateSchedule, validateEnvelope, clockText, wallToInstant, ordinal }
+  module.exports = { SCHED_SCHEMA, validateRule, summarize, nextRuns, dueRuns, describeChange, evidenceFacts, validateSchedule, validateEnvelope, mergeResults, clockText, wallToInstant, ordinal }
 }
 
 /* ------------------------------------------------------------------ the panel and the runner (page only) */
@@ -8715,6 +8738,21 @@ function installSchedule() {
       box.textContent = ''
       box.append(el('h2', null, T('list.title')))
       if (!store.all.length) { box.append(el('p', 'stat', T('list.empty'))); return }
+      const files = el('div', 'sov-actions'), note = el('p', 'stat'); note.setAttribute('role', 'status')
+      const save = el('button'); save.type = 'button'; save.append(T('file.save'))
+      save.onclick = () => { const blob = new Blob([JSON.stringify({ schema: SCHED_SCHEMA, schedules: store.all }, null, 2)], { type: 'application/json' }); const a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'schedules.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }
+      const pick = el('input'); pick.type = 'file'; pick.accept = 'application/json,.json'; pick.hidden = true
+      const load = el('button'); load.type = 'button'; load.append(T('file.load')); load.onclick = () => pick.click()
+      pick.onchange = async () => {
+        try {
+          const env = JSON.parse(await pick.files[0].text())
+          if (!env || env.schema !== SCHED_SCHEMA || !Array.isArray(env.schedules)) throw new Error('shape')
+          const m = mergeResults(store.all, env.schedules)
+          if (!m.added) { note.textContent = T('file.none'); return }
+          store.all = m.schedules; store.save(); notify(); note.textContent = T('file.loaded', { n: m.added })
+        } catch (e) { note.textContent = T('file.bad') }
+      }
+      files.append(save, load, pick); box.append(files, note, el('p', 'stat', T('file.help')))
       store.all.forEach((s) => {
         const card = el('section', 'sov-sec'), h = nodeText(s.target.id) || s.target.id
         card.append(el('h3', null, h), el('p', 'stat', summarize(s.rule, s.onChange, T)))
