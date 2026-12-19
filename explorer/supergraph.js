@@ -6,7 +6,7 @@
 // with it. Pure and Node-testable; no DOM.
 const SuperGraph = (() => {
   // Which catalog component renders each Builder block type. Data, so a new block type is one row.
-  const TYPE_COMPONENT = { heading: 'Text', text: 'Text', stat: 'Kpis', chart: 'Chart', table: 'Table', range: 'Range', filter: 'Select', nav: 'Button', decision: 'Callout' }
+  const TYPE_COMPONENT = { heading: 'Text', text: 'Text', stat: 'Kpis', chart: 'Chart', trend: 'Trend', table: 'Table', range: 'Range', filter: 'Select', nav: 'Button', decision: 'Callout' }
   const LAYERS = ['doc', 'logic', 'schema', 'file', 'function', 'domain', 'agent']
   // Edges that mean "depends on": impact follows them backwards, reach follows them forwards.
   const DEPENDS = new Set(['BINDS', 'RENDERS_AS', 'READS', 'RETURNS', 'USES_FIELD', 'USES_STATE', 'DECLARED_IN', 'DEFINES', 'IMPORTS', 'RENDERED_BY', 'HAS_PROP', 'LINKS_TO', 'IN_DOMAIN', 'IMPLEMENTED_IN', 'USES'])

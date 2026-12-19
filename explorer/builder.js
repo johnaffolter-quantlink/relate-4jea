@@ -10,6 +10,7 @@ const BuilderCore = (() => {
     text: { label: 'Text', w: 6, h: 2, props: { text: 'Write what this page shows.' } },
     stat: { label: 'Number', w: 3, h: 2, props: { label: "Count" }, needs: "value" },
     chart: { label: 'Bar chart', w: 6, h: 5, props: { title: 'Chart' }, needs: 'chart' },
+    trend: { label: 'Trend', w: 6, h: 5, props: { title: 'Trend', periods: 3 }, needs: 'chart' },
     table: { label: 'Table', w: 6, h: 5, props: { title: 'Table' }, needs: 'table' },
     range: { label: 'Slider', w: 6, h: 1, props: { label: 'As-of year', state: 'asOf', min: 1980, max: 2026 } },
     filter: { label: 'Filter', w: 6, h: 1, props: { label: 'Statute', state: 'statute', options: '' } },
@@ -116,13 +117,22 @@ const BuilderCore = (() => {
     const isNum = (c) => sample && typeof sample[c] === 'number'
     const nums = cols.filter(isNum), cats = cols.filter((c) => !isNum(c))
     if (type === 'stat') return nums.length ? { as: 'value', col: nums[0] } : cols.length ? { as: 'value', col: cols[0] } : null
-    if (type === 'chart') { const x = cats[0] || cols[0], y = nums.find((c) => c !== x) || nums[0]; return x && y ? { as: 'chart', x, y } : null }
+    if (type === 'chart' || type === 'trend') { const x = cats[0] || cols[0], y = nums.find((c) => c !== x) || nums[0]; return x && y ? { as: 'chart', x, y } : null }
     if (type === 'table' || type === 'decision') return cols.length ? { as: 'table', cols: cols.slice(0, 6) } : null
     return null
   }
   /** Which block types can show a source with these columns. */
   function fitsSource(cols, sample) {
-    return ['stat', 'chart', 'table'].filter((t) => suggestShape(t, cols, sample))
+    return ['stat', 'chart', 'trend', 'table'].filter((t) => suggestShape(t, cols, sample))
+  }
+  /** A plain look-ahead, not a forecast model: the next period is the average of the last `n`, and the range runs from their lowest to their highest.
+   *  Fewer than three points give null, so the block says there is not enough history rather than drawing a line. */
+  function trendOf(data, n) {
+    const d = (data || []).filter((x) => typeof x.value === 'number' && isFinite(x.value))
+    if (d.length < 3) return null
+    const k = clamp(Math.floor(Number(n)) || 3, 2, Math.min(12, d.length)), last = d.slice(-k).map((x) => x.value)
+    const projected = last.reduce((a, v) => a + v, 0) / k, latest = d[d.length - 1].value
+    return { points: d, latest, projected, low: Math.min(...last), high: Math.max(...last), periods: k, change: latest ? (projected - latest) / Math.abs(latest) : null }
   }
   const asBinding = (src) => {
     const params = {}
@@ -145,6 +155,7 @@ const BuilderCore = (() => {
       case 'nav': return { type: 'Button', props: { label: p.label || 'Open', action: 'go-page', id: p.page || '' } }
       case 'stat': return { type: 'Kpis', props: { items: [{ label: p.label || '', value: b.src ? asBinding(b.src) : '–' }] } }
       case 'chart': return { type: 'Stack', children: [{ type: 'Chart', props: { title: p.title || '', data: b.src ? asBinding(b.src) : [] } }] }
+      case 'trend': return { type: 'Stack', children: [{ type: 'Trend', props: { title: p.title || '', periods: Number(p.periods) || 3, data: b.src ? asBinding(b.src) : [] } }] }
       case 'table': return { type: 'Stack', children: [{ type: 'Text', props: { text: p.title || '', size: 'title' } }, { type: 'Table', props: b.src ? { columns: b.src.shape.cols, rows: asBinding(b.src) } : { columns: [], rows: [] } }] }
       case 'decision': return { type: 'Text', props: { text: p.title || 'Decision' } }
       default: throw new Error('unknown block type ' + b.type)
@@ -218,13 +229,16 @@ const BuilderCore = (() => {
       { id: 'q:amend_all_years', shape: { as: 'chart', x: 'y', y: 'n' }, label: 'All amendments per year' },
       { id: 'q:amend_sources', shape: { as: 'chart', x: 's', y: 'n' }, label: 'Amendments by source' },
     ],
+    trend: [
+      { id: 'q:amend_all_years', shape: { as: 'chart', x: 'y', y: 'n' }, label: 'All amendments per year' },
+    ],
     table: [
       { id: 'q:states_flagged', shape: { as: 'table', cols: ['state', 'decisions', 'flagged'] }, label: 'States with the most flagged decisions' },
       { id: 'q:relied', shape: { as: 'table', cols: ['id', 'n', 'st'] }, label: 'Most relied-on statutes' },
     ],
   }
   function autoBind(blocks, available) {
-    const used = { stat: 0, chart: 0, table: 0 }
+    const used = { stat: 0, chart: 0, trend: 0, table: 0 }
     return blocks.map((b) => {
       const list = PRESETS[b.type]
       if (!list || b.src) return b
@@ -327,7 +341,7 @@ const BuilderCore = (() => {
       .map((t) => ({ ...t, blocks: t.blocks.map((b) => ({ ...b, ...fit(b) })) }))
   }
   /** Tiny line icons (16 grid) for the toolbar. */
-  const ICONS = { filter: 'M2 3h12L9 9v4l-2-1V9z', heading: 'M3 3v10M13 3v10M3 8h10', text: 'M2 4h12M2 8h12M2 12h8', stat: 'M3 13V6l4 3 3-6 3 5v5z', chart: 'M3 13V8M7 13V3M11 13V6M15 13V9', table: 'M2 3h12v10H2zM2 7h12M6 3v10', range: 'M2 8h12M9 5v6', nav: 'M3 8h9M9 4l4 4-4 4', decision: 'M8 2l6 6-6 6-6-6z' }
+  const ICONS = { filter: 'M2 3h12L9 9v4l-2-1V9z', heading: 'M3 3v10M13 3v10M3 8h10', text: 'M2 4h12M2 8h12M2 12h8', stat: 'M3 13V6l4 3 3-6 3 5v5z', chart: 'M3 13V8M7 13V3M11 13V6M15 13V9', trend: 'M2 12l4-4 3 2 5-6M11 4h3v3', table: 'M2 3h12v10H2zM2 7h12M6 3v10', range: 'M2 8h12M9 5v6', nav: 'M3 8h9M9 4l4 4-4 4', decision: 'M8 2l6 6-6 6-6-6z' }
   /** Reading order for one-column layouts: top to bottom, then left to right. */
   const readingOrder = (blocks) => [...blocks].sort((a, b) => a.y - b.y || a.x - b.x).map((b) => b.id)
   /** A parsed import must be a doc this builder wrote; refuse anything else instead of guessing. */
@@ -360,6 +374,18 @@ const BuilderCore = (() => {
           d.map((x, i) => { const h = (x.value / mx) * 38; return '<rect x="' + (i * bw + bw * 0.1).toFixed(2) + '" y="' + (39 - h).toFixed(2) + '" width="' + (bw * 0.8).toFixed(2) + '" height="' + h.toFixed(2) + '"><title>' + esc(x.label) + ': ' + esc(x.value) + '</title></rect>' }).join('') +
           '</svg>' + (d.length ? '<p class="axis"><span>' + esc(d[0].label) + '</span><span>' + esc(d[d.length - 1].label) + '</span></p>' : '') + '</figure>'
       }
+      case 'Trend': {
+        const t = trendOf(p.data, p.periods)
+        if (!t) return '<figure><figcaption>' + esc(p.title) + '</figcaption><p class="note">Not enough history: a trend needs at least three periods.</p></figure>'
+        const all = t.points.map((x) => x.value).concat([t.low, t.high, t.projected]), lo = Math.min(...all), hi = Math.max(...all), sp = hi - lo || 1, n = t.points.length + 1
+        const X = (i) => (i / (n - 1) * 96 + 2).toFixed(2), Y = (v) => (36 - (v - lo) / sp * 32).toFixed(2)
+        const line = t.points.map((x, i) => X(i) + ',' + Y(x.value)).join(' ')
+        return '<figure><figcaption>' + esc(p.title) + '</figcaption><svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="' + esc((p.title || 'Trend') + ': latest ' + t.latest + ', next period about ' + Math.round(t.projected)) + '">' +
+          '<rect x="' + X(n - 2) + '" y="' + Y(t.high) + '" width="' + (96 / (n - 1)).toFixed(2) + '" height="' + Math.max(0.5, (t.high - t.low) / sp * 32).toFixed(2) + '" class="band"/>' +
+          '<polyline points="' + line + '" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
+          '<line x1="' + X(n - 2) + '" y1="' + Y(t.latest) + '" x2="' + X(n - 1) + '" y2="' + Y(t.projected) + '" stroke="currentColor" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/></svg>' +
+          '<dl class="kpis"><div><dd>' + esc(Math.round(t.latest)) + '</dd><dt>Latest (' + esc(t.points[t.points.length - 1].label) + ')</dt></div><div><dd>' + esc(Math.round(t.projected)) + '</dd><dt>Next, average of last ' + t.periods + '</dt></div><div><dd>' + esc(Math.round(t.low) + ' to ' + Math.round(t.high)) + '</dd><dt>Range</dt></div></dl></figure>'
+      }
       case 'Range': case 'Select': return '<p class="ctl"><span>' + esc(p.label || p.state) + '</span> <b>' + esc(ctx.state(p.state)) + '</b></p>'
       case 'Button': return ids.has(p.id) ? '<a class="go" href="#page-' + esc(p.id) + '">' + esc(p.label) + '</a>' : '<span class="note">' + esc(p.label) + (ctx.all && ctx.all.has(p.id) ? ' (on a page not in this export)' : ' (link target missing)') + '</span>'
       default: return '<p class="note">' + esc(n.type) + '</p>'
@@ -372,7 +398,7 @@ const BuilderCore = (() => {
     try { decisionView(p.answer).forEach((a) => { h += '<p class="da">' + esc(a.text) + '</p>' + a.bars.map((x) => '<p class="bar"><span>' + esc(x.label) + '</span><i style="width:' + Math.round(clamp(Number(x.p) || 0, 0, 1) * 100) + '%"></i></p>').join('') }) } catch (e) { h += '<p class="note">' + esc(e.message) + '</p>' }
     return h
   }
-  const EXPORT_CSS = ':root{--bg:#fff;--card:#fafafa;--ink:#161616;--mute:#5c5c5c;--line:#d6d6d6;--bar:#3b5b8f;--warn:#8a5a00}@media(prefers-color-scheme:dark){:root{--bg:#101010;--card:#181818;--ink:#f2f2f2;--mute:#a8a8a8;--line:#383838;--bar:#8fb0e0;--warn:#e8c26a}}' +
+  const EXPORT_CSS = '.band{fill:var(--bar);opacity:.18}:root{--bg:#fff;--card:#fafafa;--ink:#161616;--mute:#5c5c5c;--line:#d6d6d6;--bar:#3b5b8f;--warn:#8a5a00}@media(prefers-color-scheme:dark){:root{--bg:#101010;--card:#181818;--ink:#f2f2f2;--mute:#a8a8a8;--line:#383838;--bar:#8fb0e0;--warn:#e8c26a}}' +
     '*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}header,main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:20px;margin:0 0 4px}.snap{color:var(--mute);font-size:13px;margin:0 0 12px}' +
     'nav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}nav a{border:1px solid var(--line);padding:4px 10px;color:var(--ink);text-decoration:none}nav a:focus-visible,.go:focus-visible{outline:2px solid var(--bar);outline-offset:2px}' +
     'section.page{display:grid;grid-template-columns:repeat(12,1fr);gap:8px}body:has(section.page:target) section.page:not(:target){display:none}body:not(:has(section.page:target)) section.page:not(:first-of-type){display:none}' +
@@ -396,7 +422,7 @@ const BuilderCore = (() => {
     const nav = doc.pages.length > 1 ? '<nav aria-label="Pages">' + doc.pages.map((pg) => '<a href="#page-' + esc(pg.id) + '">' + esc(pg.name) + '</a>').join('') + '</nav>' : ''
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><style>' + EXPORT_CSS + '</style></head><body><header><h1>' + title + '</h1><p class="snap">A snapshot taken ' + esc(ctx.when || '') + '. Sliders and filters show the value they held; nothing here runs or connects anywhere.</p>' + nav + '</header><main>' + pages + '</main></body></html>'
   }
-  return { toHtml, COLS, TYPES, STARTERS, fit, overlap, settle, slide, resize, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, makeTemplate, plan, placeTemplate, parseTemplates, stateNames, lines, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
+  return { toHtml, COLS, TYPES, STARTERS, fit, overlap, settle, slide, resize, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, trendOf, makeTemplate, plan, placeTemplate, parseTemplates, stateNames, lines, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
 })()
 
 function renderBuilder(root) {
@@ -708,7 +734,8 @@ function renderBuilder(root) {
     if (['heading', 'text'].includes(b.type)) field('Text', 'text')
     if (['stat', 'range', 'filter'].includes(b.type)) field('Label', 'label')
     if (b.type === 'filter') { field('Shared state name', 'state'); const f = el('label', 'bd-f', 'Choices (one per line; empty offers every statute)'); const ta = el('textarea'); ta.rows = 3; ta.value = b.props.options || ''; ta.onchange = () => { snap(); b.props.options = ta.value; commit(false) }; f.appendChild(ta); i.appendChild(f); i.appendChild(el('p', 'stat', 'Any source parameter set to $' + (b.props.state || 'name') + ' follows this choice on every page.')) }
-    if (['chart', 'table'].includes(b.type)) field('Title', 'title')
+    if (['chart', 'trend', 'table'].includes(b.type)) field('Title', 'title')
+    if (b.type === 'trend') field('Periods to average', 'periods', 'number')
     if (b.type === 'range') { field('Shared state', 'state', 'select', [['asOf', 'asOf (year)']]); field('From', 'min', 'number'); field('To', 'max', 'number') }
     if (b.type === 'decision') {
       field('Title', 'title'); field('Question type', 'kind', 'select', [['predicate', 'Yes or no'], ['choice', 'Choose one'], ['score', 'Score on a scale']]); field('Question', 'question'); field('Model', 'model')
@@ -728,7 +755,7 @@ function renderBuilder(root) {
         const sh = b.src.shape
         const pick = (label, key, val) => { const f = el('label', 'bd-f', label); const n = el('select'); cols.forEach((c) => n.appendChild(Object.assign(el('option', null, c), { value: c }))); n.value = val; n.onchange = () => { snap(); sh[key] = n.value; commit(false) }; f.appendChild(n); i.appendChild(f) }
         if (sh.as === 'value') pick('Show column', 'col', sh.col)
-        if (sh.as === 'chart') { pick('Labels', 'x', sh.x); pick('Bars', 'y', sh.y) }
+        if (sh.as === 'chart') { pick('Labels', 'x', sh.x); pick(b.type === 'trend' ? 'Line' : 'Bars', 'y', sh.y) }
         if (sh.as === 'table') { const f = el('fieldset', 'bd-f'); f.appendChild(el('legend', null, 'Columns')); cols.forEach((c) => { const l = el('label', 'bd-ck2'); const k = el('input'); k.type = 'checkbox'; k.checked = sh.cols.includes(c); k.onchange = () => { snap(); sh.cols = cols.filter((x) => (x === c ? k.checked : sh.cols.includes(x))); if (!sh.cols.length) sh.cols = [c]; commit(false) }; l.appendChild(k); l.appendChild(document.createTextNode(' ' + c)); f.appendChild(l) }); i.appendChild(f) }
         const m = META.get(b.src.id)
         if (m) {
@@ -936,7 +963,7 @@ function renderBuilder(root) {
     $b('bd').classList.toggle('pv', preview)
   }
   stage.onpointerdown = (ev) => { if (ev.target === stage && !preview) { sel.clear(); renderAll() } }
-  const unsub = SOV.state.subscribe(() => { if (preview || page().blocks.some((b) => b.type === 'stat' || b.type === 'chart' || b.type === 'table')) { const a = document.activeElement; renderStage(); if (a && a.dataset && a.dataset.state) { const n = stage.querySelector('input[data-state="' + a.dataset.state + '"]'); if (n) n.focus() } } })
+  const unsub = SOV.state.subscribe(() => { if (preview || page().blocks.some((b) => b.type === 'stat' || b.type === 'chart' || b.type === 'trend' || b.type === 'table')) { const a = document.activeElement; renderStage(); if (a && a.dataset && a.dataset.state) { const n = stage.querySelector('input[data-state="' + a.dataset.state + '"]'); if (n) n.focus() } } })
   const layoutKeys = (ev) => {
     if (preview || ev.target.closest('input,select,textarea') || ev.defaultPrevented) return
     const mod = ev.metaKey || ev.ctrlKey

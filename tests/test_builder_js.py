@@ -294,3 +294,20 @@ def test_every_domain_kind_is_a_known_label():
     for d in json.loads((ROOT / "ontology/domains.json").read_text())["domains"]:
         assert d["coverage"] in {"data", "partial", "declared", "none"}
         assert not [k for k in d["kinds"] if k not in known], (d["id"], [k for k in d["kinds"] if k not in known])
+
+
+@node
+def test_trend_projection_is_a_labelled_average_with_an_honest_range():
+    out = run("""const d=[10,20,30,40,50].map((v,i)=>({label:'y'+i,value:v}));
+    const t=B.trendOf(d,3);console.log(JSON.stringify({t:{latest:t.latest,projected:t.projected,low:t.low,high:t.high,periods:t.periods,change:t.change},
+    few:B.trendOf(d.slice(0,2),3),bad:B.trendOf([{label:'a',value:'x'},{label:'b',value:1},{label:'c',value:2}],3)}))""")
+    assert out["t"] == {"latest": 50, "projected": 40, "low": 30, "high": 50, "periods": 3, "change": -0.2}
+    assert out["few"] is None and out["bad"] is None  # too little or non-numeric history draws nothing
+
+
+@node
+def test_trend_block_binds_like_a_chart_and_exports_its_numbers():
+    out = run("""const b={...B.newBlock('trend'),src:{id:'q:x',shape:{as:'chart',x:'y',y:'n'}}};
+    const spec=B.blockSpec(b,[],{});console.log(JSON.stringify({needs:B.TYPES.trend.needs,fits:B.fitsSource(['y','n'],{y:'a',n:1}),
+    comp:spec.children[0].type,bind:spec.children[0].props.data.as,periods:spec.children[0].props.periods}))""")
+    assert out == {"needs": "chart", "fits": ["stat", "chart", "trend", "table"], "comp": "Trend", "bind": "chart:y,n", "periods": 3}

@@ -480,6 +480,39 @@
         "derived": []
       },
       "slot_field": "controls[]"
+    },
+    "Trend": {
+      "props": {
+        "data": {
+          "type": "array",
+          "required": true,
+          "item": {
+            "label": "string",
+            "value": "number"
+          }
+        },
+        "title": {
+          "type": "string"
+        },
+        "periods": {
+          "type": "number"
+        }
+      },
+      "slots": [],
+      "refs": [],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [],
+        "derived": [
+          "projection"
+        ]
+      },
+      "slot_field": "sections[] (kind chart)"
     }
   },
   "card": {

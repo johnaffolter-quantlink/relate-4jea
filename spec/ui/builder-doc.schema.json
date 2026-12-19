@@ -70,6 +70,7 @@
       "text",
       "stat",
       "chart",
+      "trend",
       "table",
       "range",
       "filter",
@@ -227,6 +228,51 @@
         "properties": {
          "title": {
           "type": "string"
+         }
+        },
+        "additionalProperties": {
+         "type": [
+          "string",
+          "number",
+          "boolean"
+         ]
+        }
+       },
+       "src": {
+        "properties": {
+         "shape": {
+          "properties": {
+           "as": {
+            "const": "chart"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "trend"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "properties": {
+       "props": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "periods": {
+          "type": "integer"
          }
         },
         "additionalProperties": {
