@@ -52,6 +52,7 @@ Its "changed connections" count includes the health examples; counts by domain a
 - **Deterministic first, models optional and local first.** Chat answers with rules that pick a read-only tool; a local OpenAI-compatible server on 127.0.0.1 is used if found; a remote model needs `SOVCTX_ALLOW_REMOTE=1`. `src/sovctx/agent.py`
 - **Agent tooling, measured with scripted agents (no model).** A lease in the graph refuses a second claim on a node or anything within 3 `RESTS_ON`/`USES` hops, so 0 duplicates is by construction; the benchmark measures the cost of removing them (43.9 claim calls). Code mode runs one short program over a read-only graph API instead of many tool calls; tokens are counted with `cl100k_base` over the JSON a model would read. `src/sovctx/coord.py`, `harness/src/sovharness/codemode.py`
 - **Landscape keeps its bindings in a second Relate graph.** The Landscape view (every node on one map) loads its own templates, queries, state and labels into a small separate in-tab graph, reads its node and link queries from it, and its Bindings panel lists which template binds each state key. `explorer/landscape_view.js` (`uiGraph`)
+- **The canvas is a shared document you can hand to an agent.** Cards, links, groups and verdicts live in a Yjs document in the browser (IndexedDB, synced across tabs, one undo step per change), saved as a `.sovws` file that Python agents read and add to (the `ws` subcommand); a verdict carries a hash both sides recompute. `explorer/src/ws/workspace.js`, `src/sovctx/workspace.py`, [docs/WORKSPACE.md](docs/WORKSPACE.md)
 
 ## How it uses Relate
 - **Embedded single file.** `relate.connect("store/sovctx.rl")` in-process; `src/sovctx/db.py` queues openers because a `.rl` file allows one at a time. 3,023 nodes, 6,344 edges. MCP agent writes go to forks in `store/work/`, never this file.
@@ -84,7 +85,8 @@ core, the guided check with its three steps: a manifest in `plugins/manifests/`,
 [docs/REFERENCE.md](docs/REFERENCE.md) (data model, how a flag is derived, page tour, CLI, MCP and chat API, disclosures),
 [docs/MCP.md](docs/MCP.md), [docs/MODELS.md](docs/MODELS.md) (optional models and keys), [docs/EXTEND.md](docs/EXTEND.md)
 (your own decisions from a CSV), [docs/DEPLOY.md](docs/DEPLOY.md), [docs/SERVE.md](docs/SERVE.md), [docs/MAP.md](docs/MAP.md),
-[bench/README.md](bench/README.md). Development: `make test` (about 90 seconds), `make lint`, `make help`.
+[bench/README.md](bench/README.md). Development: `make test` (about 90 seconds), `make lint`, `make help`. The page's ES modules in `explorer/src/` are bundled into `explorer/app.js` by `npm install && npm run build`
+(`npm run check:build` fails when it is stale).
 
 ## Not advice, and limits
 Legal information, not legal advice; check official sources and a licensed attorney before relying on anything here.

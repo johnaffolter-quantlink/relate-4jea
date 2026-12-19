@@ -1,0 +1,9 @@
+- [x] Bundle ES modules with esbuild and inline them in the offline page (`npm run build`, `check:build`).
+- [x] Three destinations; command palette with views, templates, canvas actions and graph search.
+- [x] Canvas state on the Yjs workspace; one-time move from the old state; stable random ids.
+- [x] Icon toolbar with lasso, group, ungroup, freeze, connect, delete and workspace files.
+- [x] Reviews with evidence and receipts; Review lists them.
+- [x] Python `sovctx.workspace` and `sovctx ws`; browser and Python round trip under test.
+- [x] Update the browser checks for three destinations; run pytest, node tests and every browser check.
+- [ ] Linked visualizations with one selection; three.js renderer for the large graph (next change).
+- [ ] Shared sync between machines (relay served by `sovctx serve`) and a container image (next change).

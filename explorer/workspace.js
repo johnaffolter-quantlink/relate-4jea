@@ -32,8 +32,6 @@ async function sovDigest(text) {
 }
 
 const VERDICTS = ['confirmed', 'dismissed', 'needs-info']
-/** What the canvas inspector's own accept/reject store calls each verdict; needs-info has no canvas mark. */
-const CANVAS_MARK = { confirmed: 'accepted', dismissed: 'rejected' }
 
 /**
  * A decision, with the evidence it was made on. The hash covers everything except `id` and `hash`, and the id is
@@ -342,7 +340,7 @@ const LINK_TYPES = [['NOTE', 'Note'], ['TRIGGERS', 'Triggers'], ['FEEDS', 'Feeds
 const TONES = ['amber', 'red', 'teal', 'blue']
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { canonicalJson, sovDigest, makeReceipt, verifyReceipt, rankCommands, yearOf, timelineModel, receiptsCsv, VERDICTS, CANVAS_MARK, pointInPolygon, cardsInPolygon, thinPoints, addLink, ungroupIds, planRun, triggerRoots, LINK_TYPES, TONES, histogram, median, cardStateAsOf, timelineLayout, axisTicks, isBinding, shapeRows, resolveValue, resolveSpec, collectBindings, componentTypes, queryKinds, pinRefs }
+  module.exports = { canonicalJson, sovDigest, makeReceipt, verifyReceipt, rankCommands, yearOf, timelineModel, receiptsCsv, VERDICTS, pointInPolygon, cardsInPolygon, thinPoints, addLink, ungroupIds, planRun, triggerRoots, LINK_TYPES, TONES, histogram, median, cardStateAsOf, timelineLayout, axisTicks, isBinding, shapeRows, resolveValue, resolveSpec, collectBindings, componentTypes, queryKinds, pinRefs }
 }
 
 /* ------------------------------------------------------------------ the page */
@@ -353,14 +351,24 @@ function installCanvasTools(api) {
   const T = { mode: 'pointer', linkType: 'NOTE', runs: {}, token: 0, pending: null }
   const btn = (label, key, title) => { const b = uiEl('button', 'cv-btn cv-rb-btn', label); b.type = 'button'; b.dataset.t = key; b.title = title || label; b.setAttribute('aria-label', title || label); return b }
   const rail = uiEl('div', 'cv-rail'); rail.setAttribute('role', 'toolbar'); rail.setAttribute('aria-label', 'Canvas tools'); rail.setAttribute('aria-orientation', 'vertical')
-  const sep = () => { const s = uiEl('span', 'cv-rsep'); s.setAttribute('aria-hidden', 'true'); return s }
-  const defs = [['Pointer', 'mode:pointer', 'Pointer (V)'], ['Lasso', 'mode:lasso', 'Lasso select (L). Alt-drag also lassos'], ['Connect', 'mode:connect', 'Connect two cards (C)'], '|',
-    ['Freeze', 'freeze', 'Freeze or unfreeze the selection (F)'], ['Group', 'group', 'Group the selection (G)'], ['Ungroup', 'ungroup', 'Ungroup the selection (Shift G)'], ['Format', 'format', 'Colour and size of the selection'], '|',
-    ['Run', 'run', 'Run the selection, or everything (R)'], ['Stop', 'stop', 'Stop the run (Esc)'], ['Review', 'review', 'Select what needs review'], '|',
-    ['Overlay', 'overlay', 'Colour cards by staleness, age or a year'], ['By time', 'bytime', 'Lay the cards out along a time axis'], ['Zoom to', 'zoomsel', 'Zoom to the selection (Z)'], ['Keys', 'keys', 'Keyboard shortcuts (?)']]
+  // Fifteen tools in one column is fifteen things to read before choosing one. They
+  // were already separated into four by '|' markers, but an unlabelled 1px line is a
+  // weak signal and a screen reader got a flat list of fifteen. Naming each group and
+  // spacing them apart means the eye picks a group first and the choice inside it is
+  // one of three or four (Hick), and the same four names reach assistive software.
+  const GROUPS = [
+    ['Select', [['Pointer', 'mode:pointer', 'Pointer (V)'], ['Lasso', 'mode:lasso', 'Lasso select (L). Alt-drag also lassos'], ['Connect', 'mode:connect', 'Connect two cards (C)']]],
+    ['Arrange', [['Freeze', 'freeze', 'Freeze or unfreeze the selection (F)'], ['Group', 'group', 'Group the selection (G)'], ['Ungroup', 'ungroup', 'Ungroup the selection (Shift G)'], ['Format', 'format', 'Colour and size of the selection']]],
+    ['Run', [['Run', 'run', 'Run the selection, or everything (R)'], ['Stop', 'stop', 'Stop the run (Esc)'], ['Review', 'review', 'Select what needs review']]],
+    ['View', [['Overlay', 'overlay', 'Colour cards by staleness, age or a year'], ['By time', 'bytime', 'Lay the cards out along a time axis'], ['Zoom to', 'zoomsel', 'Zoom to the selection (Z)'], ['Keys', 'keys', 'Keyboard shortcuts (?)']]],
+  ]
   const btns = {}
   const lab = (group, term, text, hint) => { const x = api.labelFor && api.labelFor(term, false, group, true); return x ? [x.text, x.hint || x.text] : [text, hint || text] }
-  defs.forEach((d) => { if (d === '|') { rail.appendChild(sep()); return } const [txt, ttl] = lab('tool', d[1].replace('mode:', ''), d[0], d[2]); const b = btn(txt, d[1], ttl); btns[d[1]] = b; rail.appendChild(b) })
+  GROUPS.forEach(([name, items]) => {
+    const g = uiEl('div', 'cv-rgroup'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', name)
+    items.forEach((d) => { const [txt, ttl] = lab('tool', d[1].replace('mode:', ''), d[0], d[2]); const b = btn(txt, d[1], ttl); btns[d[1]] = b; g.appendChild(b) })
+    rail.appendChild(g)
+  })
   cv.appendChild(rail)
   const lasso = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); lasso.setAttribute('class', 'cv-lasso'); lasso.setAttribute('aria-hidden', 'true'); lasso.hidden = true
   lasso.innerHTML = '<polygon class="cv-lp"/><line class="cv-ll" x1="0" y1="0" x2="0" y2="0" hidden/>'
@@ -625,7 +633,7 @@ function installCanvasTools(api) {
   const typeSel = document.createElement('select'); typeSel.className = 'cv-rtype'; typeSel.setAttribute('aria-label', 'Link type')
   LINK_TYPES.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; const [tx, hi] = lab('link', v, l); o.textContent = tx; o.title = hi; typeSel.appendChild(o) })
   typeSel.onchange = () => { T.linkType = typeSel.value }
-  rail.insertBefore(typeSel, btns['mode:connect'].nextSibling)
+  btns['mode:connect'].parentNode.insertBefore(typeSel, btns['mode:connect'].nextSibling)
 
   /* ---- keyboard (capture so the canvas's own handler sees only what is left) ---- */
   cv.addEventListener('keydown', (e) => {
@@ -753,14 +761,18 @@ function seedUiGraph(db, UIG, UISPEC) {
 
 const SOV = {}
 function installWorkspace() {
+  // Keep what the bundle (explorer/app.js) already put on window.SOV: ws, icon, ICONS.
+  const prev = window.SOV || {}
+  Object.keys(prev).forEach((k) => { if (!(k in SOV)) SOV[k] = prev[k] })
   window.SOV = SOV
-  const RKEY = 'sovctx-receipts-v1', CANVAS_KEY = 'sovctx-review-v1'
+  const RKEY = 'sovctx-receipts-v1'
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n }
   const store = {
     all() { try { return JSON.parse(localStorage.getItem(RKEY) || '[]') } catch (e) { return [] } },
     put(r) { const l = store.all().filter((x) => x.id !== r.id); l.unshift(r); try { localStorage.setItem(RKEY, JSON.stringify(l.slice(0, 500))); return true } catch (e) { return false } },
     byNode(id) { return store.all().filter((r) => r.node === id) },
-    mirror(r) { const m = CANVAS_MARK[r.verdict]; try { const o = JSON.parse(localStorage.getItem(CANVAS_KEY) || '{}'); if (m) o[r.node] = m; else delete o[r.node]; localStorage.setItem(CANVAS_KEY, JSON.stringify(o)) } catch (e) { /* storage blocked: the receipt still exists */ } },
+    // The canvas reads its marks from the shared workspace (Yjs `reviews`), so the receipt is written there too.
+    mirror(r) { if (!SOV.ws || !SOV.ws.open) return; (window.__sovWs || (window.__sovWs = SOV.ws.open('canvas'))).then((w) => w.review(r.node, { verdict: r.verdict, reason: r.reason, author: 'you', evidence: [r.id] })).catch(() => { /* storage blocked: the receipt still exists */ }) },
   }
 
 
@@ -773,6 +785,8 @@ function installWorkspace() {
     return LABELS
   }
   /** Display text for a term from the graph; `full` returns {text, plural, hint}. Falls back to the term, never throws. */
+  // Receipt checks for files opened from elsewhere (a JSON workspace's decisions are verified before they are kept).
+  SOV.verifyReceipt = verifyReceipt
   SOV.labelFor = (term, plural, group, full) => {
     const r = labelTable().get((group ? group + ':' : '') + term) || (group ? null : labelTable().get(term))
     if (full) return r ? { text: r.text, plural: r.plural, hint: r.hint } : null
@@ -953,12 +967,37 @@ function installWorkspace() {
   /** Every receipt, with a check that each still matches its hash, and ways to take them elsewhere. */
   SOV.mountReceipts = (host) => {
     host.textContent = ''
+    // Decisions in the shared workspace that this form did not make: from the canvas, a file or an agent (sovctx ws).
+    const elsewhere = async (list) => {
+      if (!SOV.ws || !SOV.ws.open) return []
+      try {
+        const w = await (window.__sovWs || (window.__sovWs = SOV.ws.open('canvas')))
+        const mine = new Set(list.map((r) => r.id))
+        const rv = w.reviews()
+        return Object.keys(rv).filter((id) => !(rv[id].evidence || []).some((e) => mine.has(e))).map((id) => ({ node: id, ...rv[id] })).sort((a, b) => (a.at < b.at ? 1 : -1))
+      } catch (e) { return [] }
+    }
     const draw = async () => {
       const list = store.all()
+      const other = await elsewhere(list)
       host.textContent = ''
-      const head = el('div', 'sov-actions'); head.append(el('h3', null, 'Recorded decisions'), el('span', 'sov-n', String(list.length)))
+      const head = el('div', 'sov-actions'); head.append(el('h3', null, 'Recorded decisions'), el('span', 'sov-n', String(list.length + other.length)))
       host.append(head)
-      if (!list.length) { host.append(el('p', 'stat', 'None yet. Open a flag and record a decision; it will be kept here with its evidence.')); return }
+      const drawOther = async () => {
+        if (!other.length) return
+        host.append(el('p', 'stat', 'From the canvas, a workspace file or an agent. Save the workspace file from the canvas to share these.'))
+        const ul = el('ul', 'sov-list')
+        for (const r of other.slice(0, 50)) {
+          const ok = await SOV.ws.verifyReview(r.node, r)
+          const l = SOV.labelFor(r.verdict, false, 'verdict', true)
+          const who = r.author && r.author !== 'you' ? ' · by ' + r.author : ''
+          const li = el('li'); li.append(el('span', 'tag ' + (r.verdict === 'confirmed' ? 'amber' : 'teal'), l ? l.text : r.verdict), document.createTextNode(' '), kindLink({ id: r.node, text: (() => { try { const n = Q('MATCH (n {id: $id}) RETURN coalesce(n.text, n.name, n.id) AS t LIMIT 1', { id: r.node })[0]; return n ? n.t : r.node } catch (e) { return r.node } })() }), document.createTextNode(' · ' + String(r.at).slice(0, 10) + who + ' · '), el('span', ok ? 'tag teal' : 'tag red', ok ? ' hash matches' : ' hash does not match'))
+          if (r.reason) li.append(el('div', 'stat', r.reason))
+          ul.append(li)
+        }
+        host.append(ul)
+      }
+      if (!list.length) { if (other.length) return drawOther(); host.append(el('p', 'stat', 'None yet. Open a flag and record a decision; it will be kept here with its evidence.')); return }
       const bar = el('div', 'sov-actions')
       const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click() }
       const b1 = el('button', 'chip', 'Export JSON'); b1.type = 'button'; b1.onclick = () => dl('sovctx-decisions.json', JSON.stringify({ format: 'sovctx-receipts/1', asof: ASOF, receipts: list }, null, 1), 'application/json')
@@ -972,6 +1011,7 @@ function installWorkspace() {
         li.append(el('div', 'stat', r.reason)); ul.append(li)
       }
       host.append(ul)
+      await drawOther()
     }
     SOV.refreshReceipts = draw
     draw()

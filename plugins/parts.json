@@ -5,7 +5,7 @@
    "id": "nav",
    "type": "layer",
    "label": "View tabs",
-   "what": "Open Overview, Ask, Review, Explore, Guides or Canvas. Ask contains Question, Templates, Query and Trace."
+   "what": "Open Ask, Canvas or Review. Ask holds Question, Templates, Query, Trace, Guides and the lenses; Canvas holds the canvas, Landscape, Graph, Map and Model; Review holds the queue, Overview, the time views, Paths and agent replay."
   },
   {
    "id": "explain",

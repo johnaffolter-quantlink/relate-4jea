@@ -4,30 +4,70 @@
  "kind": "tool",
  "tier": "example",
  "code": [
-  "explorer/workspace_doc.js"
+  "explorer/src/ws/workspace.js",
+  "explorer/src/ws/format.js",
+  "explorer/workspace_doc.js",
+  "src/sovctx/workspace.py"
  ],
  "title": "Workspace file",
  "icon": "canvas",
- "summary": "Save a workspace, open it elsewhere, and keep two tabs in step. Decisions stay checkable.",
+ "summary": "Save the canvas as one .sovws file, open it in another browser or in Python, and keep tabs in step. Decisions stay checkable.",
  "entry": {
   "page": "#canvas"
  },
  "needs": {
   "packs": [],
   "ui": [],
-  "files": ["explorer/workspace_doc.js"]
+  "files": [
+   "explorer/app.js",
+   "explorer/workspace_doc.js"
+  ]
  },
- "domains": ["law", "finance", "health"],
- "disclaimer": ["law", "finance", "health"],
- "walkthrough": [
-  {"say": "Build a canvas, then export it as a .sovws file.", "why": "The file holds the layout, each block's query and your decisions, not the graph itself."},
-  {"say": "Open it on another copy of the store.", "why": "Two people changing different parts of one block both keep their changes; a different store is flagged, not hidden."},
-  {"say": "Check a decision.", "why": "A decision whose evidence or reason was edited is rejected on import."}
+ "domains": [
+  "law",
+  "finance",
+  "health"
  ],
- "runs": ["page"],
+ "disclaimer": [
+  "law",
+  "finance",
+  "health"
+ ],
+ "walkthrough": [
+  {
+   "say": "Build a canvas, then save it from More as a .sovws file.",
+   "why": "The file holds the cards, links, groups and your decisions, with a readable list of cards at the top; the graph itself is not copied."
+  },
+  {
+   "say": "Open it in another browser, or with sovctx ws in Python.",
+   "why": "Two copies merge without losing either side's changes, in any order. An earlier JSON workspace opens too and is converted."
+  },
+  {
+   "say": "Check a decision.",
+   "why": "Each decision carries a hash both runtimes recompute; one edited after signing is left out on open, and named."
+  }
+ ],
+ "runs": [
+  "page"
+ ],
  "parts": [
-  {"id": "ws-export", "type": "button", "label": "Export workspace", "what": "Writes a .sovws file: readable spec plus the saved state."},
-  {"id": "ws-import", "type": "button", "label": "Open workspace", "what": "Reads a .sovws file, drops edited decisions and warns when the store differs."},
-  {"id": "ws-undo", "type": "button", "label": "Undo", "what": "Steps back one change of your own; other people's changes are not undone."}
+  {
+   "id": "cv-b-more",
+   "type": "button",
+   "label": "More",
+   "what": "Save the workspace file (.sovws), open or merge a file, or export the layout."
+  },
+  {
+   "id": "cv-f",
+   "type": "input",
+   "label": "Open a file",
+   "what": "Merges a .sovws file, or opens an earlier JSON workspace and drops any decision edited after signing."
+  },
+  {
+   "id": "cv-b-undo",
+   "type": "button",
+   "label": "Undo",
+   "what": "Steps back one change of your own; another tab's or a file's changes are not undone."
+  }
  ]
 }

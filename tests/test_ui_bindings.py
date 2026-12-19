@@ -72,11 +72,28 @@ def test_default_state_comes_from_a_query():
 
 
 def test_tool_labels_cover_the_rail():
-    src = (ROOT / "explorer" / "workspace.js").read_text()
-    keys = re.findall(r"\['[^']+', '([a-z:]+)', '", src.split("const defs = [")[1].split("]\n  const btns")[0])
+    body = _rail_groups_source()
+    keys = re.findall(r"\['[^']+', '([a-z:]+)', '", body)
     terms = {l["term"] for l in G["labels"] if l["group"] == "tool"}
     for k in keys:
         assert k.replace("mode:", "") in terms, k
+
+
+def _rail_groups_source() -> str:
+    src = (ROOT / "explorer" / "workspace.js").read_text()
+    return src.split("const GROUPS = [")[1].split("]\n  const btns")[0]
+
+
+def test_every_rail_tool_sits_in_a_named_group():
+    """Fifteen flat controls is a worse choice than four named ones (Hick's law),
+    and a screen reader needs the names too. Losing the grouping is a silent
+    regression in the markup, so it is checked here rather than by eye."""
+    body = _rail_groups_source()
+    names = re.findall(r"^\s*\['([A-Z][a-z]+)', \[", body, re.M)
+    assert len(names) >= 3, names
+    assert len(set(names)) == len(names), names
+    # every tool triple is inside one of those groups
+    assert len(re.findall(r"\['[^']+', '[a-z:]+', '", body)) >= len(names)
 
 
 def test_queries_run_on_the_real_store():

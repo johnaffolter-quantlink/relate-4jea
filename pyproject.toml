@@ -18,6 +18,7 @@ sovctx = ["schema_data/*"]
 [project.optional-dependencies]
 dev = ["pytest", "ruff", "jsonschema", "pyshacl"]
 semantic = ["fastembed"]
+workspace = ["pycrdt>=0.12"]
 
 [tool.ruff]
 line-length = 120

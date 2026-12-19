@@ -17,10 +17,11 @@ function renderBuilder(root){
  let example=false;if(!doc){doc=B.starter();example=true}
  let hist=B.createHistory(()=>doc),pageId=doc.pages[0].id,sel=[],filt='all',hot=null,mode='edit',selSrc=null,guides=[],res={},ST=null,timer=0,disposed=false;
  root.innerHTML=`<div class="apphead"><h2>Build</h2><p>Lay out pages, attach data sources by dragging them onto widgets, and see every connection. Sources are read-only and bounded; rows are never saved in the document.</p></div>
- <div class="bld-bar ctl" role="toolbar" aria-label="Builder tools"><span id="bd-tabs" role="tablist" aria-label="Pages"></span><button class="chip" id="bd-addp" type="button">New page</button><button class="chip" id="bd-gal-btn" type="button" aria-expanded="false">Add something</button>
-  <span class="bd-sep"></span><button class="chip" id="bd-mode" type="button" aria-pressed="false">Preview</button><button class="chip" id="bd-undo" type="button">Undo</button><button class="chip" id="bd-redo" type="button">Redo</button>
-  <span class="bd-sep"></span><span id="bd-align" role="group" aria-label="Align"></span><span class="bd-sep"></span>
-  <button class="chip" id="bd-export" type="button">Export</button><label class="chip" for="bd-file">Import</label><input id="bd-file" type="file" accept=".json,.sovws" hidden><button class="chip" id="bd-start" type="button">Starter</button></div>
+ <div class="bld-bar ctl" role="toolbar" aria-label="Builder tools"><span id="bd-tabs" role="tablist" aria-label="Pages"></span>
+  <span class="bd-group" role="group" aria-label="Pages"><button class="chip" id="bd-addp" type="button">New page</button><button class="chip" id="bd-gal-btn" type="button" aria-expanded="false">Add something</button></span>
+  <span class="bd-group" role="group" aria-label="Edit"><button class="chip" id="bd-mode" type="button" aria-pressed="false">Preview</button><button class="chip" id="bd-undo" type="button">Undo</button><button class="chip" id="bd-redo" type="button">Redo</button></span>
+  <span id="bd-align" class="bd-group" role="group" aria-label="Align"></span>
+  <span class="bd-group" role="group" aria-label="File"><button class="chip" id="bd-export" type="button">Export</button><label class="chip" for="bd-file">Import</label><input id="bd-file" type="file" accept=".json,.sovws" hidden><button class="chip" id="bd-start" type="button">Starter</button></span></div>
  <div class="bd-gal" id="bd-gal" hidden></div>
  <div class="bd-sched ctl"><label for="bd-sched">Keep this up to date</label><select id="bd-sched"></select><button class="chip" id="bd-now" type="button">Refresh now</button><button class="chip" id="bd-take" type="button" aria-pressed="false">Take over</button><span class="stat" id="bd-last" role="status"></span></div>
  <div class="bd-run" id="bd-run" hidden aria-hidden="true"></div>
@@ -111,7 +112,7 @@ function renderBuilder(root){
  function fix(){if(!B.page(doc,pageId))pageId=doc.pages[0].id;sel=sel.filter(id=>pg().items.some(i=>i.id===id));save(doc);mkState();runAll();draw()}
   $('bd-undo').onclick=()=>{const d=hist.undo();if(d){doc=d;fix()}};$('bd-redo').onclick=()=>{const d=hist.redo();if(d){doc=d;fix()}};
  /* ---- align toolbar ---- */
- function drawAlign(){const a=$('bd-align');a.hidden=mode==='preview';if(mode==='preview')return;const n=sel.length;a.innerHTML=[['left','Align left'],['center','Align centres'],['right','Align right'],['top','Align top'],['middle','Align middles'],['bottom','Align bottom']].map(([m,l])=>`<button class="chip" type="button" data-a="${m}" ${n<2?'disabled':''} aria-label="${l}" title="${l}">${m}</button>`).join('')+['h','v'].map(m=>`<button class="chip" type="button" data-d="${m}" ${n<3?'disabled':''} aria-label="Distribute ${m==='h'?'horizontally':'vertically'}">${m==='h'?'space across':'space down'}</button>`).join('');
+ function drawAlign(){const a=$('bd-align');a.hidden=mode==='preview';if(mode==='preview')return;const n=sel.length;a.innerHTML=[['left','Align left'],['center','Align centres'],['right','Align right'],['top','Align top'],['middle','Align middles'],['bottom','Align bottom']].map(([m,l])=>`<button class="chip" type="button" data-a="${m}" ${n<2?'disabled':''} aria-label="${l}" title="${l}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')+['h','v'].map(m=>`<button class="chip" type="button" data-d="${m}" ${n<3?'disabled':''} aria-label="Distribute ${m==='h'?'horizontally':'vertically'}">${m==='h'?'Space across':'Space down'}</button>`).join('');
   a.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>mutate(()=>B.align(pg().items.filter(i=>sel.includes(i.id)),b.dataset.a)));a.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>mutate(()=>B.distribute(pg().items.filter(i=>sel.includes(i.id)),b.dataset.d)))}
  /* ---- inspector ---- */
  function drawInspector(){const el=$('bd-insp');if(mode==='preview'){el.hidden=true;return}el.hidden=false;
