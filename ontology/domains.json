@@ -137,9 +137,12 @@
   {
    "id": "rewards",
    "name": "Reward systems",
-   "coverage": "none",
-   "caveat": "Nothing in the graph models rewards, incentives or scoring of agents yet. This domain is a place to attach them, not data.",
-   "kinds": [],
+   "coverage": "declared",
+   "caveat": "A reward here is a forecast's score against what happened: forecast.py backtest ranks provisions by pre-cutoff amendment rate and reports precision at k and lift over the base rate. It is computed on demand, not stored. The committed store holds no predictions or outcomes, so nothing is scored yet.",
+   "kinds": [
+    "Prediction",
+    "Observation"
+   ],
    "packPrefixes": []
   },
   {

@@ -278,7 +278,7 @@ def test_domains_align_blocks_kinds_and_packs():
     chart:ch.sort(),logicBlocks:by.logic.blocks.map(b=>b.id),fin:by.finance.records>0,re:by.real_estate.records>0,inn:by.innovation.records,
     finBlocks:by.finance.blocks.length}))""")
     assert out["ids"] == ["finance", "health", "hypotheses", "innovation", "ip", "learning", "logic", "proofs", "real_estate", "rewards"]
-    assert out["cov"]["real_estate"] == "partial" and out["cov"]["innovation"] == "declared" and out["cov"]["rewards"] == "none"
+    assert out["cov"]["real_estate"] == "partial" and out["cov"]["innovation"] == "declared" and out["cov"]["rewards"] == "declared"
     assert out["inn"] == 0 and out["fin"] and out["re"]
     assert "domain:logic" in out["chart"]  # the chart reads Event, which law packs carry
     assert "doc:block:c" in out["logicBlocks"] and out["finBlocks"] >= 1  # Event is shared, so finance sees it too
