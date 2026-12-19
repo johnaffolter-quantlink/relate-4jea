@@ -353,6 +353,7 @@ function installSchedule() {
   /** The list in its own dialog, opened from the header button or the palette. */
   SOV.openSchedules = () => SOV.panel(T('list.title'), (box, _close, head) => {
     if (SOV.openAgents) { const ab = el('button', 'sched-link'); ab.type = 'button'; ab.append(SOV.labelFor('btn', false, 'ag') || 'Agents'); ab.onclick = () => SOV.openAgents(); head.insertBefore(ab, head.lastChild) }
+    if (SOV.openCalendar) { const cb = el('button', 'sched-link'); cb.type = 'button'; cb.append(SOV.labelFor('btn', false, 'cal') || 'Calendar'); cb.onclick = () => SOV.openCalendar(); head.insertBefore(cb, head.lastChild) }
     if (SOV.openForecasts) { const fb = el('button', 'sched-link'); fb.type = 'button'; fb.append(SOV.labelFor('btn', false, 'fc') || 'Forecasts'); fb.onclick = () => SOV.openForecasts(); head.insertBefore(fb, head.lastChild) }
     const stop = SOV.mountSchedules(box)
     box.querySelector('h2') && box.querySelector('h2').remove()
@@ -378,6 +379,7 @@ function installSchedule() {
   subs.add(paintBadge)
 
   SOV.schedules = () => store.all.slice()
+  SOV.nodeInfo = (id) => { try { const r = Q('MATCH (n {id: $id}) RETURN coalesce(n.text, n.name, n.id) AS t, labels(n)[0] AS k LIMIT 1', { id })[0]; return r ? { text: String(r.t).slice(0, 80), kind: String(r.k || '') } : null } catch (e) { return null } }
   store.load(); paintBadge()
   setTimeout(() => { paintBadge(); catchUp() }, 1500) // labels are readable by then, so the button's name is a word, not a key
   setTimeout(paintBadge, 6000)

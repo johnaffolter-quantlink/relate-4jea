@@ -223,6 +223,7 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
         .replace("__UI_GRAPH__", (ROOT / "ontology" / "ui-bindings.json").read_text().replace("</", "<\\/"))
         .replace("__WORKSPACE_JS__", (ROOT / "explorer" / "workspace.js").read_text().replace("</", "<\\/"))
         .replace("__SCHEDULE_JS__", (ROOT / "explorer" / "schedule.js").read_text().replace("</", "<\\/"))
+        .replace("__CALENDAR_JS__", (ROOT / "explorer" / "calendar.js").read_text().replace("</", "<\\/"))
         .replace("__REVIEW_JS__", (ROOT / "explorer" / "review.js").read_text().replace("</", "<\\/"))
         .replace("__REVIEW_BOARD__", json.dumps(review_board()).replace("</", "<\\/"))
         .replace("__RUNS_JS__", (ROOT / "explorer" / "runs.js").read_text().replace("</", "<\\/"))

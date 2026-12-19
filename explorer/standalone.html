@@ -229,6 +229,10 @@ body>header{display:flex;align-items:center}
 @media (max-width:560px){.ru-opt{display:none}}
 .rq-tabs{display:flex;gap:var(--s2);margin-top:var(--s3);overflow-x:auto}.rq-tab{display:inline-flex;gap:var(--s2);align-items:center;min-height:40px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--mute);font:var(--t-sm) var(--ui);cursor:pointer;white-space:nowrap}.rq-tab[aria-selected=true]{color:var(--ink);border-color:var(--ink)}.rq-tab:focus-visible,.rq-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .rq-list{display:grid;gap:var(--s2);margin:var(--s3) 0 0;padding:0;list-style:none}.rq-card{display:grid;gap:2px;width:100%;min-height:40px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);color:var(--ink);font:var(--t-md) var(--ui);text-align:left;cursor:pointer}.rq-card:hover{background:var(--raised)}.rq-card b{font-weight:600}.rq-card small{font:var(--t-sm) var(--ui);color:var(--mute)}
+.cal-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2);margin:var(--s2) 0 0;padding:0;list-style:none}@media (max-width:560px){.cal-cards{grid-template-columns:repeat(2,1fr)}.cal-cards li:nth-child(n+3){display:none}}
+.cal-bar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin-top:var(--s3)}.cal-bar select{min-height:40px;margin-inline-start:auto;padding:0 var(--s2);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);color:var(--ink);font:var(--t-md) var(--ui)}.cal-range{font:var(--t-sm) var(--ui);color:var(--mute)}
+.cal-day{margin-top:var(--s3)}.cal-dh{margin:0;font:600 var(--t-md) var(--ui)}.cal-day[data-today] .cal-dh{color:var(--blue)}.cal-ev{display:grid;gap:var(--s2);margin:var(--s2) 0 0;padding:0;list-style:none}.cal-top{display:flex;gap:var(--s2);align-items:center;justify-content:space-between}
+.cal-now{display:flex;align-items:center;gap:var(--s2);font:var(--t-sm) var(--ui);color:var(--blue)}.cal-now::after{content:"";flex:1;border-top:2px solid var(--blue)}
 .fc-card{margin-top:var(--s4);padding:var(--s3);border:1px solid var(--line);border-radius:var(--r-md);background:var(--raised)}.fc-card h3{margin:0 0 var(--s2);font:600 var(--t-md) var(--ui)}
 .fc-svg{width:100%;height:auto;display:block}.fc-band{fill:var(--blue);opacity:.18}.fc-line{fill:none;stroke:var(--blue);stroke-width:1.5}.fc-bar{stroke:var(--red);stroke-width:2}.fc-dot{fill:var(--red)}
 .fc-axis{display:flex;justify-content:space-between;margin:0;font:var(--t-sm) var(--ui);color:var(--mute)}.fc-big{margin:var(--s2) 0 0;font:600 var(--t-md) var(--ui)}.fc-big span{font-weight:400;color:var(--mute);font-size:var(--t-sm)}
@@ -6638,6 +6642,28 @@ const UIG={
   {"id": "label:rq:f.state", "term": "f.state", "text": "State", "plural": "State", "hint": "", "group": "rq"},
   {"id": "label:rq:f.note", "term": "f.note", "text": "Note", "plural": "Note", "hint": "", "group": "rq"},
   {"id": "label:rq:foot", "term": "foot", "text": "A flag means a source this rests on changed after it, not that the decision is wrong.", "plural": "A flag means a source this rests on changed after it, not that the decision is wrong.", "hint": "", "group": "rq"},
+  {"id": "label:cal:title", "term": "title", "text": "Calendar", "plural": "Calendar", "hint": "", "group": "cal"},
+  {"id": "label:cal:btn", "term": "btn", "text": "Calendar", "plural": "Calendar", "hint": "", "group": "cal"},
+  {"id": "label:cal:sub", "term": "sub", "text": "One week of scheduled runs. A run opens its schedule so you can change its time.", "plural": "One week of scheduled runs. A run opens its schedule so you can change its time.", "hint": "", "group": "cal"},
+  {"id": "label:cal:empty", "term": "empty", "text": "No schedules yet. Set one up from any item.", "plural": "No schedules yet. Set one up from any item.", "hint": "", "group": "cal"},
+  {"id": "label:cal:today", "term": "today", "text": "Today", "plural": "Today", "hint": "", "group": "cal"},
+  {"id": "label:cal:today.tag", "term": "today.tag", "text": "Today", "plural": "Today", "hint": "", "group": "cal"},
+  {"id": "label:cal:prev", "term": "prev", "text": "Previous week", "plural": "Previous week", "hint": "", "group": "cal"},
+  {"id": "label:cal:next", "term": "next", "text": "Next week", "plural": "Next week", "hint": "", "group": "cal"},
+  {"id": "label:cal:range", "term": "range", "text": "Week of {r}", "plural": "Week of {r}", "hint": "", "group": "cal"},
+  {"id": "label:cal:kind.all", "term": "kind.all", "text": "All kinds", "plural": "All kinds", "hint": "", "group": "cal"},
+  {"id": "label:cal:up.h", "term": "up.h", "text": "Up next", "plural": "Up next", "hint": "", "group": "cal"},
+  {"id": "label:cal:up.none", "term": "up.none", "text": "Nothing is scheduled to run.", "plural": "Nothing is scheduled to run.", "hint": "", "group": "cal"},
+  {"id": "label:cal:day.none", "term": "day.none", "text": "No runs.", "plural": "No runs.", "hint": "", "group": "cal"},
+  {"id": "label:cal:now", "term": "now", "text": "Now", "plural": "Now", "hint": "", "group": "cal"},
+  {"id": "label:cal:st.upcoming", "term": "st.upcoming", "text": "upcoming", "plural": "upcoming", "hint": "", "group": "cal"},
+  {"id": "label:cal:st.first", "term": "st.first", "text": "first look", "plural": "first look", "hint": "", "group": "cal"},
+  {"id": "label:cal:st.same", "term": "st.same", "text": "same", "plural": "same", "hint": "", "group": "cal"},
+  {"id": "label:cal:st.changed", "term": "st.changed", "text": "changed", "plural": "changed", "hint": "", "group": "cal"},
+  {"id": "label:cal:st.failed", "term": "st.failed", "text": "failed", "plural": "failed", "hint": "", "group": "cal"},
+  {"id": "label:cal:st.missed", "term": "st.missed", "text": "not run", "plural": "not run", "hint": "", "group": "cal"},
+  {"id": "label:cal:st.paused", "term": "st.paused", "text": "paused", "plural": "paused", "hint": "", "group": "cal"},
+  {"id": "label:cal:foot", "term": "foot", "text": "Runs read the graph on this device while the page is open; nothing leaves the machine.", "plural": "Runs read the graph on this device while the page is open; nothing leaves the machine.", "hint": "", "group": "cal"},
   {"id": "label:sched:test.first", "term": "test.first", "text": "First look saved for comparison.", "plural": "First look saved for comparison.", "hint": "", "group": "sched"},
   {"id": "label:sched:test.same", "term": "test.same", "text": "Nothing changed.", "plural": "Nothing changed.", "hint": "", "group": "sched"},
   {"id": "label:sched:test.changed", "term": "test.changed", "text": "Something changed.", "plural": "Something changed.", "hint": "", "group": "sched"},
@@ -8530,6 +8556,7 @@ function installWorkspace() {
       out.push({ id: 'a:insp', label: 'Show the inspector', hint: 'evidence', group: 'Selection', run: () => { dismissed = null; paintDock() } })
     }
     if (SOV.sel.id && SOV.openSchedule) out.push({ id: 'a:sched', label: 'Schedule a watch on the selection', hint: 'schedule repeat watch', group: 'Selection', run: () => SOV.openSchedule({ id: SOV.sel.id }) })
+    if (SOV.openCalendar) out.push({ id: 'a:cal', label: 'Calendar', hint: 'calendar week schedule runs up next today', group: 'Review', run: () => SOV.openCalendar() })
     if (SOV.openReview) out.push({ id: 'a:rq', label: 'Review queue', hint: 'review queue flags claim settle agenda kanban board', group: 'Review', run: () => SOV.openReview() })
     if (SOV.openRuns) out.push({ id: 'a:ru', label: 'Runs', hint: 'runs table calls log cost agent run trace', group: 'Review', run: () => SOV.openRuns() })
     if (SOV.openAgents) out.push({ id: 'a:ag', label: 'Agents', hint: 'agents cost spend calls budget board runs', group: 'Review', run: () => SOV.openAgents() })
@@ -8946,6 +8973,7 @@ function installSchedule() {
   /** The list in its own dialog, opened from the header button or the palette. */
   SOV.openSchedules = () => SOV.panel(T('list.title'), (box, _close, head) => {
     if (SOV.openAgents) { const ab = el('button', 'sched-link'); ab.type = 'button'; ab.append(SOV.labelFor('btn', false, 'ag') || 'Agents'); ab.onclick = () => SOV.openAgents(); head.insertBefore(ab, head.lastChild) }
+    if (SOV.openCalendar) { const cb = el('button', 'sched-link'); cb.type = 'button'; cb.append(SOV.labelFor('btn', false, 'cal') || 'Calendar'); cb.onclick = () => SOV.openCalendar(); head.insertBefore(cb, head.lastChild) }
     if (SOV.openForecasts) { const fb = el('button', 'sched-link'); fb.type = 'button'; fb.append(SOV.labelFor('btn', false, 'fc') || 'Forecasts'); fb.onclick = () => SOV.openForecasts(); head.insertBefore(fb, head.lastChild) }
     const stop = SOV.mountSchedules(box)
     box.querySelector('h2') && box.querySelector('h2').remove()
@@ -8971,6 +8999,7 @@ function installSchedule() {
   subs.add(paintBadge)
 
   SOV.schedules = () => store.all.slice()
+  SOV.nodeInfo = (id) => { try { const r = Q('MATCH (n {id: $id}) RETURN coalesce(n.text, n.name, n.id) AS t, labels(n)[0] AS k LIMIT 1', { id })[0]; return r ? { text: String(r.t).slice(0, 80), kind: String(r.k || '') } : null } catch (e) { return null } }
   store.load(); paintBadge()
   setTimeout(() => { paintBadge(); catchUp() }, 1500) // labels are readable by then, so the button's name is a word, not a key
   setTimeout(paintBadge, 6000)
@@ -8978,7 +9007,163 @@ function installSchedule() {
 }
 
 installSchedule();
-const FORECASTS=[{"id": "ds:store:statute-amendments-per-year", "title": "Statute amendments per year", "unit": "amendments", "cadence": "year", "kind": "count", "licence": "repository-owned corpus; see data/README.md", "citation": "sovctx store, Event.at", "points": [[1987, 11.0, 0.0, 19.35], [1988, 0.0, 0.0, 15.95], [1989, 6.0, 0.0, 15.75], [1990, 1.0, 0.0, 15.35], [1991, 4.0, 0.0, 14.35], [1992, 2.0, 0.0, 15.15], [1993, 5.0, 0.0, 9.1], [1994, 3.0, 0.0, 10.1], [1995, 11.0, 0.0, 9.5], [1996, 0.0, 0.0, 13.0], [1997, 7.0, 0.0, 12.2], [1998, 0.0, 0.0, 11.7], [1999, 7.0, 0.0, 10.7], [2000, 7.0, 0.0, 11.5], [2001, 14.0, 0.0, 10.7], [2002, 7.0, 0.0, 15.0], [2003, 22.0, 0.5, 13.5], [2004, 11.0, 3.4, 19.4], [2005, 21.0, 4.2, 20.2], [2006, 12.0, 6.2, 23.8], [2007, 28.0, 5.8, 23.4], [2008, 11.0, 10.0, 27.6], [2009, 31.0, 7.8, 25.4], [2010, 14.0, 10.8, 30.4], [2011, 31.0, 10.4, 28.0], [2012, 10.0, 13.2, 32.8], [2013, 36.0, 7.6, 31.2], [2014, 11.0, 11.4, 37.4], [2015, 25.0, 7.0, 33.8], [2016, 14.0, 9.2, 36.0], [2017, 26.0, 5.8, 32.6], [2018, 15.0, 9.0, 35.8], [2019, 32.0, 4.8, 31.6], [2020, 11.0, 9.0, 35.8], [2021, 34.0, 6.2, 33.0], [2022, 13.0, 9.8, 37.4], [2023, 25.0, 7.2, 34.8], [2024, 18.0, 9.2, 36.8], [2025, 24.0, 6.4, 34.0], [2026, 3.0, 9.0, 36.6]], "forecast": {"period": 2027, "method": "mean", "coverage": 0.8, "point": 16.6, "low": 2.2, "high": 31.0, "backtest": {"coverage": 0.6, "width": 21.0467, "score": 34.9133, "scored": 30, "skill": 0.3136}, "undercovers": true, "hash": "sha256:a1a24f7bd3a7186305747f4e8cbda7dac9226854e594a0aaeaaa075cab1e6168"}}, {"id": "ds:store:opinions-decided-per-year", "title": "Opinions decided per year", "unit": "opinions", "cadence": "year", "kind": "count", "licence": "repository-owned corpus; see data/README.md", "citation": "sovctx store, Opinion.decided", "points": [[1985, 6.0, 4.0, 4.0], [1986, 5.0, 4.0, 8.0], [1987, 8.0, 3.0, 7.0], [1988, 5.0, 5.0, 11.0], [1989, 9.0, 2.0, 8.0], [1990, 4.0, 5.0, 13.0], [1991, 4.0, 0.0, 9.0], [1992, 6.0, 0.0, 9.0], [1993, 9.0, 1.0, 11.0], [1994, 14.0, 5.0, 13.0], [1995, 21.0, 9.0, 19.0], [1996, 7.0, 16.0, 26.0], [1997, 5.0, 0.0, 14.0], [1998, 11.0, 0.0, 12.0], [1999, 18.0, 5.0, 17.0], [2000, 27.0, 11.0, 25.0], [2001, 28.0, 20.0, 34.0], [2002, 23.0, 21.0, 35.0], [2003, 19.0, 16.0, 30.0], [2004, 36.0, 12.0, 26.0], [2005, 39.0, 29.0, 43.0], [2006, 22.0, 32.0, 46.0], [2007, 30.0, 13.0, 31.0], [2008, 26.0, 21.0, 39.0], [2009, 22.0, 18.0, 34.0], [2010, 20.0, 14.0, 30.0], [2011, 34.0, 12.0, 28.0], [2012, 31.0, 25.0, 43.0], [2013, 25.0, 22.0, 40.0], [2014, 32.0, 16.0, 34.0], [2015, 33.0, 23.0, 41.0], [2016, 28.0, 24.0, 42.0], [2017, 17.0, 19.0, 37.0], [2018, 19.0, 6.0, 28.0], [2019, 3.0, 8.0, 30.0]], "forecast": {"period": 2020, "method": "naive", "coverage": 0.8, "point": 3.0, "low": 0.0, "high": 17.0, "backtest": {"coverage": 0.64, "width": 15.76, "score": 34.56, "scored": 25, "skill": 0.0}, "undercovers": true, "hash": "sha256:4300d30a3320a97e0e998349e0062f1e08899b7de5902de5363832472e3d76d9"}}, {"id": "ds:store:opinions-outdated-per-year", "title": "Opinions outdated per year", "unit": "opinions", "cadence": "year", "kind": "count", "licence": "repository-owned corpus; see data/README.md", "citation": "sovctx store, Event.at with OUTDATES", "points": [[1997, 0.0, 0.5, 0.5], [1998, 0.0, 0.0, 0.8333], [1999, 0.0, 0.0, 0.75], [2000, 1.0, 0.0, 0.7], [2001, 5.0, 0.0, 1.0], [2002, 3.0, 0.0, 6.0], [2003, 12.0, 0.0, 6.6], [2004, 13.0, 0.0, 14.4], [2005, 26.0, 0.0, 17.0], [2006, 10.0, 1.6, 22.0], [2007, 29.0, 2.6, 23.0], [2008, 9.0, 1.8, 34.2], [2009, 42.0, 1.2, 33.6], [2010, 20.0, 4.0, 42.4], [2011, 44.0, 5.8, 38.2], [2012, 15.0, 9.6, 48.0], [2013, 67.0, 6.8, 45.2], [2014, 25.0, 15.6, 59.6], [2015, 55.0, 12.2, 56.2], [2016, 26.0, 20.4, 62.0], [2017, 54.0, 16.8, 58.4], [2018, 18.0, 24.6, 66.2], [2019, 55.0, 13.6, 57.6], [2020, 11.0, 19.6, 63.6], [2021, 55.0, 10.8, 54.8], [2022, 16.0, 16.4, 60.8], [2023, 54.0, 8.4, 53.6], [2024, 32.0, 15.2, 61.2], [2025, 70.0, 10.6, 56.6], [2026, 3.0, 20.8, 70.0]], "forecast": {"period": 2027, "method": "mean", "coverage": 0.8, "point": 35.0, "low": 7.6, "high": 62.4, "backtest": {"coverage": 0.4545, "width": 38.6, "score": 83.3273, "scored": 22, "skill": 0.3093}, "undercovers": true, "hash": "sha256:56926e6fdf29b45c5a9ef393f19ac6dc69d95b732cfaf46826ec0ea8fccdb659"}}]
+/* sovctx schedule calendar: one week of schedule runs, an "Up next" strip and a kind filter. Read-only.
+ *
+ * Inlined by sovctx.export (placeholder __CALENDAR_JS__) after schedule.js, so it shares `nextRuns` and `wallToInstant`
+ * with it; under Node they come from `require('./schedule.js')` (tests/test_calendar_js.py). Schedules live in the page
+ * (`SOV.schedules()`), so nothing is baked in at export. The pure core takes `now` and the zone as input and never reads the clock.
+ * A run's state is a word, not only a colour: upcoming, first look, same, changed, failed, not run (missed), paused.
+ * Moving a run's time is Edit on the schedule (the keyboard way); drag is not built. Every word is a label (group `cal`).
+ */
+
+/* ------------------------------------------------------------------ pure core */
+
+const CAL = typeof require !== 'undefined' && typeof module !== 'undefined' && module.exports ? require('./schedule.js') : { nextRuns, wallToInstant }
+const DAY_MS = 86400000
+
+/** Wall date parts of an instant in a zone. */
+const calParts = (ms, tz) => {
+  const o = {}
+  new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(ms).forEach((p) => { o[p.type] = +p.value })
+  return o
+}
+
+/** Midnight (in tz) of the Monday on or before the instant. */
+function weekStart(ms, tz) {
+  const p = calParts(ms, tz), dow = new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay()
+  const c = new Date(Date.UTC(p.year, p.month - 1, p.day - ((dow + 6) % 7)))
+  return CAL.wallToInstant(c.getUTCFullYear(), c.getUTCMonth() + 1, c.getUTCDate(), 0, 0, tz)
+}
+
+/** The week start `n` weeks after (or before, n < 0) another; always a midnight, even across a clock change. */
+function shiftWeek(startMs, n, tz) {
+  const p = calParts(startMs, tz), c = new Date(Date.UTC(p.year, p.month - 1, p.day + 7 * n))
+  return CAL.wallToInstant(c.getUTCFullYear(), c.getUTCMonth() + 1, c.getUTCDate(), 0, 0, tz)
+}
+
+/** The state of one occurrence: what the run said, else not run (past), paused or upcoming. */
+function runState(s, due, nowMs) {
+  const h = (s.history || []).find((x) => x.runId === s.id + '@' + new Date(due).toISOString())
+  if (h) return h.state
+  if (s.paused) return 'paused'
+  return due <= nowMs ? 'missed' : 'upcoming'
+}
+
+/**
+ * The week as seven days. `info(targetId)` gives {text, kind}. Each day lists its runs by time; `nowBefore` is the index
+ * of the first run still to come on today (so the now line sits before it), or -1 when today is not in this week.
+ */
+function weekModel(schedules, startMs, nowMs, tz, info, { kind = '' } = {}) {
+  const days = []
+  for (let i = 0; i < 7; i++) days.push({ i, start: shiftWeek(startMs, 0, tz) + 0, events: [], nowBefore: -1, today: false })
+  const base = calParts(startMs, tz), baseDay = Date.UTC(base.year, base.month - 1, base.day)
+  days.forEach((d) => { d.start = CAL.wallToInstant(...[new Date(baseDay + d.i * DAY_MS)].map((c) => [c.getUTCFullYear(), c.getUTCMonth() + 1, c.getUTCDate()])[0], 0, 0, tz) })
+  const end = shiftWeek(startMs, 1, tz)
+  for (const s of schedules) {
+    const t = info(s.target.id) || { text: s.target.id, kind: '' }
+    if (kind && t.kind !== kind) continue
+    for (const due of CAL.nextRuns(s.rule, startMs - 1, 400, s.tz)) {
+      if (due >= end) break
+      const p = calParts(due, tz), i = Math.round((Date.UTC(p.year, p.month - 1, p.day) - baseDay) / DAY_MS)
+      if (i >= 0 && i < 7) days[i].events.push({ key: s.id + '@' + due, sid: s.id, target: s.target.id, text: t.text, kind: t.kind, at: due, state: runState(s, due, nowMs) })
+    }
+  }
+  const np = calParts(nowMs, tz), ni = Math.round((Date.UTC(np.year, np.month - 1, np.day) - baseDay) / DAY_MS)
+  days.forEach((d) => { d.events.sort((a, b) => a.at - b.at || a.key.localeCompare(b.key)) })
+  if (ni >= 0 && ni < 7) { days[ni].today = true; const k = days[ni].events.findIndex((e) => e.at > nowMs); days[ni].nowBefore = k < 0 ? days[ni].events.length : k }
+  return { start: startMs, end, days }
+}
+
+/** The next `n` runs across every running schedule, soonest first. */
+function upNext(schedules, nowMs, n, info) {
+  const out = []
+  for (const s of schedules) {
+    if (s.paused) continue
+    const t = info(s.target.id) || { text: s.target.id, kind: '' }
+    CAL.nextRuns(s.rule, nowMs, n, s.tz).forEach((at) => out.push({ key: s.id + '@' + at, sid: s.id, target: s.target.id, text: t.text, kind: t.kind, at }))
+  }
+  return out.sort((a, b) => a.at - b.at || a.key.localeCompare(b.key)).slice(0, n)
+}
+
+/** Kinds present among the schedules' targets, sorted. */
+const kindsOf = (schedules, info) => [...new Set(schedules.map((s) => (info(s.target.id) || {}).kind).filter(Boolean))].sort()
+
+/** "Dec 14 – Dec 20" for the week that starts at startMs. */
+function rangeText(startMs, tz) {
+  const f = (ms) => new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric' }).format(ms)
+  return f(startMs) + ' – ' + f(shiftWeek(startMs, 1, tz) - 3600000)
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { weekStart, shiftWeek, runState, weekModel, upNext, kindsOf, rangeText }
+
+/* ------------------------------------------------------------------ the calendar (page only) */
+function installCalendar() {
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n }
+  const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (v && v[k] != null ? v[k] : ''))
+  const T = (k, v) => { const x = SOV.labelFor(k, false, 'cal'); return fill(x == null ? k : x, v) }
+  const tz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } catch (e) { return 'UTC' } }
+  const info = (id) => (SOV.nodeInfo ? SOV.nodeInfo(id) : null)
+  const clock = (ms, z) => new Intl.DateTimeFormat('en-US', { timeZone: z, hour: 'numeric', minute: '2-digit' }).format(ms)
+  const dayName = (ms, z) => new Intl.DateTimeFormat('en-US', { timeZone: z, weekday: 'long', month: 'short', day: 'numeric' }).format(ms)
+  const when = (ms, z) => new Intl.DateTimeFormat('en-US', { timeZone: z, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(ms)
+
+  function open(body) {
+    const z = tz(), all = (SOV.schedules ? SOV.schedules() : []), now = Date.now()
+    let start = weekStart(now, z), kind = ''
+    if (!all.length) { body.append(el('p', 'stat', T('empty'))); return }
+    const strip = el('div', 'cal-up'), bar = el('div', 'cal-bar'), sel = el('select'), range = el('span', 'cal-range'), grid = el('div', 'cal-grid')
+    sel.setAttribute('aria-label', T('kind.all')); range.setAttribute('aria-live', 'polite')
+    const o0 = el('option', null, T('kind.all')); o0.value = ''; sel.append(o0)
+    kindsOf(all, info).forEach((k) => { const o = el('option', null, k); o.value = k; sel.append(o) })
+    const btn = (label, fn, cls) => { const b = el('button', 'ru-page' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.onclick = fn; return b }
+    const prev = btn('‹', () => { start = shiftWeek(start, -1, z); draw() }), next = btn('›', () => { start = shiftWeek(start, 1, z); draw() })
+    prev.setAttribute('aria-label', T('prev')); next.setAttribute('aria-label', T('next'))
+    bar.append(btn(T('today'), () => { start = weekStart(Date.now(), z); draw() }), prev, next, range, sel)
+    sel.onchange = () => { kind = sel.value; draw() }
+
+    const edit = (sid) => { const s = all.find((x) => x.id === sid); if (s && SOV.openSchedule) SOV.openSchedule(null, s) }
+    const state = (st) => el('span', 'tag' + (st === 'changed' ? ' amber' : st === 'failed' || st === 'missed' ? ' red' : ''), T('st.' + st))
+
+    const upNow = upNext(all, now, 4, info)
+    strip.append(el('h3', 'ag-h', T('up.h')))
+    const cards = el('ul', 'cal-cards')
+    if (!upNow.length) strip.append(el('p', 'stat', T('up.none')))
+    upNow.forEach((u) => {
+      const li = el('li'), b = el('button', 'rq-card'); b.type = 'button'
+      b.append(el('b', null, u.text), el('small', null, when(u.at, z) + (u.kind ? ' · ' + u.kind : '')))
+      b.onclick = () => edit(u.sid); li.append(b); cards.append(li)
+    })
+    if (upNow.length) strip.append(cards)
+
+    function draw() {
+      const m = weekModel(all, start, Date.now(), z, info, { kind })
+      range.textContent = T('range', { r: rangeText(start, z) }); grid.textContent = ''
+      m.days.forEach((d) => {
+        const sec = el('section', 'cal-day'), h = el('h3', 'cal-dh', dayName(d.start, z)); if (d.today) { sec.dataset.today = ''; h.append(' · ', el('span', null, T('today.tag'))) }
+        sec.append(h)
+        const ul = el('ul', 'cal-ev')
+        const line = () => { const li = el('li', 'cal-now'); li.setAttribute('role', 'separator'); li.append(T('now')); return li }
+        d.events.forEach((e, i) => {
+          if (d.today && d.nowBefore === i) ul.append(line())
+          const li = el('li'), b = el('button', 'rq-card'); b.type = 'button'
+          const top = el('span', 'cal-top'); top.append(el('b', null, clock(e.at, z)), state(e.state))
+          b.append(top, el('span', null, e.text)); if (e.kind) b.append(el('small', null, e.kind))
+          b.onclick = () => edit(e.sid); li.append(b); ul.append(li)
+        })
+        if (d.today && d.nowBefore === d.events.length) ul.append(line())
+        if (!d.events.length && !d.today) ul.append(el('li', 'stat', T('day.none')))
+        sec.append(ul); grid.append(sec)
+      })
+    }
+    body.append(el('p', 'stat', T('sub')), strip, bar, grid, el('p', 'stat', T('foot')))
+    draw()
+  }
+
+  SOV.openCalendar = () => SOV.panel(T('title'), (body) => open(body))
+}
+
+installCalendar();
+const FORECASTS=[{"id": "ds:store:statute-amendments-per-year", "title": "Statute amendments per year", "unit": "amendments", "cadence": "year", "kind": "count", "licence": "repository-owned corpus; see data/README.md", "citation": "sovctx store, Event.at", "points": [[1987, 11.0, 0.0, 19.35], [1988, 0.0, 0.0, 15.95], [1989, 6.0, 0.0, 15.75], [1990, 1.0, 0.0, 15.35], [1991, 4.0, 0.0, 14.35], [1992, 2.0, 0.0, 15.15], [1993, 5.0, 0.0, 9.1], [1994, 3.0, 0.0, 10.1], [1995, 11.0, 0.0, 9.5], [1996, 0.0, 0.0, 13.0], [1997, 7.0, 0.0, 12.2], [1998, 0.0, 0.0, 11.7], [1999, 7.0, 0.0, 10.7], [2000, 7.0, 0.0, 11.5], [2001, 14.0, 0.0, 10.7], [2002, 7.0, 0.0, 15.0], [2003, 22.0, 0.5, 13.5], [2004, 11.0, 3.4, 19.4], [2005, 21.0, 4.2, 20.2], [2006, 12.0, 6.2, 23.8], [2007, 28.0, 5.8, 23.4], [2008, 11.0, 10.0, 27.6], [2009, 31.0, 7.8, 25.4], [2010, 14.0, 10.8, 30.4], [2011, 31.0, 10.4, 28.0], [2012, 10.0, 13.2, 32.8], [2013, 36.0, 7.6, 31.2], [2014, 11.0, 11.4, 37.4], [2015, 25.0, 7.0, 33.8], [2016, 14.0, 9.2, 36.0], [2017, 26.0, 5.8, 32.6], [2018, 15.0, 9.0, 35.8], [2019, 32.0, 4.8, 31.6], [2020, 11.0, 9.0, 35.8], [2021, 34.0, 6.2, 33.0], [2022, 13.0, 9.8, 37.4], [2023, 25.0, 7.2, 34.8], [2024, 18.0, 9.2, 36.8], [2025, 24.0, 6.4, 34.0], [2026, 3.0, 9.0, 36.6]], "forecast": {"period": 2027, "method": "mean", "coverage": 0.8, "point": 16.6, "low": 2.2, "high": 31.0, "backtest": {"coverage": 0.6, "width": 21.0467, "score": 34.9133, "scored": 30, "skill": 0.3136}, "undercovers": true, "hash": "sha256:449c508cc9e6550966155afa09669db53924bb44fb96cda044547d0040060666"}}, {"id": "ds:store:opinions-decided-per-year", "title": "Opinions decided per year", "unit": "opinions", "cadence": "year", "kind": "count", "licence": "repository-owned corpus; see data/README.md", "citation": "sovctx store, Opinion.decided", "points": [[1985, 6.0, 4.0, 4.0], [1986, 5.0, 4.0, 8.0], [1987, 8.0, 3.0, 7.0], [1988, 5.0, 5.0, 11.0], [1989, 9.0, 2.0, 8.0], [1990, 4.0, 5.0, 13.0], [1991, 4.0, 0.0, 9.0], [1992, 6.0, 0.0, 9.0], [1993, 9.0, 1.0, 11.0], [1994, 14.0, 5.0, 13.0], [1995, 21.0, 9.0, 19.0], [1996, 7.0, 16.0, 26.0], [1997, 5.0, 0.0, 14.0], [1998, 11.0, 0.0, 12.0], [1999, 18.0, 5.0, 17.0], [2000, 27.0, 11.0, 25.0], [2001, 28.0, 20.0, 34.0], [2002, 23.0, 21.0, 35.0], [2003, 19.0, 16.0, 30.0], [2004, 36.0, 12.0, 26.0], [2005, 39.0, 29.0, 43.0], [2006, 22.0, 32.0, 46.0], [2007, 30.0, 13.0, 31.0], [2008, 26.0, 21.0, 39.0], [2009, 22.0, 18.0, 34.0], [2010, 20.0, 14.0, 30.0], [2011, 34.0, 12.0, 28.0], [2012, 31.0, 25.0, 43.0], [2013, 25.0, 22.0, 40.0], [2014, 32.0, 16.0, 34.0], [2015, 33.0, 23.0, 41.0], [2016, 28.0, 24.0, 42.0], [2017, 17.0, 19.0, 37.0], [2018, 19.0, 6.0, 28.0], [2019, 3.0, 8.0, 30.0]], "forecast": {"period": 2020, "method": "naive", "coverage": 0.8, "point": 3.0, "low": 0.0, "high": 17.0, "backtest": {"coverage": 0.64, "width": 15.76, "score": 34.56, "scored": 25, "skill": 0.0}, "undercovers": true, "hash": "sha256:fc5d94a1081a0c0cad862916412be5b7114c38bcbbf23487ceb9e3db156d1e58"}}, {"id": "ds:store:opinions-outdated-per-year", "title": "Opinions outdated per year", "unit": "opinions", "cadence": "year", "kind": "count", "licence": "repository-owned corpus; see data/README.md", "citation": "sovctx store, Event.at with OUTDATES", "points": [[1997, 0.0, 0.5, 0.5], [1998, 0.0, 0.0, 0.8333], [1999, 0.0, 0.0, 0.75], [2000, 1.0, 0.0, 0.7], [2001, 5.0, 0.0, 1.0], [2002, 3.0, 0.0, 6.0], [2003, 12.0, 0.0, 6.6], [2004, 13.0, 0.0, 14.4], [2005, 26.0, 0.0, 17.0], [2006, 10.0, 1.6, 22.0], [2007, 29.0, 2.6, 23.0], [2008, 9.0, 1.8, 34.2], [2009, 42.0, 1.2, 33.6], [2010, 20.0, 4.0, 42.4], [2011, 44.0, 5.8, 38.2], [2012, 15.0, 9.6, 48.0], [2013, 67.0, 6.8, 45.2], [2014, 25.0, 15.6, 59.6], [2015, 55.0, 12.2, 56.2], [2016, 26.0, 20.4, 62.0], [2017, 54.0, 16.8, 58.4], [2018, 18.0, 24.6, 66.2], [2019, 55.0, 13.6, 57.6], [2020, 11.0, 19.6, 63.6], [2021, 55.0, 10.8, 54.8], [2022, 16.0, 16.4, 60.8], [2023, 54.0, 8.4, 53.6], [2024, 32.0, 15.2, 61.2], [2025, 70.0, 10.6, 56.6], [2026, 3.0, 20.8, 70.0]], "forecast": {"period": 2027, "method": "mean", "coverage": 0.8, "point": 35.0, "low": 7.6, "high": 62.4, "backtest": {"coverage": 0.4545, "width": 38.6, "score": 83.3273, "scored": 22, "skill": 0.3093}, "undercovers": true, "hash": "sha256:4aef777f07374b0878ea1159b0295d406494e523747a0d3a18a274b2f2b67961"}}]
 /* sovctx forecast cards: a small honest forecast of the next period of a dataset, drawn as a band, with how it did in back-tests.
  *
  * Inlined by sovctx.export (placeholder __FORECASTS_JS__) after schedule.js; the data is `FORECASTS` (built by

@@ -73,3 +73,10 @@ def test_rq_labels_exist_and_are_used():
     }
     assert not (used("review.js", "rq") - have), f"missing labels: {sorted(used('review.js', 'rq') - have)}"
     assert not have - u, f"unused labels: {sorted(have - u)}"
+
+
+def test_cal_labels_exist_and_are_used():
+    u, have = used("calendar.js", "cal"), keys("cal")
+    u |= {"btn"} | {f"st.{k}" for k in ("upcoming", "first", "same", "changed", "failed", "missed", "paused")}
+    assert not (used("calendar.js", "cal") - have), f"missing labels: {sorted(used('calendar.js', 'cal') - have)}"
+    assert not have - u, f"unused labels: {sorted(have - u)}"
