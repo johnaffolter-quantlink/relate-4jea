@@ -309,7 +309,7 @@ const BuilderCore = (() => {
           '</svg>' + (d.length ? '<p class="axis"><span>' + esc(d[0].label) + '</span><span>' + esc(d[d.length - 1].label) + '</span></p>' : '') + '</figure>'
       }
       case 'Range': case 'Select': return '<p class="ctl"><span>' + esc(p.label || p.state) + '</span> <b>' + esc(ctx.state(p.state)) + '</b></p>'
-      case 'Button': return ids.has(p.id) ? '<a class="go" href="#page-' + esc(p.id) + '">' + esc(p.label) + '</a>' : '<span class="note">' + esc(p.label) + ' (link target missing)</span>'
+      case 'Button': return ids.has(p.id) ? '<a class="go" href="#page-' + esc(p.id) + '">' + esc(p.label) + '</a>' : '<span class="note">' + esc(p.label) + (ctx.all && ctx.all.has(p.id) ? ' (on a page not in this export)' : ' (link target missing)') + '</span>'
       default: return '<p class="note">' + esc(n.type) + '</p>'
     }
   }
@@ -328,8 +328,10 @@ const BuilderCore = (() => {
     '.kpis{display:flex;flex-wrap:wrap;gap:12px;margin:0}.kpis div{display:flex;flex-direction:column-reverse}.kpis dd{margin:0;font-size:26px;font-weight:600}.kpis dt{color:var(--mute);font-size:13px}svg{width:100%;height:140px;fill:var(--bar);display:block}figure{margin:0}figcaption{font-weight:600;margin-bottom:4px}.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:12px}' +
     '.note,.gate{color:var(--warn)}.ctl span{color:var(--mute)}.go{color:var(--bar);font-weight:600}.bar{display:flex;gap:8px;align-items:center}.bar span{min-width:60px;color:var(--mute);font-size:13px}.bar i{display:block;height:8px;background:var(--bar)}' +
     '@media(max-width:700px){section.page{display:flex;flex-direction:column}}@media print{body:has(section.page:target) section.page:not(:target),body:not(:has(section.page:target)) section.page:not(:first-of-type){display:block}nav{display:none}}'
-  function toHtml(doc, ctx) {
-    const ids = new Set(doc.pages.map((p) => p.id)), title = esc(ctx.title || 'Page export')
+  function toHtml(full, ctx) {
+    const doc = ctx.only ? { ...full, pages: full.pages.filter((p) => p.id === ctx.only) } : full
+    if (!doc.pages.length) throw new Error('That page is not in this document.')
+    const ids = new Set(doc.pages.map((p) => p.id)), all = new Set(full.pages.map((p) => p.id)); ctx = { ...ctx, all }; const title = esc(ctx.title || 'Page export')
     const pages = doc.pages.map((pg) => {
       const order = readingOrder(pg.blocks)
       const cells = pg.blocks.map((b) => {
@@ -400,7 +402,7 @@ function renderBuilder(root) {
     <details class="bd-sd" open><summary>Templates</summary><div id="bd-tpls"></div></details>
     <details class="bd-sd" open><summary>Data sources</summary><p class="stat" id="bd-srcn"></p><div class="bd-srcs" id="bd-srcs"></div></details></aside>
    <div class="bd-mid"><div class="bd-top"><div class="bd-tabs" id="bd-tabs" role="tablist" aria-label="Pages"></div>
-     <div class="bd-seg" role="group" aria-label="View"><button type="button" data-mode="design">Design</button><button type="button" data-mode="preview">Preview</button><button type="button" data-mode="sources">Sources</button></div><button type="button" class="bd-exp" id="bd-exp" title="Save every page as one HTML file you can open or send">Export HTML</button></div>
+     <div class="bd-seg" role="group" aria-label="View"><button type="button" data-mode="design">Design</button><button type="button" data-mode="preview">Preview</button><button type="button" data-mode="sources">Sources</button></div><button type="button" class="bd-exp" id="bd-exp1" title="Save the open page as an HTML file you can open or send">Export page</button><button type="button" class="bd-exp" id="bd-exp" title="Save every page as one HTML file you can open or send">Export all</button></div>
     <div class="bd-tools" id="bd-tools" role="toolbar" aria-label="Add blocks"></div>
     <div class="bd-align" id="bd-align" role="toolbar" aria-label="Align and arrange"></div>
     <div class="bd-wrap" id="bd-wrap"><svg class="bd-wires" id="bd-wires" aria-hidden="true"></svg><div class="bd-stage" id="bd-stage" tabindex="0" aria-label="Page layout. Select a block, then use arrow keys to move it and Shift with arrows to resize."></div></div>
@@ -728,13 +730,18 @@ function renderBuilder(root) {
   root.querySelectorAll('.bd-seg button').forEach((b) => { b.onclick = () => { mode = b.dataset.mode; sel.clear(); renderAll() } })
   $b('bd-r-ex').onclick = () => { sideOpen = !sideOpen; renderAll() }
   $b('bd-r-src').onclick = () => { mode = mode === 'sources' ? 'design' : 'sources'; sel.clear(); renderAll() }
-  $b('bd-exp').onclick = () => {
+  function exportHtml(only) {
     seedFilters()
-    const bad = PROBLEMS().filter((x) => x.level === 'error').length
-    const html = B.toHtml(doc, { title: 'Builder pages', when: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC', state: (n) => { const v = SOV.state.get(n); return v == null ? '' : v }, specFor: (b) => SOV.resolve(B.blockSpec(b, null, { options: filterOptions })) })
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = 'sovctx-pages.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
-    say('Saved ' + doc.pages.length + ' page' + (doc.pages.length === 1 ? '' : 's') + ' as sovctx-pages.html' + (bad ? ', with ' + bad + ' open error' + (bad === 1 ? '' : 's') + ' shown in place' : '') + '. Nothing was sent anywhere.')
+    const bad = PROBLEMS().filter((x) => x.level === 'error' && (!only || x.page === only)).length
+    const pg = page(), slug = String(pg.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'page'
+    const name = only ? 'sovctx-' + slug + '.html' : 'sovctx-pages.html'
+    const html = B.toHtml(doc, { only, title: only ? pg.name : 'Builder pages', when: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC', state: (n) => { const v = SOV.state.get(n); return v == null ? '' : v }, specFor: (b) => SOV.resolve(B.blockSpec(b, null, { options: filterOptions })) })
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    const n = only ? 1 : doc.pages.length
+    say('Saved ' + n + ' page' + (n === 1 ? '' : 's') + ' as ' + name + (bad ? ', with ' + bad + ' open error' + (bad === 1 ? '' : 's') + ' shown in place' : '') + '. Nothing was sent anywhere.')
   }
+  $b('bd-exp').onclick = () => exportHtml(null)
+  $b('bd-exp1').onclick = () => exportHtml(page().id)
   $b('bd-r-ck').onclick = () => { panelOpen = !panelOpen; renderAll() }
   function renderAll() {
     preview = mode === 'preview'; seedFilters()

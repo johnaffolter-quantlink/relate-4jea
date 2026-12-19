@@ -171,3 +171,14 @@ def test_exported_html_is_static_escaped_and_keeps_page_links():
     console.log(JSON.stringify({script:/<script/i.test(h),img:h.includes('<img'),esc:h.includes('&lt;img src=x'),link:h.includes('href="#page-'+p2.id+'"'),lost:h.includes('link target missing'),
       dec:h.includes('83% yes'),sl:h.includes('<b>2001</b>'),title:h.includes('<title>A &amp; B</title>'),pages:(h.match(/<section class="page"/g)||[]).length,nav:h.includes('Two &lt;b&gt;')}))""")
     assert out == {"script": False, "img": False, "esc": True, "link": True, "lost": True, "dec": True, "sl": True, "title": True, "pages": 2, "nav": True}
+
+
+@node
+def test_single_page_export_holds_only_that_page_and_says_what_it_left_out():
+    out = run("""const d=B.newDoc();const p2=B.newPage('Two');d.pages.push(p2);
+    d.pages[0].blocks=[{...B.newBlock('nav'),id:'n',props:{label:'Go',page:p2.id}},{...B.newBlock('heading'),id:'h',y:1,props:{text:'One'}}];p2.blocks=[{...B.newBlock('heading'),id:'k',props:{text:'Second page text'}}];
+    const specFor=b=>B.blockSpec(b),st=()=>'';
+    const one=B.toHtml(d,{only:d.pages[0].id,title:'One',state:st,specFor}),all=B.toHtml(d,{title:'All',state:st,specFor});
+    console.log(JSON.stringify({pages:(one.match(/<section class="page"/g)||[]).length,left:one.includes('Second page text'),note:one.includes('on a page not in this export'),nav:one.includes('<nav'),allPages:(all.match(/<section class="page"/g)||[]).length,allLink:all.includes('href="#page-'+p2.id+'"'),
+      none:(()=>{try{B.toHtml(d,{only:'zz',state:st,specFor})}catch(e){return e.message}})()}))""")
+    assert out == {"pages": 1, "left": False, "note": True, "nav": False, "allPages": 2, "allLink": True, "none": "That page is not in this document."}
