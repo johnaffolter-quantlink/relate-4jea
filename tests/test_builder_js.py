@@ -111,3 +111,11 @@ def test_gate_fails_closed():
     console.log(JSON.stringify([B.gateStatus(a('clear')),B.gateStatus(a('caution')),B.gateStatus(a('Clear ')),B.gateStatus(''),B.gateStatus('{bad'),B.gateStatus('{"answers":[]}'),B.gateStatus(JSON.stringify({answers:[{type:'predicate',probability:1}]})),
       B.isGate({props:{kind:'choice',options:B.GATE_OPTIONS}}),B.isGate({props:{kind:'choice',options:'a\\nb'}})]))""")
     assert out == ["approved", "user-approval", "user-approval", "user-approval", "user-approval", "user-approval", "user-approval", True, False]
+
+
+@node
+def test_problems_list_errors_and_source_gaps():
+    out = run("""const d=B.newDoc();d.pages[0].blocks=[{...B.newBlock('stat'),src:{id:'q:a',params:{},shape:{as:'value',col:'n'}}},{...B.newBlock('stat'),src:{id:'q:b',params:{},shape:{as:'value',col:'n'}}},B.newBlock('table')];
+    const ok={hops:Object.fromEntries(B.HOPS.map(h=>[h[0],{ok:true,why:''}]))},bad={hops:{...ok.hops,unit:{ok:false,why:'no unit registered for lo'}}};
+    const m=new Map([['q:a',ok],['q:b',bad]]);console.log(JSON.stringify(B.problems(d,m,['q:a','q:b']).map(x=>x.level)))""")
+    assert out == ["error", "note"]

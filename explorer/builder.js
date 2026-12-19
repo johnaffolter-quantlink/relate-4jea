@@ -229,6 +229,19 @@ const BuilderCore = (() => {
     }))
     return bad
   }
+  /** Everything the bottom panel lists: hard errors from validate, plus a note for each bound source with an unanswered hop.
+      An error stops a page from working; a note only says what the person has not been told yet. */
+  function problems(doc, meta, sourceIds) {
+    const out = validate(doc, sourceIds).map((x) => ({ ...x, level: 'error' }))
+    doc.pages.forEach((pg) => pg.blocks.forEach((b) => {
+      if (!b.src) return
+      const g = gaps(meta.get ? meta.get(b.src.id) : meta[b.src.id])
+      if (g.length) out.push({ page: pg.id, block: b.id, level: 'note', why: pg.name + ' / ' + TYPES[b.type].label + ': ' + g.map((x) => x.name.toLowerCase() + ' (' + x.why + ')').join('; ') })
+    }))
+    return out
+  }
+  /** Tiny line icons (16 grid) for the toolbar. */
+  const ICONS = { heading: 'M3 3v10M13 3v10M3 8h10', text: 'M2 4h12M2 8h12M2 12h8', stat: 'M3 13V6l4 3 3-6 3 5v5z', chart: 'M3 13V8M7 13V3M11 13V6M15 13V9', table: 'M2 3h12v10H2zM2 7h12M6 3v10', range: 'M2 8h12M9 5v6', nav: 'M3 8h9M9 4l4 4-4 4', decision: 'M8 2l6 6-6 6-6-6z' }
   /** Reading order for one-column layouts: top to bottom, then left to right. */
   const readingOrder = (blocks) => [...blocks].sort((a, b) => a.y - b.y || a.x - b.x).map((b) => b.id)
   /** A parsed import must be a doc this builder wrote; refuse anything else instead of guessing. */
@@ -241,12 +254,12 @@ const BuilderCore = (() => {
     })
     return d
   }
-  return { COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
+  return { COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
 })()
 
 function renderBuilder(root) {
   const B = BuilderCore, KEY = 'sovctx-builder-v1'
-  let doc, pageId, sel = new Set(), preview = false, drag = null, hist = [], fut = []
+  let doc, pageId, sel = new Set(), preview = false, mode = 'design', panelOpen = false, sideOpen = true, drag = null, hist = [], fut = []
   try { doc = B.parseDoc(localStorage.getItem(KEY)) } catch (e) { doc = B.newDoc() }
   pageId = doc.pages[0].id
   const page = () => doc.pages.find((p) => p.id === pageId) || doc.pages[0]
@@ -287,18 +300,25 @@ function renderBuilder(root) {
     return shape ? { src: { id, params, shape }, cols: pr.cols } : { error: 'This source returns ' + (pr.cols.join(', ') || 'no rows') + ', which a ' + B.TYPES[type].label.toLowerCase() + ' cannot show.' }
   }
 
-  root.innerHTML = `<div class="bd" id="bd"><aside class="bd-side" aria-label="Blocks and data sources">
-    <section><h3>Add a block</h3><div class="bd-pal" id="bd-pal"></div></section>
-    <section><h3>Data sources</h3><p class="stat" id="bd-srcn"></p><div class="bd-srcs" id="bd-srcs"></div></section></aside>
+  root.innerHTML = `<div class="bd ide" id="bd">
+   <nav class="bd-rail" aria-label="Builder sections"><button type="button" class="bd-ri" id="bd-r-ex" title="Explorer" aria-pressed="true"><svg viewBox="0 0 16 16"><path d="M2 3h5l1 2h6v8H2z"/></svg></button>
+    <button type="button" class="bd-ri" id="bd-r-src" title="Data sources" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M3 4c0-1 10-1 10 0v8c0 1-10 1-10 0zM3 8c0 1 10 1 10 0"/></svg></button>
+    <button type="button" class="bd-ri" id="bd-r-ck" title="Problems" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M8 2l6 11H2zM8 6v3M8 11v.5"/></svg></button></nav>
+   <aside class="bd-side" id="bd-side" aria-label="Explorer"><div class="bd-sh"><strong>Explorer</strong></div><div id="bd-tree" role="tree" aria-label="Pages and blocks"></div>
+    <details class="bd-sd" open><summary>Data sources</summary><p class="stat" id="bd-srcn"></p><div class="bd-srcs" id="bd-srcs"></div></details></aside>
    <div class="bd-mid"><div class="bd-top"><div class="bd-tabs" id="bd-tabs" role="tablist" aria-label="Pages"></div>
-     <div class="bd-ops"><button class="chip" id="bd-undo" type="button" title="Undo (Ctrl+Z)">Undo</button><button class="chip" id="bd-redo" type="button">Redo</button><button class="chip" id="bd-pv" type="button" aria-pressed="false">Preview</button></div></div>
+     <div class="bd-seg" role="group" aria-label="View"><button type="button" data-mode="design">Design</button><button type="button" data-mode="preview">Preview</button><button type="button" data-mode="sources">Sources</button></div></div>
+    <div class="bd-tools" id="bd-tools" role="toolbar" aria-label="Add blocks"></div>
     <div class="bd-align" id="bd-align" role="toolbar" aria-label="Align and arrange"></div>
     <div class="bd-wrap" id="bd-wrap"><svg class="bd-wires" id="bd-wires" aria-hidden="true"></svg><div class="bd-stage" id="bd-stage" tabindex="0" aria-label="Page layout. Select a block, then use arrow keys to move it and Shift with arrows to resize."></div></div>
-    <p class="stat" id="bd-msg" role="status" aria-live="polite"></p></div>
+    <div class="bd-sources" id="bd-sources" hidden></div>
+    <section class="bd-panel" id="bd-panel" hidden aria-label="Problems"></section>
+    <div class="bd-status" id="bd-status"><span id="bd-st-l">Local · offline</span><span id="bd-st-m"></span><span id="bd-st-r"></span><button type="button" class="bd-stb" id="bd-st-p" aria-controls="bd-panel"></button></div></div>
    <aside class="bd-insp" id="bd-insp" aria-label="Block settings"></aside></div>`
   const $b = (id) => root.querySelector('#' + id)
   const stage = $b('bd-stage'), wrap = $b('bd-wrap'), svg = $b('bd-wires')
-  const say = (t) => { $b('bd-msg').textContent = t }
+  let msg = '', msgT = 0
+  const say = (t) => { msg = t; $b('bd-st-m').textContent = t; clearTimeout(msgT); msgT = setTimeout(() => { msg = ''; if (document.body.contains(root)) renderChrome() }, 5000) }
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e }
   const btn = (label, fn, cls, title) => { const b = el('button', cls || 'chip', label); b.type = 'button'; if (title) b.title = title; b.onclick = fn; return b }
 
@@ -307,12 +327,16 @@ function renderBuilder(root) {
 
   /* ---- left: block palette and data sources ---- */
   function renderPalette() {
-    const pal = $b('bd-pal'); pal.textContent = ''
+    const pal = $b('bd-tools'); pal.textContent = ''; pal.hidden = mode !== 'design'
     Object.keys(B.TYPES).forEach((k) => {
-      const t = B.TYPES[k], b = btn(t.label, () => addBlock(k), 'bd-pi', 'Add a ' + t.label.toLowerCase() + ' to this page')
+      const t = B.TYPES[k], b = el('button', 'bd-ti'); b.type = 'button'; b.title = 'Add ' + t.label.toLowerCase(); b.setAttribute('aria-label', 'Add ' + t.label.toLowerCase())
+      b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + B.ICONS[k] + '"/></svg>'; b.onclick = () => addBlock(k)
       b.draggable = true; b.ondragstart = (ev) => { ev.dataTransfer.setData('text/x-bd-type', k); ev.dataTransfer.effectAllowed = 'copy' }
       pal.appendChild(b)
     })
+    pal.appendChild(el('span', 'bd-sep'))
+    const u = btn('Undo', undo, 'bd-ti txt', 'Undo (Ctrl+Z)'); u.disabled = !hist.length; u.id = 'bd-undo'; pal.appendChild(u)
+    const r = btn('Redo', redo, 'bd-ti txt', 'Redo'); r.disabled = !fut.length; r.id = 'bd-redo'; pal.appendChild(r)
     const sp = $b('bd-srcs'); sp.textContent = ''
     $b('bd-srcn').textContent = SRC.size ? 'Drag one onto a number, chart or table. Or select a block and press Attach.' : 'This graph has no data sources.'
     SRC.forEach((s) => {
@@ -484,7 +508,8 @@ function renderBuilder(root) {
   /* ---- right: settings for the selected block, and the page and file ---- */
   function renderInspector() {
     const i = $b('bd-insp'); i.textContent = ''
-    if (preview) { i.appendChild(el('h3', null, 'Preview')); i.appendChild(el('p', 'stat', 'This is the page as a reader sees it. Sliders change the numbers. Page links move between pages. On a phone the blocks stack in reading order.')); const bad = B.validate(doc, [...SRC.keys()]); if (bad.length) { i.appendChild(el('h3', null, 'To fix')); bad.forEach((x) => i.appendChild(btn(x.why, () => { preview = false; pageId = x.page; sel = new Set([x.block]); $b('bd-pv').setAttribute('aria-pressed', 'false'); renderAll() }, 'chip bd-fix'))) } return }
+    if (mode === 'sources') { i.appendChild(el('h3', null, 'Sources')); i.appendChild(el('p', 'stat', 'Every query the graph offers, and how it lines up with the ontology. Switch to Design and drag one onto a block.')); return }
+    if (preview) { i.appendChild(el('h3', null, 'Preview')); i.appendChild(el('p', 'stat', 'This is the page as a reader sees it. Sliders change the numbers. Page links move between pages. On a phone the blocks stack in reading order.')); const bad = B.validate(doc, [...SRC.keys()]); if (bad.length) { i.appendChild(el('h3', null, 'To fix')); bad.forEach((x) => i.appendChild(btn(x.why, () => { mode = 'design'; pageId = x.page; sel = new Set([x.block]); renderAll() }, 'chip bd-fix'))) } return }
     const ids = [...sel], b = ids.length === 1 ? page().blocks.find((x) => x.id === ids[0]) : null
     if (!b) {
       i.appendChild(el('h3', null, ids.length ? ids.length + ' blocks selected' : 'This page'))
@@ -492,9 +517,6 @@ function renderBuilder(root) {
         const f = el('label', 'bd-f', 'Name'), n = el('input'); n.value = page().name; n.maxLength = 40; n.onchange = () => { snap(); page().name = n.value.trim() || page().name; commit(false) }; f.appendChild(n); i.appendChild(f)
         const row = el('div', 'bd-row'); row.appendChild(btn('Duplicate page', () => { snap(); const c = JSON.parse(JSON.stringify(page())); c.id = B.newPage().id; c.name = page().name + ' copy'; c.blocks.forEach((x) => { x.id = B.newBlock(x.type).id }); doc.pages.push(c); pageId = c.id; commit(false) }))
         const del = btn('Delete page', () => { if (doc.pages.length < 2) return say('A document needs at least one page.'); if (!confirm('Delete "' + page().name + '"?')) return; snap(); doc.pages = doc.pages.filter((p) => p.id !== pageId); pageId = doc.pages[0].id; commit(false) }); row.appendChild(del); i.appendChild(row)
-        const bad = B.validate(doc, [...SRC.keys()])
-        if (bad.length) i.appendChild(el('h3', null, bad.length + ' to fix'))
-        i.appendChild(bad.length ? (() => { const u = el('ul', 'bd-ck'); bad.forEach((x) => { const l = el('li'); l.appendChild(btn(x.why, () => { pageId = x.page; sel = new Set([x.block]); renderAll() }, 'chip bd-fix')); u.appendChild(l) }); return u })() : el('p', 'bd-ok', 'Every block is bound and every link lands.'))
         const w = B.wires(doc); i.appendChild(el('h3', null, 'Connections')); i.appendChild(el('p', 'stat', w.filter((x) => x.kind === 'data').length + ' data bindings, ' + w.filter((x) => x.kind === 'page').length + ' page links, ' + w.filter((x) => x.kind === 'state').length + ' sliders sharing state across ' + doc.pages.length + ' pages.'))
         const fx = el('details', 'bd-x'); fx.appendChild(el('summary', null, 'Export or import')); const ta = el('textarea'); ta.rows = 6; ta.value = JSON.stringify(doc); ta.setAttribute('aria-label', 'Builder document JSON'); fx.appendChild(ta)
         const rr = el('div', 'bd-row'); rr.appendChild(btn('Load this JSON', () => { try { const d = B.parseDoc(ta.value); snap(); doc = d; pageId = d.pages[0].id; sel.clear(); commit(false); say('Loaded ' + d.pages.length + ' pages.') } catch (e) { say(e.message) } })); rr.appendChild(btn('Start over', () => { if (!confirm('Replace everything with a fresh document?')) return; snap(); doc = B.newDoc(); pageId = doc.pages[0].id; sel.clear(); commit(false) })); fx.appendChild(rr); i.appendChild(fx)
@@ -544,13 +566,61 @@ function renderBuilder(root) {
     const g = el('div', 'bd-geo'); ['x', 'y', 'w', 'h'].forEach((k) => { const f = el('label', null, { x: 'Column', y: 'Row', w: 'Wide', h: 'Tall' }[k]); const n = el('input'); n.type = 'number'; n.value = k === 'x' || k === 'y' ? b[k] + 1 : b[k]; n.min = 1; n.onchange = () => { snap(); const v = Number(n.value) - (k === 'x' || k === 'y' ? 1 : 0); const bl = page().blocks.map((o) => (o.id === b.id ? B.settle(page().blocks, { ...o, [k]: v }) : o)); setBlocks(bl); commit(false) }; f.appendChild(n); g.appendChild(f) }); i.appendChild(g)
   }
 
+  /* ---- explorer tree, problems panel, status bar, sources view ---- */
+  function renderTree() {
+    const tr = $b('bd-tree'); tr.textContent = ''
+    doc.pages.forEach((p) => {
+      const row = el('button', 'bd-tr page' + (p.id === pageId ? ' on' : ''), p.name); row.type = 'button'; row.setAttribute('role', 'treeitem'); row.setAttribute('aria-expanded', p.id === pageId)
+      row.onclick = () => { pageId = p.id; sel.clear(); renderAll() }; tr.appendChild(row)
+      if (p.id !== pageId) return
+      B.readingOrder(p.blocks).forEach((id) => {
+        const b = p.blocks.find((x) => x.id === id), r = el('button', 'bd-tr blk' + (sel.has(id) ? ' on' : ''), B.TYPES[b.type].label + (b.src ? ' ← ' + ((SRC.get(b.src.id) || {}).title || b.src.id) : (B.TYPES[b.type].needs ? ' (unbound)' : ''))); r.type = 'button'; r.setAttribute('role', 'treeitem')
+        r.onclick = (ev) => { if (mode === 'sources') mode = 'design'; ev.shiftKey ? (sel.has(id) ? sel.delete(id) : sel.add(id)) : (sel = new Set([id])); renderAll() }; tr.appendChild(r)
+      })
+    })
+  }
+  const PROBLEMS = () => B.problems(doc, META, [...SRC.keys()])
+  function renderChrome() {
+    const pr = PROBLEMS(), errs = pr.filter((x) => x.level === 'error').length, notes = pr.length - errs
+    const sb = $b('bd-side'); sb.hidden = !sideOpen
+    $b('bd-r-ex').setAttribute('aria-pressed', sideOpen); $b('bd-r-src').setAttribute('aria-pressed', mode === 'sources'); $b('bd-r-ck').setAttribute('aria-pressed', panelOpen)
+    root.querySelectorAll('.bd-seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode))
+    const pg = page(), w = B.wires(doc).filter((x) => x.kind === 'data' && x.page === pg.id).length
+    $b('bd-st-l').textContent = 'Local · offline · saved in this browser'
+    if (!msg) $b('bd-st-m').textContent = pg.name + ' · ' + pg.blocks.length + ' blocks · ' + w + ' bound'
+    const one = sel.size === 1 ? pg.blocks.find((b) => sel.has(b.id)) : null
+    $b('bd-st-r').textContent = one ? 'Column ' + (one.x + 1) + ', row ' + (one.y + 1) + ' · ' + one.w + '×' + one.h : sel.size ? sel.size + ' selected' : ''
+    const sp = $b('bd-st-p'); sp.textContent = errs + ' errors · ' + notes + ' notes'; sp.classList.toggle('bad', errs > 0); sp.onclick = () => { panelOpen = !panelOpen; renderAll() }
+    const pn = $b('bd-panel'); pn.hidden = !panelOpen; pn.textContent = ''
+    if (!panelOpen) return
+    const h = el('div', 'bd-ph'); h.appendChild(el('strong', null, 'Problems')); h.appendChild(btn('Close', () => { panelOpen = false; renderAll() }, 'chip')); pn.appendChild(h)
+    if (!pr.length) return void pn.appendChild(el('p', 'bd-ok', 'No problems. Every block is bound, every link lands, and every source is aligned.'))
+    const ul = el('ul', 'bd-ck'); pr.forEach((x) => { const li = el('li', x.level); li.appendChild(btn((x.level === 'error' ? 'Error · ' : 'Note · ') + x.why, () => { mode = 'design'; pageId = x.page; sel = new Set([x.block]); renderAll() }, 'chip bd-fix')); ul.appendChild(li) }); pn.appendChild(ul)
+  }
+  function renderSourcesView() {
+    const v = $b('bd-sources'); v.textContent = ''
+    const used = {}; B.wires(doc).filter((x) => x.kind === 'data').forEach((x) => { const b = doc.pages.flatMap((p) => p.blocks).find((y) => y.id === x.block); if (b) used[b.src.id] = (used[b.src.id] || 0) + 1 })
+    const tb = el('table', 'bd-tbl'), hd = el('tr'); ;['Source', ...B.HOPS.map((h) => h[1]), 'Fields', 'Rows', 'Used by'].forEach((h) => hd.appendChild(el('th', null, h))); tb.appendChild(hd)
+    SRC.forEach((s) => {
+      const m = META.get(s.id), g = B.gaps(m), tr = el('tr'); const c0 = el('td'); c0.appendChild(el('strong', null, s.title)); c0.appendChild(el('small', null, ' ' + s.id)); tr.appendChild(c0)
+      B.HOPS.forEach(([k, n]) => { const ok = m && m.hops[k].ok, td = el('td', ok ? 'ok' : 'gap', ok ? '✓' : '✗'); td.title = ok ? n : (m ? m.hops[k].why : 'No description generated'); tr.appendChild(td) })
+      tr.appendChild(el('td', null, m ? m.fields.map((f) => f.name).join(', ') : '')); tr.appendChild(el('td', null, m ? String(m.workload.rows) + (m.workload.limit ? ' of ≤' + m.workload.limit : '') : ''))
+      tr.appendChild(el('td', null, used[s.id] ? used[s.id] + (used[s.id] === 1 ? ' block' : ' blocks') : 'unused')); tb.appendChild(tr)
+    })
+    v.appendChild(tb); v.appendChild(el('p', 'stat', 'A ✗ names the hop that could not be answered; hover it for why. Generated by tools/gen_sources.py from the ontology and a real run.'))
+  }
+  root.querySelectorAll('.bd-seg button').forEach((b) => { b.onclick = () => { mode = b.dataset.mode; sel.clear(); renderAll() } })
+  $b('bd-r-ex').onclick = () => { sideOpen = !sideOpen; renderAll() }
+  $b('bd-r-src').onclick = () => { mode = mode === 'sources' ? 'design' : 'sources'; sel.clear(); renderAll() }
+  $b('bd-r-ck').onclick = () => { panelOpen = !panelOpen; renderAll() }
   function renderAll() {
-    renderPalette(); renderTabs(); renderAlign(); renderStage(); renderInspector(); $b('bd').classList.toggle('pv', preview)
-    $b('bd-undo').disabled = !hist.length; $b('bd-redo').disabled = !fut.length
+    preview = mode === 'preview'
+    renderPalette(); renderTabs(); renderAlign(); renderTree(); renderInspector(); renderChrome()
+    wrap.hidden = mode === 'sources'; $b('bd-sources').hidden = mode !== 'sources'
+    if (mode === 'sources') renderSourcesView(); else renderStage()
+    $b('bd').classList.toggle('pv', preview)
     requestAnimationFrame(drawWires)
   }
-  $b('bd-undo').onclick = undo; $b('bd-redo').onclick = redo
-  $b('bd-pv').onclick = () => { preview = !preview; sel.clear(); $b('bd-pv').setAttribute('aria-pressed', preview); $b('bd-pv').textContent = preview ? 'Edit' : 'Preview'; renderAll() }
   stage.onpointerdown = (ev) => { if (ev.target === stage && !preview) { sel.clear(); renderAll() } }
   const unsub = SOV.state.subscribe(() => { if (preview || page().blocks.some((b) => b.type === 'stat' || b.type === 'chart' || b.type === 'table')) { const a = document.activeElement; renderStage(); drawWires(); if (a && a.dataset && a.dataset.state) { const n = stage.querySelector('input[data-state="' + a.dataset.state + '"]'); if (n) n.focus() } } })
   stage.onkeydown = (ev) => {
