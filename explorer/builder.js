@@ -463,7 +463,7 @@ function renderBuilder(root) {
     <div class="bd-wrap" id="bd-wrap"><div class="bd-stage" id="bd-stage" tabindex="-1" role="group" aria-label="Page layout. Press Enter on a block to select it, then arrow keys move it, Shift with arrows resizes it, Delete removes it and Escape clears the selection."></div></div>
     <div class="bd-sources" id="bd-sources" hidden></div>
     <section class="bd-panel" id="bd-panel" hidden aria-label="Problems"></section>
-    <div class="bd-status" id="bd-status"><span id="bd-st-l">Local · offline</span><span id="bd-st-m"></span><span id="bd-st-r"></span><button type="button" class="bd-stb bd-next" id="bd-next"></button><button type="button" class="bd-stb" id="bd-st-p" aria-controls="bd-panel"></button></div></div>
+    <div class="bd-status" id="bd-status"><span id="bd-st-l">Local · offline</span><span id="bd-st-m" role="status" aria-live="polite"></span><span id="bd-st-r"></span><button type="button" class="bd-stb bd-next" id="bd-next"></button><button type="button" class="bd-stb" id="bd-st-p" aria-controls="bd-panel"></button></div></div>
    <aside class="bd-insp" id="bd-insp" aria-label="Block settings"></aside></div>`
   const $b = (id) => root.querySelector('#' + id)
   const stage = $b('bd-stage'), wrap = $b('bd-wrap')
@@ -633,7 +633,8 @@ function renderBuilder(root) {
     bl.push(B.settle(bl, b)); setBlocks(bl); sel = new Set([b.id]); wantFocus = b.id; commit(false); flash(b.id); say('Added a ' + B.TYPES[type].label.toLowerCase() + '.')
   }
   function attach(blockId, srcId) {
-    const b = page().blocks.find((x) => x.id === blockId); if (!b || !B.TYPES[b.type].needs) return
+    const b = page().blocks.find((x) => x.id === blockId); if (!b) return
+    if (!B.TYPES[b.type].needs) return say('A ' + B.TYPES[b.type].label.toLowerCase() + ' does not show data. Select a number, chart or table.')
     const m = makeSrc(srcId, b.type); if (m.error) return say(m.error)
     snap(); b.src = m.src; b.props.title = b.props.label = SRC.get(srcId).title; sel = new Set([b.id]); commit(false); flash(b.id); say('Bound to ' + SRC.get(srcId).title + '.')
   }

@@ -58,7 +58,26 @@ const { chromium } = require('playwright');
   const t = await pos(); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(150); assert.notEqual(await pos(), t);
   assert.ok(await p.evaluate(() => !!document.activeElement.closest('#bd-tree')), 'focus stays in the tree'); step('arrows move the block while focus is in the tree');
 
+  // 5b. binding a source and reading the join, by keys alone: pick a number block in the tree, Tab forward to a source's Attach button,
+  // press Enter, hear the result in the status line; a heading refuses out loud; the Connected section opens with Enter and Space.
+  const heard = () => p.locator('#bd-st-m').textContent();
+  const tabTo = async (test, max = 120) => { for (let i = 0; i < max; i++) { if (await p.evaluate(test)) return true; await p.keyboard.press('Tab') } return false };
+  assert.equal(await p.locator('#bd-st-m').getAttribute('role'), 'status', 'the status line is a live region');
+  const numIdx = await p.evaluate(() => [...document.querySelectorAll('#bd-tree button.blk')].findIndex((b) => /^Number/.test(b.textContent)));
+  await p.locator('#bd-tree button.blk').nth(numIdx).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(120);
+  assert.ok(await tabTo(() => /^Bind the selected block/.test(document.activeElement.title || document.activeElement.getAttribute('aria-label') || '')), 'Tab reaches a source Attach button');
+  await p.keyboard.press('Enter'); await p.waitForTimeout(150); assert.match(await heard(), /^Bound to /, 'the status line says what was bound'); step('Tab to Attach, Enter binds, the status line says so');
+  const hIdx = await p.evaluate(() => [...document.querySelectorAll('#bd-tree button.blk')].findIndex((b) => /^Heading/.test(b.textContent)));
+  await p.locator('#bd-tree button.blk').nth(hIdx).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(120);
+  await tabTo(() => /^Bind the selected block/.test(document.activeElement.title || '')); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  assert.match(await heard(), /does not show data/, 'a block that cannot show data refuses out loud, not silently'); step('Attach on a heading refuses in words');
+  await p.locator('#bd-tree button.blk').nth(numIdx).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(120);
+  assert.ok(await tabTo(() => document.activeElement.tagName === 'SUMMARY' && /^Connected/.test(document.activeElement.textContent), 200), 'Tab reaches the Connected section');
+  await p.keyboard.press('Enter'); assert.ok(await p.locator('.bd-insp details:has(summary:text-matches("^Connected")) dl').isVisible(), 'Enter opens it'); await p.keyboard.press(' ');
+  assert.ok(!(await p.locator('.bd-insp details:has(summary:text-matches("^Connected")) dl').isVisible()), 'Space closes it'); step('Connected opens with Enter, closes with Space');
+
   // 6. delete, then modes by Space
+  await p.locator('#bd-tree button.blk').nth(2).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(120);
   const m = await n(); await p.keyboard.press('Delete'); await p.waitForTimeout(150); assert.equal(await n(), m - 1); step('Delete removes the selected block');
   await p.locator('.bd-seg button[data-mode=preview]').focus(); await p.keyboard.press(' ');
   assert.equal(await p.locator('.bd-seg button[data-mode=preview]').getAttribute('aria-pressed'), 'true'); step('Space switches to Preview');
