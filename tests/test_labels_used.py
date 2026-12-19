@@ -1,0 +1,37 @@
+"""Every label key the schedule and forecast layers read exists in ontology/ui-bindings.json, and none is left unused."""
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LABELS = json.loads((ROOT / "ontology" / "ui-bindings.json").read_text())["labels"]
+
+
+def keys(group):
+    return {x["term"] for x in LABELS if x["group"] == group}
+
+
+def used(js, group):
+    src = (ROOT / "explorer" / js).read_text()
+    found = set(re.findall(r"\b[Tt]\('([\w.]+)'(?!\s*\+)", src))
+    found |= set(re.findall(r"labelFor\('([\w.]+)'", src))
+    for pre in re.findall(
+        r"\b[Tt]\('([\w.]+\.)'\s*\+", src
+    ):  # a computed key: every label under the prefix counts as used
+        found |= {k for k in keys(group) if k.startswith(pre)}
+    return found
+
+
+def test_sched_labels_exist_and_are_used():
+    u, have = used("schedule.js", "sched"), keys("sched")
+    assert not u - have, f"missing labels: {sorted(u - have)}"
+
+
+def test_fc_labels_exist_and_are_used():
+    u, have = used("forecasts.js", "fc"), keys("fc")
+    assert not u - have, f"missing labels: {sorted(u - have)}"
+    from_schedule = set(
+        re.findall(r"labelFor\('([\w.]+)', false, 'fc'\)", (ROOT / "explorer" / "schedule.js").read_text())
+    )
+    assert not have - u - from_schedule, f"unused labels: {sorted(have - u - from_schedule)}"

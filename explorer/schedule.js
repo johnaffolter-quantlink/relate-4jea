@@ -220,9 +220,9 @@ function installSchedule() {
   /* --- panel --- */
   const host = el('div'); host.id = 'sov-sched'; host.hidden = true; host.setAttribute('role', 'dialog'); host.setAttribute('aria-modal', 'true'); host.setAttribute('aria-label', 'Schedule')
   document.body.append(host)
-  let back = null
+  let back = null, onLeave = null // onLeave: what the open panel needs stopped when it closes or another takes its place
   const lockScroll = (on) => { document.documentElement.style.overflow = on ? 'hidden' : '' }
-  const close = () => { host.hidden = true; host.textContent = ''; lockScroll(false); if (back && back.focus) back.focus() }
+  const close = () => { if (onLeave) { const f = onLeave; onLeave = null; f() } host.hidden = true; host.textContent = ''; lockScroll(false); if (back && back.focus) back.focus() }
   host.addEventListener('keydown', (e) => { // keep Tab inside the dialog
     if (e.key !== 'Tab') return
     const f = [...host.querySelectorAll('button:not([disabled]),select,input:not([hidden]),a[href]')].filter((n) => n.offsetParent !== null)
@@ -338,29 +338,26 @@ function installSchedule() {
 
   /** The one dialog shell, for other layers too (forecast cards): a title, a close button, the focus trap, the scroll lock. */
   SOV.panel = (title, fill) => {
-    back = document.activeElement
-    host.textContent = ''
+    if (onLeave) { const f = onLeave; onLeave = null; f() } // another panel is open: stop what it was running
+    back = back && !host.hidden ? back : document.activeElement
+    host.textContent = ''; onLeave = null
+    host.setAttribute('aria-label', title)
     const head = el('div', 'sched-head'), body = el('div')
     const x = el('button', 'sched-x'); x.type = 'button'; x.setAttribute('aria-label', T('cancel')); x.textContent = '×'; x.onclick = close
     head.append(el('h2', null, title), x)
-    fill(body, close)
+    const stop = fill(body, close, head, x)
+    if (typeof stop === 'function') onLeave = stop
     host.append(head, body); host.hidden = false; lockScroll(true); x.focus()
   }
 
   /** The list in its own dialog, opened from the header button or the palette. */
-  let stopList = null
-  SOV.openSchedules = () => {
-    back = document.activeElement
-    host.textContent = ''
-    const head = el('div', 'sched-head'), box = el('div')
-    const x = el('button', 'sched-x'); x.type = 'button'; x.setAttribute('aria-label', T('cancel')); x.textContent = '×'; x.onclick = () => { stopList && stopList(); close() }
-    head.append(el('h2', null, T('list.title')), x)
-    if (SOV.openForecasts) { const fb = el('button', 'sched-link'); fb.type = 'button'; fb.append((SOV.labelFor('btn', false, 'fc') || 'Forecasts')); fb.onclick = () => { stopList && stopList(); SOV.openForecasts() }; head.insertBefore(fb, x) }
-    host.append(head, box); host.hidden = false; lockScroll(true)
-    stopList = SOV.mountSchedules(box)
+  SOV.openSchedules = () => SOV.panel(T('list.title'), (box, _close, head) => {
+    if (SOV.openForecasts) { const fb = el('button', 'sched-link'); fb.type = 'button'; fb.append(SOV.labelFor('btn', false, 'fc') || 'Forecasts'); fb.onclick = () => SOV.openForecasts(); head.insertBefore(fb, head.lastChild) }
+    const stop = SOV.mountSchedules(box)
     box.querySelector('h2') && box.querySelector('h2').remove()
-    markSeen(); x.focus()
-  }
+    markSeen()
+    return stop
+  })
 
   /* a visible way in: an icon in the header with a count of changes you have not looked at */
   const unseen = () => store.all.filter((s) => { const h = (s.history || [])[0]; return h && h.state === 'changed' && h.at > (localStorage.getItem(KEY + '-seen') || '') }).length
