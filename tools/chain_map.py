@@ -42,7 +42,7 @@ def main() -> None:
     print("Callable surfaces")
     print(f"  MCP tools                 {len(mcp)} (contract file lists {len(contract)}; same set: {mcp == contract})")
     served = set(serve_mod.sources())
-    print(f"  HTTP routes (serve.py)    {len(http['GET'])} GET + {len(http['POST'])} POST without OpenAPI, plus {len(served)} generated sources from ontology/openapi.json")
+    print(f"  HTTP routes (serve.py)    {len(http['GET'])} GET + {len(http['POST'])} POST without OpenAPI, plus {len(served)} generated sources and {len(serve_mod.geo_ops())} geo verbs, all in openapi/sovctx.openapi.json")
     geo_tools = set(geospec.mcp_tools(geo))
     gen_tools = {f"sovctx_{o}" for o in ops(gen)}
     print(f"  with an OpenAPI source    {len((geo_tools | gen_tools) & mcp)} of {len(mcp)} MCP tools ({len(geo_tools & mcp)} geo, {len(gen_tools & mcp)} generated sources)")
@@ -56,7 +56,10 @@ def main() -> None:
     print("Spec")
     print(f"  openspec changes          {len(list((ROOT / 'openspec' / 'changes').iterdir()))}; SHACL shapes {[p.name for p in (ROOT / 'spec' / 'shapes').glob('*.ttl')]}")
     print("SDK")
-    print(f"  generated clients         {len(list(ROOT.glob('sdk*'))) + len(list(ROOT.glob('clients*')))} (none); examples/ai-sdk consumes the MCP server")
+    merged = json.loads((ROOT / "openapi" / "sovctx.openapi.json").read_text())
+    print(f"  merged spec               openapi/sovctx.openapi.json: {len(ops(merged))} ops (geo + sources), {len(merged['components']['schemas'])} named schemas")
+    clients = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "sdk").glob("*/*") if p.suffix in (".py", ".ts"))
+    print(f"  generated clients         {len(clients)}: {', '.join(clients) or 'none'}; examples/ai-sdk consumes the MCP server")
 
 
 if __name__ == "__main__":

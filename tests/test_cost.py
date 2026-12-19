@@ -85,7 +85,9 @@ def test_a_model_with_no_listed_price_has_no_dollar_figure():
     assert A["decide"]["usd"] is None  # failed calls carry no model name, so they cannot be priced
     priced = {m["match"] for m in json.loads((ROOT / "ontology/pricing.json").read_text())["models"]}
     for r in cost.collect()["rows"]:
-        if r["usd"] is not None:
+        if r["model"] is None:
+            assert r["usd"] in (None, 0.0)  # a tool with no model (mcp, codemode) costs nothing; it is not priced, it has no price
+        elif r["usd"] is not None:
             assert r["model"] in priced
 
 

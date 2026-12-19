@@ -59,6 +59,37 @@ def run_source(conn, op, a):
     return q.run(conn, cypher, params, limit)["rows"]
 
 
+def run_geo(conn, op, a):
+    """Run one geo verb from query-string text: each value is read as its declared type, checked against the spec's bounds, then run.
+    openapi/geo.yaml is the only description of the verbs, so the HTTP route cannot accept what the MCP tool and the CLI would refuse."""
+    from . import geo, geospec
+
+    gs = geospec.load()
+    o = geospec.operations(gs)[op]
+    typed = {}
+    for p in o["parameters"]:
+        if p["name"] not in a:
+            continue
+        v, kind = a[p["name"]], p["schema"]["type"]
+        if kind in ("number", "integer"):
+            try:
+                v = float(v) if kind == "number" else int(v)
+            except (TypeError, ValueError):
+                raise q.QueryError(f"{p['name']} must be a number", "pass digits, a sign and a point only") from None
+        typed[p["name"]] = v
+    errs = geospec.check_args(gs, op, {**typed, **{k: v for k, v in a.items() if k not in typed}})
+    if errs:
+        raise q.QueryError("; ".join(errs), "see openapi/geo.yaml for the bounds")
+    fn, required, optional = geo.VERBS[op]
+    return fn(conn, **{k: typed[k] for k in required + optional if k in typed})
+
+
+def geo_ops() -> set:
+    from . import geo
+
+    return set(geo.VERBS)
+
+
 def mcp_tools() -> dict:
     """{sovctx_<operationId>: (description, properties, required)}, the shape mcp_server.TOOLS uses, read from the spec.
     The description adds the row's column names so an agent knows what comes back before it calls."""

@@ -1,3 +1,0 @@
-{"at": "2026-12-19T11:52:35Z", "agent": "mcp", "kind": "sovctx_get_amend_dates", "model": null, "tokens_in": null, "tokens_out": null, "chars_in": null, "chars_out": null, "ms": 4.3, "ok": true}
-{"at": "2026-12-19T11:52:35Z", "agent": "mcp", "kind": "sovctx_get_amend_by_statute", "model": null, "tokens_in": null, "tokens_out": null, "chars_in": null, "chars_out": null, "ms": 1.6, "ok": true}
-{"at": "2026-12-19T11:52:35Z", "agent": "mcp", "kind": "sovctx_get_amend_by_statute", "model": null, "tokens_in": null, "tokens_out": null, "chars_in": null, "chars_out": null, "ms": 0.1, "ok": false}
