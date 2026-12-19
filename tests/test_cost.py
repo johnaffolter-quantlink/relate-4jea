@@ -37,10 +37,48 @@ def test_harness_cost_scales_the_per_run_mean_by_the_number_of_runs():
     assert row["wasted_tokens"] is None  # the meter does not say what was wasted, so it is not guessed
 
 
-def test_unmetered_agents_are_not_reported_as_free():
+def _root(tmp_path):
+    (tmp_path / "ontology").mkdir()
+    for n in ("agents.json", "pricing.json"):
+        shutil.copy(ROOT / "ontology" / n, tmp_path / "ontology" / n)
+    return tmp_path
+
+
+def test_an_agent_with_no_recorded_calls_is_not_reported_as_free(tmp_path):
+    c = cost.collect(_root(tmp_path))
     for k in ("chat", "mcp", "codemode"):
-        assert A[k]["metered"] is False and A[k]["usd"] is None and A[k]["meter"] is None
-    assert "UNMETERED" in cost.render(cost.collect())
+        a = {x["id"]: x for x in c["agents"]}[k]
+        assert a["metered"] is False and a["usd"] is None  # a meter exists, but nothing has been counted yet
+    assert "UNMETERED" in cost.render(c)
+
+
+def test_metered_calls_are_counted_per_agent(tmp_path, monkeypatch):
+    from sovctx import meter
+    monkeypatch.setenv("SOVCTX_METER_PATH", str(tmp_path / "improve" / "agent-calls.jsonl"))
+    meter.record("chat", "model-call", model="m", tokens_in=100, tokens_out=20, ms=5, ok=True)
+    meter.record("chat", "model-call", model="m", chars_in=400, chars_out=80, ms=5, ok=False)
+    with pytest.raises(ValueError):
+        with meter.timed("mcp", "search"):
+            raise ValueError("x")
+    with meter.timed("mcp", "search"):
+        pass
+    meter.record("codemode", "run", chars_in=50, ms=12, ok=True)
+    a = {x["id"]: x for x in cost.collect(_root(tmp_path))["agents"]}
+    assert a["chat"]["calls"] == 2 and a["chat"]["wasted_calls"] == 1 and a["chat"]["metered"] is True
+    assert a["chat"]["estimated"] is True  # one row had no reported tokens, so characters / 4 stand in
+    assert a["chat"]["tokens"] == 120 + 120
+    assert a["mcp"]["calls"] == 2 and a["mcp"]["wasted_calls"] == 1 and a["mcp"]["tokens"] == 0
+    assert a["codemode"]["calls"] == 1 and a["codemode"]["tokens"] == 0 and a["codemode"]["usd"] == 0.0
+
+
+def test_metering_never_raises_on_an_unwritable_path(monkeypatch):
+    from sovctx import meter
+    monkeypatch.setenv("SOVCTX_METER_PATH", "/proc/nope/agent-calls.jsonl")
+    meter.record("mcp", "x")
+    with meter.timed("mcp", "x"):
+        pass
+    monkeypatch.setenv("SOVCTX_METER", "off")
+    meter.record("mcp", "x")
 
 
 def test_a_model_with_no_listed_price_has_no_dollar_figure():
@@ -54,7 +92,7 @@ def test_a_model_with_no_listed_price_has_no_dollar_figure():
 def test_every_declared_agent_file_exists_and_meters_are_known():
     for a in json.loads((ROOT / "ontology/agents.json").read_text())["agents"]:
         assert (ROOT / a["file"]).exists() and all((ROOT / u).exists() for u in a["uses"]), a["id"]
-        assert a["meter"] in {None, "decide-ledger", "bench-live", "harness-runs"}
+        assert a["meter"] in {None, "decide-ledger", "bench-live", "harness-runs", "agent-calls"}
 
 
 @node

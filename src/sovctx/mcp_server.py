@@ -16,6 +16,7 @@ from . import context as ctx_
 from . import cookbookapi as cb_
 from . import coord
 from . import decide as dc_
+from . import meter
 from . import geo as geo_
 from . import queries as q
 from . import reason as rs_
@@ -234,6 +235,11 @@ WRITES = {
 
 
 def call(conn, name, a):
+    with meter.timed("mcp", name):
+        return _call(conn, name, a)
+
+
+def _call(conn, name, a):
     f = {
         "sovctx_summary": lambda: q.summary(conn),
         "sovctx_domains": lambda: q.domains(conn),

@@ -3,10 +3,10 @@
  "note": "Every agent in the repo, declared once. `file` is where it lives, `uses` are the files it calls into, `meter` names where its cost is recorded today, or null when nothing records it. An agent with meter null is unmetered: its cost is not known, not zero.",
  "agents": [
   {"id": "decide", "name": "Decision agent", "role": "Turns a claim into a typed verdict: rules first, then a model, and the non-model stage keeps the last word.", "file": "src/sovctx/decide.py", "uses": ["src/sovctx/reason.py"], "meter": "decide-ledger"},
-  {"id": "chat", "name": "Chat agent", "role": "Answers a question with tool calls over the graph, by a router or a model.", "file": "src/sovctx/agent.py", "uses": ["src/sovctx/queries.py", "src/sovctx/trace.py"], "meter": null},
-  {"id": "mcp", "name": "MCP server", "role": "Offers the graph's read tools and traced write tools to any outside agent.", "file": "src/sovctx/mcp_server.py", "uses": ["src/sovctx/queries.py", "src/sovctx/trace.py"], "meter": null},
+  {"id": "chat", "name": "Chat agent", "role": "Answers a question with tool calls over the graph, by a router or a model.", "file": "src/sovctx/agent.py", "uses": ["src/sovctx/queries.py", "src/sovctx/trace.py"], "meter": "agent-calls"},
+  {"id": "mcp", "name": "MCP server", "role": "Offers the graph's read tools and traced write tools to any outside agent.", "file": "src/sovctx/mcp_server.py", "uses": ["src/sovctx/queries.py", "src/sovctx/trace.py"], "meter": "agent-calls"},
   {"id": "desk-agents", "name": "Reviewer agents on one store", "role": "Several model processes writing notes to one store, blind or with leases.", "file": "bench/agents_live.py", "uses": ["src/sovctx/coord.py"], "meter": "bench-live"},
   {"id": "harness-agents", "name": "Harness agents", "role": "Local-model agents that plan work, write queries and publish findings, with and without coordination and grounding.", "file": "harness/src/sovharness/providers.py", "uses": ["harness/src/sovharness/answer_trace.py", "src/sovctx/coord.py"], "meter": "harness-runs"},
-  {"id": "codemode", "name": "Code-mode runner", "role": "Runs model-written code against the graph under resource limits.", "file": "harness/src/sovharness/codemode.py", "uses": ["src/sovctx/queries.py"], "meter": null}
+  {"id": "codemode", "name": "Code-mode runner", "role": "Runs model-written code against the graph under resource limits.", "file": "harness/src/sovharness/codemode.py", "uses": ["src/sovctx/queries.py"], "meter": "agent-calls"}
  ]
 }

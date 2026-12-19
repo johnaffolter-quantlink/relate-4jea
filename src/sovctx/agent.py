@@ -16,6 +16,7 @@ import re
 import urllib.request
 
 from . import decide as dc
+from . import meter
 from . import mcp_server as M
 from . import queries as q
 
@@ -276,12 +277,11 @@ def answer_model(conn, text, url, history=None):
     ]
     steps = []
     for _ in range(MAX_STEPS):
-        r = dc._post(
-            url + "/chat/completions",
-            {"model": model, "messages": msgs, "tools": tool_defs(), "temperature": 0, "max_tokens": 400},
-            h,
-            120,
-        )
+        body = {"model": model, "messages": msgs, "tools": tool_defs(), "temperature": 0, "max_tokens": 400}
+        with meter.timed("chat", "model-call", model=model) as mt:
+            r = dc._post(url + "/chat/completions", body, h, 120)
+            u = r.get("usage") or {}
+            mt.update(tokens_in=u.get("prompt_tokens"), tokens_out=u.get("completion_tokens"), chars_in=len(json.dumps(body)), chars_out=len(json.dumps(r)))
         m = r["choices"][0]["message"]
         calls = m.get("tool_calls") or []
         if not calls:

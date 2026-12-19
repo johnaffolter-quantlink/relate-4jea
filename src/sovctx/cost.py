@@ -4,6 +4,7 @@ Three meters exist today, and they measure different things, so each row says wh
   decide-ledger  improve/model-calls.jsonl: one row per decision stage, characters in and out (tokens are estimated as chars/4)
   bench-live     bench/runs/agents-live-*.json: model calls, wasted calls, tokens, wasted tokens per mode (measured)
   harness-runs   harness/live/runs/*/results.json: per-condition means over runs: turns, tokens in and out, query errors (measured)
+  agent-calls    improve/agent-calls.jsonl, written by sovctx.meter: the chat agent's model calls, MCP tool calls and code-mode runs
 
 Agents with no meter (see ontology/agents.json) are reported as unmetered: their cost is unknown, not zero. Dollars come only from
 ontology/pricing.json; an unpriced model gets tokens and no dollar figure. `wasted` is what a run says it spent on calls that
@@ -76,7 +77,38 @@ def _harness(root: Path) -> list[dict]:
     return out
 
 
+def _calls(root: Path) -> list[dict]:
+    """improve/agent-calls.jsonl: the meter for the chat agent, the MCP server and the code-mode runner (see sovctx.meter)."""
+    p = root / "improve" / "agent-calls.jsonl"
+    if not p.exists():
+        return []
+    by: dict[tuple, dict] = {}
+    for line in p.read_text().splitlines():
+        r = json.loads(line)
+        a = by.setdefault((r["agent"], r["kind"], r.get("model")), {"calls": 0, "failed": 0, "ti": 0, "to": 0, "ci": 0, "co": 0, "ms": 0.0, "reported": True})
+        a["calls"] += 1
+        a["failed"] += 0 if r["ok"] else 1
+        a["ms"] += r.get("ms") or 0
+        if r.get("tokens_in") is not None or r.get("tokens_out") is not None:
+            a["ti"] += r.get("tokens_in") or 0
+            a["to"] += r.get("tokens_out") or 0
+        else:  # no reported tokens for this row: characters / 4 stands in, and the group says so
+            a["reported"] = False
+            a["ti"] += round((r.get("chars_in") or 0) / 4)
+            a["to"] += round((r.get("chars_out") or 0) / 4)
+    out = []
+    for (agent, kind, model), a in sorted(by.items(), key=lambda kv: tuple(str(x) for x in kv[0])):
+        has_model = model is not None
+        ti, to = a["ti"], a["to"]
+        out.append({"agent": agent, "run": "agent-calls", "mode": kind, "model": model, "meter": "agent-calls", "measured": a["reported"] or not has_model,
+                    "calls": a["calls"], "wasted_calls": a["failed"], "tokens_in": ti if has_model else 0, "tokens_out": to if has_model else 0,
+                    "wasted_tokens": None, "errors": a["failed"], "ms": round(a["ms"], 1), "has_model": has_model})
+    return out
+
+
 def _price(models: list[dict], model: str | None, r: dict):
+    if r.get("has_model") is False:
+        return 0.0  # no model was called, so there is no per-token charge
     for m in models:
         if m["match"] == model:
             if m["usd_per_mtok_in"] == 0 and m["usd_per_mtok_out"] == 0:
@@ -88,7 +120,7 @@ def _price(models: list[dict], model: str | None, r: dict):
 
 
 def collect(root: Path = ROOT) -> dict:
-    rows = _decide(root) + _bench(root) + _harness(root)
+    rows = _decide(root) + _bench(root) + _harness(root) + _calls(root)
     pricing = (_load(root / "ontology" / "pricing.json") or {}).get("models", [])
     for r in rows:
         r["usd"] = _price(pricing, r["model"], r)
@@ -105,7 +137,8 @@ def collect(root: Path = ROOT) -> dict:
             "waste_share": round(wasted / sum(r["calls"] for r in known), 3) if known and sum(r["calls"] for r in known) else None,
             "tokens": tot("tokens_in") + tot("tokens_out"), "wasted_tokens": tot("wasted_tokens") if any(r["wasted_tokens"] is not None for r in mine) else None,
             "estimated": any(not r["measured"] for r in mine), "usd": (sum(r["usd"] for r in mine) if mine and all(r["usd"] is not None for r in mine) else None),
-            "models": sorted({r["model"] for r in mine if r["model"]}),
+            "models": sorted({r["model"] for r in mine if r["model"]}), "ms": round(sum(r.get("ms") or 0 for r in mine), 1),
+            "model_calls": sum(r["calls"] for r in mine if r.get("has_model", True)),
         }
     return {"rows": rows, "agents": list(agents.values())}
 
