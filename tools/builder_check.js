@@ -23,6 +23,8 @@ const R = (x, y, w, h) => ({ id: 'i' + x + y, x, y, w, h });
   assert.ok(B.checkSource({ name: 'a', cypher: 'MATCH (n) RETURN n' }).some((m) => /LIMIT/.test(m)));
   assert.deepEqual(B.checkSource({ name: 'a', cypher: "MATCH (n {t:'SET me'}) RETURN n LIMIT 1" }), [], 'words inside strings are data');
   assert.ok(B.checkSource({ name: '1 bad', cypher: 'MATCH (n) RETURN n LIMIT 1' }).length);
+  for (const r of B.RECIPES) assert.deepEqual(B.checkSource(r.source), [], 'recipe ' + r.id + ' passes the source rules');
+  assert.equal(B.isDue('open', 0, 1e12), false); assert.equal(B.isDue('hour', 0, 5), true); assert.equal(B.isDue('hour', 1000, 1000 + 3599000), false); assert.equal(B.isDue('hour', 1000, 1000 + 3600000), true);
   assert.equal(B.paramsFor({ params: { lim: '{{state.lim}}', k: 3 } }, { lim: 7 }, L.bindValue).lim, 7);
 }
 { // shapes and auto-bind
@@ -95,6 +97,14 @@ if (process.argv.includes('--browser')) (async () => {
       // a failing source shows its error and a retry, not a blank box
       await p.click('#bd-addsrc'); await p.fill('#sf-name', 'bad'); await p.fill('#sf-cy', ['MATCH (n)', 'DELETE n LIMIT 1'].join(' ')); await p.click('#sf-save');
       assert.match(await p.textContent('#sf-msg'), /writes/, 'write statements are refused');
+      // plain-language setup: add a ready-made card, choose a refresh schedule
+      const nSrc = await p.locator('#bd-srcs .bd-chip').count();
+      await p.click('#bd-gal-btn'); await p.click('#bd-gal [data-r=cited]'); await p.waitForTimeout(300);
+      assert.equal(await p.locator('#bd-srcs .bd-chip').count(), nSrc + 1, 'a ready-made card adds a source');
+      assert.ok((await p.locator('#bd-page .bld-item.sel table').count()) >= 1, 'and a bound table with rows');
+      await p.selectOption('#bd-sched', 'day'); assert.match(await p.textContent('#bd-last'), /on its own/, 'the schedule says what it does');
+      await p.click('#bd-now'); assert.match(await p.textContent('#bd-note'), /Refreshed/);
+      await p.selectOption('#bd-sched', 'open');
       // multi-page and preview
       await p.click('#bd-mode'); await p.waitForTimeout(150);
       assert.equal(await p.locator('.bld-h').count(), 0, 'preview has no handles'); assert.ok((await p.locator('#bd-tabs [role=tab]').count()) >= 2);

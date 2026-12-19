@@ -17,10 +17,12 @@ function renderBuilder(root){
  let example=false;if(!doc){doc=B.starter();example=true}
  let hist=B.createHistory(()=>doc),pageId=doc.pages[0].id,sel=[],filt='all',hot=null,mode='edit',selSrc=null,guides=[],res={},ST=null,timer=0,disposed=false;
  root.innerHTML=`<div class="apphead"><h2>Build</h2><p>Lay out pages, attach data sources by dragging them onto widgets, and see every connection. Sources are read-only and bounded; rows are never saved in the document.</p></div>
- <div class="bld-bar ctl" role="toolbar" aria-label="Builder tools"><span id="bd-tabs" role="tablist" aria-label="Pages"></span><button class="chip" id="bd-addp" type="button">New page</button>
+ <div class="bld-bar ctl" role="toolbar" aria-label="Builder tools"><span id="bd-tabs" role="tablist" aria-label="Pages"></span><button class="chip" id="bd-addp" type="button">New page</button><button class="chip" id="bd-gal-btn" type="button" aria-expanded="false">Add something</button>
   <span class="bd-sep"></span><button class="chip" id="bd-mode" type="button" aria-pressed="false">Preview</button><button class="chip" id="bd-undo" type="button">Undo</button><button class="chip" id="bd-redo" type="button">Redo</button>
   <span class="bd-sep"></span><span id="bd-align" role="group" aria-label="Align"></span><span class="bd-sep"></span>
   <button class="chip" id="bd-export" type="button">Export</button><label class="chip" for="bd-file">Import</label><input id="bd-file" type="file" accept=".json,.sovws" hidden><button class="chip" id="bd-start" type="button">Starter</button></div>
+ <div class="bd-gal" id="bd-gal" hidden></div>
+ <div class="bd-sched ctl"><label for="bd-sched">Keep this up to date</label><select id="bd-sched"></select><button class="chip" id="bd-now" type="button">Refresh now</button><span class="stat" id="bd-last" role="status"></span></div>
  <div class="bd-sum" id="bd-sum"></div>
  <p class="stat" id="bd-note" role="status" aria-live="polite"></p>
  <div class="bld" id="bd-main"><aside class="bld-rail" id="bd-rail" aria-label="Sources, state and widgets"></aside><div class="bld-stagewrap"><div class="bld-page" id="bd-page" tabindex="0" aria-label="Page canvas. Arrow keys move the selected widget, Delete removes it."></div></div><aside class="bld-insp" id="bd-insp" aria-label="Inspector"></aside><svg class="bld-links" id="bd-links" aria-hidden="true"></svg></div>`;
@@ -149,5 +151,19 @@ function renderBuilder(root){
  $('bd-start').onclick=()=>{hist.push();doc=B.starter();pageId=doc.pages[0].id;sel=[];example=true;save(doc);mkState();runAll();draw();say('Starter loaded: an example over this graph.')};
  const ro=new ResizeObserver(()=>{if(!pageEl.isConnected){ro.disconnect();return}drawLinks()});ro.observe($('bd-main'));
  pageEl.parentElement.addEventListener('scroll',drawLinks);
- mkState();runAll();draw();
+ /* ---- add something (ready-made cards) and refresh schedule; both plain choices, no query text shown ---- */
+ const SKEY='sovctx-builder-sched-v1';let sch={id:'open',last:0};try{Object.assign(sch,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+ const saveSch=()=>{try{localStorage.setItem(SKEY,JSON.stringify(sch))}catch(e){}};
+ const fmtT=t=>t?new Date(t).toLocaleString([], {hour:'2-digit',minute:'2-digit',month:'short',day:'numeric'}):'not yet';
+ const lastLine=()=>{const s=B.SCHEDULES.find(x=>x.id===sch.id);$('bd-last').textContent='Last refreshed '+fmtT(sch.last)+'. '+(s.ms?'Refreshes on its own while this page is open, and catches up when you come back.':'Refreshes each time you open this page.')};
+ function refreshNow(){if(!pageEl.isConnected)return;runAll();sch.last=Date.now();saveSch();drawItems();drawRail();drawSummary();lastLine()}
+ $('bd-sched').innerHTML=B.SCHEDULES.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');$('bd-sched').value=sch.id;
+ $('bd-sched').onchange=e=>{sch.id=e.target.value;saveSch();lastLine();say('Saved: '+B.SCHEDULES.find(x=>x.id===sch.id).label.toLowerCase()+'.')};
+ $('bd-now').onclick=()=>{refreshNow();say('Refreshed.')};
+ const tick=setInterval(()=>{if(!pageEl.isConnected){clearInterval(tick);return}if(B.isDue(sch.id,sch.last,Date.now()))refreshNow()},15000);
+ function drawGallery(){const g=$('bd-gal');g.innerHTML='<h3>Add something to this page</h3><div class="bd-cards">'+B.RECIPES.map(r=>`<button class="bd-card" type="button" data-r="${r.id}"><b>${esc(r.title)}</b><span>${esc(r.about)}</span><em>Add</em></button>`).join('')+'</div>';
+  g.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=B.RECIPES.find(x=>x.id===b.dataset.r);let name=r.source.name,n=1;while(doc.sources.some(x=>x.name===name))name=r.source.name+(++n);
+   let it;mutate(()=>{doc.sources.push({name,cypher:r.source.cypher,params:{...r.source.params}});let y=16;for(const i of pg().items)y=Math.max(y,i.y+i.h+16);it=B.addItem(doc,pageId,r.widget,{x:16,y});B.autoBind(it,name)},'Added: '+r.title+'.');sel=[it.id];runSource(doc.sources.find(x=>x.name===name));draw();g.hidden=true;$('bd-gal-btn').setAttribute('aria-expanded','false')})}
+ $('bd-gal-btn').onclick=()=>{const g=$('bd-gal');g.hidden=!g.hidden;$('bd-gal-btn').setAttribute('aria-expanded',String(!g.hidden));if(!g.hidden)drawGallery()};
+ mkState();runAll();sch.last=Date.now();saveSch();lastLine();draw();
 }

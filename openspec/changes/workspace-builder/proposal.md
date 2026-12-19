@@ -36,3 +36,9 @@ Built: Canvas > Build (`explorer/builder.js`, `explorer/builder_view.js`), plugi
 
 ## Summary strip, filter and linked highlight (built)
 Modelled on the Mission Control pattern: one strip counts widgets, sources and connections and how many need attention; one filter (All, Bound, Not bound, Needs attention) fades the widgets it does not pick; hovering or focusing a source, a state key or a widget lights what it is connected to and fades the rest. Status per widget: bound, not bound, empty (a source returned no rows), failed (a source errored). Checked in `tools/builder_check.js`.
+
+## Plain-language setup and refresh (added)
+
+- **Add something**: a gallery of ready-made cards (`Builder.RECIPES`, data rows). One click adds a bounded read-only source and a bound widget; no query text is shown.
+- **Keep this up to date**: only when opened, every minute, hour, day or week (`Builder.SCHEDULES`, `isDue`). Stored in the browser beside the document, not in it.
+- **What it does not do**: it runs only while the page is open and catches up when reopened. It is not an unattended background job. Landscape and Radar read the same graph, so they have no schedule; they pin to Build with "Add to Build".

@@ -104,6 +104,14 @@ function starter(){const d=newDoc(),pid=d.pages[0].id;
  d.pages.push({id:newId('p'),name:'Detail',items:[]});
  const R=addItem(d,d.pages[1].id,'RefList',{x:16,y:16});autoBind(R,'changes');
  return d}
-return {GRID,VERSION,TYPES,SIZES,snapN,newDoc,addItem,rectOf,snapMove,snapSize,align,distribute,checkSource,paramsFor,shapes,autoBind,links,unbind,checkDoc,importDoc,statusOf,summary,related,createHistory,starter,page,clone};
+/* Ready-made things to add, in plain words, and refresh schedules. Data, not code: a new card is a new row. */
+const RECIPES=[
+ {id:'changes',title:'Recent law changes',about:'The amendments that outdated the most court decisions.',widget:'Table',source:{name:'law_changes',cypher:'MATCH (e:Event) OPTIONAL MATCH (e)-[:OUTDATES]->(o:Opinion) RETURN e.id AS id, coalesce(e.text, e.id) AS change, count(o) AS decisions ORDER BY decisions DESC LIMIT $lim',params:{lim:10}}},
+ {id:'cited',title:'Most relied-on statutes',about:'Statutes that the most decisions rest on.',widget:'Table',source:{name:'top_statutes',cypher:'MATCH (o:Opinion)-[:RESTS_ON]->(s:Statute) RETURN s.id AS id, coalesce(s.text, s.id) AS statute, count(o) AS decisions ORDER BY decisions DESC LIMIT $lim',params:{lim:10}}},
+ {id:'affected',title:'Decisions that may be out of date',about:'Court decisions whose statute was later amended.',widget:'RefList',source:{name:'affected_decisions',cypher:'MATCH (e:Event)-[:OUTDATES]->(o:Opinion) RETURN DISTINCT o.id AS id, coalesce(o.text, o.id) AS decision LIMIT $lim',params:{lim:15}}}
+];
+const SCHEDULES=[{id:'open',label:'Only when I open it',ms:0},{id:'min',label:'Every minute',ms:60000},{id:'hour',label:'Every hour',ms:3600000},{id:'day',label:'Every day',ms:86400000},{id:'week',label:'Every week',ms:604800000}];
+function isDue(id,last,now){const s=SCHEDULES.find(x=>x.id===id);if(!s||!s.ms)return false;return !(last>0)||now-last>=s.ms}
+return {RECIPES,SCHEDULES,isDue,GRID,VERSION,TYPES,SIZES,snapN,newDoc,addItem,rectOf,snapMove,snapSize,align,distribute,checkSource,paramsFor,shapes,autoBind,links,unbind,checkDoc,importDoc,statusOf,summary,related,createHistory,starter,page,clone};
 })();
 if(typeof module!=='undefined')module.exports=Builder;
