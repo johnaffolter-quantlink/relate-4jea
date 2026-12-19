@@ -27,9 +27,10 @@ def test_cycle_rejected():
 def test_bp_to_kidney_identification(health):
     _, g = health
     r = g.identify("sbp", "egfr")
-    assert r["confounders"] == ["activity", "age"]
+    # metformin opens a back door: metformin -> B12 -> homocysteine -> stiffness -> sbp, and metformin -> hba1c -> egfr
+    assert r["confounders"] == ["activity", "age", "metformin"]
     assert r["unobserved_confounders"] == ["activity"]
-    # activity is unobserved, so its back-door path must be blocked at hba1c instead
+    # activity is unobserved, so its back-door path must be blocked at hba1c, which also blocks metformin's
     assert r["adjustment_sets"] == [["age", "hba1c"]]
     assert r["identifiable_by_backdoor"]
 

@@ -28,8 +28,24 @@ MAGIC = b"SOVWS/1\n"
 SCHEMA = "sovws/1"
 ENCODING = "yjs-update-v1"
 ROOTS = ("cards", "links", "groups", "reviews", "meta")
-CARD_FIELDS = ("kind", "label", "text", "dom", "x", "y", "locked", "spec", "col", "note")
-VERDICTS = ("accepted", "rejected")
+CARD_FIELDS = (
+    "kind",
+    "label",
+    "text",
+    "dom",
+    "x",
+    "y",
+    "locked",
+    "spec",
+    "col",
+    "note",
+    "tone",
+    "collapsed",
+    "tpl",
+    "bind",
+)
+# One set of verdicts across the repo: the reasoning layer, the shell receipts and the canvas.
+VERDICTS = ("confirmed", "dismissed", "needs-info")
 
 
 def _pycrdt():

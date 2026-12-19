@@ -1,64 +1,1183 @@
 id: health
 name: Health and wellness
-version: "0.1.0"
-model: medgemma2-e4b          # local model tag; override with LOCALGUIDE_MODEL_HEALTH
-system_prompt: >
-  You help a person understand their own health records. Use only the numbered
-  context items. Cite every number with its id, e.g. [obs:3]. Do not diagnose,
-  do not change medications, and tell the person to ask their clinician when a
-  decision is involved.
+version: 0.1.0
+model: medgemma2-e4b
+system_prompt: 'You help a person understand their own health records. Use only the numbered context items. Cite every number with its id, e.g. [obs:3]. Do not diagnose, do not change medications, and tell
+  the person to ask their clinician when a decision is involved.
+
+  '
 measures:
-  - {id: hba1c, label: Hemoglobin A1c, unit: "%", code_system: LOINC, code: "4548-4", aliases: [hba1c, a1c, "hemoglobin a1c"]}
-  - {id: glucose_fasting, label: Fasting glucose, unit: mg/dL, code_system: LOINC, code: "1558-6", aliases: [fasting glucose, glucose]}
-  - {id: egfr, label: eGFR, unit: mL/min/1.73m2, code_system: LOINC, code: "98979-8", aliases: [egfr]}
-  - {id: creatinine, label: Creatinine, unit: mg/dL, code_system: LOINC, code: "2160-0", aliases: [creatinine]}
-  - {id: uacr, label: Urine albumin/creatinine ratio, unit: mg/g, code_system: LOINC, code: "9318-7", aliases: [uacr, albumin/creatinine]}
-  - {id: potassium, label: Potassium, unit: mmol/L, code_system: LOINC, code: "2823-3", aliases: [potassium]}
-  - {id: sbp, label: Systolic blood pressure, unit: mmHg, code_system: LOINC, code: "8480-6", aliases: [systolic, sbp]}
-  - {id: dbp, label: Diastolic blood pressure, unit: mmHg, code_system: LOINC, code: "8462-4", aliases: [diastolic, dbp]}
-  - {id: ldl, label: LDL cholesterol, unit: mg/dL, code_system: LOINC, code: "13457-7", aliases: [ldl]}
-  - {id: tsh, label: TSH, unit: mIU/L, code_system: LOINC, code: "3016-3", aliases: [tsh]}
+- id: hba1c
+  label: Hemoglobin A1c
+  unit: '%'
+  code_system: LOINC
+  code: 4548-4
+  aliases:
+  - hba1c
+  - a1c
+  - hemoglobin a1c
+  system: insulin
+  kind: biochemical
+- id: glucose_fasting
+  label: Fasting glucose
+  unit: mg/dL
+  code_system: LOINC
+  code: 1558-6
+  aliases:
+  - fasting glucose
+  - glucose
+  system: insulin
+  kind: biochemical
+- id: egfr
+  label: eGFR
+  unit: mL/min/1.73m2
+  code_system: LOINC
+  code: 98979-8
+  aliases:
+  - egfr
+  system: kidney
+  kind: biochemical
+- id: creatinine
+  label: Creatinine
+  unit: mg/dL
+  code_system: LOINC
+  code: 2160-0
+  aliases:
+  - creatinine
+  system: kidney
+  kind: biochemical
+- id: uacr
+  label: Urine albumin/creatinine ratio
+  unit: mg/g
+  code_system: LOINC
+  code: 9318-7
+  aliases:
+  - uacr
+  - albumin/creatinine
+  system: kidney
+  kind: biochemical
+- id: potassium
+  label: Potassium
+  unit: mmol/L
+  code_system: LOINC
+  code: 2823-3
+  aliases:
+  - potassium
+  system: electrolytes
+  kind: biochemical
+- id: sbp
+  label: Systolic blood pressure
+  unit: mmHg
+  code_system: LOINC
+  code: 8480-6
+  aliases:
+  - systolic
+  - sbp
+  system: cardiovascular
+  kind: biophysical
+- id: dbp
+  label: Diastolic blood pressure
+  unit: mmHg
+  code_system: LOINC
+  code: 8462-4
+  aliases:
+  - diastolic
+  - dbp
+  system: cardiovascular
+  kind: biophysical
+- id: ldl
+  label: LDL cholesterol
+  unit: mg/dL
+  code_system: LOINC
+  code: 13457-7
+  aliases:
+  - ldl
+  system: lipids
+  kind: biochemical
+- id: sodium
+  label: Sodium
+  unit: mmol/L
+  code_system: LOINC
+  code: 2951-2
+  aliases:
+  - sodium
+  system: electrolytes
+  kind: biochemical
+- id: chloride
+  label: Chloride
+  unit: mmol/L
+  code_system: LOINC
+  code: 2075-0
+  aliases:
+  - chloride
+  system: electrolytes
+  kind: biochemical
+- id: co2
+  label: Bicarbonate (total CO2)
+  unit: mmol/L
+  code_system: LOINC
+  code: 2028-9
+  aliases:
+  - co2
+  - carbon dioxide
+  - bicarbonate
+  system: kidney
+  kind: biochemical
+- id: bun
+  label: Urea nitrogen (BUN)
+  unit: mg/dL
+  code_system: LOINC
+  code: 3094-0
+  aliases:
+  - bun
+  - urea nitrogen
+  system: kidney
+  kind: biochemical
+- id: calcium
+  label: Calcium
+  unit: mg/dL
+  code_system: LOINC
+  code: 17861-6
+  aliases:
+  - calcium
+  system: bone_mineral
+  kind: biochemical
+- id: total_chol
+  label: Total cholesterol
+  unit: mg/dL
+  code_system: LOINC
+  code: 2093-3
+  aliases:
+  - total cholesterol
+  - cholesterol
+  system: lipids
+  kind: biochemical
+- id: hdl
+  label: HDL cholesterol
+  unit: mg/dL
+  code_system: LOINC
+  code: 2085-9
+  aliases:
+  - hdl
+  system: lipids
+  kind: biochemical
+- id: triglycerides
+  label: Triglycerides
+  unit: mg/dL
+  code_system: LOINC
+  code: 2571-8
+  aliases:
+  - triglycerides
+  system: lipids
+  kind: biochemical
+- id: non_hdl
+  label: Non-HDL cholesterol
+  unit: mg/dL
+  code_system: LOINC
+  code: 43396-1
+  aliases:
+  - non hdl
+  - non hdl cholesterol
+  system: lipids
+  kind: biochemical
+- id: urine_albumin
+  label: Urine albumin
+  unit: mg/L
+  code_system: LOINC
+  code: 14957-5
+  aliases:
+  - urine albumin
+  system: kidney
+  kind: biochemical
+- id: urine_creatinine
+  label: Urine creatinine
+  unit: mg/dL
+  code_system: LOINC
+  code: 2161-8
+  aliases:
+  - urine creatinine
+  system: kidney
+  kind: biochemical
+- id: hgb
+  label: Hemoglobin
+  unit: g/dL
+  code_system: LOINC
+  code: 718-7
+  aliases:
+  - hemoglobin
+  - hgb
+  system: blood
+  kind: biochemical
+- id: wbc
+  label: White blood cells
+  unit: 10*3/uL
+  code_system: LOINC
+  code: 6690-2
+  aliases:
+  - wbc
+  - white blood cells
+  system: blood
+  kind: biochemical
+- id: platelets
+  label: Platelets
+  unit: 10*3/uL
+  code_system: LOINC
+  code: 777-3
+  aliases:
+  - platelets
+  system: blood
+  kind: biochemical
+- id: pulse
+  label: Pulse
+  unit: /min
+  code_system: LOINC
+  code: 8867-4
+  aliases:
+  - pulse
+  - heart rate
+  system: cardiovascular
+  kind: biophysical
+- id: tsh
+  label: TSH
+  unit: mIU/L
+  code_system: LOINC
+  code: 3016-3
+  aliases:
+  - tsh
+  system: hpt
+  kind: biochemical
+- id: homocysteine
+  label: Homocysteine
+  unit: umol/L
+  code_system: LOINC
+  code: 13965-9
+  aliases:
+  - homocysteine
+  system: methylation
+  kind: biochemical
+- id: b12
+  label: Vitamin B12
+  unit: pg/mL
+  code_system: LOINC
+  code: 2132-9
+  aliases:
+  - vitamin b12
+  - b12
+  system: methylation
+  kind: biochemical
+- id: folate
+  label: Folate (serum)
+  unit: ng/mL
+  code_system: LOINC
+  code: 2284-8
+  aliases:
+  - folate
+  system: methylation
+  kind: biochemical
+- id: mma
+  label: Methylmalonic acid
+  unit: nmol/L
+  code_system: LOINC
+  code: 13964-2
+  aliases:
+  - methylmalonic acid
+  - mma
+  system: methylation
+  kind: biochemical
+- id: vit_d
+  label: Vitamin D, 25-hydroxy
+  unit: ng/mL
+  code_system: LOINC
+  code: 1989-3
+  aliases:
+  - vitamin d
+  - 25 oh vitamin d
+  system: vitamins
+  kind: biochemical
+- id: ferritin
+  label: Ferritin
+  unit: ng/mL
+  code_system: LOINC
+  code: 2276-4
+  aliases:
+  - ferritin
+  system: vitamins
+  kind: biochemical
+- id: magnesium
+  label: Magnesium
+  unit: mg/dL
+  code_system: LOINC
+  code: 19123-9
+  aliases:
+  - magnesium
+  system: vitamins
+  kind: biochemical
+- id: insulin_fasting
+  label: Insulin, fasting
+  unit: uIU/mL
+  code_system: LOINC
+  code: 20448-7
+  aliases:
+  - insulin
+  - fasting insulin
+  system: insulin
+  kind: biochemical
+- id: homa_ir
+  label: HOMA-IR (calculated)
+  unit: index
+  code_system: local
+  code: local:homa_ir
+  aliases:
+  - homa ir
+  system: insulin
+  kind: biochemical
+- id: alt
+  label: ALT
+  unit: U/L
+  code_system: LOINC
+  code: 1742-6
+  aliases:
+  - alt
+  system: metabolic
+  kind: biochemical
+- id: hs_crp
+  label: hs-CRP
+  unit: mg/L
+  code_system: LOINC
+  code: 30522-7
+  aliases:
+  - hs crp
+  - crp
+  system: inflammation
+  kind: biochemical
+- id: pth
+  label: Parathyroid hormone, intact
+  unit: pg/mL
+  code_system: LOINC
+  code: 2731-8
+  aliases:
+  - pth
+  system: bone_mineral
+  kind: biochemical
+- id: cortisol_am
+  label: Cortisol, morning
+  unit: ug/dL
+  code_system: LOINC
+  code: 2143-6
+  aliases:
+  - cortisol
+  system: hpa
+  kind: biochemical
+- id: free_t4
+  label: Free T4
+  unit: ng/dL
+  code_system: LOINC
+  code: 3024-7
+  aliases:
+  - free t4
+  system: hpt
+  kind: biochemical
+- id: free_t3
+  label: Free T3
+  unit: pg/mL
+  code_system: LOINC
+  code: 3051-0
+  aliases:
+  - free t3
+  system: hpt
+  kind: biochemical
+- id: testosterone
+  label: Testosterone, total
+  unit: ng/dL
+  code_system: LOINC
+  code: 2986-8
+  aliases:
+  - testosterone
+  system: hpta
+  kind: biochemical
+- id: shbg
+  label: SHBG
+  unit: nmol/L
+  code_system: LOINC
+  code: 13967-5
+  aliases:
+  - shbg
+  system: hpta
+  kind: biochemical
+- id: lh
+  label: LH
+  unit: mIU/mL
+  code_system: LOINC
+  code: 10501-5
+  aliases:
+  - lh
+  system: hpta
+  kind: biochemical
+- id: prolactin
+  label: Prolactin
+  unit: ng/mL
+  code_system: LOINC
+  code: 2842-3
+  aliases:
+  - prolactin
+  system: dopaminergic
+  kind: biochemical
+- id: phq9
+  label: PHQ-9 depression score
+  unit: score
+  code_system: LOINC
+  code: 44261-6
+  aliases:
+  - phq 9
+  - phq9
+  system: mood
+  kind: behavioral
+- id: gad7
+  label: GAD-7 anxiety score
+  unit: score
+  code_system: LOINC
+  code: 70274-6
+  aliases:
+  - gad 7
+  - gad7
+  system: mood
+  kind: behavioral
+- id: sleep_hours
+  label: Sleep duration
+  unit: h
+  code_system: LOINC
+  code: 93832-4
+  aliases:
+  - sleep
+  system: brain
+  kind: behavioral
+- id: steps
+  label: Daily steps
+  unit: steps/day
+  code_system: LOINC
+  code: 55423-8
+  aliases:
+  - steps
+  system: activity
+  kind: behavioral
+- id: hrv_rmssd
+  label: Heart rate variability (RMSSD)
+  unit: ms
+  code_system: LOINC
+  code: 80404-7
+  aliases:
+  - hrv
+  - rmssd
+  system: autonomic
+  kind: biophysical
+- id: resting_hr
+  label: Resting heart rate
+  unit: /min
+  code_system: LOINC
+  code: 40443-4
+  aliases:
+  - resting heart rate
+  system: autonomic
+  kind: biophysical
+- id: weight
+  label: Body weight
+  unit: kg
+  code_system: LOINC
+  code: 29463-7
+  aliases:
+  - weight
+  system: body
+  kind: biophysical
+- id: bmi
+  label: Body mass index
+  unit: kg/m2
+  code_system: LOINC
+  code: 39156-5
+  aliases:
+  - bmi
+  system: body
+  kind: biophysical
+- id: waist
+  label: Waist circumference
+  unit: cm
+  code_system: LOINC
+  code: 8280-0
+  aliases:
+  - waist
+  system: body
+  kind: biophysical
+- id: phase_angle
+  label: Phase angle (bioimpedance)
+  unit: deg
+  code_system: local
+  code: local:phase_angle
+  aliases:
+  - phase angle
+  system: body
+  kind: biophysical
+- id: grip
+  label: Grip strength
+  unit: kg
+  code_system: local
+  code: local:grip
+  aliases:
+  - grip strength
+  system: body
+  kind: biophysical
+- id: pwv
+  label: Pulse wave velocity (carotid-femoral)
+  unit: m/s
+  code_system: local
+  code: local:pwv
+  aliases:
+  - pwv
+  - pulse wave velocity
+  system: cardiovascular
+  kind: biophysical
+- id: diet_sodium
+  label: Dietary sodium
+  unit: mg/day
+  code_system: local
+  code: local:diet_sodium
+  aliases:
+  - dietary sodium
+  system: diet
+  kind: dietary
+- id: diet_potassium
+  label: Dietary potassium
+  unit: mg/day
+  code_system: local
+  code: local:diet_potassium
+  aliases:
+  - dietary potassium
+  system: diet
+  kind: dietary
+- id: diet_protein
+  label: Dietary protein
+  unit: g/kg/day
+  code_system: local
+  code: local:diet_protein
+  aliases:
+  - dietary protein
+  system: diet
+  kind: dietary
+- id: diet_carbs
+  label: Dietary carbohydrate
+  unit: g/day
+  code_system: local
+  code: local:diet_carbs
+  aliases:
+  - dietary carbohydrate
+  system: diet
+  kind: dietary
+- id: diet_fiber
+  label: Dietary fiber
+  unit: g/day
+  code_system: local
+  code: local:diet_fiber
+  aliases:
+  - dietary fiber
+  system: diet
+  kind: dietary
+- id: alcohol
+  label: Alcohol
+  unit: drinks/week
+  code_system: local
+  code: local:alcohol
+  aliases:
+  - alcohol
+  system: diet
+  kind: dietary
 concerns:
-  - {id: t2d, label: Type 2 diabetes, code_system: ICD-10, code: E11, measures: [hba1c, glucose_fasting, egfr, uacr, ldl]}
-  - {id: ckd, label: Chronic kidney disease, code_system: ICD-10, code: N18, measures: [egfr, creatinine, uacr, potassium, sbp, dbp]}
-  - {id: htn, label: Hypertension, code_system: ICD-10, code: I10, measures: [sbp, dbp, potassium, creatinine]}
-  - {id: hld, label: High cholesterol, code_system: ICD-10, code: E78.5, measures: [ldl]}
-  - {id: hypothyroid, label: Hypothyroidism, code_system: ICD-10, code: E03.9, measures: [tsh]}
+- id: t2d
+  label: Type 2 diabetes
+  code_system: ICD-10
+  code: E11
+  measures:
+  - hba1c
+  - glucose_fasting
+  - egfr
+  - uacr
+  - ldl
+- id: ckd
+  label: Chronic kidney disease
+  code_system: ICD-10
+  code: N18
+  measures:
+  - egfr
+  - creatinine
+  - uacr
+  - potassium
+  - sbp
+  - dbp
+  - co2
+  - hgb
+  - bun
+- id: htn
+  label: Hypertension
+  code_system: ICD-10
+  code: I10
+  measures:
+  - sbp
+  - dbp
+  - potassium
+  - creatinine
+- id: hld
+  label: High cholesterol
+  code_system: ICD-10
+  code: E78.5
+  measures:
+  - ldl
+  - hdl
+  - triglycerides
+  - total_chol
+  - non_hdl
+- id: hypothyroid
+  label: Hypothyroidism
+  code_system: ICD-10
+  code: E03.9
+  measures:
+  - tsh
 red_flags:
-  - pattern: "chest pain|can'?t breathe|trouble breathing|face (is )?droop|slurred speech|passed out|fainted"
-    message: "These can be signs of an emergency. Call 911 (or your local emergency number) now."
-  - pattern: "kill myself|suicid|end my life"
-    message: "You can call or text 988 (Suicide & Crisis Lifeline, US) right now to talk with someone."
-keywords: [lab, labs, blood, kidney, diabetes, pressure, cholesterol, thyroid, symptom, medication, doctor]
-# Causal assumptions. Signs: +1 raises, -1 lowers. Every edge is a reviewable assumption, not a
-# finding; `evidence` says how it was sourced. Clinician review is required before relying on any of it.
+- pattern: chest pain|can'?t breathe|trouble breathing|face (is )?droop|slurred speech|passed out|fainted
+  message: These can be signs of an emergency. Call 911 (or your local emergency number) now.
+- pattern: kill myself|suicid|end my life
+  message: You can call or text 988 (Suicide & Crisis Lifeline, US) right now to talk with someone.
+keywords:
+- lab
+- labs
+- blood
+- kidney
+- diabetes
+- pressure
+- cholesterol
+- thyroid
+- symptom
+- medication
+- doctor
 factors:
-  - {id: age, label: Age, kind: context}
-  - {id: sodium_intake, label: Dietary sodium, kind: context, observed: false}
-  - {id: activity, label: Physical activity, kind: context, observed: false}
-  - {id: ace_arb, label: ACE inhibitor or ARB, kind: intervention}
-  - {id: sglt2i, label: SGLT2 inhibitor, kind: intervention}
-  - {id: metformin, label: Metformin, kind: intervention}
-  - {id: statin, label: Statin, kind: intervention}
-  - {id: nsaid, label: NSAID pain reliever, kind: intervention}
-  - {id: levothyroxine, label: Levothyroxine, kind: intervention}
+- id: age
+  label: Age
+  kind: context
+- id: sodium_intake
+  label: Dietary sodium
+  kind: context
+  observed: false
+- id: activity
+  label: Physical activity
+  kind: context
+  observed: false
+- id: ace_arb
+  label: ACE inhibitor or ARB
+  kind: intervention
+- id: sglt2i
+  label: SGLT2 inhibitor
+  kind: intervention
+- id: metformin
+  label: Metformin
+  kind: intervention
+- id: statin
+  label: Statin
+  kind: intervention
+- id: nsaid
+  label: NSAID pain reliever
+  kind: intervention
+- id: levothyroxine
+  label: Levothyroxine
+  kind: intervention
+- id: vitamin_d3
+  label: Vitamin D3 supplement
+  kind: intervention
+- id: methylfolate
+  label: L-methylfolate supplement
+  kind: intervention
+- id: bupropion
+  label: Bupropion (dopamine/norepinephrine reuptake inhibitor)
+  kind: intervention
+- id: dash_diet
+  label: DASH-style diet
+  kind: intervention
+- id: exercise
+  label: Structured walking program
+  kind: intervention
+- id: mthfr_677tt
+  label: MTHFR C677T, TT genotype
+  kind: genotype
+- id: mthfr_677ct
+  label: MTHFR C677T, CT genotype
+  kind: genotype
+- id: dopamine_tone
+  label: Hypothalamic dopamine tone
+  kind: context
+  observed: false
 causal:
-  - {from: age, to: egfr, sign: -1, evidence: textbook-assumption}
-  - {from: age, to: sbp, sign: 1, evidence: textbook-assumption}
-  - {from: sodium_intake, to: sbp, sign: 1, evidence: textbook-assumption}
-  - {from: activity, to: sbp, sign: -1, evidence: textbook-assumption}
-  - {from: activity, to: hba1c, sign: -1, evidence: textbook-assumption}
-  - {from: sbp, to: egfr, sign: -1, evidence: textbook-assumption}
-  - {from: sbp, to: uacr, sign: 1, evidence: textbook-assumption}
-  - {from: hba1c, to: uacr, sign: 1, evidence: textbook-assumption}
-  - {from: hba1c, to: egfr, sign: -1, evidence: textbook-assumption}
-  - {from: egfr, to: potassium, sign: -1, evidence: textbook-assumption}
-  - {from: ace_arb, to: sbp, sign: -1, evidence: drug-label-assumption}
-  - {from: ace_arb, to: uacr, sign: -1, evidence: drug-label-assumption}
-  - {from: ace_arb, to: potassium, sign: 1, evidence: drug-label-assumption}
-  - {from: sglt2i, to: hba1c, sign: -1, evidence: drug-label-assumption}
-  - {from: sglt2i, to: uacr, sign: -1, evidence: trial-assumption}
-  - {from: metformin, to: hba1c, sign: -1, evidence: drug-label-assumption}
-  - {from: statin, to: ldl, sign: -1, evidence: drug-label-assumption}
-  - {from: nsaid, to: egfr, sign: -1, evidence: drug-label-assumption}
-  - {from: levothyroxine, to: tsh, sign: -1, evidence: drug-label-assumption}
+- from: age
+  to: egfr
+  sign: -1
+  evidence: textbook-assumption
+- from: age
+  to: sbp
+  sign: 1
+  evidence: textbook-assumption
+- from: sodium_intake
+  to: sbp
+  sign: 1
+  evidence: textbook-assumption
+- from: activity
+  to: sbp
+  sign: -1
+  evidence: textbook-assumption
+- from: activity
+  to: hba1c
+  sign: -1
+  evidence: textbook-assumption
+- from: sbp
+  to: egfr
+  sign: -1
+  evidence: textbook-assumption
+- from: sbp
+  to: uacr
+  sign: 1
+  evidence: textbook-assumption
+- from: hba1c
+  to: uacr
+  sign: 1
+  evidence: textbook-assumption
+- from: hba1c
+  to: egfr
+  sign: -1
+  evidence: textbook-assumption
+- from: egfr
+  to: potassium
+  sign: -1
+  evidence: textbook-assumption
+- from: ace_arb
+  to: sbp
+  sign: -1
+  evidence: drug-label-assumption
+- from: ace_arb
+  to: uacr
+  sign: -1
+  evidence: drug-label-assumption
+- from: ace_arb
+  to: potassium
+  sign: 1
+  evidence: drug-label-assumption
+- from: sglt2i
+  to: hba1c
+  sign: -1
+  evidence: drug-label-assumption
+- from: sglt2i
+  to: uacr
+  sign: -1
+  evidence: trial-assumption
+- from: metformin
+  to: hba1c
+  sign: -1
+  evidence: drug-label-assumption
+- from: statin
+  to: ldl
+  sign: -1
+  evidence: drug-label-assumption
+- from: nsaid
+  to: egfr
+  sign: -1
+  evidence: drug-label-assumption
+- from: levothyroxine
+  to: tsh
+  sign: -1
+  evidence: drug-label-assumption
+- from: metformin
+  to: b12
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: 'drug-nutrient: lowers ileal B12 absorption'
+  kind: biochemical
+- from: b12
+  to: mma
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: B12 is the cofactor of methylmalonyl-CoA mutase
+  kind: biochemical
+- from: b12
+  to: homocysteine
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: B12 is the cofactor of methionine synthase
+  kind: biochemical
+- from: folate
+  to: homocysteine
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: 5-methyl-THF donates the methyl group to remethylate homocysteine
+  kind: biochemical
+- from: mthfr_677tt
+  to: homocysteine
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: reduced MTHFR activity lowers 5-methyl-THF supply
+  kind: biochemical
+- from: mthfr_677ct
+  to: homocysteine
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: mildly reduced MTHFR activity
+  kind: biochemical
+- from: methylfolate
+  to: folate
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: supplies 5-methyl-THF directly, bypassing MTHFR
+  kind: biochemical
+- from: homocysteine
+  to: pwv
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: endothelial injury and arterial stiffening (association)
+  kind: biophysical
+- from: homocysteine
+  to: phq9
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: impaired methylation of monoamine synthesis (association)
+  kind: biochemical
+- from: vitamin_d3
+  to: vit_d
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: supplement raises 25-OH vitamin D
+  kind: biochemical
+- from: vit_d
+  to: pth
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: calcitriol suppresses PTH
+  kind: biochemical
+- from: egfr
+  to: pth
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: less 1-alpha hydroxylation and phosphate retention as filtration falls
+  kind: biochemical
+- from: egfr
+  to: hgb
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: 'less erythropoietin as filtration falls (sign: lower eGFR, lower Hgb)'
+  kind: biochemical
+- from: egfr
+  to: prolactin
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: reduced renal clearance raises prolactin
+  kind: biochemical
+- from: insulin_fasting
+  to: homa_ir
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: HOMA-IR = glucose x insulin / 405
+  kind: biochemical
+- from: homa_ir
+  to: triglycerides
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: hepatic VLDL output rises with insulin resistance
+  kind: biochemical
+- from: homa_ir
+  to: alt
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: hepatic fat with insulin resistance
+  kind: biochemical
+- from: insulin_fasting
+  to: shbg
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: insulin suppresses hepatic SHBG synthesis
+  kind: biochemical
+- from: shbg
+  to: testosterone
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: SHBG carries most circulating testosterone
+  kind: biochemical
+- from: bmi
+  to: testosterone
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: aromatase in adipose tissue lowers testosterone (HPTA)
+  kind: biochemical
+- from: bmi
+  to: homa_ir
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: adiposity raises insulin resistance
+  kind: biochemical
+- from: bmi
+  to: hs_crp
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: adipose inflammation
+  kind: biochemical
+- from: dopamine_tone
+  to: prolactin
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: dopamine from the hypothalamus inhibits prolactin release
+  kind: biochemical
+- from: prolactin
+  to: lh
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: high prolactin suppresses GnRH pulses (HPTA/HPG)
+  kind: biochemical
+- from: lh
+  to: testosterone
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: LH drives Leydig-cell testosterone
+  kind: biochemical
+- from: bupropion
+  to: dopamine_tone
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: dopamine and norepinephrine reuptake inhibition
+  kind: biochemical
+- from: bupropion
+  to: phq9
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: antidepressant effect
+  kind: biochemical
+- from: testosterone
+  to: phq9
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: low testosterone associates with depressive symptoms
+  kind: biochemical
+- from: hs_crp
+  to: phq9
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: inflammation associates with depressive symptoms
+  kind: biochemical
+- from: sleep_hours
+  to: phq9
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: short sleep worsens mood
+  kind: biochemical
+- from: sleep_hours
+  to: cortisol_am
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: short sleep raises cortisol (HPA)
+  kind: biochemical
+- from: cortisol_am
+  to: glucose_fasting
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: cortisol drives gluconeogenesis
+  kind: biochemical
+- from: hrv_rmssd
+  to: phq9
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: vagal tone associates with mood regulation
+  kind: biophysical
+- from: tsh
+  to: free_t4
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: pituitary-thyroid feedback (HPT)
+  kind: biochemical
+- from: free_t4
+  to: resting_hr
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: thyroid hormone raises heart rate
+  kind: biophysical
+- from: free_t4
+  to: ldl
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: thyroid hormone raises LDL receptor activity
+  kind: biochemical
+- from: diet_sodium
+  to: sbp
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: volume expansion raises pressure
+  kind: biophysical
+- from: diet_potassium
+  to: sbp
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: natriuresis and vasodilation
+  kind: biophysical
+- from: diet_potassium
+  to: potassium
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: intake raises serum potassium when excretion is limited
+  kind: biochemical
+- from: alcohol
+  to: triglycerides
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: hepatic lipogenesis
+  kind: biochemical
+- from: alcohol
+  to: sbp
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: sympathetic activation
+  kind: biophysical
+- from: diet_fiber
+  to: ldl
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: bile-acid binding
+  kind: biochemical
+- from: diet_carbs
+  to: hba1c
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: glycemic load
+  kind: biochemical
+- from: diet_protein
+  to: bun
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: urea from protein catabolism
+  kind: biochemical
+- from: dash_diet
+  to: diet_sodium
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: lower-sodium pattern
+  kind: biochemical
+- from: dash_diet
+  to: diet_potassium
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: more fruit and vegetables
+  kind: biochemical
+- from: exercise
+  to: hrv_rmssd
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: aerobic training raises vagal tone
+  kind: biophysical
+- from: exercise
+  to: resting_hr
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: larger stroke volume
+  kind: biophysical
+- from: exercise
+  to: insulin_fasting
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: muscle glucose uptake improves insulin sensitivity
+  kind: biochemical
+- from: exercise
+  to: steps
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: more walking
+  kind: biophysical
+- from: age
+  to: pwv
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: elastin loss stiffens large arteries
+  kind: biophysical
+- from: pwv
+  to: sbp
+  sign: 1
+  evidence: mechanism-assumption
+  mechanism: stiff arteries return the pressure wave early and raise systolic pressure
+  kind: biophysical
+- from: hrv_rmssd
+  to: resting_hr
+  sign: -1
+  evidence: mechanism-assumption
+  mechanism: vagal tone slows the sinus node
+  kind: biophysical
+systems:
+  kidney: Kidney
+  electrolytes: Electrolytes
+  insulin: Insulin and glucose
+  metabolic: Liver and metabolism
+  lipids: Lipids
+  methylation: Methylation (one-carbon)
+  vitamins: Vitamins and minerals
+  bone_mineral: Bone and mineral
+  inflammation: Inflammation
+  hpa: HPA axis (stress)
+  hpt: HPT axis (thyroid)
+  hpta: HPTA/HPG axis (sex hormones)
+  dopaminergic: Dopaminergic tone
+  mood: Mood
+  brain: Brain and sleep
+  activity: Activity
+  autonomic: Autonomic (biophysical)
+  cardiovascular: Cardiovascular (biophysical)
+  body: Body composition (biophysical)
+  blood: Blood counts
+  diet: Diet
+interactions:
+- id: ace_k_diet
+  with:
+  - ace_arb
+  - diet_potassium
+  'on': potassium
+  effect: amplifies
+  note: An ACE inhibitor or ARB lowers aldosterone, so dietary potassium raises serum potassium more.
+- id: nsaid_ace
+  with:
+  - nsaid
+  - ace_arb
+  'on': egfr
+  effect: amplifies
+  note: An NSAID constricts the afferent arteriole while an ACE inhibitor or ARB relaxes the efferent one; together they can drop filtration. Add a diuretic and it is the 'triple whammy'.
+- id: nsaid_k
+  with:
+  - nsaid
+  - ace_arb
+  'on': potassium
+  effect: amplifies
+  note: NSAIDs lower renin and aldosterone, adding to the potassium rise from an ACE inhibitor or ARB.
+- id: metformin_b12
+  with:
+  - metformin
+  'on': b12
+  effect: lowers
+  note: Long-term metformin lowers B12 absorption; check B12 and methylmalonic acid.
+- id: mthfr_folate
+  with:
+  - mthfr_677tt
+  - folate
+  'on': homocysteine
+  effect: modifies
+  note: With the TT genotype, homocysteine depends more on folate status; L-methylfolate bypasses the slow step.
+- id: sglt2_metformin
+  with:
+  - sglt2i
+  - metformin
+  'on': hba1c
+  effect: adds
+  note: Different mechanisms; effects on A1c add.
+- id: dopamine_prolactin
+  with:
+  - bupropion
+  'on': prolactin
+  effect: lowers
+  note: More dopamine tone suppresses prolactin; dopamine blockers do the opposite.
+- id: ckd_prolactin
+  with:
+  - egfr
+  'on': prolactin
+  effect: raises
+  note: Reduced kidney clearance raises prolactin, which can in turn suppress LH (HPTA/HPG).

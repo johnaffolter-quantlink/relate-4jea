@@ -17,7 +17,9 @@ import { encodeFile, decodeFile } from './format.js';
 export const LOCAL = Symbol('local');
 export const REMOTE = 'remote';
 const ROOTS = ['cards', 'links', 'groups', 'reviews'];
-const CARD_FIELDS = ['kind', 'label', 'text', 'dom', 'x', 'y', 'locked', 'spec', 'col', 'note'];
+const CARD_FIELDS = ['kind', 'label', 'text', 'dom', 'x', 'y', 'locked', 'spec', 'col', 'note', 'tone', 'collapsed', 'tpl', 'bind'];
+// The repo's verdicts (src/sovctx/reason.py VERDICTS); a review with any other verdict is refused.
+export const VERDICTS = ['confirmed', 'dismissed', 'needs-info'];
 const LINK_FIELDS = ['a', 'b', 't', 'stale', 'col'];
 
 const same = (a, b) => a === b || (typeof a === 'object' && a !== null && JSON.stringify(a) === JSON.stringify(b));
@@ -88,6 +90,7 @@ export function createWorkspace(doc = new Y.Doc()) {
 
   /** Records a disposition for a node, with its evidence and a receipt that hashes both. */
   async function review(nodeId, { verdict, reason = '', author = 'you', evidence = [] }) {
+    if (verdict && !VERDICTS.includes(verdict)) throw new Error('unknown verdict: ' + verdict);
     const at = new Date().toISOString();
     const body = canonical({ nodeId, verdict, reason, author, at, evidence });
     const receipt = await sha256(body);

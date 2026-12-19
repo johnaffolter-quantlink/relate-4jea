@@ -12,6 +12,6 @@ ws.write({
   links: [{ a: 'opinion:cap:12565508', b: 'statute:C.R.S. § 5-12-102', t: 'RESTS_ON', stale: true }],
   groups: [{ id: 'g1', name: 'Colorado interest', ids: ['statute:C.R.S. § 5-12-102', 'opinion:cap:12565508'] }],
 });
-await ws.review('opinion:cap:12565508', { verdict: 'accepted', reason: 'amended after the decision', author: 'browser', evidence: [{ rests_on: 1, stale_up: 1 }] });
+await ws.review('opinion:cap:12565508', { verdict: 'confirmed', reason: 'amended after the decision', author: 'browser', evidence: [{ rests_on: 1, stale_up: 1 }] });
 writeFileSync(new URL('../../tests/fixtures/canvas.sovws', import.meta.url), ws.exportFile('fixture'));
 console.log('wrote tests/fixtures/canvas.sovws', JSON.stringify(ws.size()));

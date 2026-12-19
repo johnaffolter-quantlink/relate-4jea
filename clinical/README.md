@@ -62,3 +62,25 @@ Copy `localguide/packs/career.yaml`, then edit its measures, concerns, factors, 
 `examples/site/index.html` loads that data and the engine's own Python (`data/py.json`: `live.py`, `reasoning.py`, `trace.py`) into Pyodide 0.27.7, so every as-of date and every what-if value is re-reasoned in the browser. With no overrides, the live ledger head must equal the build's (shown as "identical to the build"). Add `?pyodide=<url>/` to serve Pyodide locally.
 
 Tabs: Summary (Decision Cards, change summary, results), Reasoning (layers 0–4, what-if inputs, live diff), Timeline (results, medication starts, card swimlanes, as-of cursor), Trace (this run, or the platform run on Relate with the agent trail), Sources (records with used lines, knowledge articles, every rule's sentence), Proofs (Lean status, tamper result, partitions, hash-chained ledger, Lean file).
+
+## Systems, sealed predictions and real data
+
+**Reports at four grains.** Each lab report has six panels with accession number, collected, received and reported times, specimen, fasting status, method notes, H/L and critical flags, and comments. Creatinine and eGFR agree through CKD-EPI 2021. UACR is computed from urine albumin and creatinine, and LDL comes from the lipid panel (Friedewald). Home blood pressure is two readings a day on three days each month, with pulse. The explorer shows a whole report, one panel over time, every result, or the raw readings.
+
+**Systems.** `examples/systems.py` adds methylation (homocysteine, B12, folate, MMA, MTHFR genotype), vitamins and minerals, insulin (fasting insulin, HOMA-IR), liver, inflammation, the HPA, HPT and HPTA axes, a dopaminergic marker (prolactin), mood (PHQ-9, GAD-7), sleep, activity, and diet (3-day food records). Biophysical measures are kept apart from biochemistry: HRV, resting heart rate, pulse wave velocity, bioimpedance phase angle, grip and blood pressure. `packs/health.yaml` tags every measure with a system and a kind. It also holds 72 mechanism edges (acyclic, each with its mechanism and kind) and 8 interactions: drug-nutrient, drug-drug, gene-nutrient and diet-drug. Rules v0.3.0 add 14 screens, all DEMO thresholds.
+
+**Point-in-time trials.** `localguide/forecast.py` runs four deterministic agents: persistence, trend, regime-aware mechanistic, and ensemble. Each predicts the next result from records dated on or before a cutoff. Each prediction is sealed with sha256 over canonical text plus a nonce, then chained, before any outcome is read. Code scores the error and coverage, and split-conformal calibration aligns the intervals using only earlier cutoffs. The three arms are open, blind (values only; the checker sees agent codes) and double-blind (also a secret date shift and a subject code; the code book opens after the score seal). The tests check:
+- no input is dated after its cutoff
+- every one of the 5,856 published seals re-verifies
+- blinding hides events
+- seeing events helps only the agent that uses them
+- aligned coverage lands near 80%
+
+**Real de-identified data.** `examples/nhanes.py` reads NHANES 2017–2018 (CDC/NCHS, public domain) from the `.xpt` files, which are about 22 MB from wwwn.cdc.gov, free, and take about 30 s. It builds survey-weighted percentiles by sex and age band, Spearman correlations across 41 measures, and 240 sampled adults as single-visit records the same rules run on. SEQN is replaced with a random code, age is kept as a 10-year band, and no race, income, geography or dates are kept. Some measures were not available for this cycle: B12, MMA, homocysteine, testosterone, PTH, cortisol, HRV and pulse wave velocity.
+
+**Nothing runs by itself, and every run is priced first.** The live engine starts only on a click. Before it starts, the page shows the predicted download (5.8 MB compressed, 13.9 MB unpacked), the predicted time at the browser's reported speed, and $0. Afterwards it shows the actual figures. Re-running all trials in the browser works the same way. It then checks that the prediction chain head and score seal match the build. A model agent can be priced from your own rates or local speed before one is added.
+
+**Checks.**
+- `examples/check_ui.py` runs axe on 9 sections at 390, 820 and 1440 px in light and dark.
+- It fails on horizontal scroll, if the engine starts without a click, if the live ledger head differs from the build, or if the in-browser trial re-run does not reproduce the build.
+- Every Cypher statement passes `tools/cypher_lint.py --strict`.

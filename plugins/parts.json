@@ -5,13 +5,7 @@
    "id": "nav",
    "type": "layer",
    "label": "View tabs",
-   "what": "Open Ask, Canvas or Review. Ask holds Question, Overview, Templates, Query, Trace, the Explore views and the lenses; Review holds the queue and agent replay."
-  },
-  {
-   "id": "pal-b",
-   "type": "action",
-   "label": "Search",
-   "what": "Opens search and commands (Ctrl/Cmd-K): every view, every query template, canvas actions and graph nodes."
+   "what": "Open Ask, Canvas or Review. Ask holds Question, Templates, Query, Trace, Guides and the lenses; Canvas holds the canvas, Landscape, Graph, Map and Model; Review holds the queue, Overview, the time views, Paths and agent replay."
   },
   {
    "id": "explain",
@@ -84,6 +78,18 @@
    "type": "layer",
    "label": "Graph engine (script)",
    "what": "Relate database compiled to WebAssembly. Runs in this tab."
+  },
+  {
+   "id": "landscape-ui",
+   "type": "layer",
+   "label": "Landscape templates (data)",
+   "what": "The Landscape view's labels, queries, state and analysis templates, as data. Copied into a small in-tab graph and drawn from there."
+  },
+  {
+   "id": "threejs",
+   "type": "layer",
+   "label": "WebGL renderer (script)",
+   "what": "three.js, loaded only when the Landscape view draws with WebGL. Runs in this tab."
   },
   {
    "id": "wasmb64",
@@ -609,6 +615,12 @@
     "type": "input",
     "label": "Import file",
     "what": "Loads a board from a JSON file."
+   },
+   {
+    "id": "cv-arr",
+    "type": "layer",
+    "label": "Link arrowheads",
+    "what": "The arrow marker drawn at the end of a link between cards."
    }
   ],
   "view.overview": [
@@ -767,6 +779,18 @@
     "type": "layer",
     "label": "Messages",
     "what": "Confirms a saved verdict or explains an error."
+   },
+   {
+    "id": "wy-ev",
+    "type": "slot",
+    "label": "Evidence",
+    "what": "The shared evidence panel for the selected flag: sources, support, and where to record a decision."
+   },
+   {
+    "id": "sov-rcpt",
+    "type": "slot",
+    "label": "Receipts",
+    "what": "Local receipts for decisions made in this browser, each with a hash you can verify."
    }
   ],
   "view.explore": [

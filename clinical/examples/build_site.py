@@ -10,6 +10,7 @@
 """
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -273,10 +274,17 @@ def main():
                 "label": m["label"],
                 "unit": m["unit"],
                 "code": f"{m.get('code_system', '')} {m.get('code', '')}".strip(),
+                "system": m.get("system", ""),
+                "kind": m.get("kind", ""),
             }
             for m in health["measures"]
         },
         "factors": {f["id"]: f["label"] for f in health.get("factors", [])},
+        "factor_kinds": {f["id"]: f["kind"] for f in health.get("factors", [])},
+        "systems": health.get("systems", {}),
+        "causal": health.get("causal", []),
+        "interactions": health.get("interactions", []),
+        "panels": cohort.get("panels", []),
     }
 
     def w(name, obj):
@@ -298,10 +306,34 @@ def main():
         },
     )
     w("kb.json", kb_items)
+    # point-in-time prediction trials (open, blind, double-blind)
+    from localguide.forecast import run_trials
+
+    trials = run_trials(cohort, health.get("causal", []), keep_rows=False)
+    w("trials.json", trials)
+    # real, de-identified reference data (NHANES 2017-2018), when the raw files are present
+    raw = Path(os.environ.get("NHANES_RAW", ROOT.parent / "nhanes_raw"))
+    if (raw / "DEMO_J.xpt").exists():
+        sys.path.insert(0, str(ROOT / "examples"))
+        import nhanes
+
+        real = nhanes.build(raw)
+        rb_real = RuleBase.from_dict(rules)
+        for person in real["people"]:
+            s = snapshot(person, "2018-12-31", rb_real, labels)
+            person["summary"] = {
+                "cards": [[c["id"], c["title"], c["verdict"]] for c in s["cards"]],
+                "head": s["head"],
+                "n": s["proofs_checked"],
+            }
+        w("nhanes.json", real)
     w("meta.json", meta)
     w(
         "py.json",
-        {f: (ROOT / "localguide" / f).read_text() for f in ("__init__.py", "reasoning.py", "trace.py", "live.py")},
+        {
+            f: (ROOT / "localguide" / f).read_text()
+            for f in ("__init__.py", "reasoning.py", "trace.py", "live.py", "forecast.py")
+        },
     )
     print(
         "built",

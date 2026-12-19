@@ -62,7 +62,7 @@ way everywhere. Update format v1, not v2, because every Yjs port reads v1.
 pip install 'sovctx[workspace]'
 sovctx ws ls      canvas.sovws                        # cards and reviews as JSON
 sovctx ws add     canvas.sovws note:check "Check the 2023 amendment against the decision date"
-sovctx ws review  canvas.sovws opinion:cap:12565508 accepted --reason "amended after the decision"
+sovctx ws review  canvas.sovws opinion:cap:12565508 confirmed --reason "amended after the decision"
 sovctx ws verify  canvas.sovws                        # recompute every receipt
 sovctx ws merge   canvas.sovws other.sovws            # merge another copy in
 ```

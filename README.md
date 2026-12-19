@@ -33,7 +33,12 @@ One relationship does the work, `(dependent)-[:RESTS_ON]->(support)`, so law, fi
 - **Law (primary):** which decisions rest on a statute amended after they were decided? 220 of 654 (34%) are flagged; the case data has no amendment signal for California.
 - **Finance:** which tax rules rest on which statute? Six rules, one flagged (C.R.S. § 39-26-105). Not tax advice.
 - **Health (synthetic):** which order sets rest on a recommendation that rests on a retracted study? Invented guidelines, no patient data.
-- **Clinical reasoning (synthetic, `clinical/`):** the health lens at the point of care. Layered rules over one patient's record (KDIGO kidney risk, potassium on an ACE inhibitor or ARB, home blood pressure, A1c, LDL) produce decision cards; every conclusion carries a proof that is re-checked, hash-chained and compiled by Lean 4, and a forged proof is rejected. Its explorer runs the same Python in the tab, so changing a value re-reasons live. See [`clinical/README.md`](clinical/README.md). Four invented patients. Not medical advice, diagnosis or treatment.
+- **Clinical reasoning (`clinical/`):** the health lens at the point of care.
+  - **Rules and proofs:** layered rules over one patient's record cover kidney risk (KDIGO), potassium on an ACE inhibitor or ARB, blood pressure and lipids. They also cover methylation, vitamins, insulin, the HPA, HPT and HPTA axes, prolactin, mood, diet and biophysics (HRV, arterial stiffness). Every conclusion carries a proof that is re-checked, hash-chained and compiled by Lean 4.
+  - **Predictions:** agents make sealed point-in-time predictions under open, blind and double-blind arms, then are checked and calibrated.
+  - **Real data:** the same rules run on 240 de-identified NHANES 2017–2018 adults.
+  - **Explorer:** runs the same Python in the tab, and only after it shows the predicted download, time and cost.
+  - See [`clinical/README.md`](clinical/README.md). Four invented patients plus public survey data. Not medical advice, diagnosis or treatment.
 - **Proofs and specs:** which paper claims break if this lemma changes?
 
 ## How it uses Relate

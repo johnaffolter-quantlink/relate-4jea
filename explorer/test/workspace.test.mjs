@@ -81,7 +81,7 @@ test('a .sovws file round-trips and merges into another workspace', () => {
 
 test('a disposition keeps its evidence and a receipt over both', async () => {
   const ws = createWorkspace();
-  const r = await ws.review('opinion:1', { verdict: 'accepted', reason: 'checked the amendment', evidence: ['statute:x', 'event:y'] });
+  const r = await ws.review('opinion:1', { verdict: 'confirmed', reason: 'checked the amendment', evidence: ['statute:x', 'event:y'] });
   assert.match(r.receipt, /^sha256:[0-9a-f]{64}$/);
   assert.deepEqual(ws.reviews()['opinion:1'].evidence, ['statute:x', 'event:y']);
   ws.undo();

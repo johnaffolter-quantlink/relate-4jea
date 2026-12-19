@@ -1,0 +1,873 @@
+{
+ "$schema": "sovctx-ui-bindings/0.1",
+ "note": "Labels, named queries, state and example templates for the explorer. Seeded into the in-tab graph at start as Ui* nodes, with BINDS, READS and USES edges derived from the templates. Bindings: {$q,params,as}, {$state}, {$ref}, {$label}, {$tpl,with}. Every query is parameterized and has a LIMIT.",
+ "labels": [
+  {
+   "id": "label:kind:Opinion",
+   "term": "Opinion",
+   "text": "Court decision",
+   "plural": "Court decisions",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Statute",
+   "term": "Statute",
+   "text": "Statute",
+   "plural": "Statutes",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Event",
+   "term": "Event",
+   "text": "Amendment",
+   "plural": "Amendments",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Rule",
+   "term": "Rule",
+   "text": "Tax rule",
+   "plural": "Tax rules",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Study",
+   "term": "Study",
+   "text": "Study",
+   "plural": "Studies",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Recommendation",
+   "term": "Recommendation",
+   "text": "Guideline",
+   "plural": "Guidelines",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Jurisdiction",
+   "term": "Jurisdiction",
+   "text": "Place",
+   "plural": "Places",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Form",
+   "term": "Form",
+   "text": "Court form",
+   "plural": "Court forms",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Bill",
+   "term": "Bill",
+   "text": "Bill",
+   "plural": "Bills",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:kind:Agent",
+   "term": "Agent",
+   "text": "Agent",
+   "plural": "Agents",
+   "hint": "",
+   "group": "kind"
+  },
+  {
+   "id": "label:tool:pointer",
+   "term": "pointer",
+   "text": "Pointer",
+   "plural": "Pointer",
+   "hint": "Select and drag cards (V)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:lasso",
+   "term": "lasso",
+   "text": "Lasso",
+   "plural": "Lasso",
+   "hint": "Draw a loop to select the cards inside it (L). Alt-drag also lassos",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:connect",
+   "term": "connect",
+   "text": "Connect",
+   "plural": "Connect",
+   "hint": "Drag from one card to another to link them (C)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:freeze",
+   "term": "freeze",
+   "text": "Freeze",
+   "plural": "Freeze",
+   "hint": "Freeze or unfreeze the selection so it cannot move or be deleted (F)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:group",
+   "term": "group",
+   "text": "Group",
+   "plural": "Group",
+   "hint": "Group the selected cards (G)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:ungroup",
+   "term": "ungroup",
+   "text": "Ungroup",
+   "plural": "Ungroup",
+   "hint": "Remove the groups the selection belongs to (Shift G)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:format",
+   "term": "format",
+   "text": "Format",
+   "plural": "Format",
+   "hint": "Colour or collapse the selected cards",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:run",
+   "term": "run",
+   "text": "Run",
+   "plural": "Run",
+   "hint": "Refresh the live evidence for the selection, or everything (R)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:stop",
+   "term": "stop",
+   "text": "Stop",
+   "plural": "Stop",
+   "hint": "Stop the run (Esc)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:review",
+   "term": "review",
+   "text": "Review",
+   "plural": "Review",
+   "hint": "Select the cards the last run found stale",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:overlay",
+   "term": "overlay",
+   "text": "Overlay",
+   "plural": "Overlay",
+   "hint": "Colour cards by staleness, age or a year",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:bytime",
+   "term": "bytime",
+   "text": "By time",
+   "plural": "By time",
+   "hint": "Lay the cards out along a time axis",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:zoomsel",
+   "term": "zoomsel",
+   "text": "Zoom to",
+   "plural": "Zoom to",
+   "hint": "Zoom to the selection (Z)",
+   "group": "tool"
+  },
+  {
+   "id": "label:tool:keys",
+   "term": "keys",
+   "text": "Keys",
+   "plural": "Keys",
+   "hint": "Show keyboard shortcuts (?)",
+   "group": "tool"
+  },
+  {
+   "id": "label:layer:none",
+   "term": "none",
+   "text": "No overlay",
+   "plural": "No overlay",
+   "hint": "Plain cards",
+   "group": "layer"
+  },
+  {
+   "id": "label:layer:stale",
+   "term": "stale",
+   "text": "Stale supports",
+   "plural": "Stale supports",
+   "hint": "Redder means a larger share of what the card rests on is marked stale",
+   "group": "layer"
+  },
+  {
+   "id": "label:layer:age",
+   "term": "age",
+   "text": "Age of the decision",
+   "plural": "Age of the decision",
+   "hint": "Darker means a later date",
+   "group": "layer"
+  },
+  {
+   "id": "label:layer:asof",
+   "term": "asof",
+   "text": "As of a year",
+   "plural": "As of a year",
+   "hint": "Show what a later amendment had already outdated by the chosen year",
+   "group": "layer"
+  },
+  {
+   "id": "label:link:NOTE",
+   "term": "NOTE",
+   "text": "Note",
+   "plural": "Note",
+   "hint": "A dashed link that only records a thought",
+   "group": "link"
+  },
+  {
+   "id": "label:link:TRIGGERS",
+   "term": "TRIGGERS",
+   "text": "Triggers",
+   "plural": "Triggers",
+   "hint": "Running the first card then runs the second",
+   "group": "link"
+  },
+  {
+   "id": "label:link:FEEDS",
+   "term": "FEEDS",
+   "text": "Feeds",
+   "plural": "Feeds",
+   "hint": "The first card supplies evidence to the second",
+   "group": "link"
+  },
+  {
+   "id": "label:verdict:confirmed",
+   "term": "confirmed",
+   "text": "Confirm the flag",
+   "plural": "Confirm the flag",
+   "hint": "The flag is right; the decision needs attention",
+   "group": "verdict"
+  },
+  {
+   "id": "label:verdict:dismissed",
+   "term": "dismissed",
+   "text": "Dismiss",
+   "plural": "Dismiss",
+   "hint": "The flag does not apply",
+   "group": "verdict"
+  },
+  {
+   "id": "label:verdict:needs-info",
+   "term": "needs-info",
+   "text": "Needs information",
+   "plural": "Needs information",
+   "hint": "Cannot decide yet",
+   "group": "verdict"
+  },
+  {
+   "id": "label:state:asOf",
+   "term": "asOf",
+   "text": "As-of year",
+   "plural": "As-of years",
+   "hint": "Facts dated after this year are left out",
+   "group": "state"
+  }
+ ],
+ "queries": [
+  {
+   "id": "q:headline",
+   "title": "Decisions resting on amended law",
+   "cypher": "MATCH (o:Opinion) OPTIONAL MATCH (o)-[x:RESTS_ON {stale: true}]->(:Statute) WITH o, count(x) AS k RETURN count(o) AS total, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS flagged LIMIT 1",
+   "shape": "rows",
+   "params": [],
+   "limit": 1
+  },
+  {
+   "id": "q:states_flagged",
+   "title": "States with the most flagged decisions",
+   "cypher": "MATCH (j:Jurisdiction {level: 'state'}) OPTIONAL MATCH (o:Opinion)-[:IN_JURISDICTION]->(j) OPTIONAL MATCH (o)-[r:RESTS_ON {stale: true}]->(:Statute) WITH j, o, count(r) AS k WITH j, count(o) AS d, sum(CASE WHEN k > 0 THEN 1 ELSE 0 END) AS f WHERE d > 0 RETURN j.name AS state, d AS decisions, f AS flagged ORDER BY f DESC, state LIMIT 5",
+   "shape": "rows",
+   "params": [],
+   "limit": 5
+  },
+  {
+   "id": "q:amend_by_statute",
+   "title": "Amendments per year for one statute",
+   "cypher": "MATCH (e:Event)-[:AMENDS]->(s {id: $id}) RETURN substring(e.at, 0, 4) AS y, count(e) AS n ORDER BY y LIMIT 200",
+   "shape": "rows",
+   "params": [
+    "id"
+   ],
+   "limit": 200
+  },
+  {
+   "id": "q:amend_all_years",
+   "title": "Amendments per year, every statute",
+   "cypher": "MATCH (e:Event)-[:AMENDS]->(s) RETURN substring(e.at, 0, 4) AS y, count(e) AS n ORDER BY y LIMIT 200",
+   "shape": "rows",
+   "params": [],
+   "limit": 200
+  },
+  {
+   "id": "q:amend_sources",
+   "title": "Where the dated amendments come from",
+   "cypher": "MATCH (e:Event) RETURN e.source AS s, count(e) AS n ORDER BY n DESC LIMIT 10",
+   "shape": "rows",
+   "params": [],
+   "limit": 10
+  },
+  {
+   "id": "q:lag_days",
+   "title": "Days from a decision to the amendment that outdates it",
+   "cypher": "MATCH (:Event)-[x:OUTDATES]->(:Opinion) RETURN x.lag_days AS d LIMIT 5000",
+   "shape": "rows",
+   "params": [],
+   "limit": 5000
+  },
+  {
+   "id": "q:relied",
+   "title": "Statutes the most decisions rest on",
+   "cypher": "MATCH (d)-[r:RESTS_ON]->(s:Statute) RETURN s.id AS id, count(d) AS n, sum(CASE WHEN r.stale THEN 1 ELSE 0 END) AS st ORDER BY n DESC, id LIMIT 8",
+   "shape": "rows",
+   "params": [],
+   "limit": 8
+  },
+  {
+   "id": "q:year_bounds",
+   "title": "First and last dated amendment",
+   "cypher": "MATCH (e:Event)-[:AMENDS]->(s) RETURN min(substring(e.at, 0, 4)) AS lo, max(substring(e.at, 0, 4)) AS hi LIMIT 1",
+   "shape": "rows",
+   "params": [],
+   "limit": 1
+  },
+  {
+   "id": "q:amend_upto",
+   "title": "Amendments per year up to a year",
+   "cypher": "MATCH (e:Event)-[:AMENDS]->(s) WHERE substring(e.at, 0, 4) <= $y RETURN substring(e.at, 0, 4) AS y, count(e) AS n ORDER BY y LIMIT 200",
+   "shape": "rows",
+   "params": [
+    "y"
+   ],
+   "limit": 200
+  },
+  {
+   "id": "q:asof_counts",
+   "title": "What had happened by a year",
+   "cypher": "MATCH (e:Event)-[x:OUTDATES]->(o:Opinion) WHERE substring(e.at, 0, 4) <= $y RETURN count(DISTINCT o) AS outdated, count(e) AS amendments LIMIT 1",
+   "shape": "rows",
+   "params": [
+    "y"
+   ],
+   "limit": 1
+  },
+  {
+   "id": "q:decided_upto",
+   "title": "Decisions made by a year",
+   "cypher": "MATCH (o:Opinion) WHERE o.year <= $yi RETURN count(o) AS n LIMIT 1",
+   "shape": "rows",
+   "params": [
+    "yi"
+   ],
+   "limit": 1
+  }
+ ],
+ "states": [
+  {
+   "id": "state:asOf",
+   "name": "asOf",
+   "label": "label:state:asOf",
+   "default": {
+    "$q": "q:year_bounds",
+    "as": "value:hi"
+   },
+   "persist": true
+  }
+ ],
+ "templates": [
+  {
+   "id": "tpl:headline",
+   "title": "Which decisions lost their footing?",
+   "sub": "Decisions on later-amended statutes",
+   "order": 1,
+   "needs": "",
+   "spec": {
+    "type": "Stack",
+    "children": [
+     {
+      "type": "Text",
+      "props": {
+       "text": "Which decisions lost their footing?",
+       "size": "title"
+      }
+     },
+     {
+      "type": "Kpis",
+      "props": {
+       "items": [
+        {
+         "label": "decisions on later-amended statutes",
+         "value": {
+          "$q": "q:headline",
+          "as": "value:flagged"
+         }
+        },
+        {
+         "label": "decisions in the sample",
+         "value": {
+          "$q": "q:headline",
+          "as": "value:total"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "Badge",
+      "props": {
+       "text": "stale",
+       "tone": "red"
+      }
+     },
+     {
+      "type": "Callout",
+      "props": {
+       "text": {
+        "$tpl": "Flagged means a statute they rest on was amended after the decision: {{f}} of {{t}}. It does not mean the decision is wrong.",
+        "with": {
+         "f": {
+          "$q": "q:headline",
+          "as": "value:flagged"
+         },
+         "t": {
+          "$q": "q:headline",
+          "as": "value:total"
+         }
+        }
+       }
+      }
+     },
+     {
+      "type": "Disclaimer",
+      "props": {
+       "domain": "law"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tpl:states",
+   "title": "States with the most flagged decisions",
+   "sub": "Table of five states",
+   "order": 2,
+   "needs": "",
+   "spec": {
+    "type": "Stack",
+    "children": [
+     {
+      "type": "Text",
+      "props": {
+       "text": "States with the most flagged decisions",
+       "size": "title"
+      }
+     },
+     {
+      "type": "Table",
+      "props": {
+       "columns": [
+        "state",
+        "decisions",
+        "flagged"
+       ],
+       "rows": {
+        "$q": "q:states_flagged",
+        "as": "table:state,decisions,flagged"
+       }
+      }
+     },
+     {
+      "type": "Disclaimer",
+      "props": {
+       "domain": "law"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tpl:years",
+   "title": "Amendments per year for the selected statute",
+   "sub": "Select a statute card first",
+   "order": 3,
+   "needs": "selection",
+   "spec": {
+    "type": "Stack",
+    "children": [
+     {
+      "type": "Text",
+      "props": {
+       "text": "Amendments per year",
+       "size": "title"
+      }
+     },
+     {
+      "type": "Chart",
+      "props": {
+       "title": "Amendments per year",
+       "data": {
+        "$q": "q:amend_by_statute",
+        "as": "chart:y,n",
+        "params": {
+         "id": {
+          "$ref": "selection"
+         }
+        }
+       }
+      }
+     },
+     {
+      "type": "NodeRef",
+      "props": {
+       "id": {
+        "$ref": "selection"
+       }
+      }
+     },
+     {
+      "type": "Disclaimer",
+      "props": {
+       "domain": "law"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tpl:amend_years",
+   "title": "When did the statutes change?",
+   "sub": "Every dated amendment in the store",
+   "order": 4,
+   "needs": "",
+   "spec": {
+    "type": "Stack",
+    "children": [
+     {
+      "type": "Text",
+      "props": {
+       "text": "When did the statutes change?",
+       "size": "title"
+      }
+     },
+     {
+      "type": "Kpis",
+      "props": {
+       "items": [
+        {
+         "label": "dated amendments",
+         "value": {
+          "$q": "q:amend_all_years",
+          "as": "sum:n"
+         }
+        },
+        {
+         "label": "busiest year",
+         "value": {
+          "$q": "q:amend_all_years",
+          "as": "peak:y,n"
+         }
+        },
+        {
+         "label": "years with a change",
+         "value": {
+          "$q": "q:amend_all_years",
+          "as": "count"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "Chart",
+      "props": {
+       "title": "Amendments per year, every statute in the store",
+       "data": {
+        "$q": "q:amend_all_years",
+        "as": "chart:y,n"
+       }
+      }
+     },
+     {
+      "type": "Callout",
+      "props": {
+       "text": {
+        "$tpl": "By source: {{src}}. One year can combine a single bill that touches many sections.",
+        "with": {
+         "src": {
+          "$q": "q:amend_sources",
+          "as": "join:n,s"
+         }
+        }
+       }
+      }
+     },
+     {
+      "type": "Disclaimer",
+      "props": {
+       "domain": "law"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tpl:lag",
+   "title": "How long until a decision is outdated?",
+   "sub": "Median and spread of the wait",
+   "order": 5,
+   "needs": "",
+   "spec": {
+    "type": "Stack",
+    "children": [
+     {
+      "type": "Text",
+      "props": {
+       "text": "How long until a decision is outdated?",
+       "size": "title"
+      }
+     },
+     {
+      "type": "Kpis",
+      "props": {
+       "items": [
+        {
+         "label": "decision and amendment pairs",
+         "value": {
+          "$q": "q:lag_days",
+          "as": "count"
+         }
+        },
+        {
+         "label": "median wait",
+         "value": {
+          "$tpl": "{{m}} years",
+          "with": {
+           "m": {
+            "$q": "q:lag_days",
+            "as": "median:d",
+            "div": 365.25,
+            "fixed": 1
+           }
+          }
+         }
+        },
+        {
+         "label": "within one year",
+         "value": {
+          "$q": "q:lag_days",
+          "as": "countlt:d,1",
+          "div": 365.25
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "Chart",
+      "props": {
+       "title": "Years from the decision to the amendment that outdates it (2-year bins)",
+       "data": {
+        "$q": "q:lag_days",
+        "as": "hist:d,2",
+        "div": 365.25
+       }
+      }
+     },
+     {
+      "type": "Callout",
+      "props": {
+       "text": "A pair is a decision and a later amendment to a statute it rests on. Half of the pairs fall on each side of the median. It says an amendment happened, not that the holding changed."
+      }
+     },
+     {
+      "type": "Disclaimer",
+      "props": {
+       "domain": "law"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tpl:relied",
+   "title": "Statutes the most decisions rest on",
+   "sub": "Where an amendment matters most",
+   "order": 6,
+   "needs": "",
+   "spec": {
+    "type": "Stack",
+    "children": [
+     {
+      "type": "Text",
+      "props": {
+       "text": "Statutes the most decisions rest on",
+       "size": "title"
+      }
+     },
+     {
+      "type": "Table",
+      "props": {
+       "columns": [
+        "statute",
+        "rest on it",
+        "of them stale"
+       ],
+       "rows": {
+        "$q": "q:relied",
+        "as": "table:id,n,st",
+        "strip": "statute:"
+       }
+      }
+     },
+     {
+      "type": "Callout",
+      "props": {
+       "text": "A statute many decisions rest on is where an amendment matters most. Zero stale means no recorded amendment postdates those decisions."
+      }
+     },
+     {
+      "type": "Disclaimer",
+      "props": {
+       "domain": "law"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tpl:asof",
+   "title": "What was true as of a year?",
+   "sub": "Move the slider; every number is read again",
+   "order": 7,
+   "needs": "",
+   "spec": {
+    "type": "Stack",
+    "children": [
+     {
+      "type": "Text",
+      "props": {
+       "text": "What was true as of a year?",
+       "size": "title"
+      }
+     },
+     {
+      "type": "Range",
+      "props": {
+       "state": "asOf",
+       "label": {
+        "$label": "asOf"
+       },
+       "min": {
+        "$q": "q:year_bounds",
+        "as": "value:lo"
+       },
+       "max": {
+        "$q": "q:year_bounds",
+        "as": "value:hi"
+       }
+      }
+     },
+     {
+      "type": "Kpis",
+      "props": {
+       "items": [
+        {
+         "label": "outdating amendments by then",
+         "value": {
+          "$q": "q:asof_counts",
+          "as": "value:amendments",
+          "params": {
+           "y": {
+            "$state": "asOf",
+            "as": "text"
+           }
+          }
+         }
+        },
+        {
+         "label": "decisions outdated by then",
+         "value": {
+          "$q": "q:asof_counts",
+          "as": "value:outdated",
+          "params": {
+           "y": {
+            "$state": "asOf",
+            "as": "text"
+           }
+          }
+         }
+        },
+        {
+         "label": "decisions made by then",
+         "value": {
+          "$q": "q:decided_upto",
+          "as": "value:n",
+          "params": {
+           "yi": {
+            "$state": "asOf"
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "Chart",
+      "props": {
+       "title": {
+        "$tpl": "Amendments per year through {{y}}",
+        "with": {
+         "y": {
+          "$state": "asOf"
+         }
+        }
+       },
+       "data": {
+        "$q": "q:amend_upto",
+        "as": "chart:y,n",
+        "params": {
+         "y": {
+          "$state": "asOf",
+          "as": "text"
+         }
+        }
+       }
+      }
+     },
+     {
+      "type": "Callout",
+      "props": {
+       "text": "Decisions are counted from their year; amendments from their effective date. A decision is outdated once an amendment to a statute it rests on is dated after it."
+      }
+     },
+     {
+      "type": "Disclaimer",
+      "props": {
+       "domain": "law"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

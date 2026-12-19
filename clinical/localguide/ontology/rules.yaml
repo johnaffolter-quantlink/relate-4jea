@@ -9,12 +9,16 @@
 #   avg3(m, A)                   mean of the newest three results (home blood pressure)
 #   shared_measure(m)            m is tracked by two or more of the person's active conditions
 #   med(f)                       a medication factor started on or before the date
+#   genotype(g)                  a genotype result on record (e.g. mthfr_677tt)
 #   cpm_active(c)                care model c is approved and in use
 #
 # DEMO thresholds: KDIGO G and A categories and the KDIGO CKD risk heat map follow the published
 # guideline; the A1c 7%, systolic 130 mmHg, LDL 100 mg/dL and potassium 5.0 cut points are common
-# targets used here for demonstration only. Nothing here has been clinically reviewed.
-version: "0.2.0"
+# targets used here for demonstration only; hemoglobin 12 g/dL with eGFR under 45 and bicarbonate
+# 22 mmol/L with eGFR under 60 are demonstration screens, as are the systems screens: homocysteine 15,
+# B12 300 on metformin, MMA 318, vitamin D 20, HOMA-IR 2.5, PTH 65 with eGFR under 60, PHQ-9 10,
+# dietary potassium 3500 mg/day, HRV 20 ms and pulse wave velocity 10 m/s. Nothing here has been clinically reviewed.
+version: "0.3.0"
 functional: [egfr_cat, uacr_cat, ckd_risk]
 layers:
   1:
@@ -59,6 +63,22 @@ layers:
       - {id: risk_g5_a2, head: [ckd_risk, very_high], body: [[egfr_cat, G5], [uacr_cat, A2]], explain: "G5 is very high risk on the KDIGO heat map at any albuminuria"}
       - {id: risk_g5_a3, head: [ckd_risk, very_high], body: [[egfr_cat, G5], [uacr_cat, A3]], explain: "G5 is very high risk on the KDIGO heat map at any albuminuria"}
       - {id: shared_signal, head: [shared_signal, "?M", "?D"], body: [[out_of_range, "?M", "?D"], [shared_measure, "?M"]], explain: "{M} is {D} and is tracked for more than one of this person's conditions"}
+      - {id: hgb_low_ckd, head: [anemia_with_ckd, "?H"], body: [[latest, hgb, "?H"], [latest, egfr, "?E"]], guard: ["?H < 12", "?E < 45"], explain: "Hemoglobin {H} g/dL is under 12 while eGFR is {E}, under 45"}
+      - {id: co2_low_ckd, head: [acidosis_with_ckd, "?C"], body: [[latest, co2, "?C"], [latest, egfr, "?E"]], guard: ["?C < 22", "?E < 60"], explain: "Bicarbonate {C} mmol/L is under 22 while eGFR is {E}, under 60"}
+      - {id: hcy_high, head: [hyperhomocysteinemia, "?H"], body: [[latest, homocysteine, "?H"]], guard: ["?H > 15"], explain: "Homocysteine {H} umol/L is above 15, so one-carbon methylation is not keeping up"}
+      - {id: hcy_mthfr, head: [methylation_genetic, "?H"], body: [[hyperhomocysteinemia, "?H"], [genotype, mthfr_677tt]], explain: "High homocysteine ({H}) with the MTHFR 677 TT genotype points to slow folate activation"}
+      - {id: b12_metformin, head: [b12_low_on_metformin, "?B"], body: [[latest, b12, "?B"], [med, metformin]], guard: ["?B < 300"], explain: "Vitamin B12 {B} pg/mL is under 300 while on metformin, a known drug-nutrient interaction"}
+      - {id: mma_high, head: [b12_functional_deficit, "?M"], body: [[latest, mma, "?M"], [latest, b12, "?B"]], guard: ["?M > 318", "?B < 400"], explain: "Methylmalonic acid {M} nmol/L is high with B12 {B}, so B12 is short at the tissue level"}
+      - {id: vitd_low, head: [vitamin_d_low, "?D"], body: [[latest, vit_d, "?D"]], guard: ["?D < 20"], explain: "Vitamin D {D} ng/mL is under 20 (deficient)"}
+      - {id: homa_high, head: [insulin_resistance, "?H"], body: [[latest, homa_ir, "?H"]], guard: ["?H >= 2.5"], explain: "HOMA-IR {H} is 2.5 or more, so insulin resistance is likely"}
+      - {id: lowt_ir, head: [hpta_suppressed, "?T"], body: [[out_of_range, testosterone, low], [latest, testosterone, "?T"], [insulin_resistance, "?H"]], explain: "Testosterone {T} ng/dL is below range with insulin resistance (HOMA-IR {H}); insulin lowers SHBG and adiposity lowers testosterone"}
+      - {id: prl_high, head: [prolactin_high, "?P"], body: [[out_of_range, prolactin, high], [latest, prolactin, "?P"]], explain: "Prolactin {P} ng/mL is above range; dopamine normally holds it down, and reduced kidney clearance raises it"}
+      - {id: pth_ckd, head: [ckd_mbd, "?P"], body: [[latest, pth, "?P"], [latest, egfr, "?E"]], guard: ["?P > 65", "?E < 60"], explain: "PTH {P} pg/mL is above 65 while eGFR is {E}, the pattern of CKD mineral and bone disorder"}
+      - {id: mood_mod, head: [mood_symptoms, "?S"], body: [[latest, phq9, "?S"]], guard: ["?S >= 10"], explain: "PHQ-9 is {S}, in the moderate range or above"}
+      - {id: k_diet_ace, head: [potassium_diet_interaction, "?K"], body: [[latest, diet_potassium, "?K"], [med, ace_arb], [latest, potassium, "?V"]], guard: ["?K >= 3500", "?V > 5"], explain: "Dietary potassium {K} mg/day with an ACE inhibitor or ARB and serum potassium {V} above 5.0"}
+      - {id: nsaid_ace, head: [nsaid_with_ace, "yes"], body: [[med, nsaid], [med, ace_arb]], explain: "An NSAID together with an ACE inhibitor or ARB can drop kidney filtration"}
+      - {id: hrv_low, head: [autonomic_low, "?R"], body: [[latest, hrv_rmssd, "?R"]], guard: ["?R < 20"], explain: "HRV (RMSSD) {R} ms is under 20, low vagal tone (a biophysical signal)"}
+      - {id: pwv_high, head: [arterial_stiffness, "?V"], body: [[latest, pwv, "?V"]], guard: ["?V >= 10"], explain: "Pulse wave velocity {V} m/s is 10 or more, stiff large arteries (a biophysical signal)"}
       - {id: k_with_ace, head: [potassium_with_ace, "?V"], body: [[latest, potassium, "?V"], [med, ace_arb]], guard: ["?V > 5"], explain: "Potassium {V} is above 5.0 while an ACE inhibitor or ARB is active"}
   3:
     name: policy
@@ -72,6 +92,22 @@ layers:
       - {id: flag_k_ace, head: [flag, potassium_with_ace], body: [[potassium_with_ace, "?V"]], explain: "High potassium while on an ACE inhibitor or ARB"}
       - {id: flag_a1c, head: [flag, a1c_above], body: [[a1c_above_target, "?V"]], explain: "A1c at or above 7%"}
       - {id: flag_bp, head: [flag, bp_above], body: [[bp_above_target, "?A"]], explain: "Home systolic average at or above 130"}
+      - {id: flag_anemia, head: [flag, anemia_ckd], body: [[anemia_with_ckd, "?H"]], explain: "Low hemoglobin with reduced kidney function"}
+      - {id: flag_acidosis, head: [flag, acidosis_ckd], body: [[acidosis_with_ckd, "?C"]], explain: "Low bicarbonate with reduced kidney function"}
+      - {id: flag_methyl, head: [flag, methylation], body: [[hyperhomocysteinemia, "?H"]], explain: "High homocysteine"}
+      - {id: flag_methyl_gen, head: [flag, methylation_genetic], body: [[methylation_genetic, "?H"]], explain: "High homocysteine with MTHFR TT"}
+      - {id: flag_b12, head: [flag, b12_metformin], body: [[b12_low_on_metformin, "?B"]], explain: "Low B12 on metformin"}
+      - {id: flag_mma, head: [flag, b12_functional], body: [[b12_functional_deficit, "?M"]], explain: "Functional B12 deficit"}
+      - {id: flag_vitd, head: [flag, vitamin_d_low], body: [[vitamin_d_low, "?D"]], explain: "Vitamin D deficient"}
+      - {id: flag_ir, head: [flag, insulin_resistance], body: [[insulin_resistance, "?H"]], explain: "Insulin resistance"}
+      - {id: flag_hpta, head: [flag, hpta_suppressed], body: [[hpta_suppressed, "?T"]], explain: "Low testosterone with insulin resistance"}
+      - {id: flag_prl, head: [flag, prolactin_high], body: [[prolactin_high, "?P"]], explain: "High prolactin"}
+      - {id: flag_mbd, head: [flag, ckd_mbd], body: [[ckd_mbd, "?P"]], explain: "CKD mineral and bone disorder pattern"}
+      - {id: flag_mood, head: [flag, mood], body: [[mood_symptoms, "?S"]], explain: "Moderate depressive symptoms"}
+      - {id: flag_k_diet, head: [flag, potassium_diet], body: [[potassium_diet_interaction, "?K"]], explain: "Dietary potassium interaction"}
+      - {id: flag_nsaid_ace, head: [flag, nsaid_ace], body: [[nsaid_with_ace, "yes"]], explain: "NSAID with ACE inhibitor or ARB"}
+      - {id: flag_hrv, head: [flag, autonomic_low], body: [[autonomic_low, "?R"]], explain: "Low HRV"}
+      - {id: flag_pwv, head: [flag, arterial_stiffness], body: [[arterial_stiffness, "?V"]], explain: "Arterial stiffness"}
       - {id: flag_ldl, head: [flag, ldl_above], body: [[ldl_above_target, "?V"]], explain: "LDL at or above 100"}
 # Decision Card metadata for layer-3 flags. verdict: review = take to a clinician; decided = settled
 # from the records with nothing to act on now.
@@ -85,3 +121,19 @@ flags:
   a1c_above: {title: "A1c above target", verdict: review, order: 7}
   bp_above: {title: "Blood pressure above target", verdict: review, order: 8}
   ldl_above: {title: "LDL above target", verdict: review, order: 9}
+  anemia_ckd: {title: "Low hemoglobin with kidney disease", verdict: review, order: 10}
+  acidosis_ckd: {title: "Low bicarbonate with kidney disease", verdict: review, order: 11}
+  methylation: {title: "High homocysteine (methylation)", verdict: review, order: 12}
+  methylation_genetic: {title: "High homocysteine with MTHFR TT", verdict: review, order: 13}
+  b12_metformin: {title: "Low B12 on metformin (drug-nutrient)", verdict: review, order: 14}
+  b12_functional: {title: "Functional B12 deficit (high MMA)", verdict: review, order: 15}
+  vitamin_d_low: {title: "Vitamin D deficient", verdict: review, order: 16}
+  insulin_resistance: {title: "Insulin resistance (HOMA-IR)", verdict: review, order: 17}
+  hpta_suppressed: {title: "Low testosterone with insulin resistance (HPTA)", verdict: review, order: 18}
+  prolactin_high: {title: "High prolactin (dopaminergic)", verdict: review, order: 19}
+  ckd_mbd: {title: "CKD mineral and bone disorder pattern", verdict: review, order: 20}
+  mood: {title: "Moderate depressive symptoms", verdict: review, order: 21}
+  potassium_diet: {title: "High-potassium diet on an ACE inhibitor or ARB", verdict: review, order: 22}
+  nsaid_ace: {title: "NSAID with an ACE inhibitor or ARB (drug-drug)", verdict: review, order: 23}
+  autonomic_low: {title: "Low heart rate variability (biophysical)", verdict: review, order: 24}
+  arterial_stiffness: {title: "Stiff arteries (biophysical)", verdict: review, order: 25}

@@ -11,10 +11,10 @@ from .db import GraphStore
 from .trace import add, event, span
 
 NUM = r"(-?\d+(?:\.\d+)?)"
-# e.g. "HbA1c  7.2 %  (4.0-5.6)  2026-03-02"  -- range and date optional
+# e.g. "HbA1c  7.2 %  (4.0-5.6) H  2026-03-02"  -- range, lab flag and date optional
 LAB_LINE = re.compile(
     rf"^\s*(?P<name>[A-Za-z][A-Za-z0-9 /]*?)\s*[:\-]?\s+{NUM}\s*(?P<unit>[^\s(]+)?"
-    rf"(?:\s*\(\s*{NUM}\s*[-–]\s*{NUM}\s*\))?(?:\s+(?P<date>\d{{4}}-\d{{2}}-\d{{2}}))?\s*$"
+    rf"(?:\s*\(\s*{NUM}\s*[-–]\s*{NUM}\s*\))?(?:\s+(?P<flag>HH|LL|H|L))?(?:\s+(?P<date>\d{{4}}-\d{{2}}-\d{{2}}))?\s*$"
 )
 
 

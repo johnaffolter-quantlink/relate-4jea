@@ -35,7 +35,7 @@ def test_two_copies_merge_without_loss(tmp_path):
     a, b = wsp.Workspace.load(FIXTURE), wsp.Workspace.load(FIXTURE)
     a.add_card("note:a", text="from agent A")
     b.add_card("note:b", text="from agent B")
-    b.review("statute:C.R.S. § 5-12-102", "rejected", reason="not yet checked")
+    b.review("statute:C.R.S. § 5-12-102", "dismissed", reason="not yet checked")
     a.merge(b.save(tmp_path / "b.sovws"))
     assert {"note:a", "note:b"} <= set(a.cards())
     assert set(a.verify().values()) == {True} and len(a.reviews()) == 2

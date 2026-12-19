@@ -10,12 +10,12 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? +proce
 const LIM = { sizes: arg('--max-sizes', 5), weights: arg('--max-weights', 3), off: arg('--max-off-grid', 0.03), faces: 1 };
 const fileArg = process.argv.slice(2).find((a, i, v) => !a.startsWith('--') && !(v[i - 1] || '').startsWith('--'));
 const file = 'file://' + path.resolve(fileArg || path.join(__dirname, '..', 'explorer', 'standalone.html'));
-const TABS = ['canvas', 'overview', 'answer', 'law', 'finance', 'health', 'assurance', 'trace', 'why', 'spacetime', 'map', 'timeline', 'align', 'paths', 'graph', 'schema', 'replay', 'lab', 'templates', 'guides'];
+const TABS = ['canvas', 'overview', 'answer', 'law', 'finance', 'health', 'assurance', 'trace', 'why', 'spacetime', 'map', 'timeline', 'align', 'paths', 'graph', 'schema', 'replay', 'lab', 'templates', 'guides', 'landscape'];
 const views = process.env.SOVCTX_AUDIT_VIEWS ? process.env.SOVCTX_AUDIT_VIEWS.split(',') : TABS;
 if (views.some((v) => !TABS.includes(v))) throw new Error('Unknown audit view');
 // Subtab names that differ from the page title they open (the Review queue is titled Review).
 const SUBTAB_ONLY = ['Queue', 'Chat'];
-const TITLES = { canvas: 'Canvas', overview: 'Overview', answer: 'Question', law: 'Law', finance: 'Finance', health: 'Health (synthetic)', assurance: 'Proofs and specs', why: 'Review', spacetime: 'Space and time', map: 'Map', timeline: 'Timeline', align: 'Alignment', paths: 'Paths', graph: 'Graph', schema: 'Model', replay: 'Agent replay', lab: 'Query', trace: 'Trace', templates: 'Templates', guides: 'Guides' };
+const TITLES = { canvas: 'Canvas', overview: 'Overview', answer: 'Question', law: 'Law', finance: 'Finance', health: 'Health (synthetic)', assurance: 'Proofs and specs', why: 'Review', spacetime: 'Space and time', map: 'Map', timeline: 'Timeline', align: 'Alignment', paths: 'Paths', graph: 'Graph', schema: 'Model', replay: 'Agent replay', lab: 'Query', trace: 'Trace', templates: 'Templates', guides: 'Guides', landscape: 'Landscape' };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
   const sizes = new Map(), weights = new Map(), heads = new Map(), ctl = new Map(), clipped = [], offs = [];
