@@ -63,3 +63,20 @@ Closest match to what we already have. Aligned as follows.
 | All motion stops under reduced motion | already gated; the audit gets a check that fails on any animation that is not |
 
 Added to the order: step 3 (calendar) now also carries the Up next strip and the kind filter.
+
+## Fifth reference: the Task Board (kanban)
+Fits the Review queue, not the agents. The agenda already ranks flags (`sovctx agenda`); review and claim are existing write tools.
+
+| Their part | Ours |
+|---|---|
+| Columns by status | New flag, Looking, Claimed, Settled (a flag is "a source it rests on changed after it", never "wrong") |
+| Card: title, priority, two detail lines, status, counts | card: decision or rule, strength and basis, source that changed, age, who claimed it |
+| Drag between columns, reorder | drag = claim or settle through the existing review tool, with a keyboard twin (card menu: Claim, Settle) |
+| Detail panel (status, priority, labels, assignee) | `SOV.panel`: why path, evidence, Claim, Settle with a note |
+| Search, filter by label, compact view | search; filter by domain (law, tax); compact toggle |
+| "Show more" per column (50 at a time) | same paging, so a thousand flags stay quick |
+| Due dates are the only tinted badges | only strength is tinted (strong / medium / weak), with a word beside the colour |
+| Focus returns to the card after the panel closes; Esc to cancel an add | already our `SOV.panel` rule; tested |
+
+Rules kept: moves are writes through `sovctx_review` / `sovctx_claim` only (never by editing `store/sovctx.rl`), read-only by default in the page, and every card quotes strength and basis.
+Order: this is step 2b, after the runs table, since it reuses the same table and panel pieces.
