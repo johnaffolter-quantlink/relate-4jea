@@ -663,7 +663,7 @@ function renderBuilder(root) {
   function renderSourcesView() {
     const v = $b('bd-sources'); v.textContent = ''
     const used = {}; B.wires(doc).filter((x) => x.kind === 'data').forEach((x) => { const b = doc.pages.flatMap((p) => p.blocks).find((y) => y.id === x.block); if (b) used[b.src.id] = (used[b.src.id] || 0) + 1 })
-    const tb = el('table', 'bd-tbl'), hd = el('tr'); ;['Source', ...B.HOPS.map((h) => h[1]), 'Fields', 'Rows', 'Used by'].forEach((h) => hd.appendChild(el('th', null, h))); tb.appendChild(hd)
+    const tb = el('table', 'bd-tbl'), hd = el('tr'); ;['Source', ...B.HOPS.map((h) => h[1]), 'Returns', 'Rows', 'Used by'].forEach((h) => hd.appendChild(el('th', null, h))); tb.appendChild(hd)
     SRC.forEach((s) => {
       const m = META.get(s.id), g = B.gaps(m), tr = el('tr'); const c0 = el('td'); c0.appendChild(el('strong', null, s.title)); c0.appendChild(el('small', null, ' ' + s.id)); tr.appendChild(c0)
       B.HOPS.forEach(([k, n]) => { const ok = m && m.hops[k].ok, td = el('td', ok ? 'ok' : 'gap', ok ? '✓' : '✗'); td.title = ok ? n : (m ? m.hops[k].why : 'No description generated'); tr.appendChild(td) })
