@@ -44,10 +44,11 @@ def main() -> None:
     served = set(serve_mod.sources())
     print(f"  HTTP routes (serve.py)    {len(http['GET'])} GET + {len(http['POST'])} POST without OpenAPI, plus {len(served)} generated sources from ontology/openapi.json")
     geo_tools = set(geospec.mcp_tools(geo))
-    print(f"  with an OpenAPI source    {len(geo_tools & mcp)} of {len(mcp)} MCP tools (geo only)")
+    gen_tools = {f"sovctx_{o}" for o in ops(gen)}
+    print(f"  with an OpenAPI source    {len((geo_tools | gen_tools) & mcp)} of {len(mcp)} MCP tools ({len(geo_tools & mcp)} geo, {len(gen_tools & mcp)} generated sources)")
     print("Logic")
     print(f"  data sources              {len(src)} ({len(logic)} logic nodes in the supergraph); in generated OpenAPI: {len(src) == len(ops(gen))}")
-    print(f"  sources not served        {sorted(ops(gen) - served) or 'none: all served at /api/<operationId>'}; as MCP tools: {len(ops(gen) & mcp)}")
+    print(f"  sources not served        {sorted(ops(gen) - served) or 'none: all served at /api/<operationId>'}; as MCP tools: {len(gen_tools & mcp)}")
     print("Document")
     doc_schema = json.loads((ROOT / "spec" / "ui" / "builder-doc.schema.json").read_text())
     print(f"  Builder doc               {{v:1, goal, pages[{{id, blocks[]}}]}}; JSON Schema {doc_schema['$id']} ({len(doc_schema['$defs']['block']['properties']['type']['enum'])} block types), parseDoc stays hand-written")

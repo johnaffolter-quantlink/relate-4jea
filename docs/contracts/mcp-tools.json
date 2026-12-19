@@ -497,6 +497,150 @@
   },
   "writes": false
  },
+ "sovctx_get_amend_all_years": {
+  "core": false,
+  "description": "Amendments per year, every statute. Read-only. Rows have: y, n.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_get_amend_by_statute": {
+  "core": false,
+  "description": "Amendments per year for one statute. Read-only. Rows have: y, n.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_get_amend_dates": {
+  "core": false,
+  "description": "Dated amendments, newest first. Read-only. Rows have: id, at.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_get_amend_sources": {
+  "core": false,
+  "description": "Where the dated amendments come from. Read-only. Rows have: s, n.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_get_amend_upto": {
+  "core": false,
+  "description": "Amendments per year up to a year. Read-only. Rows have: y, n.",
+  "inputSchema": {
+   "properties": {
+    "y": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "y"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_get_asof_counts": {
+  "core": false,
+  "description": "What had happened by a year. Read-only. Rows have: outdated, amendments.",
+  "inputSchema": {
+   "properties": {
+    "y": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "y"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_get_decided_upto": {
+  "core": false,
+  "description": "Decisions made by a year. Read-only. Rows have: n.",
+  "inputSchema": {
+   "properties": {
+    "yi": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "yi"
+   ],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_get_headline": {
+  "core": false,
+  "description": "Decisions resting on amended law. Read-only. Rows have: total, flagged.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_get_lag_days": {
+  "core": false,
+  "description": "Days from a decision to the amendment that outdates it. Read-only. Rows have: d.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_get_relied": {
+  "core": false,
+  "description": "Statutes the most decisions rest on. Read-only. Rows have: id, n, st.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_get_states_flagged": {
+  "core": false,
+  "description": "States with the most flagged decisions. Read-only. Rows have: state, decisions, flagged.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
+ "sovctx_get_year_bounds": {
+  "core": false,
+  "description": "First and last dated amendment. Read-only. Rows have: lo, hi.",
+  "inputSchema": {
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "writes": false
+ },
  "sovctx_hybrid": {
   "core": false,
   "description": "Vector search for claims, then proof/support counts via graph traversal.",

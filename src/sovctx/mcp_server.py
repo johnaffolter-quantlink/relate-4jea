@@ -22,6 +22,7 @@ from . import queries as q
 from . import reason as rs_
 from . import render as rd_
 from . import sim as sim_
+from . import sources as src_
 from . import templates as tpl_
 from .db import open_store
 from .fork import working_db
@@ -206,6 +207,8 @@ TOOLS.update(cb_.MCP_TOOLS)  # cookbook verbs: same names and arguments as the C
 TOOLS.update(ctx_.MCP_TOOLS)  # saved paths and add-data
 TOOLS.update(tpl_.MCP_TOOLS)  # query templates: list, run by id, agent-led ask
 TOOLS.update(geo_.MCP_TOOLS)  # geo verbs bbox and stale_near (nearby is above)
+TOOLS.update(src_.MCP_TOOLS)  # the generated data sources, one read-only tool each, read from ontology/openapi.json
+
 
 CORE = (
     "sovctx_schema",
@@ -311,6 +314,7 @@ def _call(conn, name, a):
         "sovctx_jurisdictions": lambda: q.jurisdictions(conn),
         "sovctx_cypher": lambda: q.cypher(conn, a["statement"]),
     }.get(name)
+    f = src_.lookup(conn, name, a) or f
     f = ctx_.lookup(conn, name, a) or f
     f = tpl_.lookup(conn, name, a) or f
     f = cb_.lookup(conn, name, a) or f  # the registry wins: traced review/remember, resolve with fuzzy fallback
@@ -358,7 +362,7 @@ def handle(msg, db):
         try:
             with open_store(
                 working_db(db, os.environ.get("SOVCTX_AGENT", "mcp"), p["name"] in WRITES),
-                read_only=p["name"] == "sovctx_cypher",  # the engine refuses writes; no keyword list to bypass
+                read_only=p["name"] == "sovctx_cypher" or p["name"] in src_.MCP_TOOLS,  # the engine refuses writes; no keyword list to bypass
             ) as conn:
                 out = call(conn, p["name"], p.get("arguments") or {})
             return {"content": [{"type": "text", "text": json.dumps(out, default=str)}]}

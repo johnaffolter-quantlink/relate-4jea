@@ -23,6 +23,7 @@ from . import reason as R
 from . import render as rd
 from .db import open_store
 from .fork import working_db
+from .sources import run_source, sources  # shared with the MCP server
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "explorer" / "standalone.html"
@@ -55,43 +56,6 @@ def _answer_trace(conn, args):
     from sovharness import answer_trace
 
     return {"source": "local-backend", "trace": answer_trace.build(conn, text.strip())}
-
-
-_SOURCES: dict | None = None
-
-
-def sources() -> dict:
-    """The generated data sources as {operationId: (cypher, params, limit)}. The route list and the parameter types come from
-    ontology/openapi.json, the file a client is given, so the server cannot serve what the spec does not declare."""
-    global _SOURCES
-    if _SOURCES is None:
-        spec = json.loads((ROOT / "ontology" / "openapi.json").read_text())
-        cy = {b["id"]: b for b in json.loads((ROOT / "ontology" / "ui-bindings.json").read_text())["queries"]}
-        by_op = {s["operationId"]: s["id"] for s in json.loads((ROOT / "ontology" / "sources.json").read_text())["sources"]}
-        out = {}
-        for path, item in spec["paths"].items():
-            op = item["get"]
-            b = cy[by_op[op["operationId"]]]
-            out[op["operationId"]] = (b["cypher"], {p["name"]: p["schema"]["type"] for p in op["parameters"]}, b["limit"])
-        _SOURCES = out
-    return _SOURCES
-
-
-def run_source(conn, op, a):
-    """Run one declared source with its declared parameters. Missing, unknown or mistyped parameters are refused before anything runs."""
-    cypher, types, limit = sources()[op]
-    extra = sorted(set(a) - set(types))
-    if extra:
-        raise q.QueryError(f"unknown parameter {extra[0]}", "declared: " + (", ".join(types) or "none"))
-    params = {}
-    for name, kind in types.items():
-        if name not in a:
-            raise q.QueryError(f"missing parameter {name}", f"{op} needs {', '.join(types)}")
-        try:
-            params[name] = int(a[name]) if kind == "integer" else a[name]
-        except ValueError:
-            raise q.QueryError(f"{name} must be a whole number", "pass digits only") from None
-    return q.run(conn, cypher, params, limit)["rows"]
 
 
 def _limit(a, default):
