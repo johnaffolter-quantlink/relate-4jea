@@ -45,3 +45,21 @@ Each step: ruff, pytest, ui_check, door_check, question_check, ui_audit pass; ke
 
 ## Cost
 About 600 lines across `agents.js`, CSS and labels, plus three small Node tests.
+
+## Fourth reference: the Schedule screen (API reference pasted)
+Closest match to what we already have. Aligned as follows.
+
+| Their prop or behaviour | Ours |
+|---|---|
+| `events` (title, start, end as wall time, colour, people with reply, link, agenda, notes) | schedule runs: target, due time (wall time in the schedule's zone), result word, evidence link, what changed |
+| `calendars` filter, one per colour | filter by target kind (law, opinion, dataset), colour from tokens, plus a word beside the colour |
+| `today`, `now` props | `now` is injected, never read inside the pure core (`nextRuns`, `dueRuns` already take it), so tests are exact |
+| Up next: four cards, two when narrower, swipe on phones | next runs strip above the table; keeps the Run it now watch strip |
+| Today, This week, range, ‹ › | the calendar view's bar; range label says what it shows; the state is a word, not only colour |
+| Meeting window over the app, sheet on phones | `SOV.panel`; at 390 px it rises as a sheet (one CSS rule) |
+| Enter opens, Esc closes, focus returns to the meeting | already how `SOV.panel` behaves; the test walks it |
+| Reply is a word, not only a colour | a run's result is "changed", "same" or "first look" in words and colour |
+| `loading`, `empty`, `onNewMeeting` | the one empty and loading sentence set; New schedule button in the bar |
+| All motion stops under reduced motion | already gated; the audit gets a check that fails on any animation that is not |
+
+Added to the order: step 3 (calendar) now also carries the Up next strip and the kind filter.
