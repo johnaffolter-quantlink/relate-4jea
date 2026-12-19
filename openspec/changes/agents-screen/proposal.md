@@ -80,3 +80,18 @@ Fits the Review queue, not the agents. The agenda already ranks flags (`sovctx a
 
 Rules kept: moves are writes through `sovctx_review` / `sovctx_claim` only (never by editing `store/sovctx.rl`), read-only by default in the page, and every card quotes strength and basis.
 Order: this is step 2b, after the runs table, since it reuses the same table and panel pieces.
+
+## Sixth reference: AI Chat / Double Sidebar
+Fits Ask, not the agents. Their chat searches the web; ours answers from the graph, so the "what it read" line shows graph evidence instead.
+
+| Their part | Ours |
+|---|---|
+| Icon rail that always stays (sections, notifications, settings) | the header and palette already do this; the rail is optional and only if the Agents screen needs a home |
+| Chat column with a project switcher | past questions list, grouped by target kind (law, tax, opinion), pinned first |
+| One folding line: "searched, read 6 pages, compared" | the answer trace: view picked, query run, rows read, in one folding line (the trace we already record) |
+| Answer, then artifacts handed over | answer, then Pin to canvas and Open evidence (the watch strip's buttons) |
+| Artifacts open in a work area on the right | `SOV.panel`, or a side tab beside the table on wide screens |
+| Streaming answer, tool rows with timings | rows already carry ms; the stream is a local render, no network |
+| Sample replies to anything | none: no invented answers; an unanswerable question says so and offers the nearest guide |
+
+Rule kept: the page makes no web search and sends nothing out. If a web-reading agent is ever wanted, it goes through `calls.guarded_post` with the host allowlist and the $0 default cap, after its own spec and your go-ahead.
