@@ -27,6 +27,8 @@ import urllib.request
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
+from sovctx import calls
+
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 
 
@@ -279,9 +281,17 @@ class Client:
 
     def act(self, system, messages, schema, seed=None):
         body = request_body(self.p, self.model_name, system, messages, schema, seed=seed)
-        req = urllib.request.Request(endpoint(self.p), json.dumps(body).encode(), headers(self.p))
-        with urllib.request.urlopen(req, timeout=self.timeout) as f:
-            return read_response(self.p, json.loads(f.read()))
+        r, _ = calls.guarded_post(
+            endpoint(self.p),
+            body,
+            headers(self.p),
+            provider=self.p.name,
+            model=self.model_name,
+            stage="harness",
+            timeout=self.timeout,
+            allow_remote=True,  # check_allowed() in __init__ already enforced SOVCTX_ALLOW_REMOTE for this provider
+        )
+        return read_response(self.p, r)
 
 
 def describe() -> list[dict]:

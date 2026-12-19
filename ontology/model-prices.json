@@ -1,0 +1,9 @@
+{
+  "schema": "sovctx-model-prices/0.1",
+  "unit": "usd per million tokens",
+  "note": "Placeholders: edit to the rates on your plan. Local models cost nothing. A model not listed uses `default` and its cost is logged as estimated.",
+  "default": { "in": 3.0, "out": 15.0 },
+  "models": {
+    "anthropic/claude-haiku-5-5": { "in": 1.0, "out": 5.0 }
+  }
+}
