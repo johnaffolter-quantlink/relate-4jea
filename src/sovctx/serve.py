@@ -57,6 +57,43 @@ def _answer_trace(conn, args):
     return {"source": "local-backend", "trace": answer_trace.build(conn, text.strip())}
 
 
+_SOURCES: dict | None = None
+
+
+def sources() -> dict:
+    """The generated data sources as {operationId: (cypher, params, limit)}. The route list and the parameter types come from
+    ontology/openapi.json, the file a client is given, so the server cannot serve what the spec does not declare."""
+    global _SOURCES
+    if _SOURCES is None:
+        spec = json.loads((ROOT / "ontology" / "openapi.json").read_text())
+        cy = {b["id"]: b for b in json.loads((ROOT / "ontology" / "ui-bindings.json").read_text())["queries"]}
+        by_op = {s["operationId"]: s["id"] for s in json.loads((ROOT / "ontology" / "sources.json").read_text())["sources"]}
+        out = {}
+        for path, item in spec["paths"].items():
+            op = item["get"]
+            b = cy[by_op[op["operationId"]]]
+            out[op["operationId"]] = (b["cypher"], {p["name"]: p["schema"]["type"] for p in op["parameters"]}, b["limit"])
+        _SOURCES = out
+    return _SOURCES
+
+
+def run_source(conn, op, a):
+    """Run one declared source with its declared parameters. Missing, unknown or mistyped parameters are refused before anything runs."""
+    cypher, types, limit = sources()[op]
+    extra = sorted(set(a) - set(types))
+    if extra:
+        raise q.QueryError(f"unknown parameter {extra[0]}", "declared: " + (", ".join(types) or "none"))
+    params = {}
+    for name, kind in types.items():
+        if name not in a:
+            raise q.QueryError(f"missing parameter {name}", f"{op} needs {', '.join(types)}")
+        try:
+            params[name] = int(a[name]) if kind == "integer" else a[name]
+        except ValueError:
+            raise q.QueryError(f"{name} must be a whole number", "pass digits only") from None
+    return q.run(conn, cypher, params, limit)["rows"]
+
+
 def _limit(a, default):
     try:
         return max(1, min(int(a.get("limit", default)), 500))
@@ -145,7 +182,7 @@ def make_handler(db, port, read_only=False):
                 return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
             if u.path == "/api/ping":
                 return self._send(
-                    200, {"ok": True, "get": sorted(GET), "post": sorted(POST), "writable": not read_only}
+                    200, {"ok": True, "get": sorted(GET), "post": sorted(POST), "sources": sorted(sources()), "writable": not read_only}
                 )
             if u.path == "/api/demo":
                 from . import cli, cookbookapi, usecases
@@ -184,6 +221,8 @@ def make_handler(db, port, read_only=False):
             name = u.path.removeprefix("/api/")
             if name in GET:
                 return self._run(GET[name], a)
+            if name in sources():
+                return self._run(lambda c, args: run_source(c, name, args), a)
             self._send(404, {"error": "not found", "hint": "/api/ping lists routes"})
 
         def do_POST(self):

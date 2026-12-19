@@ -17,7 +17,7 @@ sys.path[:0] = [str(ROOT / "src")]
 
 
 def main() -> None:
-    from sovctx import geospec, mcp_server
+    from sovctx import geospec, mcp_server, serve as serve_mod
 
     geo = geospec.load()
     gen = json.loads((ROOT / "ontology" / "openapi.json").read_text())
@@ -41,12 +41,13 @@ def main() -> None:
     print(f"  response codes declared   {sorted(resp)}")
     print("Callable surfaces")
     print(f"  MCP tools                 {len(mcp)} (contract file lists {len(contract)}; same set: {mcp == contract})")
-    print(f"  HTTP routes (serve.py)    {len(http['GET'])} GET + {len(http['POST'])} POST, no OpenAPI")
+    served = set(serve_mod.sources())
+    print(f"  HTTP routes (serve.py)    {len(http['GET'])} GET + {len(http['POST'])} POST without OpenAPI, plus {len(served)} generated sources from ontology/openapi.json")
     geo_tools = set(geospec.mcp_tools(geo))
     print(f"  with an OpenAPI source    {len(geo_tools & mcp)} of {len(mcp)} MCP tools (geo only)")
     print("Logic")
     print(f"  data sources              {len(src)} ({len(logic)} logic nodes in the supergraph); in generated OpenAPI: {len(src) == len(ops(gen))}")
-    print(f"  callable as MCP or HTTP   {sorted(ops(gen) & (mcp | set(http['GET']) | set(http['POST'])))}")
+    print(f"  sources not served        {sorted(ops(gen) - served) or 'none: all served at /api/<operationId>'}; as MCP tools: {len(ops(gen) & mcp)}")
     print("Document")
     print("  Builder doc               {v:1, goal, pages[{id, blocks[]}]}; checked by hand-written parseDoc, JSON Schema: none")
     print(f"  page-slots schema         {page_schema['$schema'].rsplit('/', 2)[-2]} $id {page_schema['$id']} (a different document)")

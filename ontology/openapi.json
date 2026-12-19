@@ -7,7 +7,7 @@
  },
  "servers": [
   {
-   "url": "http://127.0.0.1:8765",
+   "url": "http://127.0.0.1:8765/api",
    "description": "python3 -m sovctx.serve; binds 127.0.0.1 only"
   }
  ],
@@ -493,7 +493,7 @@
       "in": "query",
       "required": true,
       "schema": {
-       "type": "string"
+       "type": "integer"
       }
      }
     ],
