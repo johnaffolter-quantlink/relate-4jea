@@ -1,0 +1,127 @@
+{
+ "schema": "sovctx-workspace/0.1",
+ "site": "site-a",
+ "clock": 11,
+ "meta": {
+  "title": {
+   "v": "brief check",
+   "t": [
+    1,
+    "site-a"
+   ]
+  }
+ },
+ "blocks": {
+  "b1": {
+   "type": {
+    "v": "Table",
+    "t": [
+     2,
+     "site-a"
+    ]
+   },
+   "label": {
+    "v": "Flagged decisions",
+    "t": [
+     3,
+     "site-a"
+    ]
+   },
+   "x": {
+    "v": 16,
+    "t": [
+     4,
+     "site-a"
+    ]
+   },
+   "y": {
+    "v": 24,
+    "t": [
+     5,
+     "site-a"
+    ]
+   },
+   "query": {
+    "v": {
+     "cypher": "MATCH (d:Decision) RETURN d LIMIT 10"
+    },
+    "t": [
+     6,
+     "site-a"
+    ]
+   },
+   "_gone": {
+    "v": false,
+    "t": [
+     7,
+     "site-a"
+    ]
+   }
+  },
+  "b2": {
+   "type": {
+    "v": "Text",
+    "t": [
+     8,
+     "site-a"
+    ]
+   },
+   "text": {
+    "v": "gone",
+    "t": [
+     9,
+     "site-a"
+    ]
+   },
+   "_gone": {
+    "v": true,
+    "t": [
+     11,
+     "site-a"
+    ]
+   }
+  }
+ },
+ "dispositions": {
+  "rcpt:b0f46c8ba9bc": {
+   "v": 1,
+   "node": "opinion:cap:1",
+   "verdict": "confirmed",
+   "reason": "amended after",
+   "author": "local",
+   "at": "2026-12-19T06:27:04.030Z",
+   "asof": null,
+   "evidence": {
+    "rests_on": 1
+   },
+   "id": "rcpt:b0f46c8ba9bc",
+   "hash": "sha256:b0f46c8ba9bc21a1f3e8dbe574636af241aaed730a6d709c45dd7d80a1dde78c"
+  },
+  "rcpt:a05d1d1a44ea": {
+   "v": 1,
+   "node": "opinion:cap:2",
+   "verdict": "dismissed",
+   "reason": "edited later",
+   "author": "local",
+   "at": "2026-12-19T06:27:04.033Z",
+   "asof": null,
+   "evidence": {},
+   "id": "rcpt:a05d1d1a44ea",
+   "hash": "sha256:a05d1d1a44ea90a91c1e97cf096a3a5c547ed5e24850021e7a70a68f45fe9271"
+  }
+ },
+ "storeDigest": null,
+ "spec": [
+  {
+   "id": "b1",
+   "type": "Table",
+   "label": "Flagged decisions",
+   "x": 16,
+   "y": 24,
+   "query": {
+    "cypher": "MATCH (d:Decision) RETURN d LIMIT 10"
+   }
+  }
+ ],
+ "exportedAt": "2026-12-19T00:00:00Z"
+}

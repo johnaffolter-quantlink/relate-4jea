@@ -775,6 +775,8 @@ function installWorkspace() {
     return LABELS
   }
   /** Display text for a term from the graph; `full` returns {text, plural, hint}. Falls back to the term, never throws. */
+  // Receipt checks for files opened from elsewhere (a JSON workspace's decisions are verified before they are kept).
+  SOV.verifyReceipt = verifyReceipt
   SOV.labelFor = (term, plural, group, full) => {
     const r = labelTable().get((group ? group + ':' : '') + term) || (group ? null : labelTable().get(term))
     if (full) return r ? { text: r.text, plural: r.plural, hint: r.hint } : null
@@ -955,12 +957,37 @@ function installWorkspace() {
   /** Every receipt, with a check that each still matches its hash, and ways to take them elsewhere. */
   SOV.mountReceipts = (host) => {
     host.textContent = ''
+    // Decisions in the shared workspace that this form did not make: from the canvas, a file or an agent (sovctx ws).
+    const elsewhere = async (list) => {
+      if (!SOV.ws || !SOV.ws.open) return []
+      try {
+        const w = await (window.__sovWs || (window.__sovWs = SOV.ws.open('canvas')))
+        const mine = new Set(list.map((r) => r.id))
+        const rv = w.reviews()
+        return Object.keys(rv).filter((id) => !(rv[id].evidence || []).some((e) => mine.has(e))).map((id) => ({ node: id, ...rv[id] })).sort((a, b) => (a.at < b.at ? 1 : -1))
+      } catch (e) { return [] }
+    }
     const draw = async () => {
       const list = store.all()
+      const other = await elsewhere(list)
       host.textContent = ''
-      const head = el('div', 'sov-actions'); head.append(el('h3', null, 'Recorded decisions'), el('span', 'sov-n', String(list.length)))
+      const head = el('div', 'sov-actions'); head.append(el('h3', null, 'Recorded decisions'), el('span', 'sov-n', String(list.length + other.length)))
       host.append(head)
-      if (!list.length) { host.append(el('p', 'stat', 'None yet. Open a flag and record a decision; it will be kept here with its evidence.')); return }
+      const drawOther = async () => {
+        if (!other.length) return
+        host.append(el('p', 'stat', 'From the canvas, a workspace file or an agent. Save the workspace file from the canvas to share these.'))
+        const ul = el('ul', 'sov-list')
+        for (const r of other.slice(0, 50)) {
+          const ok = await SOV.ws.verifyReview(r.node, r)
+          const l = SOV.labelFor(r.verdict, false, 'verdict', true)
+          const who = r.author && r.author !== 'you' ? ' · by ' + r.author : ''
+          const li = el('li'); li.append(el('span', 'tag ' + (r.verdict === 'confirmed' ? 'amber' : 'teal'), l ? l.text : r.verdict), document.createTextNode(' '), kindLink({ id: r.node, text: (() => { try { const n = Q('MATCH (n {id: $id}) RETURN coalesce(n.text, n.name, n.id) AS t LIMIT 1', { id: r.node })[0]; return n ? n.t : r.node } catch (e) { return r.node } })() }), document.createTextNode(' · ' + String(r.at).slice(0, 10) + who + ' · '), el('span', ok ? 'tag teal' : 'tag red', ok ? ' hash matches' : ' hash does not match'))
+          if (r.reason) li.append(el('div', 'stat', r.reason))
+          ul.append(li)
+        }
+        host.append(ul)
+      }
+      if (!list.length) { if (other.length) return drawOther(); host.append(el('p', 'stat', 'None yet. Open a flag and record a decision; it will be kept here with its evidence.')); return }
       const bar = el('div', 'sov-actions')
       const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click() }
       const b1 = el('button', 'chip', 'Export JSON'); b1.type = 'button'; b1.onclick = () => dl('sovctx-decisions.json', JSON.stringify({ format: 'sovctx-receipts/1', asof: ASOF, receipts: list }, null, 1), 'application/json')
@@ -974,6 +1001,7 @@ function installWorkspace() {
         li.append(el('div', 'stat', r.reason)); ul.append(li)
       }
       host.append(ul)
+      await drawOther()
     }
     SOV.refreshReceipts = draw
     draw()

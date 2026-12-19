@@ -12,7 +12,7 @@
 // own origin and are never undone here. Viewport and selection are per-person and live outside the doc.
 import * as Y from 'yjs';
 import { IndexeddbPersistence } from 'y-indexeddb';
-import { encodeFile, decodeFile } from './format.js';
+import { encodeFile, decodeFile, readJsonWorkspace } from './format.js';
 
 export const LOCAL = Symbol('local');
 export const REMOTE = 'remote';
@@ -108,6 +108,15 @@ export function createWorkspace(doc = new Y.Doc()) {
     return out;
   };
 
+  /** The readable summary written into a file's header: each card's id, kind and label, in a stable order. */
+  const specOf = () => {
+    const out = [];
+    roots.cards.forEach((m, id) => {
+      if (m instanceof Y.Map) out.push({ id, kind: m.get('kind') ?? null, label: m.get('label') ?? null });
+    });
+    return out.sort((a, b) => (a.id < b.id ? -1 : 1)).slice(0, 500);
+  };
+
   return {
     doc,
     roots,
@@ -129,7 +138,48 @@ export function createWorkspace(doc = new Y.Doc()) {
       return () => doc.off('afterTransaction', h);
     },
     size: () => ({ cards: roots.cards.size, links: roots.links.size, groups: roots.groups.size, reviews: roots.reviews.size }),
-    exportFile: (title) => encodeFile(doc, { title: title ?? meta.get('title') ?? 'workspace', counts: { cards: roots.cards.size, links: roots.links.size, groups: roots.groups.size, reviews: roots.reviews.size } }),
+    exportFile: (title) =>
+      encodeFile(doc, {
+        title: title ?? meta.get('title') ?? 'workspace',
+        counts: { cards: roots.cards.size, links: roots.links.size, groups: roots.groups.size, reviews: roots.reviews.size },
+        spec: specOf(),
+      }),
+    /**
+     * Opens an earlier JSON workspace (sovctx-workspace/0.1) into this one: its blocks become cards and each decision
+     * whose receipt `verify` accepts becomes a review (the latest per node). An edited decision is named in `rejected`
+     * and left out. One undo step.
+     */
+    async importJson(text, { verify } = {}) {
+      const { title, cards, dispositions } = readJsonWorkspace(text);
+      const ok = [];
+      const rejected = [];
+      for (const r of dispositions) (verify && (await verify(r)) ? ok : rejected).push(r);
+      const latest = {};
+      for (const r of ok) if (VERDICTS.includes(r.verdict) && (!latest[r.node] || r.at > latest[r.node].at)) latest[r.node] = r;
+      const recs = [];
+      for (const r of Object.values(latest)) {
+        const rec = { verdict: r.verdict, reason: r.reason || '', author: r.author || 'local', at: r.at, evidence: [r.id] };
+        recs.push([r.node, { ...rec, receipt: await sha256(canonical({ nodeId: r.node, ...rec })) }]);
+      }
+      let maxY = -Infinity;
+      roots.cards.forEach((m) => {
+        if (m instanceof Y.Map && !(m.get('x') === undefined)) maxY = Math.max(maxY, Number(m.get('y')) || 0);
+      });
+      const ys = Object.values(cards).map((c) => Number(c.y) || 0);
+      const dy = maxY === -Infinity || !ys.length ? 0 : maxY + 160 - Math.min(...ys);
+      doc.transact(() => {
+        for (const [id, c0] of Object.entries(cards)) {
+          const c = roots.cards.has(id) ? c0 : { ...c0, y: (Number(c0.y) || 0) + dy };
+          // A block names its widget `type` and may carry a query; a card needs a kind, label and position.
+          const q = c.query && c.query.cypher;
+          const card = { ...c, kind: c.kind || 'node', label: c.type || c.label || 'Block', text: c.text || c.label || c.title || id, x: Number(c.x) || 0, y: Number(c.y) || 0 };
+          if (q && !card.note) card.note = 'Query: ' + q;
+          put(roots.cards, id, card, CARD_FIELDS);
+        }
+        for (const [id, rec] of recs) put(roots.reviews, id, rec, ['verdict', 'reason', 'author', 'at', 'evidence', 'receipt']);
+      }, LOCAL);
+      return { title, cards: Object.keys(cards).length, reviews: recs.length, rejected: rejected.map((r) => r.id || '?') };
+    },
     /** Merges a .sovws file into this workspace (CRDT merge: nothing here is lost; the file's items are added). */
     importFile(bytes) {
       const { header, update } = decodeFile(bytes);
@@ -147,6 +197,13 @@ export function canonical(v) {
   if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
   if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
   return JSON.stringify(v ?? null);
+}
+
+/** True when a review's receipt is the hash of its own fields (any runtime: browser, file, Python). */
+export async function verifyReview(nodeId, r) {
+  if (!r || !r.receipt) return false;
+  const { verdict, reason = '', author = '', at, evidence = [] } = r;
+  return r.receipt === (await sha256(canonical({ nodeId, verdict, reason, author, at, evidence })));
 }
 
 async function sha256(text) {

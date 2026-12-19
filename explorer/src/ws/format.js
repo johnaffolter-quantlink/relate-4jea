@@ -11,8 +11,10 @@ const MAGIC = 'SOVWS/1\n';
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
-export function encodeFile(doc, { title = 'workspace', counts = {} } = {}) {
+export function encodeFile(doc, { title = 'workspace', counts = {}, spec } = {}) {
   const header = { schema: 'sovws/1', encoding: 'yjs-update-v1', title, created: new Date().toISOString(), counts };
+  // The readable part: what a person sees when they open the file in an editor. The state below is what merges.
+  if (spec) header.spec = spec;
   const head = enc.encode(MAGIC + JSON.stringify(header) + '\n');
   const update = Y.encodeStateAsUpdate(doc);
   const out = new Uint8Array(head.length + update.length);
@@ -31,4 +33,33 @@ export function decodeFile(bytes) {
   if (header.schema !== 'sovws/1') throw new Error(`Unknown workspace schema ${header.schema}.`);
   if (header.encoding !== 'yjs-update-v1') throw new Error(`Unknown workspace encoding ${header.encoding}.`);
   return { header, update: b.subarray(nl + 1) };
+}
+
+// The earlier JSON workspace (schema sovctx-workspace/0.1, explorer/workspace_doc.js): per-field {v, t} stamps, a
+// `_gone` field for removed blocks, and decisions keyed by receipt id. It is read, never written: opening one turns it
+// into this document, so there is one format on disk.
+export const JSON_SCHEMA = 'sovctx-workspace/0.1';
+
+export function isJsonWorkspace(text) {
+  try {
+    const d = JSON.parse(text);
+    return !!d && d.schema === JSON_SCHEMA;
+  } catch (e) {
+    return false;
+  }
+}
+
+/** Plain cards and decisions from a JSON workspace; nothing is verified here (that needs the receipt check). */
+export function readJsonWorkspace(text) {
+  const d = JSON.parse(text);
+  if (!d || d.schema !== JSON_SCHEMA) throw new Error(`Not a ${JSON_SCHEMA} file.`);
+  const cards = {};
+  for (const [id, fields] of Object.entries(d.blocks || {})) {
+    const o = {};
+    for (const [k, f] of Object.entries(fields || {})) if (f && typeof f === 'object' && 'v' in f) o[k] = f.v;
+    if (o._gone) continue;
+    delete o._gone;
+    cards[id] = o;
+  }
+  return { title: (d.meta && d.meta.title && d.meta.title.v) || 'workspace', cards, dispositions: Object.values(d.dispositions || {}) };
 }

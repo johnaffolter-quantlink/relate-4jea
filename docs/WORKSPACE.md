@@ -21,12 +21,17 @@ One root map per item type. Inside each root, one `Y.Map` per item, keyed by a s
 
 ```
 SOVWS/1
-{"schema":"sovws/1","encoding":"yjs-update-v1","title":"…","created":"…","counts":{…}}
+{"schema":"sovws/1","encoding":"yjs-update-v1","title":"…","created":"…","counts":{…},"spec":[{"id":…,"kind":…,"label":…}]}
 <Yjs document state, update format v1>
 ```
 
 Opening a file **merges** it: both sides keep their items, and the same item edited on both sides settles the same
 way everywhere. Update format v1, not v2, because every Yjs port reads v1.
+
+`spec` is the readable part: each card's id, kind and label, for a person opening the file in an editor. The Yjs state
+after the header is what merges. An earlier JSON workspace (`schema: sovctx-workspace/0.1`, `explorer/workspace_doc.js`)
+still opens, in the browser and with `sovctx ws`: its blocks become cards and each decision whose receipt checks out
+becomes a review. A decision edited after it was signed is left out and named. Files are always written as `SOVWS/1`.
 
 ## Practices
 

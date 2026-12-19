@@ -216,6 +216,7 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
         .replace("__MEASURED__", json.dumps(measured_line()).replace("</", "<\\/"))
         .replace("__UI_GRAPH__", (ROOT / "ontology" / "ui-bindings.json").read_text().replace("</", "<\\/"))
         .replace("__WORKSPACE_JS__", (ROOT / "explorer" / "workspace.js").read_text().replace("</", "<\\/"))
+        .replace("__WORKSPACE_DOC_JS__", (ROOT / "explorer" / "workspace_doc.js").read_text().replace("</", "<\\/"))
         .replace("__QUESTION_JS__", (ROOT / "explorer" / "question.js").read_text().replace("</", "<\\/"))
         .replace("__TRACE_EXAMPLE__", (ROOT / "docs" / "trace-example.json").read_text().replace("</", "<\\/"))
         .replace("__GLOSSARY__", (ROOT / "ontology" / "glossary.json").read_text().replace("</", "<\\/"))

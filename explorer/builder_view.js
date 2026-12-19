@@ -22,7 +22,8 @@ function renderBuilder(root){
   <span class="bd-sep"></span><span id="bd-align" role="group" aria-label="Align"></span><span class="bd-sep"></span>
   <button class="chip" id="bd-export" type="button">Export</button><label class="chip" for="bd-file">Import</label><input id="bd-file" type="file" accept=".json,.sovws" hidden><button class="chip" id="bd-start" type="button">Starter</button></div>
  <div class="bd-gal" id="bd-gal" hidden></div>
- <div class="bd-sched ctl"><label for="bd-sched">Keep this up to date</label><select id="bd-sched"></select><button class="chip" id="bd-now" type="button">Refresh now</button><span class="stat" id="bd-last" role="status"></span></div>
+ <div class="bd-sched ctl"><label for="bd-sched">Keep this up to date</label><select id="bd-sched"></select><button class="chip" id="bd-now" type="button">Refresh now</button><button class="chip" id="bd-take" type="button" aria-pressed="false">Take over</button><span class="stat" id="bd-last" role="status"></span></div>
+ <div class="bd-run" id="bd-run" hidden aria-hidden="true"></div>
  <div class="bd-sum" id="bd-sum"></div>
  <p class="stat" id="bd-note" role="status" aria-live="polite"></p>
  <div class="bld" id="bd-main"><aside class="bld-rail" id="bd-rail" aria-label="Sources, state and widgets"></aside><div class="bld-stagewrap"><div class="bld-page" id="bd-page" tabindex="0" aria-label="Page canvas. Arrow keys move the selected widget, Delete removes it."></div></div><aside class="bld-insp" id="bd-insp" aria-label="Inspector"></aside><svg class="bld-links" id="bd-links" aria-hidden="true"></svg></div>`;
@@ -110,7 +111,7 @@ function renderBuilder(root){
  function fix(){if(!B.page(doc,pageId))pageId=doc.pages[0].id;sel=sel.filter(id=>pg().items.some(i=>i.id===id));save(doc);mkState();runAll();draw()}
   $('bd-undo').onclick=()=>{const d=hist.undo();if(d){doc=d;fix()}};$('bd-redo').onclick=()=>{const d=hist.redo();if(d){doc=d;fix()}};
  /* ---- align toolbar ---- */
- function drawAlign(){const a=$('bd-align');a.hidden=mode==='preview';if(mode==='preview')return;const n=sel.length;a.innerHTML=[['left','Align left'],['center','Align centres'],['right','Align right'],['top','Align top'],['middle','Align middles'],['bottom','Align bottom']].map(([m,l])=>`<button class="chip" type="button" data-a="${m}" ${n<2?'disabled':''} aria-label="${l}" title="${l}">${m}</button>`).join('')+['h','v'].map(m=>`<button class="chip" type="button" data-d="${m}" ${n<3?'disabled':''} aria-label="Distribute ${m==='h'?'horizontally':'vertically'}">${m==='h'?'space across':'space down'}</button>`).join('');
+ function drawAlign(){const a=$('bd-align');a.hidden=mode==='preview';if(mode==='preview')return;const n=sel.length;a.innerHTML=[['left','Align left'],['center','Align centres'],['right','Align right'],['top','Align top'],['middle','Align middles'],['bottom','Align bottom']].map(([m,l])=>`<button class="chip" type="button" data-a="${m}" ${n<2?'disabled':''} aria-label="${l}" title="${l}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')+['h','v'].map(m=>`<button class="chip" type="button" data-d="${m}" ${n<3?'disabled':''} aria-label="Distribute ${m==='h'?'horizontally':'vertically'}">${m==='h'?'Space across':'Space down'}</button>`).join('');
   a.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>mutate(()=>B.align(pg().items.filter(i=>sel.includes(i.id)),b.dataset.a)));a.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>mutate(()=>B.distribute(pg().items.filter(i=>sel.includes(i.id)),b.dataset.d)))}
  /* ---- inspector ---- */
  function drawInspector(){const el=$('bd-insp');if(mode==='preview'){el.hidden=true;return}el.hidden=false;
@@ -156,11 +157,17 @@ function renderBuilder(root){
  const saveSch=()=>{try{localStorage.setItem(SKEY,JSON.stringify(sch))}catch(e){}};
  const fmtT=t=>t?new Date(t).toLocaleString([], {hour:'2-digit',minute:'2-digit',month:'short',day:'numeric'}):'not yet';
  const lastLine=()=>{const s=B.SCHEDULES.find(x=>x.id===sch.id);$('bd-last').textContent='Last refreshed '+fmtT(sch.last)+'. '+(s.ms?'Refreshes on its own while this page is open, and catches up when you come back.':'Refreshes each time you open this page.')};
- function refreshNow(){if(!pageEl.isConnected)return;runAll();sch.last=Date.now();saveSch();drawItems();drawRail();drawSummary();lastLine()}
+ /* Watch it run: a refresh is shown as steps, one line, and you can take over (pause the schedule) and hand back. Own design. */
+ let paused=false,running=false;
+ const runLine=(n,t,label,state)=>{const el=$('bd-run');el.hidden=false;el.dataset.state=state;el.innerHTML=`<span class="bd-ring" aria-hidden="true">${n}/${t}</span><span class="bd-runl${state==='working'?' shim':''}">${esc(label)}</span>`};
+ async function refreshNow(){if(!pageEl.isConnected||running)return;running=true;res={};const steps=doc.sources.map(s=>['Reading '+s.name,()=>runSource(s)]);steps.push(['Filling the page',()=>drawItems()]);
+  for(let i=0;i<steps.length;i++){runLine(i,steps.length,steps[i][0],'working');await new Promise(r=>setTimeout(r,steps.length>8?30:140));if(!pageEl.isConnected){running=false;return}steps[i][1]()}
+  sch.last=Date.now();saveSch();drawRail();drawSummary();lastLine();runLine(steps.length,steps.length,'All steps done','done');running=false}
+ $('bd-take').onclick=()=>{paused=!paused;$('bd-take').textContent=paused?'Hand back':'Take over';$('bd-take').setAttribute('aria-pressed',String(paused));say(paused?'You are in control: automatic refresh is paused.':'Handed back: automatic refresh is on.');if(paused)runLine(0,0,'Paused: you are in control','paused')}
  $('bd-sched').innerHTML=B.SCHEDULES.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');$('bd-sched').value=sch.id;
  $('bd-sched').onchange=e=>{sch.id=e.target.value;saveSch();lastLine();say('Saved: '+B.SCHEDULES.find(x=>x.id===sch.id).label.toLowerCase()+'.')};
- $('bd-now').onclick=()=>{refreshNow();say('Refreshed.')};
- const tick=setInterval(()=>{if(!pageEl.isConnected){clearInterval(tick);return}if(B.isDue(sch.id,sch.last,Date.now()))refreshNow()},15000);
+ $('bd-now').onclick=async()=>{await refreshNow();say('Refreshed.')};
+ const tick=setInterval(()=>{if(!pageEl.isConnected){clearInterval(tick);return}if(!paused&&B.isDue(sch.id,sch.last,Date.now()))refreshNow()},15000);
  function drawGallery(){const g=$('bd-gal');g.innerHTML='<h3>Add something to this page</h3><div class="bd-cards">'+B.RECIPES.map(r=>`<button class="bd-card" type="button" data-r="${r.id}"><b>${esc(r.title)}</b><span>${esc(r.about)}</span><em>Add</em></button>`).join('')+'</div>';
   g.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=B.RECIPES.find(x=>x.id===b.dataset.r);let name=r.source.name,n=1;while(doc.sources.some(x=>x.name===name))name=r.source.name+(++n);
    let it;mutate(()=>{doc.sources.push({name,cypher:r.source.cypher,params:{...r.source.params}});let y=16;for(const i of pg().items)y=Math.max(y,i.y+i.h+16);it=B.addItem(doc,pageId,r.widget,{x:16,y});B.autoBind(it,name)},'Added: '+r.title+'.');sel=[it.id];runSource(doc.sources.find(x=>x.name===name));draw();g.hidden=true;$('bd-gal-btn').setAttribute('aria-expanded','false')})}

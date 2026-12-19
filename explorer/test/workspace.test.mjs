@@ -87,3 +87,33 @@ test('a disposition keeps its evidence and a receipt over both', async () => {
   ws.undo();
   assert.equal(ws.reviews()['opinion:1'], undefined);
 });
+
+test('two people changing different fields of one card both keep their change; merging twice changes nothing', () => {
+  const a = createWorkspace();
+  a.write(state(card('s', 0, 0)));
+  const b = createWorkspace();
+  Y.applyUpdate(b.doc, Y.encodeStateAsUpdate(a.doc));
+  a.write(state({ ...card('s'), x: 50 }));
+  b.write(state({ ...card('s'), label: 'Renamed' }));
+  const ua = Y.encodeStateAsUpdate(a.doc);
+  const ub = Y.encodeStateAsUpdate(b.doc);
+  Y.applyUpdate(a.doc, ub);
+  Y.applyUpdate(b.doc, ua);
+  for (const w of [a, b]) assert.deepEqual([w.read().cards.s.x, w.read().cards.s.label], [50, 'Renamed']);
+  const before = Y.encodeStateVector(a.doc);
+  Y.applyUpdate(a.doc, ub);
+  assert.deepEqual(Y.encodeStateVector(a.doc), before);
+});
+
+test('opens an earlier JSON workspace: blocks become cards, only checked decisions are kept', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { createRequire } = await import('node:module');
+  const W = createRequire(import.meta.url)('../workspace.js');
+  const text = readFileSync(new URL('../../tests/fixtures/workspace-v0.json', import.meta.url), 'utf8');
+  const ws = createWorkspace();
+  const r = await ws.importJson(text, { verify: W.verifyReceipt });
+  assert.deepEqual([r.cards, r.reviews, r.rejected.length], [1, 1, 1]);
+  assert.deepEqual(Object.keys(ws.read().cards), ['b1']);
+  assert.equal(ws.reviews()['opinion:cap:1'].verdict, 'confirmed');
+  assert.deepEqual(decodeFile(ws.exportFile('t')).header.spec, [{ id: 'b1', kind: 'node', label: 'Table' }]);
+});
