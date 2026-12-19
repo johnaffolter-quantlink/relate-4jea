@@ -496,6 +496,9 @@
         },
         "periods": {
           "type": "number"
+        },
+        "partial": {
+          "type": "string"
         }
       },
       "slots": [],

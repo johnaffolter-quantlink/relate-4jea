@@ -274,6 +274,9 @@
          },
          "periods": {
           "type": "integer"
+         },
+         "partial": {
+          "type": "string"
          }
         },
         "additionalProperties": {

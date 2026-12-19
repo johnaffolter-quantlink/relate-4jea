@@ -10,7 +10,7 @@ const BuilderCore = (() => {
     text: { label: 'Text', w: 6, h: 2, props: { text: 'Write what this page shows.' } },
     stat: { label: 'Number', w: 3, h: 2, props: { label: "Count" }, needs: "value" },
     chart: { label: 'Bar chart', w: 6, h: 5, props: { title: 'Chart' }, needs: 'chart' },
-    trend: { label: 'Trend', w: 6, h: 5, props: { title: 'Trend', periods: 3 }, needs: 'chart' },
+    trend: { label: 'Trend', w: 6, h: 5, props: { title: 'Trend', periods: 3, partial: 'skip' }, needs: 'chart' },
     calendar: { label: 'Calendar', w: 6, h: 6, props: { title: 'Calendar' }, needs: 'calendar' },
     table: { label: 'Table', w: 6, h: 5, props: { title: 'Table' }, needs: 'table' },
     range: { label: 'Slider', w: 6, h: 1, props: { label: 'As-of year', state: 'asOf', min: 1980, max: 2026 } },
@@ -133,12 +133,16 @@ const BuilderCore = (() => {
   }
   /** A plain look-ahead, not a forecast model: the next period is the average of the last `n`, and the range runs from their lowest to their highest.
    *  Fewer than three points give null, so the block says there is not enough history rather than drawing a line. */
-  function trendOf(data, n) {
-    const d = (data || []).filter((x) => typeof x.value === 'number' && isFinite(x.value))
+  /** Projects the next period from the average of the last `n`. A final period that is a calendar year not yet over (label is a four digit year >= `opts.year`)
+   *  is left out unless `opts.partial` is 'keep', because a part year always reads as a collapse. `skipped` names the period left out, so the page can say so. */
+  function trendOf(data, n, opts) {
+    const o = opts || {}, year = Number.isFinite(o.year) ? o.year : new Date().getUTCFullYear()
+    let d = (data || []).filter((x) => x && typeof x.value === 'number' && isFinite(x.value)), skipped = null
+    if (o.partial !== 'keep' && d.length && /^\d{4}$/.test(String(d[d.length - 1].label)) && Number(d[d.length - 1].label) >= year) { skipped = String(d[d.length - 1].label); d = d.slice(0, -1) }
     if (d.length < 3) return null
     const k = clamp(Math.floor(Number(n)) || 3, 2, Math.min(12, d.length)), last = d.slice(-k).map((x) => x.value)
     const projected = last.reduce((a, v) => a + v, 0) / k, latest = d[d.length - 1].value
-    return { points: d, latest, projected, low: Math.min(...last), high: Math.max(...last), periods: k, change: latest ? (projected - latest) / Math.abs(latest) : null }
+    return { points: d, latest, projected, low: Math.min(...last), high: Math.max(...last), periods: k, skipped, change: latest ? (projected - latest) / Math.abs(latest) : null }
   }
   /** A month of dated rows as a grid of weeks (Sunday first). The month shown is the latest one that has rows unless `ym` (YYYY-MM) is given;
    *  `prev` and `next` are the nearest months that have rows, so nobody pages through empty months. Rows with no valid date are left out. */
@@ -179,7 +183,7 @@ const BuilderCore = (() => {
       case 'stat': return { type: 'Kpis', props: { items: [{ label: p.label || '', value: b.src ? asBinding(b.src) : '–' }] } }
       case 'chart': return { type: 'Stack', children: [{ type: 'Chart', props: { title: p.title || '', data: b.src ? asBinding(b.src) : [] } }] }
       case 'calendar': return { type: 'Stack', children: [{ type: 'Calendar', props: { title: p.title || '', events: b.src ? asBinding(b.src) : [] } }] }
-      case 'trend': return { type: 'Stack', children: [{ type: 'Trend', props: { title: p.title || '', periods: Number(p.periods) || 3, data: b.src ? asBinding(b.src) : [] } }] }
+      case 'trend': return { type: 'Stack', children: [{ type: 'Trend', props: { title: p.title || '', periods: Number(p.periods) || 3, partial: p.partial === 'keep' ? 'keep' : 'skip', data: b.src ? asBinding(b.src) : [] } }] }
       case 'table': return { type: 'Stack', children: [{ type: 'Text', props: { text: p.title || '', size: 'title' } }, { type: 'Table', props: b.src ? { columns: b.src.shape.cols, rows: asBinding(b.src) } : { columns: [], rows: [] } }] }
       case 'decision': return { type: 'Text', props: { text: p.title || 'Decision' } }
       default: throw new Error('unknown block type ' + b.type)
@@ -408,8 +412,8 @@ const BuilderCore = (() => {
           c.weeks.map((w) => '<tr>' + w.map((d) => d ? '<td' + (d.items.length ? ' class="has"' : '') + '><b>' + d.day + '</b>' + d.items.slice(0, 2).map((t) => '<span>' + esc(t) + '</span>').join('') + (d.items.length > 2 ? '<span>+' + (d.items.length - 2) + ' more</span>' : '') + '</td>' : '<td></td>').join('') + '</tr>').join('') + '</tbody></table></figure>'
       }
       case 'Trend': {
-        const t = trendOf(p.data, p.periods)
-        if (!t) return '<figure><figcaption>' + esc(p.title) + '</figcaption><p class="note">Not enough history: a trend needs at least three periods.</p></figure>'
+        const t = trendOf(p.data, p.periods, { partial: p.partial })
+        if (!t) return '<figure><figcaption>' + esc(p.title) + '</figcaption><p class="note">Not enough history: a trend needs at least three complete periods.</p></figure>'
         const all = t.points.map((x) => x.value).concat([t.low, t.high, t.projected]), lo = Math.min(...all), hi = Math.max(...all), sp = hi - lo || 1, n = t.points.length + 1
         const X = (i) => (i / (n - 1) * 96 + 2).toFixed(2), Y = (v) => (36 - (v - lo) / sp * 32).toFixed(2)
         const line = t.points.map((x, i) => X(i) + ',' + Y(x.value)).join(' ')
@@ -417,7 +421,7 @@ const BuilderCore = (() => {
           '<rect x="' + X(n - 2) + '" y="' + Y(t.high) + '" width="' + (96 / (n - 1)).toFixed(2) + '" height="' + Math.max(0.5, (t.high - t.low) / sp * 32).toFixed(2) + '" class="band"/>' +
           '<polyline points="' + line + '" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
           '<line x1="' + X(n - 2) + '" y1="' + Y(t.latest) + '" x2="' + X(n - 1) + '" y2="' + Y(t.projected) + '" stroke="currentColor" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/></svg>' +
-          '<dl class="kpis"><div><dd>' + esc(Math.round(t.latest)) + '</dd><dt>Latest (' + esc(t.points[t.points.length - 1].label) + ')</dt></div><div><dd>' + esc(Math.round(t.projected)) + '</dd><dt>Next, average of last ' + t.periods + '</dt></div><div><dd>' + esc(Math.round(t.low) + ' to ' + Math.round(t.high)) + '</dd><dt>Range</dt></div></dl></figure>'
+          '<dl class="kpis"><div><dd>' + esc(Math.round(t.latest)) + '</dd><dt>Latest (' + esc(t.points[t.points.length - 1].label) + ')</dt></div><div><dd>' + esc(Math.round(t.projected)) + '</dd><dt>Next, average of last ' + t.periods + '</dt></div><div><dd>' + esc(Math.round(t.low) + ' to ' + Math.round(t.high)) + '</dd><dt>Range</dt></div></dl>' + (t.skipped ? '<p class="note">' + esc(t.skipped) + ' left out: the year is not over.</p>' : '') + '</figure>'
       }
       case 'Range': case 'Select': return '<p class="ctl"><span>' + esc(p.label || p.state) + '</span> <b>' + esc(ctx.state(p.state)) + '</b></p>'
       case 'Button': return ids.has(p.id) ? '<a class="go" href="#page-' + esc(p.id) + '">' + esc(p.label) + '</a>' : '<span class="note">' + esc(p.label) + (ctx.all && ctx.all.has(p.id) ? ' (on a page not in this export)' : ' (link target missing)') + '</span>'
@@ -768,7 +772,7 @@ function renderBuilder(root) {
     if (['stat', 'range', 'filter'].includes(b.type)) field('Label', 'label')
     if (b.type === 'filter') { field('Shared state name', 'state'); const f = el('label', 'bd-f', 'Choices (one per line; empty offers every statute)'); const ta = el('textarea'); ta.rows = 3; ta.value = b.props.options || ''; ta.onchange = () => { snap(); b.props.options = ta.value; commit(false) }; f.appendChild(ta); i.appendChild(f); i.appendChild(el('p', 'stat', 'Any source parameter set to $' + (b.props.state || 'name') + ' follows this choice on every page.')) }
     if (['chart', 'trend', 'calendar', 'table'].includes(b.type)) field('Title', 'title')
-    if (b.type === 'trend') field('Periods to average', 'periods', 'number')
+    if (b.type === 'trend') { field('Periods to average', 'periods', 'number'); field('Unfinished year', 'partial', 'select', [['skip', 'Leave it out'], ['keep', 'Include it']]) }
     if (b.type === 'range') { field('Shared state', 'state', 'select', [['asOf', 'asOf (year)']]); field('From', 'min', 'number'); field('To', 'max', 'number') }
     if (b.type === 'decision') {
       field('Title', 'title'); field('Question type', 'kind', 'select', [['predicate', 'Yes or no'], ['choice', 'Choose one'], ['score', 'Score on a scale']]); field('Question', 'question'); field('Model', 'model')

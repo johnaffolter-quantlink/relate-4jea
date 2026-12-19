@@ -306,6 +306,24 @@ def test_trend_projection_is_a_labelled_average_with_an_honest_range():
 
 
 @node
+def test_trend_leaves_out_an_unfinished_year_unless_asked_to_keep_it():
+    out = run("""const d=[['2022',10],['2023',20],['2024',30],['2025',40],['2026',3]].map(([label,value])=>({label,value}));
+    const skip=B.trendOf(d,3,{year:2026}),keep=B.trendOf(d,3,{year:2026,partial:'keep'}),past=B.trendOf(d,3,{year:2027}),
+    two=B.trendOf(d.slice(2),3,{year:2026}),named=B.trendOf([['a',1],['b',2],['c',3],['d',9]].map(([label,value])=>({label,value})),3,{year:2026});
+    const pick=(t)=>t&&({latest:t.latest,projected:t.projected,skipped:t.skipped,n:t.points.length});
+    const blk={...B.newBlock('trend'),src:{id:'q:x',shape:{as:'chart',x:'y',y:'n'}}};
+    console.log(JSON.stringify({skip:pick(skip),keep:pick(keep),past:pick(past),two,named:pick(named),def:B.TYPES.trend.props.partial,
+      spec:B.blockSpec(blk,[],{}).children[0].props.partial,keepSpec:B.blockSpec({...blk,props:{...blk.props,partial:'keep'}},[],{}).children[0].props.partial,
+      junk:B.blockSpec({...blk,props:{...blk.props,partial:'later'}},[],{}).children[0].props.partial}))""")
+    assert out["skip"] == {"latest": 40, "projected": 30, "skipped": "2026", "n": 4}  # 2026 is dropped, 2025 is the latest
+    assert out["keep"] == {"latest": 3, "projected": 73 / 3, "skipped": None, "n": 5}
+    assert out["past"]["skipped"] is None and out["past"]["latest"] == 3  # the year has ended by then
+    assert out["two"] is None  # after leaving the part year out, two periods are too few to project
+    assert out["named"]["skipped"] is None and out["named"]["latest"] == 9  # labels that are not years are never dropped
+    assert out["def"] == "skip" and out["spec"] == "skip" and out["keepSpec"] == "keep" and out["junk"] == "skip"
+
+
+@node
 def test_trend_block_binds_like_a_chart_and_exports_its_numbers():
     out = run("""const b={...B.newBlock('trend'),src:{id:'q:x',shape:{as:'chart',x:'y',y:'n'}}};
     const spec=B.blockSpec(b,[],{});console.log(JSON.stringify({needs:B.TYPES.trend.needs,fits:B.fitsSource(['y','n'],{y:'a',n:1}),

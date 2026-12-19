@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
   await p.waitForSelector('.cv-cal-t'); await p.waitForSelector('.cv-trend svg');
   const head = await p.locator('.cv-cal-bar b').textContent();
   assert.match(head, /^[A-Z][a-z]+ \d{4} \(\d+\)$/, 'month heading: ' + head); assert.ok(!/ \(0\)$/.test(head))
-  const trendKeys = await p.locator('.cv-trend-k').textContent(); assert.match(trendKeys, /Latest \(\d{4}\)/); assert.match(trendKeys, /Next, average of last 3/)
+  const trendKeys = await p.locator('.cv-trend-k').textContent(); const yr = new Date().getUTCFullYear(); assert.ok(!trendKeys.includes('Latest (' + yr + ')'), 'the unfinished year is not the latest figure'); assert.match(trendKeys, /Latest \(\d{4}\)/); assert.match(await p.locator('.cv-trend').textContent(), new RegExp(yr + ' left out: the year is not over')); assert.match(trendKeys, /Next, average of last 3/)
   assert.equal(await p.locator('.bd-b .cv-note').count(), 0, 'a block fell back to its empty message'); step('Trend and Calendar draw the real store: ' + head)
 
   // 2. month paging goes only to months that have rows, by mouse and keyboard
@@ -54,7 +54,7 @@ const { chromium } = require('playwright');
   await p.getByRole('button', { name: 'Page', exact: true }).click().catch(() => {})
   const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.locator('#bd-exp1').click()])
   const out = fs.readFileSync(await dl.path(), 'utf8')
-  assert.match(out, /<table class="cal">/); assert.match(out, /<td class="has">/); assert.match(out, /Latest \(\d{4}\)/); assert.match(out, /<polyline /)
+  assert.match(out, /<table class="cal">/); assert.match(out, /<td class="has">/); assert.match(out, /Latest \(\d{4}\)/); assert.match(out, new RegExp(new Date().getUTCFullYear() + ' left out: the year is not over')); assert.match(out, /<polyline /)
   assert.ok(!/No dated rows|Not enough history/.test(out)); step('exported HTML has the month grid and the trend: ' + out.length + ' bytes')
 
   // 6. with the bindings removed, a dated source dropped on the Calendar binds it; a source with no date column is refused
