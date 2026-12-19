@@ -195,3 +195,20 @@ def test_plan_reads_steps_from_the_document_and_names_the_next_one():
     console.log(JSON.stringify({n0:nx(p0),n1:nx(p1),u1:p1.unbound,d1:ids(p1),n2:nx(p2),n3:nx(p3),n4:nx(p4),n5:nx(p5),total:p5.total,loose:p6.loose.length,l7:p7.loose.length,pages7:p7.steps.find(s=>s.id==='pages').done,opt:p5.steps.filter(s=>s.optional).map(s=>s.id)}))""")
     assert out == {"n0": "goal", "n1": "bind", "u1": ["s"], "d1": "goal,content,clean", "n2": "clean", "n3": "review", "n4": "ship", "n5": None,
                    "total": 8, "loose": 1, "l7": 0, "pages7": True, "opt": ["control", "pages"]}
+
+
+@node
+def test_collisions_land_nearby_and_arrows_hop_over_neighbours():
+    out = run("""const mk=(id,x,y,w,h)=>({id,x,y,w,h,type:'text',props:{}});
+    // a tall column below would have sent the old rule far down; the nearest free spot is beside it
+    const bl=[mk('a',0,0,6,2),mk('b',0,2,6,2),mk('c',0,4,6,2),mk('d',0,6,6,2),mk('e',0,8,6,2),mk('m',8,0,3,2)];
+    const s=B.settle(bl,{...mk('m',0,0,3,2)});
+    // slide right over a neighbour
+    const row=[mk('p',0,0,3,1),mk('q',3,0,3,1)];const r=B.slide(row,['p'],1,0).find(b=>b.id==='p');
+    const edge=B.slide([mk('p',9,0,3,1)],['p'],1,0)[0].x, top=B.slide([mk('p',0,0,3,1)],['p'],0,-1)[0].y;
+    const grp=B.slide([mk('p',0,0,2,1),mk('q',2,0,2,1),mk('z',4,0,2,1)],['p','q'],1,0).map(b=>b.id+b.x).join(',');
+    const rz=B.resize([mk('p',0,0,3,1),mk('q',3,0,3,1)],['p'],1,0)[0].w, rz2=B.resize([mk('p',0,0,3,1)],['p'],1,0)[0].w, rz3=B.resize([mk('p',0,0,12,1)],['p'],1,0)[0].w;
+    console.log(JSON.stringify({sy:s.y,sx:s.x,clear:!bl.some(o=>o.id!=='m'&&B.overlap(s,o)),r:r.x,edge,top,grp,rz,rz2,rz3}))""")
+    assert out["sy"] <= 1 and out["clear"] and out["r"] == 6
+    assert out["edge"] == 9 and out["top"] == 0 and out["grp"] == "p6,q8,z4"
+    assert out["rz"] == 3 and out["rz2"] == 4 and out["rz3"] == 12

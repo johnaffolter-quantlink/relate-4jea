@@ -27,11 +27,39 @@ const BuilderCore = (() => {
   }
   const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
   /** Move `b` down until it clears every other block. Never moves the others. */
+  /** Where a block lands when its target is taken: the free spot nearest to where it was put, never a jump to the bottom of the page.
+      Ties go to the higher row, then the lower column, so the answer is the same every time. */
   function settle(blocks, b) {
-    let o = fit(b)
-    const others = blocks.filter((x) => x.id !== b.id)
-    for (let guard = 0; guard < MAXROWS && others.some((x) => overlap(o, x)); guard++) o = { ...o, y: o.y + 1 }
-    return o
+    const o = fit(b), others = blocks.filter((x) => x.id !== b.id)
+    if (!others.some((x) => overlap(o, x))) return o
+    const maxY = Math.max(0, ...others.map((x) => x.y + x.h)); let best = null, bd = Infinity
+    for (let y = 0; y <= maxY; y++) for (let x = 0; x + o.w <= COLS; x++) {
+      const c = { ...o, x, y }; if (others.some((q) => overlap(c, q))) continue
+      const d = (x - o.x) * (x - o.x) + (y - o.y) * (y - o.y); if (d < bd) { bd = d; best = c }
+    }
+    return best || { ...o, y: maxY }
+  }
+  /** One arrow press: the group steps the shortest distance that clears every block outside it, so it hops over a neighbour
+      instead of being sent elsewhere. If it would leave the grid first, nothing moves. */
+  function slide(blocks, ids, dx, dy) {
+    const pick = blocks.filter((b) => ids.includes(b.id)), rest = blocks.filter((b) => !ids.includes(b.id))
+    for (let k = 1; k <= COLS + MAXROWS; k++) {
+      const moved = pick.map((b) => ({ ...b, x: b.x + dx * k, y: b.y + dy * k }))
+      if (moved.some((c) => c.x < 0 || c.x + c.w > COLS || c.y < 0 || c.y > MAXROWS)) return blocks
+      if (!moved.some((c) => rest.some((q) => overlap(c, q)))) return blocks.map((b) => moved.find((m) => m.id === b.id) || b)
+    }
+    return blocks
+  }
+  /** Resize by one cell: allowed only when the result stays on the grid and clear of every other block. */
+  function resize(blocks, ids, dw, dh) {
+    const out = blocks.slice()
+    ids.forEach((id) => {
+      const i = out.findIndex((b) => b.id === id); if (i < 0) return
+      const c = fit({ ...out[i], w: out[i].w + dw, h: out[i].h + dh })
+      if (c.w !== out[i].w + dw || c.h !== out[i].h + dh) return
+      if (!out.some((q, k) => k !== i && overlap(c, q))) out[i] = c
+    })
+    return out
   }
   /** First free spot for a new block of size w x h, scanning rows top to bottom. */
   function freeSpot(blocks, w, h) {
@@ -368,7 +396,7 @@ const BuilderCore = (() => {
     const nav = doc.pages.length > 1 ? '<nav aria-label="Pages">' + doc.pages.map((pg) => '<a href="#page-' + esc(pg.id) + '">' + esc(pg.name) + '</a>').join('') + '</nav>' : ''
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><style>' + EXPORT_CSS + '</style></head><body><header><h1>' + title + '</h1><p class="snap">A snapshot taken ' + esc(ctx.when || '') + '. Sliders and filters show the value they held; nothing here runs or connects anywhere.</p>' + nav + '</header><main>' + pages + '</main></body></html>'
   }
-  return { toHtml, COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, makeTemplate, plan, placeTemplate, parseTemplates, stateNames, lines, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
+  return { toHtml, COLS, TYPES, STARTERS, fit, overlap, settle, slide, resize, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, makeTemplate, plan, placeTemplate, parseTemplates, stateNames, lines, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
 })()
 
 function renderBuilder(root) {
@@ -851,8 +879,9 @@ function renderBuilder(root) {
     if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); snap(); setBlocks(page().blocks.filter((b) => !sel.has(b.id))); sel.clear(); commit(false); return }
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; if (!d) return
     ev.preventDefault(); snap()
-    setBlocks(page().blocks.map((b) => (sel.has(b.id) ? B.settle(page().blocks, ev.shiftKey ? { ...b, w: b.w + d[0], h: b.h + d[1] } : { ...b, x: b.x + d[0], y: b.y + d[1] }) : b)))
-    commit(false)
+    const ids = [...sel], before = page().blocks, after = ev.shiftKey ? B.resize(before, ids, d[0], d[1]) : B.slide(before, ids, d[0], d[1])
+    if (after === before || JSON.stringify(after) === JSON.stringify(before)) { hist.pop(); say(ev.shiftKey ? 'It cannot grow that way: the edge or another block is in the way.' : 'It cannot move that way: the edge of the page is next.'); return }
+    setBlocks(after); commit(false)
   }
   stage.onkeydown = layoutKeys; $b('bd-tree').onkeydown = layoutKeys
   $b('bd-skip').onclick = () => { const t = stage.querySelector('.bd-b.sel') || stage.querySelector('.bd-b') || stage; t.focus() }
