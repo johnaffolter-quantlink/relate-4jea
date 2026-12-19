@@ -172,7 +172,7 @@ def configured(p: Provider) -> bool:
 
 
 def check_allowed(p: Provider):
-    if not p.local and os.environ.get("SOVCTX_ALLOW_REMOTE") != "1":
+    if not p.local and not calls.remote_allowed():
         raise RemoteRefused(
             f"{p.name} sends prompts off this machine ({p.egress}); set SOVCTX_ALLOW_REMOTE=1 to allow it"
         )
@@ -194,7 +194,7 @@ def choose(name: str | None = None, probe=_reachable) -> Provider | None:
         p = reg[n]
         if p.local and (configured(p) or (p.kind == "openai" and n != "openai-compat" and probe(p.base_url))):
             return p
-    if os.environ.get("SOVCTX_ALLOW_REMOTE") == "1":
+    if calls.remote_allowed():
         for n in AUTO_ORDER:
             p = reg[n]
             if not p.local and configured(p):
@@ -306,7 +306,7 @@ def describe() -> list[dict]:
                 "endpoint": p.base_url or "in process",
                 "structured_output": p.schema_mode,
                 "key_set": bool(p.key_env and os.environ.get(p.key_env)),
-                "allowed_now": p.local or os.environ.get("SOVCTX_ALLOW_REMOTE") == "1",
+                "allowed_now": p.local or calls.remote_allowed(),
                 "note": p.note,
             }
         )

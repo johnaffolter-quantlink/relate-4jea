@@ -4,8 +4,8 @@
 - [x] 4 Schedule list: Pause / Edit / Delete; three one-click templates (P0)
 - [x] 5 Runner in the page: run when open, catch-up once per missed run, change detection by result digest (P0)
 - [x] 6 `sovctx run-due` (read-only, locked, idempotent; `--print-cron` installs nothing), Save schedules file / Bring in results in the list; digest and next-run parity with the page tested (P1). Found and fixed on the way: a time skipped by the spring clock change ran an hour early in the page
-- [~] 7 Browser checks (done: keyboard, 390 px and 320 px, one theme; open: dark theme, axe): keyboard only, 390 px and 320 px, both themes, axe (P1)
-- [x] 8 One call wrapper for every model path (`sovctx.calls.guarded_post`; decide and harness use it): spacing, `Retry-After`, capped backoff, stop after N failures; one privacy switch `remote_allowed` (the harness's `check_allowed` still guards provider choice; merging it is open) (P0)
+- [~] 7 Browser checks (done: keyboard, 390 px and 320 px, light and dark; open: axe): keyboard only, 390 px and 320 px, both themes, axe (P1)
+- [x] 8 One call wrapper for every model path (`sovctx.calls.guarded_post`; decide and harness use it): spacing, `Retry-After`, capped backoff, stop after N failures; one privacy switch `remote_allowed` (the harness's `check_allowed` now reads the same switch) (P0)
 - [x] 9 Log tokens, provider, duration and cost per call; monthly cap per schedule, default $0 (P0)
 - [~] 10 Plain-language error map done (`explain_error`, six kinds); showing it in the schedule panel waits for model schedules (P0)
 - [x] 11 Run ids, Web Lock, catch-up once, zone-aware next-run times with a daylight-saving test (P0)

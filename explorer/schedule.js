@@ -271,14 +271,14 @@ function installSchedule() {
         host.append(sum, el('p', 'stat', T('next') + ': ' + (nx.length ? nx.map((m) => dateStr(m, s.tz)).join(' · ') : T('next.none'))))
       } else { sum.textContent = T(ok.key); sum.classList.add('bad'); host.append(sum) }
       host.append(el('p', 'stat', T('private')))
-      const bar = el('div', 'sov-actions')
+      const bar = el('div', 'sov-actions sched-foot')
       const save = el('button', 'sched-go'); save.type = 'button'; save.insertAdjacentHTML('afterbegin', IC.clock); save.append(T('save')); save.disabled = !ok.ok
       save.onclick = () => { s.tz = z; const i = store.all.findIndex((q) => q.id === s.id); if (i >= 0) store.all[i] = s; else store.all.push(s); store.save(); notify(); close() }
       const test = el('button'); test.type = 'button'; test.insertAdjacentHTML('afterbegin', IC.play); test.append(T('runnow'))
       const out = el('div'); let w = null
       test.onclick = async () => { out.textContent = ''; w = strip(out, tgt); test.disabled = true; const copy = { ...s, last: null, history: [] }; const res = await runOnce(copy, '', undefined, w.phase); w.done(res); test.disabled = false }
       const cancel = el('button'); cancel.type = 'button'; cancel.append(T('cancel')); cancel.onclick = close
-      bar.append(save, test, cancel); host.append(bar, out)
+      bar.append(save, test, cancel); host.append(out, bar)
     }
     draw(); host.hidden = false
     const first = host.querySelector('.sched-seg button'); first && first.focus()
