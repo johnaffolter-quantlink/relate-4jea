@@ -42,3 +42,7 @@ Modelled on the Mission Control pattern: one strip counts widgets, sources and c
 - **Add something**: a gallery of ready-made cards (`Builder.RECIPES`, data rows). One click adds a bounded read-only source and a bound widget; no query text is shown.
 - **Keep this up to date**: only when opened, every minute, hour, day or week (`Builder.SCHEDULES`, `isDue`). Stored in the browser beside the document, not in it.
 - **What it does not do**: it runs only while the page is open and catches up when reopened. It is not an unattended background job. Landscape and Radar read the same graph, so they have no schedule; they pin to Build with "Add to Build".
+
+## Watch it run (added)
+
+A refresh shows as steps on one line ("2/4 Reading law_changes", then "All steps done"), and **Take over** pauses automatic refresh until **Hand back**. Own design and code; no licensed source is in this public repository.

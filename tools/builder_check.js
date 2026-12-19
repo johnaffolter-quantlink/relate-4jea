@@ -103,7 +103,9 @@ if (process.argv.includes('--browser')) (async () => {
       assert.equal(await p.locator('#bd-srcs .bd-chip').count(), nSrc + 1, 'a ready-made card adds a source');
       assert.ok((await p.locator('#bd-page .bld-item.sel table').count()) >= 1, 'and a bound table with rows');
       await p.selectOption('#bd-sched', 'day'); assert.match(await p.textContent('#bd-last'), /on its own/, 'the schedule says what it does');
-      await p.click('#bd-now'); assert.match(await p.textContent('#bd-note'), /Refreshed/);
+      await p.click('#bd-now'); await p.waitForSelector('#bd-run[data-state=working]', { timeout: 3000 }); await p.waitForSelector('#bd-run[data-state=done]', { timeout: 10000 });
+      assert.match(await p.textContent('#bd-note'), /Refreshed/); assert.match(await p.textContent('#bd-run'), /All steps done/, 'a refresh shows its steps and ends done');
+      await p.click('#bd-take'); assert.match(await p.textContent('#bd-run'), /Paused/, 'take over pauses the schedule'); await p.click('#bd-take'); assert.equal(await p.textContent('#bd-take'), 'Take over');
       await p.selectOption('#bd-sched', 'open');
       // multi-page and preview
       await p.click('#bd-mode'); await p.waitForTimeout(150);
