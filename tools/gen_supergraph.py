@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "ontology" / "supergraph.json"
 SELF = "ontology/supergraph.json"
-GLOBS = ["src/sovctx/*.py", "explorer/*.js", "explorer/wasm_template.html", "tools/*.py", "tools/*.js", "tests/*.py", "ontology/*.json"]
+GLOBS = ["bench/*.py", "harness/src/sovharness/*.py", "src/sovctx/*.py", "explorer/*.js", "explorer/wasm_template.html", "tools/*.py", "tools/*.js", "tests/*.py", "ontology/*.json"]
 JS_FN = re.compile(r"^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|^const\s+([A-Z][A-Za-z0-9_]*)\s*=\s*\(\(\)\s*=>", re.M)
 
 
@@ -129,6 +129,15 @@ def build() -> dict:
                 edges.add((pid, "schema:kind:" + lb, "HAS_KIND"))
                 if lb not in d["kinds"]:  # a kind a domain's data carries belongs to it too, so shared kinds such as Event join several
                     edges.add(("schema:kind:" + lb, did, "IN_DOMAIN"))
+    # agents: declared in ontology/agents.json; each one lives in a file and calls into others
+    for a in json.loads(texts["ontology/agents.json"])["agents"]:
+        aid = "agent:" + a["id"]
+        node(aid, "agent", a["name"], role=a["role"], meter=a["meter"])
+        edges.add((aid, "file:ontology/agents.json", "DECLARED_IN"))
+        for f, rel_t in [(a["file"], "IMPLEMENTED_IN")] + [(u, "USES") for u in a["uses"]]:
+            if "file:" + f not in nodes:
+                raise SystemExit(f"ontology/agents.json: {a['id']} names {f}, which is not a file the supergraph reads")
+            edges.add((aid, "file:" + f, rel_t))
     # a query id stated in another data file is declared there too
     for rel, t in texts.items():
         if rel.startswith("ontology/") and rel != "ontology/sources.json":

@@ -226,6 +226,10 @@ def _copy_starter(conn):
 
 def main(argv=None):
     raw = list(sys.argv[1:] if argv is None else argv)
+    if raw[:1] == ["cost"]:  # what the agents cost; reads the repo's own meters, no store needed
+        from . import cost as cost_
+
+        return cost_.main(raw[1:])
     if raw[:1] == ["selfmap"]:  # own flags; skip the store options
         from . import selfmap as sm_
 

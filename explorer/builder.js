@@ -753,6 +753,8 @@ function renderBuilder(root) {
   /* ---- supergraph: the doc joined to logic, schema, files and functions; rebuilt from the live doc each time it is asked ---- */
   let SGSTAT = null
   try { SGSTAT = JSON.parse($('supergraph-data').textContent) } catch (e) { /* no generated graph: the Connected sections stay out */ }
+  let COST = null
+  try { COST = JSON.parse($('cost-data').textContent) } catch (e) { /* no cost records: the agents list says so */ }
   const superGraph = () => (SGSTAT && typeof SuperGraph !== 'undefined' ? SuperGraph.build(SGSTAT, doc) : null)
   const names = (a, n) => a.slice(0, n).map((x) => x.name).join(', ') + (a.length > n ? ' and ' + (a.length - n) + ' more' : '')
   function connected(b) {
@@ -782,6 +784,10 @@ function renderBuilder(root) {
     q.appendChild(el('summary', null, 'Supergraph: ' + g.nodes.size + ' nodes, ' + g.edges.length + ' edges' + (g.dangling.length ? ', ' + g.dangling.length + ' dangling' : '')))
     q.appendChild(el('p', 'stat', SuperGraph.LAYERS.map((l) => n[l] + ' ' + l).join(' · ') + '. The document layer is rebuilt from this page every time it changes.'))
     const ul = el('ul', 'bd-dm'); SuperGraph.domains(g).sort((x, y) => y.blocks.length - x.blocks.length || x.name.localeCompare(y.name)).forEach((d) => { const li = el('li'); li.title = d.caveat; li.appendChild(el('strong', null, d.name + ' · ' + d.coverage)); li.appendChild(el('small', null, d.blocks.length + (d.blocks.length === 1 ? ' block' : ' blocks') + ' here, ' + (d.records ? d.records.toLocaleString() + ' records in ' + d.packs + (d.packs === 1 ? ' pack' : ' packs') : 'no pack records'))); ul.appendChild(li) }); q.appendChild(ul)
+    q.appendChild(el('h3', null, 'Agents'))
+    const al = el('ul', 'bd-dm'); SuperGraph.agents(g, COST).sort((x, y) => ((y.cost && y.cost.metered) | 0) - ((x.cost && x.cost.metered) | 0) || ((y.cost && y.cost.tokens) || 0) - ((x.cost && x.cost.tokens) || 0)).forEach((a) => { const c = a.cost, li = el('li'); li.title = a.role; li.appendChild(el('strong', null, a.name))
+      li.appendChild(el('small', null, !c || !c.metered ? 'Unmetered: nothing records what it costs' : c.calls.toLocaleString() + ' calls' + (c.waste_share == null ? '' : ', ' + Math.round(c.waste_share * 100) + '% wasted') + ', ' + c.tokens.toLocaleString() + (c.estimated ? ' tokens (estimated)' : ' tokens') + (c.usd == null ? ', unpriced' : ', $' + c.usd.toFixed(2))))
+      al.appendChild(li) }); q.appendChild(al)
     if (g.dangling.length) q.open = true
     g.dangling.slice(0, 6).forEach((e) => q.appendChild(el('p', 'stat', e.s.replace(/^doc:block:/, 'Block ') + ' → ' + e.d.replace(/^[a-z]+:/, '') + ' (not found)')))
     return q

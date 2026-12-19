@@ -7,9 +7,9 @@
 const SuperGraph = (() => {
   // Which catalog component renders each Builder block type. Data, so a new block type is one row.
   const TYPE_COMPONENT = { heading: 'Text', text: 'Text', stat: 'Kpis', chart: 'Chart', table: 'Table', range: 'Range', filter: 'Select', nav: 'Button', decision: 'Callout' }
-  const LAYERS = ['doc', 'logic', 'schema', 'file', 'function', 'domain']
+  const LAYERS = ['doc', 'logic', 'schema', 'file', 'function', 'domain', 'agent']
   // Edges that mean "depends on": impact follows them backwards, reach follows them forwards.
-  const DEPENDS = new Set(['BINDS', 'RENDERS_AS', 'READS', 'RETURNS', 'USES_FIELD', 'USES_STATE', 'DECLARED_IN', 'DEFINES', 'IMPORTS', 'RENDERED_BY', 'HAS_PROP', 'LINKS_TO', 'IN_DOMAIN'])
+  const DEPENDS = new Set(['BINDS', 'RENDERS_AS', 'READS', 'RETURNS', 'USES_FIELD', 'USES_STATE', 'DECLARED_IN', 'DEFINES', 'IMPORTS', 'RENDERED_BY', 'HAS_PROP', 'LINKS_TO', 'IN_DOMAIN', 'IMPLEMENTED_IN', 'USES'])
 
   const stateOf = (p) => (typeof p === 'string' && p[0] === '$' ? p.slice(1) : null)
 
@@ -148,6 +148,19 @@ const SuperGraph = (() => {
     return res
   }
 
-  return { build, domains, docLayer, around, reach, impact, path, count, chain, TYPE_COMPONENT, LAYERS }
+  // Each declared agent with the cost recorded for it (from sovctx.cost), the files it is built from and calls into, and the functions in them.
+  function agents(g, cost) {
+    const by = new Map(((cost && cost.agents) || []).map((a) => [a.id, a]))
+    const res = []
+    for (const n of g.nodes.values()) {
+      if (n.layer !== 'agent') continue
+      const files = g.out.get(n.id).filter((e) => e.t === 'IMPLEMENTED_IN' || e.t === 'USES').map((e) => g.nodes.get(e.d))
+      let fns = 0; for (const f of files) for (const e of g.out.get(f.id)) if (e.t === 'DEFINES') fns++
+      res.push({ id: n.id.slice(6), name: n.name, role: n.role, files: files.map((f) => f.path), functions: fns, cost: by.get(n.id.slice(6)) || null })
+    }
+    return res
+  }
+
+  return { build, domains, agents, docLayer, around, reach, impact, path, count, chain, TYPE_COMPONENT, LAYERS }
 })()
 if (typeof module !== 'undefined' && module.exports) module.exports = SuperGraph
