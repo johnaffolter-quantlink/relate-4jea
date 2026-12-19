@@ -63,7 +63,7 @@ const { chromium } = require('playwright');
   const over = async (loc) => { const tb = await loc.boundingBox(); await p.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2, { steps: 6 }); await p.mouse.move(tb.x + tb.width / 2 + 4, tb.y + tb.height / 2 + 4, { steps: 3 }) }
   await p.mouse.move(sb.x + 20, sb.y + 10); await p.mouse.down()
   await over(num); assert.equal(await p.locator('.bd-b.drop').count(), 1, 'the block that can show the source lights up'); assert.equal(await p.locator('.bd-ghost').count(), 0, 'no ghost over a block that takes the drop')
-  await over(head); assert.equal(await p.locator('.bd-b.refuse').count(), 1, 'a block that cannot show it says no'); assert.equal(await p.locator('.bd-b.drop').count(), 0, 'and does not light up')
+  await over(head); assert.equal(await p.locator('.bd-b.refuse').count(), 1, 'a block that cannot show it says no'); assert.equal(await p.locator('.bd-b.drop').count(), 0, 'and does not light up'); assert.equal(await p.locator('.bd-ghost').count(), 0, 'and no ghost promises a drop that would be refused')
   await p.mouse.up(); await p.waitForTimeout(200); assert.equal(await p.locator('.bd-b.refuse').count(), 0, 'nothing is left marked after the drop')
   step('source drag: receiving block lights up, a block that cannot show it refuses, state clears')
 

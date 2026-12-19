@@ -612,7 +612,7 @@ function renderBuilder(root) {
     if (before.size && calm()) stage.querySelectorAll('.bd-b').forEach((n) => { const o = before.get(n.dataset.id); if (!o) return; const r = n.getBoundingClientRect(), dx = o.left - r.left, dy = o.top - r.top; if (Math.abs(dx) + Math.abs(dy) > 1) n.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 100, easing: 'ease-out' }) })
     if (drag && drag.moved) { stage.classList.add('dragging'); stage.querySelectorAll('.bd-b').forEach((n) => n.classList.toggle('lift', sel.has(n.dataset.id))) } else stage.classList.remove('dragging')
     if (!blocks.length) stage.appendChild(el('p', 'bd-empty', preview ? 'This page is empty.' : 'An empty page. Add a block from the left, or drop a data source here to start from the data.'))
-    stage.ondragover = (ev) => { const ty = [...ev.dataTransfer.types]; if (!preview && (ty.includes('text/x-bd-type') || ty.includes('text/x-bd-src'))) { ev.preventDefault(); if (!ev.target.closest || !ev.target.closest('.bd-b.drop')) { stage.classList.add('armed'); ghostAt(ev) } else clearGhost() } }
+    stage.ondragover = (ev) => { const ty = [...ev.dataTransfer.types]; if (!preview && (ty.includes('text/x-bd-type') || ty.includes('text/x-bd-src'))) { ev.preventDefault(); if (!ev.target.closest || !ev.target.closest('.bd-b.drop,.bd-b.refuse')) { stage.classList.add('armed'); ghostAt(ev) } else clearGhost() } }
     stage.ondragleave = (ev) => { if (!ev.relatedTarget || !stage.contains(ev.relatedTarget)) clearGhost() }
     stage.ondrop = (ev) => {
       clearGhost()
