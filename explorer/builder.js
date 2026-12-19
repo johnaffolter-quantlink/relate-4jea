@@ -12,6 +12,7 @@ const BuilderCore = (() => {
     chart: { label: 'Bar chart', w: 6, h: 5, props: { title: 'Chart' }, needs: 'chart' },
     table: { label: 'Table', w: 6, h: 5, props: { title: 'Table' }, needs: 'table' },
     range: { label: 'Slider', w: 6, h: 1, props: { label: 'As-of year', state: 'asOf', min: 1980, max: 2026 } },
+    filter: { label: 'Filter', w: 6, h: 1, props: { label: 'Statute', state: 'statute', options: '' } },
     nav: { label: 'Page link', w: 3, h: 1, props: { label: 'Next page', page: '' } },
     decision: { label: 'Decision', w: 6, h: 5, props: { title: 'Decision', kind: 'predicate', question: 'Is anything here out of date?', options: '', model: 'typesafe-ai/jev', answer: '' }, needs: 'table' },
   }
@@ -105,12 +106,14 @@ const BuilderCore = (() => {
     return o
   }
   /** One block to a catalog component tree (bindings left unresolved: the page resolves them). */
-  function blockSpec(b, pageNames) {
+  const lines = (t) => String(t || '').split('\n').map((x) => x.trim()).filter(Boolean)
+  function blockSpec(b, pageNames, ctx) {
     const p = b.props || {}
     switch (b.type) {
       case 'heading': return { type: 'Text', props: { text: p.text || '', size: 'title' } }
       case 'text': return { type: 'Text', props: { text: p.text || '' } }
       case 'range': return { type: 'Range', props: { state: p.state, label: p.label, min: Number(p.min), max: Number(p.max) } }
+      case 'filter': return { type: 'Select', props: { state: p.state, label: p.label, options: ctx && ctx.options ? ctx.options(b) : lines(p.options) } }
       case 'nav': return { type: 'Button', props: { label: p.label || 'Open', action: 'go-page', id: p.page || '' } }
       case 'stat': return { type: 'Kpis', props: { items: [{ label: p.label || '', value: b.src ? asBinding(b.src) : '–' }] } }
       case 'chart': return { type: 'Stack', children: [{ type: 'Chart', props: { title: p.title || '', data: b.src ? asBinding(b.src) : [] } }] }
@@ -212,19 +215,23 @@ const BuilderCore = (() => {
     const out = []
     doc.pages.forEach((pg) => pg.blocks.forEach((b) => {
       if (b.src) out.push({ kind: 'data', page: pg.id, block: b.id, source: b.src.id })
-      if (b.type === 'range') out.push({ kind: 'state', page: pg.id, block: b.id, state: b.props.state })
+      if (b.type === 'range' || b.type === 'filter') out.push({ kind: 'state', page: pg.id, block: b.id, state: b.props.state })
       if (b.type === 'nav' && b.props.page) out.push({ kind: 'page', page: pg.id, block: b.id, to: b.props.page })
     }))
     return out
   }
   /** Problems a person should fix before presenting: broken page links, unknown sources, empty bindings. */
+  /** Names of the shared state this document defines: each slider and filter owns one, on whichever page it sits. */
+  const stateNames = (doc) => [...new Set(doc.pages.flatMap((pg) => pg.blocks.filter((b) => b.type === 'range' || b.type === 'filter').map((b) => b.props.state)))]
   function validate(doc, sourceIds) {
-    const bad = [], pages = new Set(doc.pages.map((p) => p.id))
+    const bad = [], pages = new Set(doc.pages.map((p) => p.id)), known = new Set(['asOf', ...stateNames(doc)])
     doc.pages.forEach((pg) => pg.blocks.forEach((b) => {
       const at = pg.name + ' / ' + (TYPES[b.type] || {}).label
       if (b.type === 'nav' && !pages.has(b.props.page)) bad.push({ page: pg.id, block: b.id, why: at + ' links to a page that does not exist' })
       if (TYPES[b.type] && TYPES[b.type].needs && !b.src) bad.push({ page: pg.id, block: b.id, why: at + ' has no data source yet' })
       if (b.src && sourceIds && !sourceIds.includes(b.src.id)) bad.push({ page: pg.id, block: b.id, why: at + ' uses ' + b.src.id + ', which is not in the graph' })
+      if (b.src) Object.keys(b.src.params || {}).forEach((k) => { const v = b.src.params[k]; if (typeof v === 'string' && v[0] === '$' && !known.has(v.slice(1))) bad.push({ page: pg.id, block: b.id, why: at + ' follows ' + v + ', but no slider or filter in this document sets it' }) })
+      if (b.type === 'filter' && !/^\w+$/.test(b.props.state || '')) bad.push({ page: pg.id, block: b.id, why: at + ' needs a state name made of letters, digits or underscores' })
       if (b.x < 0 || b.x + b.w > COLS) bad.push({ page: pg.id, block: b.id, why: at + ' sits outside the grid' })
     }))
     return bad
@@ -269,7 +276,7 @@ const BuilderCore = (() => {
       .map((t) => ({ ...t, blocks: t.blocks.map((b) => ({ ...b, ...fit(b) })) }))
   }
   /** Tiny line icons (16 grid) for the toolbar. */
-  const ICONS = { heading: 'M3 3v10M13 3v10M3 8h10', text: 'M2 4h12M2 8h12M2 12h8', stat: 'M3 13V6l4 3 3-6 3 5v5z', chart: 'M3 13V8M7 13V3M11 13V6M15 13V9', table: 'M2 3h12v10H2zM2 7h12M6 3v10', range: 'M2 8h12M9 5v6', nav: 'M3 8h9M9 4l4 4-4 4', decision: 'M8 2l6 6-6 6-6-6z' }
+  const ICONS = { filter: 'M2 3h12L9 9v4l-2-1V9z', heading: 'M3 3v10M13 3v10M3 8h10', text: 'M2 4h12M2 8h12M2 12h8', stat: 'M3 13V6l4 3 3-6 3 5v5z', chart: 'M3 13V8M7 13V3M11 13V6M15 13V9', table: 'M2 3h12v10H2zM2 7h12M6 3v10', range: 'M2 8h12M9 5v6', nav: 'M3 8h9M9 4l4 4-4 4', decision: 'M8 2l6 6-6 6-6-6z' }
   /** Reading order for one-column layouts: top to bottom, then left to right. */
   const readingOrder = (blocks) => [...blocks].sort((a, b) => a.y - b.y || a.x - b.x).map((b) => b.id)
   /** A parsed import must be a doc this builder wrote; refuse anything else instead of guessing. */
@@ -282,7 +289,7 @@ const BuilderCore = (() => {
     })
     return d
   }
-  return { COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, makeTemplate, placeTemplate, parseTemplates, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
+  return { COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, makeTemplate, placeTemplate, parseTemplates, stateNames, lines, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
 })()
 
 function renderBuilder(root) {
@@ -423,10 +430,21 @@ function renderBuilder(root) {
     state: SOV.state,
     act: (action, p) => { if (action === 'go-page') { if (doc.pages.some((x) => x.id === p.id)) { pageId = p.id; sel.clear(); renderAll() } else say('That page link points at a page that was deleted.') } else if (typeof go === 'function' && action === 'focus') go('why', p.id) },
   })
+  /** What a filter offers: the lines the person typed, else every statute in the graph (bounded). */
+  let STATUTES = null
+  function filterOptions(b) {
+    const own = B.lines(b.props.options); if (own.length) return own
+    if (STATUTES == null) { try { STATUTES = Q('MATCH (s:Statute) RETURN s.id AS id ORDER BY s.id LIMIT 200').map((r) => r.id) } catch (e) { STATUTES = [] } }
+    return STATUTES
+  }
+  /** A filter with no value yet takes its first option, so every source that follows it has something to read. */
+  function seedFilters() {
+    doc.pages.forEach((pg) => pg.blocks.forEach((b) => { if (b.type === 'filter' && /^\w+$/.test(b.props.state || '') && SOV.state.get(b.props.state) == null) { const o = filterOptions(b); if (o.length) SOV.state.set(b.props.state, o[0]) } }))
+  }
   function drawBlock(b) {
     const d = el('div', 'bd-b' + (sel.has(b.id) ? ' sel' : '') + (b.src || !B.TYPES[b.type].needs ? '' : ' empty'))
     d.dataset.id = b.id; d.style.gridColumn = (b.x + 1) + ' / span ' + b.w; d.style.gridRow = (b.y + 1) + ' / span ' + b.h
-    let spec; try { spec = SOV.resolve(B.blockSpec(b)) } catch (e) { spec = { type: 'Callout', props: { text: e.message, tone: 'red' } } }
+    let spec; try { spec = SOV.resolve(B.blockSpec(b, null, { options: filterOptions })) } catch (e) { spec = { type: 'Callout', props: { text: e.message, tone: 'red' } } }
     const body = el('div', 'bd-body')
     if (B.TYPES[b.type].needs && !b.src && !preview) body.appendChild(el('p', 'bd-hint', 'Drop a data source here'))
     else if (b.type === 'decision') body.appendChild(decisionBody(b))
@@ -560,7 +578,8 @@ function renderBuilder(root) {
     const T = B.TYPES[b.type]; i.appendChild(el('h3', null, T.label))
     const field = (label, key, type, opts) => { const f = el('label', 'bd-f', label); const n = el(type === 'select' ? 'select' : 'input'); if (type === 'select') (opts || []).forEach(([v, t]) => n.appendChild(Object.assign(el('option', null, t), { value: v }))); else if (type) n.type = type; n.value = b.props[key] == null ? '' : b.props[key]; n.onchange = () => { snap(); b.props[key] = type === 'number' ? Number(n.value) : n.value; commit(false) }; f.appendChild(n); i.appendChild(f) }
     if (['heading', 'text'].includes(b.type)) field('Text', 'text')
-    if (['stat', 'range'].includes(b.type)) field('Label', 'label')
+    if (['stat', 'range', 'filter'].includes(b.type)) field('Label', 'label')
+    if (b.type === 'filter') { field('Shared state name', 'state'); const f = el('label', 'bd-f', 'Choices (one per line; empty offers every statute)'); const ta = el('textarea'); ta.rows = 3; ta.value = b.props.options || ''; ta.onchange = () => { snap(); b.props.options = ta.value; commit(false) }; f.appendChild(ta); i.appendChild(f); i.appendChild(el('p', 'stat', 'Any source parameter set to $' + (b.props.state || 'name') + ' follows this choice on every page.')) }
     if (['chart', 'table'].includes(b.type)) field('Title', 'title')
     if (b.type === 'range') { field('Shared state', 'state', 'select', [['asOf', 'asOf (year)']]); field('From', 'min', 'number'); field('To', 'max', 'number') }
     if (b.type === 'decision') {
@@ -576,7 +595,7 @@ function renderBuilder(root) {
       const sw = el('label', 'bd-f', 'Source'); const sl = el('select'); sl.appendChild(Object.assign(el('option', null, 'None'), { value: '' })); SRC.forEach((x) => sl.appendChild(Object.assign(el('option', null, x.title), { value: x.id }))); sl.value = b.src ? b.src.id : ''
       sl.onchange = () => { if (!sl.value) { snap(); delete b.src; commit(false) } else attach(b.id, sl.value) }; sw.appendChild(sl); i.appendChild(sw)
       if (s && b.src) {
-        s.params.forEach((k) => { const f = el('label', 'bd-f', 'Parameter ' + k); const n = el('input'); n.value = b.src.params[k] == null ? '' : b.src.params[k]; n.placeholder = k === 'y' ? '$asOf follows the slider' : ''; n.onchange = () => { const m = makeSrc(b.src.id, b.type, { ...b.src.params, [k]: n.value }); if (m.error) return say(m.error); snap(); b.src = m.src; commit(false) }; f.appendChild(n); i.appendChild(f) })
+        s.params.forEach((k) => { const f = el('label', 'bd-f', 'Parameter ' + k); const n = el('input'); n.value = b.src.params[k] == null ? '' : b.src.params[k]; n.placeholder = k === 'y' ? '$asOf follows the slider' : '$name follows a filter'; n.setAttribute('list', 'bd-states-' + k); const dl = el('datalist'); dl.id = 'bd-states-' + k; ['asOf', ...B.stateNames(doc)].forEach((x) => dl.appendChild(Object.assign(el('option'), { value: '$' + x }))); f.appendChild(dl); n.onchange = () => { const m = makeSrc(b.src.id, b.type, { ...b.src.params, [k]: n.value }); if (m.error) return say(m.error); snap(); b.src = m.src; commit(false) }; f.appendChild(n); i.appendChild(f) })
         let cols = []; try { cols = probe(b.src.id, b.src.params).cols } catch (e) { say(e.message) }
         const sh = b.src.shape
         const pick = (label, key, val) => { const f = el('label', 'bd-f', label); const n = el('select'); cols.forEach((c) => n.appendChild(Object.assign(el('option', null, c), { value: c }))); n.value = val; n.onchange = () => { snap(); sh[key] = n.value; commit(false) }; f.appendChild(n); i.appendChild(f) }
@@ -658,7 +677,7 @@ function renderBuilder(root) {
   $b('bd-r-src').onclick = () => { mode = mode === 'sources' ? 'design' : 'sources'; sel.clear(); renderAll() }
   $b('bd-r-ck').onclick = () => { panelOpen = !panelOpen; renderAll() }
   function renderAll() {
-    preview = mode === 'preview'
+    preview = mode === 'preview'; seedFilters()
     renderPalette(); renderTabs(); renderAlign(); renderTree(); renderTpls(); renderInspector(); renderChrome()
     wrap.hidden = mode === 'sources'; $b('bd-sources').hidden = mode !== 'sources'
     if (mode === 'sources') renderSourcesView(); else renderStage()

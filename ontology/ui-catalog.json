@@ -450,6 +450,36 @@
         "derived": []
       },
       "slot_field": "controls[]"
+    },
+    "Select": {
+      "props": {
+        "state": {
+          "type": "string",
+          "required": true
+        },
+        "label": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "required": true
+        }
+      },
+      "slots": [],
+      "refs": [],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [
+          "value of the named $state"
+        ],
+        "derived": []
+      },
+      "slot_field": "controls[]"
     }
   },
   "card": {

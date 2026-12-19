@@ -140,3 +140,20 @@ def test_saved_templates_are_validated_on_read():
     out = run("""const good={id:'t-1',name:'A',blocks:[{type:'text',x:30,y:0,w:99,h:1,props:{}}]};
     console.log(JSON.stringify({ok:B.parseTemplates(JSON.stringify([good,{id:'t-2',name:'B',blocks:[{type:'evil'}]},{name:'no id',blocks:[]}])).map(t=>t.id),w:B.parseTemplates(JSON.stringify([good]))[0].blocks[0].w,bad:B.parseTemplates('nope'),obj:B.parseTemplates('{}')}))""")
     assert out == {"ok": ["t-1"], "w": 12, "bad": [], "obj": []}
+
+
+@node
+def test_filter_state_is_shared_across_pages_and_validated():
+    out = run("""const d=B.newDoc();const p2=B.newPage('Two');d.pages.push(p2);
+    const sel=(id,state)=>({...B.newBlock('filter'),id,props:{label:'S',state,options:'a\\nb\\n\\n c '}});
+    const follow=(id,v)=>({...B.newBlock('stat'),id,src:{id:'q:by_statute',params:{id:v},shape:{as:'value',col:'n'}}});
+    d.pages[0].blocks=[sel('f','statute')];p2.blocks=[follow('s','$statute')];
+    const ok=B.validate(d,['q:by_statute']).map(x=>x.why);
+    p2.blocks=[follow('s','$nowhere')];const bad=B.validate(d,['q:by_statute']).map(x=>x.why);
+    d.pages[0].blocks=[sel('f','bad name')];p2.blocks=[];const nm=B.validate(d,[]).length;
+    const spec=B.blockSpec(sel('f','statute'));const w=B.wires({pages:[{id:'p',blocks:[sel('f','statute')]}]});
+    p2.blocks=[follow('s','$statute')];const bind=B.asBinding(p2.blocks[0].src).params.id;
+    console.log(JSON.stringify({ok,bad,nm,type:spec.type,opts:spec.props.options,wire:w[0].kind+':'+w[0].state,names:B.stateNames({pages:[{blocks:[sel('f','statute'),sel('g','year')]}]}),bind}))""")
+    assert out["ok"] == [] and len(out["bad"]) == 1 and "$nowhere" in out["bad"][0] and out["nm"] == 1
+    assert out["type"] == "Select" and out["opts"] == ["a", "b", "c"] and out["wire"] == "state:statute"
+    assert out["names"] == ["statute", "year"] and out["bind"] == {"$state": "statute", "as": "text"}
