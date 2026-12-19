@@ -119,3 +119,24 @@ def test_problems_list_errors_and_source_gaps():
     const ok={hops:Object.fromEntries(B.HOPS.map(h=>[h[0],{ok:true,why:''}]))},bad={hops:{...ok.hops,unit:{ok:false,why:'no unit registered for lo'}}};
     const m=new Map([['q:a',ok],['q:b',bad]]);console.log(JSON.stringify(B.problems(d,m,['q:a','q:b']).map(x=>x.level)))""")
     assert out == ["error", "note"]
+
+
+@node
+def test_template_round_trip_keeps_layout_and_sources_and_never_overlaps():
+    out = run("""const src={id:'q:headline',params:{},shape:{as:'value',col:'flagged'}};
+    const bl=[{...B.newBlock('heading'),id:'h',x:2,y:3,w:8,h:1},{...B.newBlock('stat'),id:'s',x:2,y:4,w:3,h:2,src},{...B.newBlock('nav'),id:'n',x:6,y:4,w:3,h:1,props:{label:'go',page:'p-keep'}}];
+    const t=B.makeTemplate(bl,['h','s','n'],' Header ');const page=[{...B.newBlock('table'),id:'t',x:0,y:0,w:12,h:3}];const add=B.placeTemplate(page,t);
+    const ids=new Set(add.map(b=>b.id));
+    console.log(JSON.stringify({name:t.name,origin:t.blocks.map(b=>[b.x,b.y]),nav:t.blocks[2].props.page,src:add[1].src.id,fresh:ids.size===3&&!bl.some(b=>ids.has(b.id)),
+      clear:add.every(a=>!page.some(o=>B.overlap(a,o))),rel:[add[1].x-add[0].x,add[1].y-add[0].y],
+      none:(()=>{try{B.makeTemplate(bl,[],'x')}catch(e){return e.message}})(),noname:(()=>{try{B.makeTemplate(bl,['h'],' ')}catch(e){return e.message}})()}))""")
+    assert out["name"] == "Header" and out["origin"] == [[0, 0], [0, 1], [4, 1]] and out["nav"] == ""
+    assert out["src"] == "q:headline" and out["fresh"] and out["clear"] and out["rel"] == [0, 1]
+    assert out["none"].startswith("Select at least") and out["noname"].startswith("Give the template")
+
+
+@node
+def test_saved_templates_are_validated_on_read():
+    out = run("""const good={id:'t-1',name:'A',blocks:[{type:'text',x:30,y:0,w:99,h:1,props:{}}]};
+    console.log(JSON.stringify({ok:B.parseTemplates(JSON.stringify([good,{id:'t-2',name:'B',blocks:[{type:'evil'}]},{name:'no id',blocks:[]}])).map(t=>t.id),w:B.parseTemplates(JSON.stringify([good]))[0].blocks[0].w,bad:B.parseTemplates('nope'),obj:B.parseTemplates('{}')}))""")
+    assert out == {"ok": ["t-1"], "w": 12, "bad": [], "obj": []}

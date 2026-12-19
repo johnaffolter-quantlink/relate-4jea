@@ -240,6 +240,34 @@ const BuilderCore = (() => {
     }))
     return out
   }
+  /** A template is a group of blocks moved to the origin, so it can be dropped anywhere. Sources and parameters travel with it;
+      a page link does not, because the page it points at belongs to this document. */
+  function makeTemplate(blocks, ids, name) {
+    const pick = blocks.filter((b) => ids.includes(b.id))
+    if (!pick.length) throw new Error('Select at least one block to save as a template.')
+    const nm = String(name || '').trim().slice(0, 40)
+    if (!nm) throw new Error('Give the template a name.')
+    const x0 = Math.min(...pick.map((b) => b.x)), y0 = Math.min(...pick.map((b) => b.y))
+    return { id: uid('t-'), name: nm, blocks: pick.map((b) => { const c = JSON.parse(JSON.stringify(b)); delete c.id; c.x -= x0; c.y -= y0; if (c.type === 'nav') c.props.page = ''; return c }) }
+  }
+  /** Copies of a template's blocks with fresh ids at the first spot where the whole group fits without overlap. */
+  function placeTemplate(blocks, tpl) {
+    const w = Math.max(...tpl.blocks.map((b) => b.x + b.w)), h = Math.max(...tpl.blocks.map((b) => b.y + b.h))
+    if (w > COLS) throw new Error('This template is wider than the grid.')
+    const make = (dx, dy) => tpl.blocks.map((b) => ({ ...JSON.parse(JSON.stringify(b)), id: uid('b-'), x: b.x + dx, y: b.y + dy }))
+    for (let y = 0; y < MAXROWS; y++) for (let x = 0; x + w <= COLS; x++) {
+      const cand = make(x, y)
+      if (!cand.some((c) => blocks.some((o) => overlap(c, o)))) return cand
+    }
+    return make(0, Math.max(0, ...blocks.map((b) => b.y + b.h)))
+  }
+  /** Read saved templates back, dropping anything that is not a template this builder wrote. */
+  function parseTemplates(text) {
+    let d; try { d = JSON.parse(text) } catch (e) { return [] }
+    if (!Array.isArray(d)) return []
+    return d.filter((t) => t && typeof t.id === 'string' && typeof t.name === 'string' && Array.isArray(t.blocks) && t.blocks.length && t.blocks.every((b) => TYPES[b.type]))
+      .map((t) => ({ ...t, blocks: t.blocks.map((b) => ({ ...b, ...fit(b) })) }))
+  }
   /** Tiny line icons (16 grid) for the toolbar. */
   const ICONS = { heading: 'M3 3v10M13 3v10M3 8h10', text: 'M2 4h12M2 8h12M2 12h8', stat: 'M3 13V6l4 3 3-6 3 5v5z', chart: 'M3 13V8M7 13V3M11 13V6M15 13V9', table: 'M2 3h12v10H2zM2 7h12M6 3v10', range: 'M2 8h12M9 5v6', nav: 'M3 8h9M9 4l4 4-4 4', decision: 'M8 2l6 6-6 6-6-6z' }
   /** Reading order for one-column layouts: top to bottom, then left to right. */
@@ -254,7 +282,7 @@ const BuilderCore = (() => {
     })
     return d
   }
-  return { COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
+  return { COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, makeTemplate, placeTemplate, parseTemplates, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
 })()
 
 function renderBuilder(root) {
@@ -262,6 +290,10 @@ function renderBuilder(root) {
   let doc, pageId, sel = new Set(), preview = false, mode = 'design', panelOpen = false, sideOpen = true, drag = null, hist = [], fut = []
   try { doc = B.parseDoc(localStorage.getItem(KEY)) } catch (e) { doc = B.newDoc() }
   pageId = doc.pages[0].id
+  const TKEY = 'sovctx-builder-templates-v1'
+  let tpls = []
+  try { tpls = B.parseTemplates(localStorage.getItem(TKEY)) } catch (e) { tpls = [] }
+  const saveTpls = () => { try { localStorage.setItem(TKEY, JSON.stringify(tpls)) } catch (e) { /* storage blocked: templates last for this page only */ } }
   const page = () => doc.pages.find((p) => p.id === pageId) || doc.pages[0]
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(doc)) } catch (e) { /* storage blocked: the layout lives for this page only */ } }
   const snap = () => { hist.push(JSON.stringify(doc)); if (hist.length > 60) hist.shift(); fut = [] }
@@ -305,6 +337,7 @@ function renderBuilder(root) {
     <button type="button" class="bd-ri" id="bd-r-src" title="Data sources" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M3 4c0-1 10-1 10 0v8c0 1-10 1-10 0zM3 8c0 1 10 1 10 0"/></svg></button>
     <button type="button" class="bd-ri" id="bd-r-ck" title="Problems" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M8 2l6 11H2zM8 6v3M8 11v.5"/></svg></button></nav>
    <aside class="bd-side" id="bd-side" aria-label="Explorer"><div class="bd-sh"><strong>Explorer</strong></div><div id="bd-tree" role="tree" aria-label="Pages and blocks"></div>
+    <details class="bd-sd" open><summary>Templates</summary><div id="bd-tpls"></div></details>
     <details class="bd-sd" open><summary>Data sources</summary><p class="stat" id="bd-srcn"></p><div class="bd-srcs" id="bd-srcs"></div></details></aside>
    <div class="bd-mid"><div class="bd-top"><div class="bd-tabs" id="bd-tabs" role="tablist" aria-label="Pages"></div>
      <div class="bd-seg" role="group" aria-label="View"><button type="button" data-mode="design">Design</button><button type="button" data-mode="preview">Preview</button><button type="button" data-mode="sources">Sources</button></div></div>
@@ -380,6 +413,7 @@ function renderBuilder(root) {
     op('Space across', 'Even gaps left to right (3 or more)', run((bl, i) => B.distribute(bl, i, 'h')), 3); op('Space down', 'Even gaps top to bottom (3 or more)', run((bl, i) => B.distribute(bl, i, 'v')), 3)
     op('Same width', 'Match the first selected block', run((bl, i) => B.matchSize(bl, i, 'w')), 2); op('Same height', 'Match the first selected block', run((bl, i) => B.matchSize(bl, i, 'h')), 2)
     a.appendChild(el('span', 'bd-sep'))
+    op('Save as template', 'Keep these blocks as a reusable group', () => { const nm = prompt('Template name', page().name + ' group'); if (nm == null) return; try { tpls.push(B.makeTemplate(page().blocks, ids, nm)); saveTpls(); renderAll(); say('Saved the template ' + nm.trim() + '.') } catch (e) { say(e.message) } })
     op('Duplicate', 'Copy the selected blocks', () => { snap(); const bl = page().blocks.slice(); ids.forEach((id) => { const s = bl.find((b) => b.id === id); if (!s) return; const c = JSON.parse(JSON.stringify(s)); c.id = B.newBlock(s.type).id; Object.assign(c, B.freeSpot(bl, c.w, c.h)); bl.push(c); sel = new Set([c.id]) }); setBlocks(bl); commit(false) })
     op('Delete', 'Remove the selected blocks', () => { snap(); setBlocks(page().blocks.filter((b) => !sel.has(b.id))); sel.clear(); commit(false) })
   }
@@ -579,6 +613,16 @@ function renderBuilder(root) {
       })
     })
   }
+  function renderTpls() {
+    const box = $b('bd-tpls'); box.textContent = ''
+    if (!tpls.length) return void box.appendChild(el('p', 'stat', 'Select blocks and choose Save as template. Then insert the group on any page.'))
+    tpls.forEach((t) => {
+      const r = el('div', 'bd-tp'); r.appendChild(el('strong', null, t.name)); r.appendChild(el('small', null, t.blocks.length + (t.blocks.length === 1 ? ' block' : ' blocks')))
+      r.appendChild(btn('Insert', () => { try { snap(); const add = B.placeTemplate(page().blocks, t); setBlocks(page().blocks.concat(add)); sel = new Set(add.map((b) => b.id)); commit(false); say('Inserted ' + t.name + '.') } catch (e) { hist.pop(); say(e.message) } }, 'chip', 'Insert ' + t.name + ' on this page'))
+      r.appendChild(btn('Delete', () => { if (!confirm('Delete the template "' + t.name + '"?')) return; tpls = tpls.filter((x) => x.id !== t.id); saveTpls(); renderAll() }, 'chip', 'Delete this template'))
+      box.appendChild(r)
+    })
+  }
   const PROBLEMS = () => B.problems(doc, META, [...SRC.keys()])
   function renderChrome() {
     const pr = PROBLEMS(), errs = pr.filter((x) => x.level === 'error').length, notes = pr.length - errs
@@ -615,7 +659,7 @@ function renderBuilder(root) {
   $b('bd-r-ck').onclick = () => { panelOpen = !panelOpen; renderAll() }
   function renderAll() {
     preview = mode === 'preview'
-    renderPalette(); renderTabs(); renderAlign(); renderTree(); renderInspector(); renderChrome()
+    renderPalette(); renderTabs(); renderAlign(); renderTree(); renderTpls(); renderInspector(); renderChrome()
     wrap.hidden = mode === 'sources'; $b('bd-sources').hidden = mode !== 'sources'
     if (mode === 'sources') renderSourcesView(); else renderStage()
     $b('bd').classList.toggle('pv', preview)
