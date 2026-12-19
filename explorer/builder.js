@@ -289,7 +289,60 @@ const BuilderCore = (() => {
     })
     return d
   }
-  return { COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, makeTemplate, placeTemplate, parseTemplates, stateNames, lines, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
+
+  /** One self-contained HTML file for the whole document: no script, no network, values as they stood at export.
+      Pages show one at a time through the URL fragment, so page links keep working; print shows every page.
+      A slider or filter is written as the value it held, because a static file cannot change a query. */
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+  function specHtml(n, b, ctx, ids) {
+    const p = n.props || {}
+    switch (n.type) {
+      case 'Stack': return (n.children || []).map((c) => specHtml(c, b, ctx, ids)).join('')
+      case 'Text': return p.size === 'title' ? '<h2>' + esc(p.text) + '</h2>' : '<p>' + esc(p.text) + '</p>'
+      case 'Callout': return '<p class="note">' + esc(p.text) + '</p>'
+      case 'Kpis': return '<dl class="kpis">' + (p.items || []).map((i) => '<div><dd>' + esc(i.value) + '</dd><dt>' + esc(i.label) + '</dt></div>').join('') + '</dl>'
+      case 'Table': return '<table><thead><tr>' + (p.columns || []).map((c) => '<th scope="col">' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' + (p.rows || []).map((r) => '<tr>' + r.map((v) => '<td' + (typeof v === 'number' ? ' class="n"' : '') + '>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table>'
+      case 'Chart': {
+        const d = p.data || [], mx = Math.max(1, ...d.map((x) => x.value)), bw = 100 / Math.max(1, d.length)
+        return '<figure><figcaption>' + esc(p.title) + '</figcaption><svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="' + esc(p.title || 'Bar chart') + '">' +
+          d.map((x, i) => { const h = (x.value / mx) * 38; return '<rect x="' + (i * bw + bw * 0.1).toFixed(2) + '" y="' + (39 - h).toFixed(2) + '" width="' + (bw * 0.8).toFixed(2) + '" height="' + h.toFixed(2) + '"><title>' + esc(x.label) + ': ' + esc(x.value) + '</title></rect>' }).join('') +
+          '</svg>' + (d.length ? '<p class="axis"><span>' + esc(d[0].label) + '</span><span>' + esc(d[d.length - 1].label) + '</span></p>' : '') + '</figure>'
+      }
+      case 'Range': case 'Select': return '<p class="ctl"><span>' + esc(p.label || p.state) + '</span> <b>' + esc(ctx.state(p.state)) + '</b></p>'
+      case 'Button': return ids.has(p.id) ? '<a class="go" href="#page-' + esc(p.id) + '">' + esc(p.label) + '</a>' : '<span class="note">' + esc(p.label) + ' (link target missing)</span>'
+      default: return '<p class="note">' + esc(n.type) + '</p>'
+    }
+  }
+  function decisionHtml(b) {
+    const p = b.props || {}; let h = '<h2>' + esc(p.title) + '</h2><p>' + esc(p.question) + '</p>'
+    if (isGate(b)) h += '<p class="gate">' + (gateStatus(p.answer || '') === 'approved' ? 'Runs without a person' : 'Needs a person to approve') + '</p>'
+    if (!p.answer) return h + '<p class="note">No answer recorded.</p>'
+    try { decisionView(p.answer).forEach((a) => { h += '<p class="da">' + esc(a.text) + '</p>' + a.bars.map((x) => '<p class="bar"><span>' + esc(x.label) + '</span><i style="width:' + Math.round(clamp(Number(x.p) || 0, 0, 1) * 100) + '%"></i></p>').join('') }) } catch (e) { h += '<p class="note">' + esc(e.message) + '</p>' }
+    return h
+  }
+  const EXPORT_CSS = ':root{--bg:#fff;--card:#fafafa;--ink:#161616;--mute:#5c5c5c;--line:#d6d6d6;--bar:#3b5b8f;--warn:#8a5a00}@media(prefers-color-scheme:dark){:root{--bg:#101010;--card:#181818;--ink:#f2f2f2;--mute:#a8a8a8;--line:#383838;--bar:#8fb0e0;--warn:#e8c26a}}' +
+    '*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}header,main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:20px;margin:0 0 4px}.snap{color:var(--mute);font-size:13px;margin:0 0 12px}' +
+    'nav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}nav a{border:1px solid var(--line);padding:4px 10px;color:var(--ink);text-decoration:none}nav a:focus-visible,.go:focus-visible{outline:2px solid var(--bar);outline-offset:2px}' +
+    'section.page{display:grid;grid-template-columns:repeat(12,1fr);gap:8px}body:has(section.page:target) section.page:not(:target){display:none}body:not(:has(section.page:target)) section.page:not(:first-of-type){display:none}' +
+    '.b{background:var(--card);border:1px solid var(--line);padding:10px 12px;min-width:0;overflow:auto}h2{font-size:16px;margin:0 0 6px}p{margin:0 0 6px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}' +
+    '.kpis{display:flex;flex-wrap:wrap;gap:12px;margin:0}.kpis div{display:flex;flex-direction:column-reverse}.kpis dd{margin:0;font-size:26px;font-weight:600}.kpis dt{color:var(--mute);font-size:13px}svg{width:100%;height:140px;fill:var(--bar);display:block}figure{margin:0}figcaption{font-weight:600;margin-bottom:4px}.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:12px}' +
+    '.note,.gate{color:var(--warn)}.ctl span{color:var(--mute)}.go{color:var(--bar);font-weight:600}.bar{display:flex;gap:8px;align-items:center}.bar span{min-width:60px;color:var(--mute);font-size:13px}.bar i{display:block;height:8px;background:var(--bar)}' +
+    '@media(max-width:700px){section.page{display:flex;flex-direction:column}}@media print{body:has(section.page:target) section.page:not(:target),body:not(:has(section.page:target)) section.page:not(:first-of-type){display:block}nav{display:none}}'
+  function toHtml(doc, ctx) {
+    const ids = new Set(doc.pages.map((p) => p.id)), title = esc(ctx.title || 'Page export')
+    const pages = doc.pages.map((pg) => {
+      const order = readingOrder(pg.blocks)
+      const cells = pg.blocks.map((b) => {
+        let inner
+        try { inner = b.type === 'decision' ? decisionHtml(b) : specHtml(ctx.specFor(b), b, ctx, ids) } catch (e) { inner = '<p class="note">' + esc(e.message) + '</p>' }
+        return '<div class="b" style="grid-column:' + (b.x + 1) + ' / span ' + b.w + ';grid-row:' + (b.y + 1) + ' / span ' + b.h + ';order:' + order.indexOf(b.id) + '">' + inner + '</div>'
+      }).join('')
+      return '<section class="page" id="page-' + esc(pg.id) + '" aria-label="' + esc(pg.name) + '">' + cells + '</section>'
+    }).join('\n')
+    const nav = doc.pages.length > 1 ? '<nav aria-label="Pages">' + doc.pages.map((pg) => '<a href="#page-' + esc(pg.id) + '">' + esc(pg.name) + '</a>').join('') + '</nav>' : ''
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><style>' + EXPORT_CSS + '</style></head><body><header><h1>' + title + '</h1><p class="snap">A snapshot taken ' + esc(ctx.when || '') + '. Sliders and filters show the value they held; nothing here runs or connects anywhere.</p>' + nav + '</header><main>' + pages + '</main></body></html>'
+  }
+  return { toHtml, COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, makeTemplate, placeTemplate, parseTemplates, stateNames, lines, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
 })()
 
 function renderBuilder(root) {
@@ -347,7 +400,7 @@ function renderBuilder(root) {
     <details class="bd-sd" open><summary>Templates</summary><div id="bd-tpls"></div></details>
     <details class="bd-sd" open><summary>Data sources</summary><p class="stat" id="bd-srcn"></p><div class="bd-srcs" id="bd-srcs"></div></details></aside>
    <div class="bd-mid"><div class="bd-top"><div class="bd-tabs" id="bd-tabs" role="tablist" aria-label="Pages"></div>
-     <div class="bd-seg" role="group" aria-label="View"><button type="button" data-mode="design">Design</button><button type="button" data-mode="preview">Preview</button><button type="button" data-mode="sources">Sources</button></div></div>
+     <div class="bd-seg" role="group" aria-label="View"><button type="button" data-mode="design">Design</button><button type="button" data-mode="preview">Preview</button><button type="button" data-mode="sources">Sources</button></div><button type="button" class="bd-exp" id="bd-exp" title="Save every page as one HTML file you can open or send">Export HTML</button></div>
     <div class="bd-tools" id="bd-tools" role="toolbar" aria-label="Add blocks"></div>
     <div class="bd-align" id="bd-align" role="toolbar" aria-label="Align and arrange"></div>
     <div class="bd-wrap" id="bd-wrap"><svg class="bd-wires" id="bd-wires" aria-hidden="true"></svg><div class="bd-stage" id="bd-stage" tabindex="0" aria-label="Page layout. Select a block, then use arrow keys to move it and Shift with arrows to resize."></div></div>
@@ -675,6 +728,13 @@ function renderBuilder(root) {
   root.querySelectorAll('.bd-seg button').forEach((b) => { b.onclick = () => { mode = b.dataset.mode; sel.clear(); renderAll() } })
   $b('bd-r-ex').onclick = () => { sideOpen = !sideOpen; renderAll() }
   $b('bd-r-src').onclick = () => { mode = mode === 'sources' ? 'design' : 'sources'; sel.clear(); renderAll() }
+  $b('bd-exp').onclick = () => {
+    seedFilters()
+    const bad = PROBLEMS().filter((x) => x.level === 'error').length
+    const html = B.toHtml(doc, { title: 'Builder pages', when: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC', state: (n) => { const v = SOV.state.get(n); return v == null ? '' : v }, specFor: (b) => SOV.resolve(B.blockSpec(b, null, { options: filterOptions })) })
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = 'sovctx-pages.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    say('Saved ' + doc.pages.length + ' page' + (doc.pages.length === 1 ? '' : 's') + ' as sovctx-pages.html' + (bad ? ', with ' + bad + ' open error' + (bad === 1 ? '' : 's') + ' shown in place' : '') + '. Nothing was sent anywhere.')
+  }
   $b('bd-r-ck').onclick = () => { panelOpen = !panelOpen; renderAll() }
   function renderAll() {
     preview = mode === 'preview'; seedFilters()

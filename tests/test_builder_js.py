@@ -157,3 +157,17 @@ def test_filter_state_is_shared_across_pages_and_validated():
     assert out["ok"] == [] and len(out["bad"]) == 1 and "$nowhere" in out["bad"][0] and out["nm"] == 1
     assert out["type"] == "Select" and out["opts"] == ["a", "b", "c"] and out["wire"] == "state:statute"
     assert out["names"] == ["statute", "year"] and out["bind"] == {"$state": "statute", "as": "text"}
+
+
+@node
+def test_exported_html_is_static_escaped_and_keeps_page_links():
+    out = run("""const d=B.newDoc();const p2=B.newPage('Two <b>');d.pages.push(p2);
+    const nav={...B.newBlock('nav'),id:'n',props:{label:'Go',page:p2.id}},bad={...B.newBlock('nav'),id:'m',x:6,props:{label:'Lost',page:'nope'}};
+    const dec={...B.newBlock('decision'),id:'d',y:2,props:{title:'T',kind:'predicate',question:'Q?',options:'',model:'m',answer:JSON.stringify({answers:[{type:'predicate',name:'a',probability:0.83}]})}};
+    const sl={...B.newBlock('range'),id:'r',y:3};
+    d.pages[0].blocks=[nav,bad,dec,sl,{...B.newBlock('heading'),id:'h',y:4,props:{text:'<img src=x onerror=alert(1)>'}}];p2.blocks=[];
+    const specFor=b=>B.blockSpec(b);
+    const h=B.toHtml(d,{title:'A & B',when:'now',state:n=>2001,specFor});
+    console.log(JSON.stringify({script:/<script/i.test(h),img:h.includes('<img'),esc:h.includes('&lt;img src=x'),link:h.includes('href="#page-'+p2.id+'"'),lost:h.includes('link target missing'),
+      dec:h.includes('83% yes'),sl:h.includes('<b>2001</b>'),title:h.includes('<title>A &amp; B</title>'),pages:(h.match(/<section class="page"/g)||[]).length,nav:h.includes('Two &lt;b&gt;')}))""")
+    assert out == {"script": False, "img": False, "esc": True, "link": True, "lost": True, "dec": True, "sl": True, "title": True, "pages": 2, "nav": True}
