@@ -48,3 +48,12 @@ def test_ag_labels_exist_and_are_used():
     )
     assert not (used("agents.js", "ag") - have), f"missing labels: {sorted(used('agents.js', 'ag') - have)}"
     assert not have - u - from_schedule, f"unused labels: {sorted(have - u - from_schedule)}"
+
+
+def test_ru_labels_exist_and_are_used():
+    u, have = used("runs.js", "ru"), keys("ru")
+    u |= {"btn"} | {
+        f"col.{k}" for k in ("run", "calls", "failed", "time", "cost", "when")
+    }  # button; column keys sit in a table
+    assert not (used("runs.js", "ru") - have), f"missing labels: {sorted(used('runs.js', 'ru') - have)}"
+    assert not have - u, f"unused labels: {sorted(have - u)}"

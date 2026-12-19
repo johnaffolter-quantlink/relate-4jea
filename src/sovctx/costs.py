@@ -189,6 +189,7 @@ def board(rs=None, table=None, days: int = 10, runs: int = 12):
         x["failed"] += 0 if r.get("ok", True) else 1
         x["at"] = r.get("at", x["at"])
     latest = sorted(by_run.values(), key=lambda x: x["at"], reverse=True)[:runs]
+    table = _run_table(rs, by_run)
     return {
         "asof": last,
         "cap_usd": gcap,
@@ -199,7 +200,48 @@ def board(rs=None, table=None, days: int = 10, runs: int = 12):
         ],
         "agents": agents,
         "runs": latest,
+        "run_table": table,
     }
+
+
+def _run_table(rs, by_run, max_runs: int = 200, max_calls: int = 20):
+    """Every run (newest first, up to max_runs) with its calls as a tree: the data behind the page's runs table."""
+    mine: dict[str, list] = {}
+    for r in sorted(rs, key=lambda r: str(r.get("at", ""))):
+        if r.get("run") in by_run:
+            mine.setdefault(r["run"], []).append(r)
+    out = []
+    for x in sorted(by_run.values(), key=lambda x: x["at"], reverse=True)[:max_runs]:
+        rows_ = mine.get(x["id"], [])
+        spans = {r.get("span"): r for r in rows_ if r.get("span")}
+
+        def depth(r, spans=spans):
+            d, seen = 0, set()
+            while r.get("parent") in spans and r.get("parent") not in seen:
+                seen.add(r.get("parent"))
+                r = spans[r["parent"]]
+                d += 1
+            return d
+
+        out.append(
+            {
+                **x,
+                "list": [
+                    {
+                        "what": r.get("purpose") or r.get("stage") or "-",
+                        "stage": r.get("stage") or "-",
+                        "model": "/".join(v for v in (r.get("provider"), r.get("model")) if v) or "-",
+                        "ms": int(r.get("ms") or 0),
+                        "cost_usd": round(float(r.get("cost_usd") or 0), 6),
+                        "ok": bool(r.get("ok", True)),
+                        "depth": depth(r),
+                    }
+                    for r in rows_[:max_calls]
+                ],
+                "more": max(0, len(rows_) - max_calls),
+            }
+        )
+    return out
 
 
 def _budget_table():

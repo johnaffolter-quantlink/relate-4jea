@@ -99,6 +99,9 @@ function installAgents(b) {
     body.append(board, info, el('p', 'stat', T('asof', { day: b.asof || '-' })), el('p', 'stat', T('foot')))
   }
 
-  SOV.openAgents = () => SOV.panel(T('title'), (body) => { body.append(el('p', 'stat', T('sub'))); draw(body) })
+  SOV.openAgents = () => SOV.panel(T('title'), (body, _close, head) => {
+    if (SOV.openRuns) { const rb = el('button', 'sched-link'); rb.type = 'button'; rb.append(SOV.labelFor('btn', false, 'ru') || 'Runs'); rb.onclick = () => SOV.openRuns(); head.insertBefore(rb, head.lastChild) }
+    body.append(el('p', 'stat', T('sub'))); draw(body)
+  })
   SOV.agentsBoard = () => b
 }

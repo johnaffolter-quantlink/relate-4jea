@@ -99,3 +99,5 @@ Rule kept: the page makes no web search and sends nothing out. If a web-reading 
 ## Status
 Step 1 built: board and stat cards over the cost log (`costs.board`, `explorer/agents.js`, labels group `ag`), opened from the palette ("Agents") and a button in the Schedules dialog. Read-only. Checked end to end: a traced call through `calls.guarded_post` reaches the log, the board data, the export and the page (tests/test_agents_js.py), and in a browser at 390 and 1280 px (palette, hover trace, pin, Escape, both entry points).
 Note: the shipped log predates tracing, so "Latest runs" is empty until agents run with a context; the design audit does not open this panel yet.
+
+Step 2 built: runs table (`explorer/runs.js`, `costs.board()["run_table"]`, labels group `ru`), opened from the palette ("Runs") and an "Runs" button in the Agents panel. Sortable columns (`aria-sort`), search and agent filter, pages of 50, one Tab stop with arrow keys, Enter opens a run's calls tree, Back returns to its row. Read-only. Checked: tests/test_runs_js.py (sort, search, paging, keys, data) and a browser pass at 390 and 1280 px (no overflow, no page errors).

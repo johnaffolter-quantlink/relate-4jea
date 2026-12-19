@@ -221,6 +221,12 @@ body>header{display:flex;align-items:center}
 .ag-board[data-tracing] [data-lit="0"]{opacity:.35}
 .ag-info{min-height:var(--s2);margin-top:var(--s3)}.ag-info h3{margin:0 0 var(--s2);font:600 var(--t-md) var(--ui)}.ag-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin:0}.ag-facts div{display:grid}.ag-facts dt{font:var(--t-sm) var(--ui);color:var(--mute)}.ag-facts dd{margin:0;font:600 var(--t-md) var(--ui)}
 @media (prefers-reduced-motion:reduce){.ag-card{transition:none}}
+.ru-tools{display:flex;gap:var(--s2);margin-top:var(--s3)}.ru-tools input{flex:1;min-width:0;min-height:40px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);color:var(--ink);font:var(--t-md) var(--ui)}.ru-tools select{min-height:40px;max-width:44%;padding:0 var(--s2);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);color:var(--ink);font:var(--t-md) var(--ui)}
+.ru-wrap{margin-top:var(--s3);overflow-x:auto}.ru-table{width:100%;border-collapse:collapse;font:var(--t-md) var(--ui)}.ru-table th{text-align:left;font:600 var(--t-sm) var(--ui);color:var(--mute);border-bottom:1px solid var(--line)}.ru-table td{padding:var(--s2) var(--s2);border-bottom:1px solid var(--line);vertical-align:top}.ru-table td b{display:block;font-weight:600}.ru-table td small{display:block;font:var(--t-sm) var(--ui);color:var(--mute)}.ru-num{text-align:right!important;font-variant-numeric:tabular-nums}
+.ru-sort{display:inline-flex;gap:4px;align-items:center;min-height:40px;padding:0 var(--s2);border:0;border-radius:var(--r-sm);background:none;color:inherit;font:inherit;cursor:pointer}.ru-sort:hover,.ru-sort[data-on]{color:var(--ink)}.ru-sort:focus-visible,.ru-row:focus-visible,.ru-page:focus-visible,.ru-link:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.ru-arrow{display:inline-block;min-width:1ch}
+.ru-row{cursor:pointer}.ru-row:hover{background:var(--raised)}.ru-pager{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin-top:var(--s3);font:var(--t-sm) var(--ui);color:var(--mute)}.ru-pager .ru-pos{margin-inline-start:auto}.ru-page{min-height:40px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--raised);color:var(--ink);font:var(--t-sm) var(--ui);cursor:pointer}.ru-page:disabled{opacity:.45;cursor:default}
+.ru-link{min-height:40px;padding:0 var(--s2);border:0;background:none;color:var(--blue);font:var(--t-md) var(--ui);text-decoration:underline;cursor:pointer}.ru-back{margin-inline-start:calc(var(--s2) * -1)}.ru-h{margin:var(--s2) 0;font:600 var(--t-md) var(--ui)}.ru-calls{display:grid;gap:var(--s2);margin:0;padding:0;list-style:none}.ru-calls li{display:grid;gap:2px}.ru-calls small{font:var(--t-sm) var(--ui);color:var(--mute)}.ru-calls li[data-bad] small{color:var(--warn-ink)}
+@media (max-width:560px){.ru-opt{display:none}}
 .fc-card{margin-top:var(--s4);padding:var(--s3);border:1px solid var(--line);border-radius:var(--r-md);background:var(--raised)}.fc-card h3{margin:0 0 var(--s2);font:600 var(--t-md) var(--ui)}
 .fc-svg{width:100%;height:auto;display:block}.fc-band{fill:var(--blue);opacity:.18}.fc-line{fill:none;stroke:var(--blue);stroke-width:1.5}.fc-bar{stroke:var(--red);stroke-width:2}.fc-dot{fill:var(--red)}
 .fc-axis{display:flex;justify-content:space-between;margin:0;font:var(--t-sm) var(--ui);color:var(--mute)}.fc-big{margin:var(--s2) 0 0;font:600 var(--t-md) var(--ui)}.fc-big span{font-weight:400;color:var(--mute);font-size:var(--t-sm)}
@@ -1200,6 +1206,8 @@ installForecasts(FORECASTS);
 const AGENT_BOARD=__AGENT_BOARD__
 __AGENTS_JS__
 installAgents(AGENT_BOARD);
+__RUNS_JS__
+installRuns(AGENT_BOARD);
 addEventListener('hashchange',()=>{const k=location.hash.slice(1).split(/[-\/]/)[0];if((APPS[k]||DOM[k])&&k!==cur)go(k)});
 if($('foot'))$('foot').textContent='Information only, not legal, investment, tax or medical advice. Data is public and may be incomplete or out of date. As of '+ASOF+'. Check before relying.';
 $('nav-toggle').onclick=()=>{const open=document.body.classList.toggle('menu-open');$('nav-toggle').setAttribute('aria-expanded',String(open));if(open)$('nav').querySelector('.tabs [aria-selected=true]').focus()};
