@@ -236,6 +236,29 @@ const BuilderCore = (() => {
     }))
     return bad
   }
+
+  /** The path from an empty page to something a reader can open, as steps read from the document itself.
+      A step is done when the document shows it, not when someone ticked it, so the list cannot drift from the work.
+      Optional steps never block "next"; review and ship fall back to pending after any later edit. */
+  function plan(doc, flags, errors) {
+    const f = flags || {}, all = doc.pages.flatMap((pg) => pg.blocks)
+    const needing = all.filter((b) => TYPES[b.type] && TYPES[b.type].needs), unbound = needing.filter((b) => !b.src)
+    const linked = new Set(doc.pages.flatMap((pg) => pg.blocks.filter((b) => b.type === 'nav' && b.props.page).map((b) => b.props.page)))
+    const loose = doc.pages.slice(1).filter((pg) => !linked.has(pg.id))
+    const content = all.some((b) => b.type === 'heading') && all.some((b) => ['stat', 'chart', 'table', 'decision'].includes(b.type))
+    const steps = [
+      { id: 'goal', title: 'Say what it is for', why: 'One sentence a reader would agree with. It stays with the document.', done: !!String(doc.goal || '').trim() },
+      { id: 'content', title: 'Add a title and something to show', why: all.length ? 'Needs a heading and a number, chart, table or decision.' : 'The page is empty.', done: content },
+      { id: 'bind', title: 'Give every block its data', why: unbound.length ? unbound.length + ' block' + (unbound.length === 1 ? ' has' : 's have') + ' no source yet.' : needing.length ? 'Every block reads from the graph.' : 'Nothing to bind yet.', done: needing.length > 0 && !unbound.length },
+      { id: 'control', title: 'Let the reader change it', why: 'A slider or filter that every page can follow.', done: all.some((b) => b.type === 'range' || b.type === 'filter'), optional: true },
+      { id: 'pages', title: doc.pages.length > 1 ? 'Link every page' : 'Add a second page', why: doc.pages.length > 1 ? (loose.length ? loose.length + ' page' + (loose.length === 1 ? ' is' : 's are') + ' not linked from any page.' : 'Every page can be reached.') : 'Optional: a detail page behind a link.', done: doc.pages.length > 1 && !loose.length, optional: true },
+      { id: 'clean', title: 'Clear the problems', why: errors ? errors + ' error' + (errors === 1 ? '' : 's') + ' to fix before sharing.' : 'No errors.', done: content && !errors },
+      { id: 'review', title: 'Read it as a reader would', why: 'Preview shows the numbers with the controls live.', done: !!f.previewed },
+      { id: 'ship', title: 'Save it to share', why: 'One HTML file with no script. Nothing is sent anywhere.', done: !!f.exported },
+    ]
+    const next = steps.find((x) => !x.done && !x.optional) || null
+    return { steps, next, done: steps.filter((x) => x.done).length, total: steps.length, loose: loose.map((x) => x.id), unbound: unbound.map((x) => x.id) }
+  }
   /** Everything the bottom panel lists: hard errors from validate, plus a note for each bound source with an unanswered hop.
       An error stops a page from working; a note only says what the person has not been told yet. */
   function problems(doc, meta, sourceIds) {
@@ -287,6 +310,7 @@ const BuilderCore = (() => {
       if (typeof p.id !== 'string' || !Array.isArray(p.blocks)) throw new Error('A page is malformed.')
       p.blocks = p.blocks.filter((b) => TYPES[b.type]).map((b) => ({ ...b, ...fit(b) }))
     })
+    d.goal = typeof d.goal === 'string' ? d.goal.slice(0, 200) : ''
     return d
   }
 
@@ -344,7 +368,7 @@ const BuilderCore = (() => {
     const nav = doc.pages.length > 1 ? '<nav aria-label="Pages">' + doc.pages.map((pg) => '<a href="#page-' + esc(pg.id) + '">' + esc(pg.name) + '</a>').join('') + '</nav>' : ''
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><style>' + EXPORT_CSS + '</style></head><body><header><h1>' + title + '</h1><p class="snap">A snapshot taken ' + esc(ctx.when || '') + '. Sliders and filters show the value they held; nothing here runs or connects anywhere.</p>' + nav + '</header><main>' + pages + '</main></body></html>'
   }
-  return { toHtml, COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, makeTemplate, placeTemplate, parseTemplates, stateNames, lines, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
+  return { toHtml, COLS, TYPES, STARTERS, fit, overlap, settle, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, makeTemplate, plan, placeTemplate, parseTemplates, stateNames, lines, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
 })()
 
 function renderBuilder(root) {
@@ -401,26 +425,27 @@ function renderBuilder(root) {
    <nav class="bd-rail" aria-label="Builder sections"><button type="button" class="bd-ri" id="bd-r-ex" title="Explorer" aria-label="Explorer" aria-pressed="true"><svg viewBox="0 0 16 16"><path d="M2 3h5l1 2h6v8H2z"/></svg></button>
     <button type="button" class="bd-ri" id="bd-r-src" title="Data sources" aria-label="Data sources" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M3 4c0-1 10-1 10 0v8c0 1-10 1-10 0zM3 8c0 1 10 1 10 0"/></svg></button>
     <button type="button" class="bd-ri" id="bd-r-ck" title="Problems" aria-label="Problems" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M8 2l6 11H2zM8 6v3M8 11v.5"/></svg></button></nav>
-   <aside class="bd-side" id="bd-side" aria-label="Explorer"><div class="bd-sh"><strong>Explorer</strong></div><div id="bd-tree" role="tree" aria-label="Pages and blocks"></div>
+   <aside class="bd-side" id="bd-side" aria-label="Explorer"><details class="bd-sd bd-plan" open><summary>Plan <em id="bd-pl-n"></em></summary><label class="bd-f">Goal<textarea id="bd-goal" rows="2" maxlength="200" placeholder="What should a reader be able to do with this?"></textarea></label><ol id="bd-pl" class="bd-pl"></ol></details><div class="bd-sh"><strong>Explorer</strong></div><div id="bd-tree" role="tree" aria-label="Pages and blocks"></div>
     <details class="bd-sd" open><summary>Templates</summary><div id="bd-tpls"></div></details>
     <details class="bd-sd" open><summary>Data sources</summary><p class="stat" id="bd-srcn"></p><div class="bd-srcs" id="bd-srcs"></div></details></aside>
    <div class="bd-mid"><div class="bd-top"><div class="bd-tabs" id="bd-tabs" role="tablist" aria-label="Pages"></div>
-     <div class="bd-seg" role="group" aria-label="View"><button type="button" data-mode="design">Design</button><button type="button" data-mode="preview">Preview</button><button type="button" data-mode="sources">Sources</button></div><button type="button" class="bd-exp" id="bd-exp1" title="Save the open page as an HTML file you can open or send">Export page</button><button type="button" class="bd-exp" id="bd-exp" title="Save every page as one HTML file you can open or send">Export all</button></div>
+     <div class="bd-seg" role="group" aria-label="View"><button type="button" data-mode="design">Design</button><button type="button" data-mode="preview">Preview</button><button type="button" data-mode="sources">Sources</button></div><span class="bd-expg" role="group" aria-label="Export as HTML"><span aria-hidden="true">Export</span><button type="button" class="bd-exp" id="bd-exp1" aria-label="Export the open page as HTML" title="Save the open page as an HTML file you can open or send">Page</button><button type="button" class="bd-exp" id="bd-exp" aria-label="Export all pages as HTML" title="Save every page as one HTML file you can open or send">All</button></span></div>
     <div class="bd-tools" id="bd-tools" role="toolbar" aria-label="Add blocks"></div>
     <div class="bd-align" id="bd-align" role="toolbar" aria-label="Align and arrange"></div>
     <div class="bd-wrap" id="bd-wrap"><svg class="bd-wires" id="bd-wires" aria-hidden="true"></svg><div class="bd-stage" id="bd-stage" tabindex="-1" role="group" aria-label="Page layout. Press Enter on a block to select it, then arrow keys move it, Shift with arrows resizes it, Delete removes it and Escape clears the selection."></div></div>
     <div class="bd-sources" id="bd-sources" hidden></div>
     <section class="bd-panel" id="bd-panel" hidden aria-label="Problems"></section>
-    <div class="bd-status" id="bd-status"><span id="bd-st-l">Local · offline</span><span id="bd-st-m"></span><span id="bd-st-r"></span><button type="button" class="bd-stb" id="bd-st-p" aria-controls="bd-panel"></button></div></div>
+    <div class="bd-status" id="bd-status"><span id="bd-st-l">Local · offline</span><span id="bd-st-m"></span><span id="bd-st-r"></span><button type="button" class="bd-stb bd-next" id="bd-next"></button><button type="button" class="bd-stb" id="bd-st-p" aria-controls="bd-panel"></button></div></div>
    <aside class="bd-insp" id="bd-insp" aria-label="Block settings"></aside></div>`
   const $b = (id) => root.querySelector('#' + id)
   const stage = $b('bd-stage'), wrap = $b('bd-wrap'), svg = $b('bd-wires')
   let msg = '', msgT = 0
+  const flags = { previewed: false, exported: false }
   const say = (t) => { msg = t; $b('bd-st-m').textContent = t; clearTimeout(msgT); msgT = setTimeout(() => { msg = ''; if (document.body.contains(root)) renderChrome() }, 5000) }
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e }
   const btn = (label, fn, cls, title) => { const b = el('button', cls || 'chip', label); b.type = 'button'; if (title) b.title = title; b.onclick = fn; return b }
 
-  function commit(record) { if (record) snap(); save(); renderAll() }
+  function commit(record) { if (record) snap(); save(); flags.previewed = false; flags.exported = false; renderAll() }
   const setBlocks = (blocks) => { page().blocks = blocks }
 
   /* ---- left: block palette and data sources ---- */
@@ -628,7 +653,7 @@ function renderBuilder(root) {
         const f = el('label', 'bd-f', 'Name'), n = el('input'); n.value = page().name; n.maxLength = 40; n.onchange = () => { snap(); page().name = n.value.trim() || page().name; commit(false) }; f.appendChild(n); i.appendChild(f)
         const row = el('div', 'bd-row'); row.appendChild(btn('Duplicate page', () => { snap(); const c = JSON.parse(JSON.stringify(page())); c.id = B.newPage().id; c.name = page().name + ' copy'; c.blocks.forEach((x) => { x.id = B.newBlock(x.type).id }); doc.pages.push(c); pageId = c.id; commit(false) }))
         const del = btn('Delete page', () => { if (doc.pages.length < 2) return say('A document needs at least one page.'); if (!confirm('Delete "' + page().name + '"?')) return; snap(); doc.pages = doc.pages.filter((p) => p.id !== pageId); pageId = doc.pages[0].id; commit(false) }); row.appendChild(del); i.appendChild(row)
-        const w = B.wires(doc); i.appendChild(el('h3', null, 'Connections')); i.appendChild(el('p', 'stat', w.filter((x) => x.kind === 'data').length + ' data bindings, ' + w.filter((x) => x.kind === 'page').length + ' page links, ' + w.filter((x) => x.kind === 'state').length + ' sliders sharing state across ' + doc.pages.length + ' pages.'))
+        const w = B.wires(doc); i.appendChild(el('h3', null, 'Connections')); i.appendChild(el('p', 'stat', (n => n[0] + ' data binding' + (n[0] === 1 ? '' : 's') + ', ' + n[1] + ' page link' + (n[1] === 1 ? '' : 's') + ', ' + n[2] + ' slider or filter' + (n[2] === 1 ? '' : 's') + ' sharing state across ' + doc.pages.length + ' page' + (doc.pages.length === 1 ? '' : 's') + '.')(['data', 'page', 'state'].map((k) => w.filter((x) => x.kind === k).length))))
         const fx = el('details', 'bd-x'); fx.appendChild(el('summary', null, 'Export or import')); const ta = el('textarea'); ta.rows = 6; ta.value = JSON.stringify(doc); ta.setAttribute('aria-label', 'Builder document JSON'); fx.appendChild(ta)
         const rr = el('div', 'bd-row'); rr.appendChild(btn('Load this JSON', () => { try { const d = B.parseDoc(ta.value); snap(); doc = d; pageId = d.pages[0].id; sel.clear(); commit(false); say('Loaded ' + d.pages.length + ' pages.') } catch (e) { say(e.message) } })); rr.appendChild(btn('Start over', () => { if (!confirm('Replace everything with a fresh document?')) return; snap(); doc = B.newDoc(); pageId = doc.pages[0].id; sel.clear(); commit(false) })); fx.appendChild(rr); i.appendChild(fx)
       }
@@ -702,6 +727,43 @@ function renderBuilder(root) {
     })
   }
   const PROBLEMS = () => B.problems(doc, META, [...SRC.keys()])
+
+  /* ---- plan: the path from an empty page to a file you can share ---- */
+  const PLAN = () => B.plan(doc, flags, B.problems(doc, META, [...SRC.keys()]).filter((x) => x.level === 'error').length)
+  function runStep(id) {
+    if (id === 'goal') { sideOpen = true; renderAll(); $b('bd-goal').focus(); return }
+    if (id === 'content') { mode = 'design'; const hasH = page().blocks.some((b) => b.type === 'heading'); return addBlock(hasH ? 'stat' : 'heading') }
+    if (id === 'bind') {
+      const t = PLAN().unbound[0]; const pg = doc.pages.find((x) => x.blocks.some((b) => b.id === t)); if (!pg) return
+      pageId = pg.id; mode = 'design'; sideOpen = true; sel = new Set([t]); say('Choose a source for the selected block in the Data source box on the right.'); renderAll()
+      const pick = [...document.querySelectorAll('#bd-insp select')].find((x) => x.options.length && x.options[0].textContent === 'None'); if (pick) pick.focus(); return
+    }
+    if (id === 'control') { mode = 'design'; return addBlock(page().blocks.some((b) => b.type === 'range') ? 'filter' : 'range') }
+    if (id === 'pages') {
+      mode = 'design'; snap()
+      if (doc.pages.length < 2) { const p = B.newPage('Detail', 'blank'); doc.pages.push(p); pageId = p.id; sel.clear(); return commit(false) }
+      const to = PLAN().loose[0], home = doc.pages[0], b = B.newBlock('nav'); b.props.page = to; b.props.label = 'Open ' + doc.pages.find((x) => x.id === to).name
+      const bl = home.blocks.slice(); Object.assign(b, B.freeSpot(bl, b.w, b.h)); bl.push(B.settle(bl, b)); home.blocks = bl; pageId = home.id; sel = new Set([b.id]); wantFocus = b.id; return commit(false)
+    }
+    if (id === 'clean') { panelOpen = true; return renderAll() }
+    if (id === 'review') { mode = 'preview'; sel.clear(); return renderAll() }
+    if (id === 'ship') return exportHtml(null)
+  }
+  function renderPlan() {
+    const pl = PLAN(), ol = $b('bd-pl'), g = $b('bd-goal')
+    if (document.activeElement !== g) g.value = doc.goal || ''
+    $b('bd-pl-n').textContent = pl.done + ' of ' + pl.total
+    ol.textContent = ''
+    pl.steps.forEach((st) => {
+      const li = el('li', 'bd-ps' + (st.done ? ' done' : '') + (pl.next && pl.next.id === st.id ? ' next' : ''))
+      const mark = el('span', 'bd-pm', st.done ? '✓' : ''); mark.setAttribute('aria-hidden', 'true'); li.appendChild(mark)
+      const body = el('div', 'bd-pb'); body.appendChild(el('strong', null, st.title + (st.optional ? ' (optional)' : ''))); body.appendChild(el('small', null, st.why)); li.appendChild(body)
+      if (!st.done || st.id === 'pages' || st.id === 'control') li.appendChild(btn(st.done ? 'Add another' : 'Do it', () => runStep(st.id), 'chip', (st.done ? 'Again: ' : 'Do this step: ') + st.title))
+      ol.appendChild(li)
+    })
+  }
+  $b('bd-goal').onchange = (ev) => { snap(); doc.goal = ev.target.value.trim().slice(0, 200); save(); renderPlan(); renderChrome() }
+  $b('bd-next').onclick = () => { const n = PLAN().next; if (n) runStep(n.id) }
   function renderChrome() {
     const pr = PROBLEMS(), errs = pr.filter((x) => x.level === 'error').length, notes = pr.length - errs
     const sb = $b('bd-side'); sb.hidden = !sideOpen
@@ -712,6 +774,7 @@ function renderBuilder(root) {
     if (!msg) $b('bd-st-m').textContent = pg.name + ' · ' + pg.blocks.length + ' blocks · ' + w + ' bound'
     const one = sel.size === 1 ? pg.blocks.find((b) => sel.has(b.id)) : null
     $b('bd-st-r').textContent = one ? 'Column ' + (one.x + 1) + ', row ' + (one.y + 1) + ' · ' + one.w + '×' + one.h : sel.size ? sel.size + ' selected' : ''
+    const nx = PLAN().next, nb = $b('bd-next'); nb.textContent = nx ? 'Next: ' + nx.title : 'Plan complete'; nb.disabled = !nx
     const sp = $b('bd-st-p'); sp.textContent = errs + ' errors · ' + notes + ' notes'; sp.classList.toggle('bad', errs > 0); sp.onclick = () => { panelOpen = !panelOpen; renderAll() }
     const pn = $b('bd-panel'); pn.hidden = !panelOpen; pn.textContent = ''
     if (!panelOpen) return
@@ -741,6 +804,7 @@ function renderBuilder(root) {
     const name = only ? 'sovctx-' + slug + '.html' : 'sovctx-pages.html'
     const html = B.toHtml(doc, { only, title: only ? pg.name : 'Builder pages', when: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC', state: (n) => { const v = SOV.state.get(n); return v == null ? '' : v }, specFor: (b) => SOV.resolve(B.blockSpec(b, null, { options: filterOptions })) })
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    flags.exported = true; renderPlan(); renderChrome()
     const n = only ? 1 : doc.pages.length
     say('Saved ' + n + ' page' + (n === 1 ? '' : 's') + ' as ' + name + (bad ? ', with ' + bad + ' open error' + (bad === 1 ? '' : 's') + ' shown in place' : '') + '. Nothing was sent anywhere.')
   }
@@ -769,8 +833,8 @@ function renderBuilder(root) {
   }
   let wantFocus = null
   function renderAll1() {
-    preview = mode === 'preview'; seedFilters()
-    renderPalette(); renderTabs(); renderAlign(); renderTree(); renderTpls(); renderInspector(); renderChrome()
+    preview = mode === 'preview'; if (preview) flags.previewed = true; seedFilters()
+    renderPalette(); renderTabs(); renderAlign(); renderPlan(); renderTree(); renderTpls(); renderInspector(); renderChrome()
     wrap.hidden = mode === 'sources'; $b('bd-sources').hidden = mode !== 'sources'
     if (mode === 'sources') renderSourcesView(); else renderStage()
     $b('bd').classList.toggle('pv', preview)

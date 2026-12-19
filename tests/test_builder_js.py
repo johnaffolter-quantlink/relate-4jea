@@ -182,3 +182,16 @@ def test_single_page_export_holds_only_that_page_and_says_what_it_left_out():
     console.log(JSON.stringify({pages:(one.match(/<section class="page"/g)||[]).length,left:one.includes('Second page text'),note:one.includes('on a page not in this export'),nav:one.includes('<nav'),allPages:(all.match(/<section class="page"/g)||[]).length,allLink:all.includes('href="#page-'+p2.id+'"'),
       none:(()=>{try{B.toHtml(d,{only:'zz',state:st,specFor})}catch(e){return e.message}})()}))""")
     assert out == {"pages": 1, "left": False, "note": True, "nav": False, "allPages": 2, "allLink": True, "none": "That page is not in this document."}
+
+
+@node
+def test_plan_reads_steps_from_the_document_and_names_the_next_one():
+    out = run("""const d=B.newDoc();d.pages[0].blocks=[];
+    const ids=p=>p.steps.filter(s=>s.done).map(s=>s.id).join(',');const nx=p=>p.next&&p.next.id;
+    const p0=B.plan(d,{},0);
+    d.goal=' Show what changed ';d.pages[0].blocks=[{...B.newBlock('heading'),id:'h'},{...B.newBlock('stat'),id:'s'}];const p1=B.plan(d,{},0);
+    d.pages[0].blocks[1].src={id:'q:a',params:{},shape:{as:'value',col:'n'}};const p2=B.plan(d,{},2);const p3=B.plan(d,{},0);const p4=B.plan(d,{previewed:true},0);const p5=B.plan(d,{previewed:true,exported:true},0);
+    d.pages.push(B.newPage('Two'));const p6=B.plan(d,{previewed:true,exported:true},0);d.pages[0].blocks.push({...B.newBlock('nav'),id:'n',props:{label:'Go',page:d.pages[1].id}});const p7=B.plan(d,{},0);
+    console.log(JSON.stringify({n0:nx(p0),n1:nx(p1),u1:p1.unbound,d1:ids(p1),n2:nx(p2),n3:nx(p3),n4:nx(p4),n5:nx(p5),total:p5.total,loose:p6.loose.length,l7:p7.loose.length,pages7:p7.steps.find(s=>s.id==='pages').done,opt:p5.steps.filter(s=>s.optional).map(s=>s.id)}))""")
+    assert out == {"n0": "goal", "n1": "bind", "u1": ["s"], "d1": "goal,content,clean", "n2": "clean", "n3": "review", "n4": "ship", "n5": None,
+                   "total": 8, "loose": 1, "l7": 0, "pages7": True, "opt": ["control", "pages"]}
