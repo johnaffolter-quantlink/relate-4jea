@@ -569,7 +569,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-sw2]');i
 }</script>
 <style>
 .app.mmode .rail,.app.mmode .head,.app.mmode .side{display:none}
-.app.mmode{grid-template-columns:minmax(0,1fr)}.app.mmode .irail{grid-column:1}.app.mmode .page{grid-column:1;max-width:1360px;width:100%;margin:0 auto;padding:18px 24px 40px}.app.mmode .bottom{grid-column:1}
+.app.mmode{grid-template-columns:minmax(0,1fr)}.app.mmode .irail{grid-column:1}.app.mmode .page{grid-column:1;max-width:1360px;width:100%;margin:0 auto;padding:18px 24px 40px}.app.mmode .irail{grid-row:2}.app.mmode .page{grid-row:3}.app.mmode .bottom{grid-column:1;grid-row:4}
 .mm-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px}@media(max-width:1100px){.mm-grid{grid-template-columns:1fr}}
 .mm-card{background:var(--panel);border:1px solid var(--line);padding:14px 16px;overflow-x:auto}
 .mm-card h2{font-size:15px}.mm-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
