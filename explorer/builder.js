@@ -522,7 +522,7 @@ function renderBuilder(root) {
   /* ---- align toolbar ---- */
   function renderAlign() {
     const a = $b('bd-align'); a.textContent = ''; const ids = [...sel], n = ids.length; a.hidden = preview || !n; if (preview || !n) return
-    const op = (label, title, fn, min) => { const b = btn(label, fn, 'chip', title); b.disabled = n < (min || 1); a.appendChild(b) }
+    const op = (label, title, fn, min) => { if (n < (min || 1)) return; a.appendChild(btn(label, fn, 'chip', title)) }
     const run = (f) => () => { snap(); setBlocks(f(page().blocks, ids)); commit(false) }
     op('Left', 'Align left edges', run((bl, i) => B.align(bl, i, 'left')), 2); op('Centre', 'Centre horizontally', run((bl, i) => B.align(bl, i, 'hcenter')), 2); op('Right', 'Align right edges', run((bl, i) => B.align(bl, i, 'right')), 2)
     a.appendChild(el('span', 'bd-sep'))
@@ -534,6 +534,9 @@ function renderBuilder(root) {
     op('Save as template', 'Keep these blocks as a reusable group', () => { const nm = prompt('Template name', page().name + ' group'); if (nm == null) return; try { tpls.push(B.makeTemplate(page().blocks, ids, nm)); saveTpls(); renderAll(); say('Saved the template ' + nm.trim() + '.') } catch (e) { say(e.message) } })
     op('Duplicate', 'Copy the selected blocks', () => { snap(); const bl = page().blocks.slice(); ids.forEach((id) => { const s = bl.find((b) => b.id === id); if (!s) return; const c = JSON.parse(JSON.stringify(s)); c.id = B.newBlock(s.type).id; Object.assign(c, B.freeSpot(bl, c.w, c.h)); bl.push(c); sel = new Set([c.id]) }); setBlocks(bl); commit(false) })
     op('Delete', 'Remove the selected blocks', () => { snap(); setBlocks(page().blocks.filter((b) => !sel.has(b.id))); sel.clear(); commit(false) })
+    /* a choice that does not apply is left out, not greyed: fewer things to read, and no separator left standing alone */
+    ;[...a.children].forEach((c, i, all) => { if (c.classList.contains('bd-sep') && (i === 0 || i === all.length - 1 || all[i - 1].classList.contains('bd-sep'))) c.remove() })
+    if (n < 2) a.insertBefore(Object.assign(el('span', 'bd-hint2', 'Select two or more blocks to align them.'), {}), a.firstChild)
   }
 
   /* ---- the stage ---- */
@@ -785,7 +788,7 @@ function renderBuilder(root) {
     pl.steps.forEach((st) => {
       const li = el('li', 'bd-ps' + (st.done ? ' done' : '') + (pl.next && pl.next.id === st.id ? ' next' : ''))
       const mark = el('span', 'bd-pm', st.done ? '✓' : ''); mark.setAttribute('aria-hidden', 'true'); li.appendChild(mark)
-      const body = el('div', 'bd-pb'); body.appendChild(el('strong', null, st.title + (st.optional ? ' (optional)' : ''))); body.appendChild(el('small', null, st.why)); li.appendChild(body)
+      const body = el('div', 'bd-pb'); body.appendChild(el('strong', null, st.title + (st.optional && !st.done ? ' (optional)' : ''))); if (!st.done) body.appendChild(el('small', null, st.why)); li.appendChild(body)
       if (!st.done || st.id === 'pages' || st.id === 'control') li.appendChild(btn(st.done ? 'Add another' : 'Do it', () => runStep(st.id), 'chip', (st.done ? 'Again: ' : 'Do this step: ') + st.title))
       ol.appendChild(li)
     })
