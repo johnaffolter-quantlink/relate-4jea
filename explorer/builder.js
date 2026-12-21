@@ -144,6 +144,14 @@ const BuilderCore = (() => {
     const projected = last.reduce((a, v) => a + v, 0) / k, latest = d[d.length - 1].value
     return { points: d, latest, projected, low: Math.min(...last), high: Math.max(...last), periods: k, skipped, change: latest ? (projected - latest) / Math.abs(latest) : null }
   }
+  /** What a narrow calendar cell shows for an event title: the part that tells days apart. A kind prefix (`statute:`) and everything up to a section sign
+   *  go, and a long remainder keeps its last four characters ("...105", the width a cell holds), because titles in one source share their start. The full title stays in the day list and the tooltip. */
+  function cellLabel(t) {
+    let s = String(t == null ? '' : t).replace(/^[a-z][\w-]*:/i, '')
+    const i = s.indexOf('\u00a7'); if (i >= 0) s = s.slice(i + 1)
+    s = s.trim()
+    return s.length > 5 ? '\u2026' + s.slice(-4).replace(/^[^\w]+/, '') : s
+  }
   /** A month of dated rows as a grid of weeks (Sunday first). The month shown is the latest one that has rows unless `ym` (YYYY-MM) is given;
    *  `prev` and `next` are the nearest months that have rows, so nobody pages through empty months. Rows with no valid date are left out. */
   function calendarOf(events, ym) {
@@ -409,7 +417,7 @@ const BuilderCore = (() => {
         const c = calendarOf(p.events, '')
         if (!c) return '<figure><figcaption>' + esc(p.title) + '</figcaption><p class="note">No dated rows.</p></figure>'
         return '<figure><figcaption>' + esc(p.title) + ' - ' + esc(c.label) + ' (' + c.count + ')</figcaption><table class="cal"><thead><tr>' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => '<th scope="col">' + d + '</th>').join('') + '</tr></thead><tbody>' +
-          c.weeks.map((w) => '<tr>' + w.map((d) => d ? '<td' + (d.items.length ? ' class="has"' : '') + '><b>' + d.day + '</b>' + d.items.slice(0, 2).map((t) => '<span>' + esc(t) + '</span>').join('') + (d.items.length > 2 ? '<span>+' + (d.items.length - 2) + ' more</span>' : '') + '</td>' : '<td></td>').join('') + '</tr>').join('') + '</tbody></table></figure>'
+          c.weeks.map((w) => '<tr>' + w.map((d) => d ? '<td' + (d.items.length ? ' class="has"' : '') + '><b>' + d.day + '</b>' + d.items.slice(0, 2).map((t) => '<span title="' + esc(String(t)) + '">' + esc(cellLabel(t)) + '</span>').join('') + (d.items.length > 2 ? '<span>+' + (d.items.length - 2) + ' more</span>' : '') + '</td>' : '<td></td>').join('') + '</tr>').join('') + '</tbody></table></figure>'
       }
       case 'Trend': {
         const t = trendOf(p.data, p.periods, { partial: p.partial })
@@ -459,7 +467,7 @@ const BuilderCore = (() => {
     const nav = doc.pages.length > 1 ? '<nav aria-label="Pages">' + doc.pages.map((pg) => '<a href="#page-' + esc(pg.id) + '">' + esc(pg.name) + '</a>').join('') + '</nav>' : ''
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><style>' + EXPORT_CSS + '</style></head><body><header><h1>' + title + '</h1><p class="snap">A snapshot taken ' + esc(ctx.when || '') + '. Sliders and filters show the value they held; nothing here runs or connects anywhere.</p>' + nav + '</header><main>' + pages + '</main></body></html>'
   }
-  return { toHtml, COLS, TYPES, STARTERS, fit, overlap, settle, slide, resize, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, trendOf, calendarOf, makeTemplate, plan, placeTemplate, parseTemplates, stateNames, lines, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
+  return { toHtml, COLS, TYPES, STARTERS, fit, overlap, settle, slide, resize, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, trendOf, calendarOf, cellLabel, makeTemplate, plan, placeTemplate, parseTemplates, stateNames, lines, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
 })()
 
 function renderBuilder(root) {

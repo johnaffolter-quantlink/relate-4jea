@@ -29,6 +29,7 @@ const { chromium } = require('playwright');
   const head = await p.locator('.cv-cal-bar b').textContent();
   assert.match(head, /^[A-Z][a-z]+ \d{4} \(\d+\)$/, 'month heading: ' + head); assert.ok(!/ \(0\)$/.test(head))
   const trendKeys = await p.locator('.cv-trend-k').textContent(); const yr = new Date().getUTCFullYear(); assert.ok(!trendKeys.includes('Latest (' + yr + ')'), 'the unfinished year is not the latest figure'); assert.match(trendKeys, /Latest \(\d{4}\)/); assert.match(await p.locator('.cv-trend').textContent(), new RegExp(yr + ' left out: the year is not over')); assert.match(trendKeys, /Next, average of last 3/)
+  const cells = await p.locator('.cv-cal-i').evaluateAll((l) => l.map((x) => [x.textContent, x.title])); assert.ok(cells.length >= 2, 'event labels are drawn'); assert.equal(new Set(cells.map((c) => c[0])).size, cells.length, 'two days do not read alike: ' + JSON.stringify(cells)); cells.forEach(([t, full]) => { assert.ok(!/^C\.R/.test(t), 'cell shows the tail, not the shared start: ' + t); assert.ok(full.length >= t.replace('\u2026', '').length && full.length > 0, 'tooltip keeps the full title') })
   assert.equal(await p.locator('.bd-b .cv-note').count(), 0, 'a block fell back to its empty message'); step('Trend and Calendar draw the real store: ' + head)
 
   // 2. month paging goes only to months that have rows, by mouse and keyboard

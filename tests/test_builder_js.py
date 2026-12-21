@@ -306,6 +306,15 @@ def test_trend_projection_is_a_labelled_average_with_an_honest_range():
 
 
 @node
+def test_calendar_cell_label_keeps_the_part_that_tells_days_apart():
+    out = run("""const L=B.cellLabel;console.log(JSON.stringify([L('statute:C.R.S. \u00a7 39-26-105'),L('statute:C.R.S. \u00a7 39-11-128'),L('Standup'),L('Quarterly planning review'),L(''),L(null),L('a:b')]))""")
+    assert out == ["\u2026105", "\u2026128", "\u2026ndup", "\u2026view", "", "", "b"]
+    assert out[0] != out[1]  # two statutes no longer read alike
+    assert out[4] == "" and out[5] == "" and out[6] == "b"  # empties and short titles are untouched
+    assert all(len(x) <= 5 for x in out)  # nothing is wider than a cell holds
+
+
+@node
 def test_trend_leaves_out_an_unfinished_year_unless_asked_to_keep_it():
     out = run("""const d=[['2022',10],['2023',20],['2024',30],['2025',40],['2026',3]].map(([label,value])=>({label,value}));
     const skip=B.trendOf(d,3,{year:2026}),keep=B.trendOf(d,3,{year:2026,partial:'keep'}),past=B.trendOf(d,3,{year:2027}),
