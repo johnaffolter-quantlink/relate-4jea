@@ -54,7 +54,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { RUN_FIRS
 function installRuns(board) {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n }
   const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (v && v[k] != null ? v[k] : ''))
-  const T = (k, v) => { const x = SOV.labelFor(k, false, 'ru'); return fill(x == null ? k : x, v) }
+  const T = (k, v) => { const x = (v && String(v.n) === '1' && SOV.labelFor(k + '.one', false, 'ru')) || SOV.labelFor(k, false, 'ru'); return fill(x == null ? k : x, v) } // a count of 1 uses the key's .one label if it has one
   const all = board.run_table || []
   const COLS = [['purpose', 'col.run', ''], ['calls', 'col.calls', 'ru-num'], ['failed', 'col.failed', 'ru-num ru-opt'], ['ms', 'col.time', 'ru-num ru-opt'], ['cost_usd', 'col.cost', 'ru-num'], ['at', 'col.when', 'ru-opt']]
 

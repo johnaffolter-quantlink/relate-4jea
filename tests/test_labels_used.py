@@ -47,7 +47,9 @@ def test_ag_labels_exist_and_are_used():
         re.findall(r"labelFor\('([\w.]+)', false, 'ag'\)", (ROOT / "explorer" / "schedule.js").read_text())
     )
     assert not (used("agents.js", "ag") - have), f"missing labels: {sorted(used('agents.js', 'ag') - have)}"
-    assert not have - u - from_schedule, f"unused labels: {sorted(have - u - from_schedule)}"
+    assert not {k for k in have - u - from_schedule if not k.endswith(".one")}, (
+        f"unused labels: {sorted(have - u - from_schedule)}"
+    )
 
 
 def test_ru_labels_exist_and_are_used():
@@ -56,7 +58,7 @@ def test_ru_labels_exist_and_are_used():
         f"col.{k}" for k in ("run", "calls", "failed", "time", "cost", "when")
     }  # button; column keys sit in a table
     assert not (used("runs.js", "ru") - have), f"missing labels: {sorted(used('runs.js', 'ru') - have)}"
-    assert not have - u, f"unused labels: {sorted(have - u)}"
+    assert not {k for k in have - u if not k.endswith(".one")}, f"unused labels: {sorted(have - u)}"
 
 
 def test_rq_labels_exist_and_are_used():
@@ -72,11 +74,11 @@ def test_rq_labels_exist_and_are_used():
         for k in ks
     }
     assert not (used("review.js", "rq") - have), f"missing labels: {sorted(used('review.js', 'rq') - have)}"
-    assert not have - u, f"unused labels: {sorted(have - u)}"
+    assert not {k for k in have - u if not k.endswith(".one")}, f"unused labels: {sorted(have - u)}"
 
 
 def test_cal_labels_exist_and_are_used():
     u, have = used("calendar.js", "cal"), keys("cal")
     u |= {"btn"} | {f"st.{k}" for k in ("upcoming", "first", "same", "changed", "failed", "missed", "paused")}
     assert not (used("calendar.js", "cal") - have), f"missing labels: {sorted(used('calendar.js', 'cal') - have)}"
-    assert not have - u, f"unused labels: {sorted(have - u)}"
+    assert not {k for k in have - u if not k.endswith(".one")}, f"unused labels: {sorted(have - u)}"

@@ -44,7 +44,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { usd, nf,
 function installAgents(b) {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n }
   const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (v && v[k] != null ? v[k] : ''))
-  const T = (k, v) => { const x = SOV.labelFor(k, false, 'ag'); return fill(x == null ? k : x, v) }
+  const T = (k, v) => { const x = (v && String(v.n) === '1' && SOV.labelFor(k + '.one', false, 'ag')) || SOV.labelFor(k, false, 'ag'); return fill(x == null ? k : x, v) } // a count of 1 uses the key's .one label if it has one
   const NS = 'http://www.w3.org/2000/svg'
   const svg = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n }
 

@@ -39,7 +39,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { RQ_PAGE,
 function installReview(board) {
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n }
   const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (v && v[k] != null ? v[k] : ''))
-  const T = (k, v) => { const x = SOV.labelFor(k, false, 'rq'); return fill(x == null ? k : x, v) }
+  const T = (k, v) => { const x = (v && String(v.n) === '1' && SOV.labelFor(k + '.one', false, 'rq')) || SOV.labelFor(k, false, 'rq'); return fill(x == null ? k : x, v) } // a count of 1 uses the key's .one label if it has one
   const cols = board.columns || []
 
   function open(body) {
@@ -96,7 +96,7 @@ function installReview(board) {
       const back = el('button', 'ru-link ru-back', '← ' + T('back')); back.type = 'button'
       back.onclick = () => { detail.hidden = true; main.hidden = false; render(at) }
       const a = ageKey(k), dl = el('dl', 'ag-facts')
-      ;[[T('f.strength'), k.word ? T('w.' + k.word) + ' (' + k.strength.toFixed(2) + ')' : ''], [T('f.basis'), k.basis], [T('f.changed'), k.word ? T(a.key, a.v) : ''], [T('f.support'), k.support], [T('f.rule'), k.rule], [T('f.domain'), k.domain], [T('f.who'), k.who], [T('f.state'), k.state ? T('s.' + k.state) : ''], [T('f.note'), k.note]]
+      ;[[T('f.strength'), k.word ? T('w.' + k.word) + ' (' + k.strength.toFixed(2) + ')' : ''], [T('f.basis'), k.basis], [T('f.changed'), k.word ? T(a.key, a.v) : ''], [T('f.support'), String(k.support || '').replace(/^[a-z]+:/, '')], [T('f.rule'), k.rule], [T('f.domain'), k.domain], [T('f.who'), k.who], [T('f.state'), k.state ? T('s.' + k.state) : ''], [T('f.note'), k.note]]
         .filter(([, v]) => v).forEach(([lab, v]) => { const d = el('div'); d.append(el('dt', null, lab), el('dd', null, v)); dl.append(d) })
       detail.append(back, el('h3', 'ru-h', k.text), dl, el('p', 'stat', T('foot')))
       back.focus()

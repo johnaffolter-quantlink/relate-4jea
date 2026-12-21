@@ -21,3 +21,4 @@ improve/schedules.lock
 improve/schedule-runs.jsonl
 improve/run-due.log
 improve/forecasts.jsonl
+.panels-out/
