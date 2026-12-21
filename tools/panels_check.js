@@ -43,6 +43,8 @@ const audit = () => {
   if (nav.length !== 5) bad.push('nav has ' + nav.length + ' links: ' + nav.join(','))
   const nb = host.querySelector('.sched-nav button'), h2 = host.querySelector('h2')
   if (nb && h2 && Math.abs(nb.getBoundingClientRect().left - h2.getBoundingClientRect().left) > 1) bad.push('switcher is not aligned with the title')
+  const nv = host.querySelector('.sched-nav')
+  if (nv && innerWidth <= 560 && nv.getBoundingClientRect().height > 60) bad.push('switcher takes more than one row on a phone')
   const words = host.innerText.match(/\b1 (days|calls|runs|flags|schedules|agents)\b|\b(statute|opinion|order|event):[A-Za-z]/g)
   if (words) bad.push('wording ' + [...new Set(words)].join(', '))
   if (document.documentElement.scrollWidth > innerWidth) bad.push('page overflows horizontally')
