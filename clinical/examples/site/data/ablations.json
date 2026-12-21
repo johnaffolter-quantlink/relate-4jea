@@ -253,5 +253,48 @@
   "arms": 16,
   "seeds": 5,
   "method": "Each round's plan is hashed before any arm runs. Arms are compared with the baseline by a paired bootstrap over the held-out peptides, not over predictions, with Holm's correction across arms. An arm passes only if the interval excludes zero and the effect clears a floor declared in advance."
+ },
+ "integrity": {
+  "benchmark": "mACPpred2, Training.fasta against Independent.fasta",
+  "rows": [
+   [
+    "A ruler, on the held-out set: shorter means anticancer",
+    0.849,
+    "AUC, 95% CI [0.830, 0.869]"
+   ],
+   [
+    "The rule 'length 9 or under means anticancer'",
+    0.877,
+    "accuracy on the held-out set"
+   ],
+   [
+    "Composition trained properly on the training split",
+    0.779,
+    "AUC on the held-out set"
+   ],
+   [
+    "Composition without the length feature",
+    0.748,
+    "AUC on the held-out set"
+   ]
+  ],
+  "reward": {
+   "cv": -0.001,
+   "independent": 0.032
+  },
+  "concentration": {
+   "share": 0.987,
+   "source": "MLACP2",
+   "train_sources": 9,
+   "test_sources": 3
+  },
+  "shift": {
+   "train": 20,
+   "test": 9
+  },
+  "claim": "A ruler scores 0.849 on this held-out set. A composition model trained properly on the training split scores 0.779. The worst defensible model outscores the legitimate one by 0.07, so a reported accuracy on this set does not separate having learned the biology from having keyed on sequence length.",
+  "cause": "Read off the files: 602 of the 610 held-out positives, 98.7%, come from one upstream dataset, with a median length of 9. The training positives come from eight datasets with a median length of 20, and every negative source in the held-out set has a median between 17 and 32. The held-out set is not a fresh sample of the population the training split was drawn from.",
+  "consequence": "The length feature is worth -0.001 by cross-validation on the training data and +0.032 on the held-out set. Someone developing honestly on the training split would drop it; the held-out set pays for keeping it. Selecting a model against this set rewards the artifact, which is what makes the problem structural rather than a matter of any one paper's care.",
+  "scope": "This is specific to the pair of files checked. The other three benchmarks gathered here are not like it: length reaches 0.602, 0.653 and 0.528 on them, so the finding is not that peptide benchmarks generally leak length. What is general is the check."
  }
 }

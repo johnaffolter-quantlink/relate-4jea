@@ -388,3 +388,87 @@ if __name__ == "__main__":
     )
     print(json.dumps(pub["baseline"], indent=1))
     print("label conflicts:", pub["label_conflicts"]["count"])
+
+
+# --------------------------------------------------- is the benchmark sound?
+
+
+def _fasta(path: Path) -> list[tuple[str, str]]:
+    out, head, seq = [], None, ""
+    for line in Path(path).read_text().splitlines():
+        line = line.strip()
+        if line.startswith(">"):
+            if head is not None:
+                out.append((head, seq))
+            head, seq = line[1:], ""
+        else:
+            seq += line
+    if head is not None:
+        out.append((head, seq))
+    return [(h, clean(s)) for h, s in out if clean(s)]
+
+
+def _source(head: str) -> str:
+    """The dataset a record was taken from, as the header records it."""
+    import re
+
+    return re.sub(r"_\d+$", "", head.split("_", 2)[-1]) if "_" in head else head
+
+
+def integrity(train: Path, test: Path) -> dict:
+    """Ask whether a train/test pair can measure what it is taken to measure.
+
+    A held-out set is meant to be a fresh sample of the same population. Three things say it is not, and all
+    three are read straight off the files rather than inferred from a model:
+
+      concentration   how much of the positive class comes from a single upstream dataset
+      shift           whether the two splits' positives have the same length distribution
+      shortcut        what a rule using nothing but sequence length scores on the held-out set
+
+    The last number is the one that matters. If a ruler outscores a model trained properly on the training
+    data, then a reported accuracy on this set does not separate having learned the biology from having
+    keyed on an artifact, and selecting a model against the set rewards the artifact.
+    """
+    import numpy as np
+
+    out = {}
+    for name, path in (("train", train), ("test", test)):
+        recs = _fasta(path)
+        pos = [(h, s) for h, s in recs if h.lower().startswith("positive")]
+        neg = [(h, s) for h, s in recs if not h.lower().startswith("positive")]
+        srcs: dict[str, int] = {}
+        for h, _ in pos:
+            srcs[_source(h)] = srcs.get(_source(h), 0) + 1
+        top = max(srcs.items(), key=lambda kv: kv[1]) if srcs else ("", 0)
+        out[name] = {
+            "n": len(recs),
+            "positives": len(pos),
+            "negatives": len(neg),
+            "median_length_positive": float(np.median([len(s) for _, s in pos])) if pos else 0.0,
+            "median_length_negative": float(np.median([len(s) for _, s in neg])) if neg else 0.0,
+            "positive_sources": len(srcs),
+            "largest_source": top[0],
+            "largest_source_share": top[1] / max(len(pos), 1),
+            "sources": dict(sorted(srcs.items(), key=lambda kv: -kv[1])),
+            "_recs": recs,
+        }
+
+    te = out["test"].pop("_recs")
+    out["train"].pop("_recs")
+    y = np.array([float(h.lower().startswith("positive")) for h, _ in te])
+    lens = np.array([float(len(s)) for _, s in te])
+    from .graphlearn import auc
+
+    out["shortcut"] = {
+        "length_auc": max(auc(y, lens), auc(y, -lens)),
+        "best_threshold_rule": max(
+            ({"cut": c, "accuracy": float(((lens <= c).astype(float) == y).mean())} for c in range(4, 50)),
+            key=lambda d: d["accuracy"],
+        ),
+    }
+    out["shift"] = {
+        "positive_length_train": out["train"]["median_length_positive"],
+        "positive_length_test": out["test"]["median_length_positive"],
+        "same_population": abs(out["train"]["median_length_positive"] - out["test"]["median_length_positive"]) <= 3,
+    }
+    return out

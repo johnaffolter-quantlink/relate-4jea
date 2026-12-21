@@ -760,12 +760,24 @@ function learning(el){const L=M.ml;const g=L.graphsage_peptides,a=L.astar,q=L.ql
  <p class="mm-note">It puts marrow and imaging first, which look expensive but settle a myeloma diagnosis on their own, and leaves the cheap serum tests for cases they can close. This is only possible because the rules include sufficient conditions: a writing of them that needs every input first leaves no ordering to learn, which is what an earlier version of this measured.</p>
  <table class="mm-t" style="margin-top:8px"><tr><th>Case</th><th class="n">Learned</th><th class="n">Cheapest first</th><th class="n">Bound</th><th>Decision reached</th></tr>${q.rows.slice(0,10).map(r=>`<tr><td class="mono sm">${e(r.case)}</td><td class="n">${r.learned}</td><td class="n">${r.cheapest_first}</td><td class="n">${r.lower_bound}</td><td class="sm">${e(String(r.decision))}</td></tr>`).join('')}</table></div>`}
 function ablations(el){const A=M.ab;
- el.innerHTML=`<div class="mm-card"><h2>Three rounds on one claim</h2><p class="mm-note">An arm is a row in <span class="mono">${e(A.harness.arms_file)}</span>: a name, a few knobs and a note. ${e(A.harness.method)}</p>
- <p class="sm"><b>What came out.</b> ${e(A.finding)}</p><p class="sm">${e(A.consequence)}</p></div>
+ el.innerHTML=`<div class="mm-card"><h2>Six rounds on one claim</h2><p class="mm-note">An arm is a row in <span class="mono">${e(A.harness.arms_file)}</span>: a name, a few knobs and a note. ${e(A.harness.method)}</p>
+ <p class="sm"><b>What came out.</b> ${e(A.finding)}</p><p class="sm">${e(A.consequence)}</p>
+ <p class="mm-note">Rounds 1 to 3 are sealed ablation designs and are set out below. Rounds 4 to 6 asked why the winning arm was the one that used its inputs least, and ended at the benchmark itself.</p></div>
  <div class="mm-card" style="margin-top:12px"><h2>The gain tracks how little the aggregate says</h2>
  <table class="mm-t"><tr><th>What the neighbour aggregate was</th><th class="n">AUC against the baseline</th><th style="width:38%">Scale</th></tr>
  ${A.ordering.map(([k,v])=>`<tr><td>${e(k)}</td><td class="n">${v>=0?'+':''}${v.toFixed(4)}</td><td><div class="mm-bar"><i style="width:${(100*Math.min(Math.abs(v)/0.04,1)).toFixed(1)}%;${v<0?'background:var(--dim)':''}"></i></div></td></tr>`).join('')}</table>
  <p class="sm" style="margin-top:6px">A graph network is meant to gain from what its neighbours say. Here the ordering runs the other way: the less the aggregate varies from node to node, the better the model does, and the real edges sit near the bottom.</p></div>
+ <div class="mm-card" style="margin-top:12px"><h2>What the rounds turned up: the benchmark cannot settle the question</h2>
+ <p class="mm-note">${e(A.integrity.benchmark)}</p>
+ <table class="mm-t"><tr><th>Model</th><th class="n">Score</th><th>On what</th></tr>
+ ${A.integrity.rows.map(([k,v,w])=>`<tr><td>${e(k)}</td><td class="n mono">${v.toFixed(3)}</td><td class="sm">${e(w)}</td></tr>`).join('')}</table>
+ <p class="sm" style="margin-top:8px"><b>${e(A.integrity.claim)}</b></p>
+ <h3>Where it comes from</h3><p class="sm">${e(A.integrity.cause)}</p>
+ <table class="mm-t"><tr><th>What the length feature is worth</th><th class="n">AUC</th></tr>
+ <tr><td>By cross-validation on the training split</td><td class="n mono">${A.integrity.reward.cv>=0?'+':''}${A.integrity.reward.cv.toFixed(3)}</td></tr>
+ <tr><td>On the held-out set</td><td class="n mono">${A.integrity.reward.independent>=0?'+':''}${A.integrity.reward.independent.toFixed(3)}</td></tr></table>
+ <p class="sm" style="margin-top:6px">${e(A.integrity.consequence)}</p>
+ <p class="mm-note">${e(A.integrity.scope)}</p></div>
  ${A.rounds.map(r=>`<div class="mm-card" style="margin-top:12px"><h2>Round ${r.round}</h2>
  <p class="mm-note">${e(A.questions[r.round-1])}</p>
  <p class="sm">Plan sealed as <span class="mono">${e(r.seal)}</span> before any arm ran &middot; ${r.n.toLocaleString()} held-out peptides &middot; baseline AUC ${r.baseline.toFixed(4)}</p>

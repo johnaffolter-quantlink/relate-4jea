@@ -144,3 +144,53 @@ def test_the_engine_decides_not_the_policy():
     assert gl.reaches_decision(rb, {"bmpc": 70}, frozenset({"bmpc"})) == "early:MM"
     assert gl.reaches_decision(rb, {"bmpc": 70}, frozenset()) is None  # nothing ordered, nothing concluded
     assert gl.reaches_decision(rb, {"mspike": 1.0}, frozenset({"mspike"})) is None
+
+
+@need_repos
+def test_the_benchmark_integrity_check_reads_the_files_not_a_model():
+    """The three numbers that say a held-out set cannot settle the question it is used for."""
+    d = REPOS / "mACPpred2/data"
+    r = pep.integrity(d / "Training.fasta", d / "Independent.fasta")
+    # almost the whole held-out positive class comes from one upstream dataset
+    assert r["test"]["largest_source"] == "MLACP2"
+    assert r["test"]["largest_source_share"] > 0.95
+    assert r["train"]["positive_sources"] > r["test"]["positive_sources"]
+    # and it is drawn from a different length distribution than the training positives
+    assert r["shift"]["same_population"] is False
+    assert r["shift"]["positive_length_train"] - r["shift"]["positive_length_test"] >= 8
+    # so a ruler scores well on it, which is what makes a reported accuracy uninterpretable
+    assert r["shortcut"]["length_auc"] > 0.8
+    assert r["shortcut"]["best_threshold_rule"]["accuracy"] > 0.85
+    assert 4 <= r["shortcut"]["best_threshold_rule"]["cut"] <= 12
+
+
+@need_repos
+def test_the_other_benchmarks_are_not_accused_of_the_same_thing():
+    """The claim is about one pair of files. Elsewhere length is close to useless, and the tests should fail
+    if that is ever written up as a general finding about peptide benchmarks."""
+    from localguide.research.graphlearn import auc
+
+    res = pep.analyze(REPOS)
+    for repo, split in (("CNBT-ACPred", "test"), ("CNBT-ACPred", "train")):
+        rs = [r for r in res["_rows"] if r["repo"] == repo and r["split"] == split]
+        y = np.array([r["label"] for r in rs], float)
+        length = np.array([len(r["seq"]) for r in rs], float)
+        assert max(auc(y, length), auc(y, -length)) < 0.7
+
+
+def test_a_fasta_with_no_shortcut_is_reported_as_having_none(tmp_path):
+    """The check must be able to come back clean, or it is not a check."""
+    import random
+
+    rnd = random.Random(4)
+    lines = []
+    for i in range(300):
+        tag = "Positive" if i % 2 else "Negative"
+        n = rnd.randint(10, 30)  # same length distribution for both classes
+        lines += [f">{tag}_Test_SRC{i % 7}_{i}", "".join(rnd.choice(pep.AA) for _ in range(n))]
+    both = tmp_path / "x.fasta"
+    both.write_text("\n".join(lines))
+    r = pep.integrity(both, both)
+    assert r["shift"]["same_population"] is True
+    assert r["shortcut"]["length_auc"] < 0.65
+    assert r["test"]["largest_source_share"] < 0.4 and r["test"]["positive_sources"] == 7
