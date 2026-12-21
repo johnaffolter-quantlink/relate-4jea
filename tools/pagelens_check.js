@@ -19,7 +19,9 @@ const SEL = 'a[href],button,input,select,textarea,[role=button],[role=tab],[role
 const measure = ({ sel }) => {
   const vis = (e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth }
   const ctl = [...document.querySelectorAll(sel)].filter(vis)
-  const small = ctl.filter((e) => !e.closest('.cv-card')).filter((e) => { const r = e.getBoundingClientRect(); return r.width < 24 || r.height < 24 })
+  // WCAG 2.5.8 exempts a link inside a line of text: its size follows the text around it
+  const inText = (e) => e.tagName === 'A' && getComputedStyle(e).display === 'inline' && [...e.parentElement.childNodes].some((n) => n !== e && n.textContent.trim())
+  const small = ctl.filter((e) => !e.closest('.cv-card') && !inText(e)).filter((e) => { const r = e.getBoundingClientRect(); return r.width < 24 || r.height < 24 })
   const clipped = [...document.querySelectorAll('body *')].filter((e) => vis(e) && e.clientWidth > 1 && e.scrollWidth > e.clientWidth + 2 && ['hidden', 'clip'].includes(getComputedStyle(e).overflowX) && e.children.length === 0 && e.textContent.trim().length > 0 && getComputedStyle(e).textOverflow !== 'ellipsis').length
   const txt = document.body.innerText
   const rgb = (c) => { const m = c.match(/[\d.]+/g); return m ? m.map(Number) : [0, 0, 0, 1] }
