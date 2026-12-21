@@ -65,14 +65,17 @@ def args_for(op):
 
 def test_merged_spec_is_current_valid_and_has_every_operation_once():
     assert gen_api.OUT.read_text() == gen_api.render(), "run python3 tools/gen_api.py"
-    from openapi_spec_validator import validate
-
-    validate(SPEC)
     geo_ops, src_ops = set(geo.VERBS), set(sources.sources())
     assert set(OPS) == geo_ops | src_ops and not geo_ops & src_ops and len(OPS) == len(SPEC["paths"])
     assert {o: OPS[o]["tags"] for o in OPS} == {**{o: ["geo"] for o in geo_ops}, **{o: ["source"] for o in src_ops}}
     assert all("mcp" in OPS[o]["x-sovctx-surfaces"] and "http" in OPS[o]["x-sovctx-surfaces"] for o in OPS)
     assert all(f"sovctx_{o}" in __import__("sovctx.mcp_server", fromlist=["TOOLS"]).TOOLS for o in OPS)
+
+
+def test_merged_spec_validates_as_openapi_3_1():
+    validate = pytest.importorskip("openapi_spec_validator").validate  # not a declared dev dependency, so optional here
+
+    validate(SPEC)
 
 
 def test_the_merge_refuses_a_clash(monkeypatch, tmp_path):
