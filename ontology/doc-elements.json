@@ -1,11 +1,11 @@
 {
  "schema": "doc-elements/0.1",
  "kinds": {
-  "doc": 18,
-  "openspec_change": 10,
+  "doc": 23,
+  "openspec_change": 12,
   "openspec_design": 1,
   "openspec_project": 1,
-  "openspec_proposal": 10,
+  "openspec_proposal": 12,
   "openspec_spec": 15,
   "openspec_tasks": 9,
   "schema": 14
@@ -28,36 +28,18 @@
    "id": "file:README.md",
    "path": "README.md",
    "kind": "doc",
-   "title": "sovctx",
-   "sha": "9ef2a687937d",
+   "title": "sovctx: has the law under this decision changed since?",
+   "sha": "b19742dc14d3",
    "frontmatter": {},
    "headings": [
-    "Quick start (3 steps)",
-    "What you can ask, and what happens",
-    "Use case",
+    "Who it is for",
+    "Quick start (fresh clone, Python 3.10+)",
+    "What's new here",
     "How it uses Relate",
-    "Data model",
-    "Ontology at a glance",
-    "Three memories, kept apart",
-    "Why a flag is believable",
-    "Setup and run",
-    "Where the data lives",
-    "What it does",
-    "Multi-agent and multi-session development (leases, forks)",
-    "Start from scratch (5 steps, under 2 minutes)",
-    "One interface, three doors",
-    "Use it from anywhere",
-    "Development",
-    "Beyond law: lenses and packs",
-    "One theme, four lenses",
-    "Data packs",
-    "Why local matters for legal work",
-    "How we prevent hallucinations",
-    "Not advice",
-    "Disclosures and limits",
-    "Feedback on Relate",
-    "License",
-    "One question workspace"
+    "Measured",
+    "The same check, other examples",
+    "More docs",
+    "Not advice, and limits"
    ]
   },
   {
@@ -94,6 +76,19 @@
     "Checked here",
     "Not checked",
     "Server mode (not templated)"
+   ]
+  },
+  {
+   "id": "file:docs/EFFICIENCY.md",
+   "path": "docs/EFFICIENCY.md",
+   "kind": "doc",
+   "title": "Efficiency: rules first, small context, one call instead of nine",
+   "sha": "155374f118ca",
+   "frontmatter": {},
+   "headings": [
+    "What changed",
+    "Before and after (record 20261211-efficiency, 2026-12-11)",
+    "What this does not measure"
    ]
   },
   {
@@ -142,11 +137,24 @@
    "headings": []
   },
   {
+   "id": "file:docs/LENSES.md",
+   "path": "docs/LENSES.md",
+   "kind": "doc",
+   "title": "The same check, other examples",
+   "sha": "3fd84cc8e3c8",
+   "frontmatter": {},
+   "headings": [
+    "Use cases",
+    "One theme, four lenses",
+    "Data packs"
+   ]
+  },
+  {
    "id": "file:docs/MAP.md",
    "path": "docs/MAP.md",
    "kind": "doc",
    "title": "Map: what is where and how it connects",
-   "sha": "efc6fd839676",
+   "sha": "441f4fe4deb9",
    "frontmatter": {},
    "headings": [
     "Data",
@@ -158,14 +166,39 @@
    ]
   },
   {
+   "id": "file:docs/MCP.md",
+   "path": "docs/MCP.md",
+   "kind": "doc",
+   "title": "Agents over MCP",
+   "sha": "7eede5aa3a5b",
+   "frontmatter": {},
+   "headings": [
+    "Register it",
+    "Tools",
+    "Agent working memory (optional)",
+    "Check it"
+   ]
+  },
+  {
    "id": "file:docs/MEASURED.md",
    "path": "docs/MEASURED.md",
    "kind": "doc",
    "title": "Measured",
-   "sha": "34f2dd325d4d",
+   "sha": "dd361e2bbb52",
    "frontmatter": {},
    "headings": [
     "Not recorded yet"
+   ]
+  },
+  {
+   "id": "file:docs/MODELS.md",
+   "path": "docs/MODELS.md",
+   "kind": "doc",
+   "title": "Optional models and keys",
+   "sha": "0111687bfee3",
+   "frontmatter": {},
+   "headings": [
+    "Why local matters for legal work"
    ]
   },
   {
@@ -185,10 +218,43 @@
    "id": "file:docs/PLUGINS.md",
    "path": "docs/PLUGINS.md",
    "kind": "doc",
-   "title": "Plugins and packs (optional)",
-   "sha": "5b5cce028342",
+   "title": "Plugins: one core, everything else an example",
+   "sha": "3a77b0770235",
    "frontmatter": {},
-   "headings": []
+   "headings": [
+    "The registration interface",
+    "Add a plugin in three steps",
+    "What is not split yet"
+   ]
+  },
+  {
+   "id": "file:docs/REFERENCE.md",
+   "path": "docs/REFERENCE.md",
+   "kind": "doc",
+   "title": "Reference",
+   "sha": "6b0dc5b42df0",
+   "frontmatter": {},
+   "headings": [
+    "Contents",
+    "How it uses Relate, in detail",
+    "Data model",
+    "Ontology at a glance",
+    "Three memories, kept apart",
+    "Why a flag is believable",
+    "What you can ask, and what happens",
+    "Setup without make",
+    "Where the data lives",
+    "The page",
+    "Multi-agent and multi-session development (leases, forks)",
+    "Start from scratch (5 steps)",
+    "One interface, three doors",
+    "The chat API (`make app`)",
+    "Use it from anywhere",
+    "Development",
+    "How we prevent hallucinations",
+    "Disclosures and limits",
+    "Feedback on Relate"
+   ]
   },
   {
    "id": "file:docs/ROADMAP.md",
@@ -208,11 +274,11 @@
    "path": "docs/SERVE.md",
    "kind": "doc",
    "title": "Serve the store (MCP, HTTP, Bolt)",
-   "sha": "94424ee610be",
+   "sha": "46724cff0071",
    "frontmatter": {},
    "headings": [
     "Which MCP server to use",
-    "Claude Code config (`mcp.json` in the repo root, already shipped)",
+    "Claude Code config",
     "What we checked (Relate CLI 1.6.0, scratch copy of the store)",
     "Refusals look the same in both servers",
     "HTTP Query API",
@@ -248,7 +314,7 @@
    "path": "docs/UX.md",
    "kind": "doc",
    "title": "UI checks run on `explorer/standalone.html`",
-   "sha": "673636e43ecc",
+   "sha": "9cfd34d0ccd6",
    "frontmatter": {},
    "headings": []
   },
@@ -258,8 +324,8 @@
    "kind": "schema",
    "format": "json",
    "title": "mcp-tools.json",
-   "sha": "ea6434c9d83f",
-   "bytes": 25362,
+   "sha": "68a29ae32532",
+   "bytes": 27576,
    "keys": [
     "sovctx_add_data",
     "sovctx_agenda",
@@ -273,7 +339,9 @@
     "sovctx_blast",
     "sovctx_brief",
     "sovctx_budget",
+    "sovctx_call_audit",
     "sovctx_calls",
+    "sovctx_check",
     "sovctx_claim",
     "sovctx_conflicts",
     "sovctx_context_get",
@@ -288,9 +356,7 @@
     "sovctx_explain",
     "sovctx_find",
     "sovctx_forecast",
-    "sovctx_geoid",
-    "sovctx_get_amend_all_years",
-    "sovctx_get_amend_by_statute"
+    "sovctx_geoid"
    ]
   },
   {
@@ -1169,6 +1235,24 @@
    }
   },
   {
+   "id": "file:openspec/changes/mission-lanes/proposal.md",
+   "path": "openspec/changes/mission-lanes/proposal.md",
+   "kind": "openspec_proposal",
+   "title": "Radar: lanes on one clock, in Rust and WebAssembly",
+   "sha": "4e05a37f9340",
+   "frontmatter": {},
+   "headings": [
+    "Goal",
+    "Scope",
+    "Core requirements",
+    "Ontology ids",
+    "Acceptance checks",
+    "Cost",
+    "Not done"
+   ],
+   "change": "mission-lanes"
+  },
+  {
    "id": "file:openspec/changes/question-trace-flow/proposal.md",
    "path": "openspec/changes/question-trace-flow/proposal.md",
    "kind": "openspec_proposal",
@@ -1299,6 +1383,28 @@
     "Not done"
    ],
    "change": "workspace-ask-canvas-review"
+  },
+  {
+   "id": "file:openspec/changes/workspace-builder/proposal.md",
+   "path": "openspec/changes/workspace-builder/proposal.md",
+   "kind": "openspec_proposal",
+   "title": "Workspace builder: pages, layouts, bindings, data sources",
+   "sha": "8fd0cef7aabe",
+   "frontmatter": {},
+   "headings": [
+    "Goal",
+    "Scope",
+    "Core requirements",
+    "Ontology ids",
+    "Acceptance checks",
+    "Cost",
+    "Not done",
+    "Status",
+    "Summary strip, filter and linked highlight (built)",
+    "Plain-language setup and refresh (added)",
+    "Watch it run (added)"
+   ],
+   "change": "workspace-builder"
   },
   {
    "id": "file:openspec/changes/workspace-journeys/design.md",
@@ -1577,6 +1683,12 @@
    "path": "openspec/changes/add-reasoner"
   },
   {
+   "id": "change:mission-lanes",
+   "kind": "openspec_change",
+   "title": "mission-lanes",
+   "path": "openspec/changes/mission-lanes"
+  },
+  {
    "id": "change:question-trace-flow",
    "kind": "openspec_change",
    "title": "question-trace-flow",
@@ -1595,6 +1707,12 @@
    "path": "openspec/changes/workspace-ask-canvas-review"
   },
   {
+   "id": "change:workspace-builder",
+   "kind": "openspec_change",
+   "title": "workspace-builder",
+   "path": "openspec/changes/workspace-builder"
+  },
+  {
    "id": "change:workspace-journeys",
    "kind": "openspec_change",
    "title": "workspace-journeys",
@@ -1604,17 +1722,12 @@
  "edges": [
   {
    "from": "file:README.md",
-   "to": "file:AGENTS.md",
-   "type": "links_to"
-  },
-  {
-   "from": "file:README.md",
-   "to": "file:USE-CASES.md",
-   "type": "links_to"
-  },
-  {
-   "from": "file:README.md",
    "to": "file:docs/DEPLOY.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:README.md",
+   "to": "file:docs/EFFICIENCY.md",
    "type": "links_to"
   },
   {
@@ -1624,7 +1737,7 @@
   },
   {
    "from": "file:README.md",
-   "to": "file:docs/FORKS.md",
+   "to": "file:docs/LENSES.md",
    "type": "links_to"
   },
   {
@@ -1634,7 +1747,17 @@
   },
   {
    "from": "file:README.md",
-   "to": "file:docs/OPERATE.md",
+   "to": "file:docs/MCP.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:README.md",
+   "to": "file:docs/MEASURED.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:README.md",
+   "to": "file:docs/MODELS.md",
    "type": "links_to"
   },
   {
@@ -1644,12 +1767,17 @@
   },
   {
    "from": "file:README.md",
-   "to": "file:docs/SERVE.md",
+   "to": "file:docs/REFERENCE.md",
    "type": "links_to"
   },
   {
    "from": "file:README.md",
-   "to": "file:docs/TRIZ.md",
+   "to": "file:docs/SERVE.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/EFFICIENCY.md",
+   "to": "file:docs/MEASURED.md",
    "type": "links_to"
   },
   {
@@ -1658,8 +1786,98 @@
    "type": "links_to"
   },
   {
+   "from": "file:docs/LENSES.md",
+   "to": "file:README.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/LENSES.md",
+   "to": "file:USE-CASES.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/MCP.md",
+   "to": "file:docs/MEASURED.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/MCP.md",
+   "to": "file:docs/REFERENCE.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/MCP.md",
+   "to": "file:docs/SERVE.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/MCP.md",
+   "to": "file:docs/contracts/mcp-tools.json",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/MEASURED.md",
+   "to": "file:docs/EFFICIENCY.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/MEASURED.md",
+   "to": "file:docs/LENSES.md",
+   "type": "links_to"
+  },
+  {
    "from": "file:docs/PLUGINS.md",
+   "to": "file:docs/EXTEND.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/REFERENCE.md",
+   "to": "file:AGENTS.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/REFERENCE.md",
    "to": "file:docs/DEPLOY.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/REFERENCE.md",
+   "to": "file:docs/EXTEND.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/REFERENCE.md",
+   "to": "file:docs/FORKS.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/REFERENCE.md",
+   "to": "file:docs/MAP.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/REFERENCE.md",
+   "to": "file:docs/MCP.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/REFERENCE.md",
+   "to": "file:docs/OPERATE.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/REFERENCE.md",
+   "to": "file:docs/PLUGINS.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/REFERENCE.md",
+   "to": "file:docs/SERVE.md",
+   "type": "links_to"
+  },
+  {
+   "from": "file:docs/REFERENCE.md",
+   "to": "file:docs/TRIZ.md",
    "type": "links_to"
   },
   {
@@ -1793,6 +2011,11 @@
    "type": "part_of"
   },
   {
+   "from": "file:openspec/changes/mission-lanes/proposal.md",
+   "to": "change:mission-lanes",
+   "type": "part_of"
+  },
+  {
    "from": "file:openspec/changes/question-trace-flow/proposal.md",
    "to": "change:question-trace-flow",
    "type": "part_of"
@@ -1820,6 +2043,11 @@
   {
    "from": "file:openspec/changes/workspace-ask-canvas-review/proposal.md",
    "to": "change:workspace-ask-canvas-review",
+   "type": "part_of"
+  },
+  {
+   "from": "file:openspec/changes/workspace-builder/proposal.md",
+   "to": "change:workspace-builder",
    "type": "part_of"
   },
   {

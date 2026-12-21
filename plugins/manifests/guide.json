@@ -2,6 +2,10 @@
  "schema": "sovctx-plugin/0.1",
  "id": "guide",
  "kind": "view",
+ "tier": "example",
+ "code": [
+  "guides"
+ ],
  "title": "Guide",
  "icon": "help",
  "summary": "Explains each page with a step-by-step walkthrough.",

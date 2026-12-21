@@ -1,0 +1,15 @@
+[package]
+name = "lanes-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Lane statuses, filter, counts and activity bins for a shared-clock review board. No dependencies; a plain C ABI over typed arrays."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
+strip = true

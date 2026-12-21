@@ -90,7 +90,8 @@ def require(conn, id_):
     if not _exists(conn, id_):
         raise QueryError(
             f"no node with id {id_!r}",
-            f"ids look like claim:proofdemo:eq1, decl:ProofDemo.total_split, proj:costlemmas. Close matches: {_close(conn, id_)}",
+            "ids look like opinion:cap:9488519 or statute:Tex. Tax Code § 151.052; `sovctx why` and `sovctx receipt` also take "
+            f"a citation (52 S.W.3d 171) or a case name (Williams v. Lara). Close matches: {_close(conn, id_)}",
         )
 
 
@@ -587,8 +588,17 @@ def stale_chains(conn, domain=None, pre=3, limit=50):
     )
 
 
+def repeal_kind(evidence):
+    """'section' when an amendment's evidence repeals the whole section, 'part' when it repeals a part, else None."""
+    t = (evidence or "").lower()
+    if re.search(r"entire section repealed|section (?:is |was )?repealed", t):
+        return "section"
+    return "part" if "repealed" in t else None
+
+
 def timeline(conn, id_, limit=200):
-    """Amendment events on one provision in time order, with how many decisions each one outdates."""
+    """Amendment events on one provision in time order, with how many decisions each one outdates and whether it repeals
+    the section ('section') or a part of it ('part')."""
     if not _exists(conn, id_):
         r = resolve(conn, id_)
         if not r.get("id"):
@@ -600,11 +610,22 @@ def timeline(conn, id_, limit=200):
     ev = run(
         conn,
         "MATCH (e:Event)-[:AMENDS]->(s:Statute {id: $i}) OPTIONAL MATCH (e)-[o:OUTDATES]->(:Opinion) OPTIONAL MATCH (p:Event)-[:NEXT]->(e) "
-        "RETURN e.at AS at, e.precision AS precision, e.source AS source, count(o) AS decisions_outdated, p.at AS after, substring(e.evidence, 0, 110) AS evidence "
+        "RETURN e.at AS at, e.precision AS precision, e.source AS source, count(o) AS decisions_outdated, p.at AS after, substring(e.evidence, 0, 110) AS evidence, e.evidence AS full "
         "ORDER BY at",
         {"i": id_},
         limit,
     )
+    first = {}
+    for r in ev["rows"]:  # the repeal is read from the whole evidence text, which can be longer than the excerpt shown
+        full = r.pop("full")
+        r["repeal"] = repeal_kind(full)
+        # one session-law note often lists several effective dates: print it once, then point back to it
+        if full and full in first:
+            r["evidence"] = f"(same source as {first[full]})"
+        elif full:
+            first[full] = r["at"]
+    if ev["columns"]:
+        ev["columns"] = [c for c in ev["columns"] if c != "full"] + ["repeal"]
     a = run(
         conn,
         "MATCH (s:Statute {id: $i}) OPTIONAL MATCH (s)-[:ALIGNED_TO]->(a:Authority) RETURN s.text AS statute, s.canon AS canon, a.corpus_id AS authority, a.retrieved AS authority_read",

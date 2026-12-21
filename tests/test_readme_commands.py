@@ -1,5 +1,6 @@
-"""Every `sovctx ...` command quoted in the README and demo script runs against a copy of the committed store."""
+"""Every `sovctx ...` command quoted in the README, the reference and the demo script runs against a copy of the committed store."""
 
+import json
 import re
 import shlex
 import shutil
@@ -16,15 +17,18 @@ SKIP = {"build", "fork", "claim", "release", "delta", "merge", "delta-cypher", "
 
 def quoted_commands():
     out = []
-    for f in ("README.md", "demo/DEMO.md", "AGENTS.md", "docs/EXTEND.md"):
+    for f in ("README.md", "demo/DEMO.md", "AGENTS.md", "docs/EXTEND.md", "docs/REFERENCE.md"):
         text = (ROOT / f).read_text()
-        for block in re.findall(r"```[a-z]*\n(.*?)```", text, flags=re.S):
+        blocks = re.findall(r"```[a-z]*\n(.*?)```", text, flags=re.S)
+        if f == "README.md":  # the README's job table quotes its commands inline
+            blocks += re.findall(r"`(sovctx [^`]+)`", text)
+        for block in blocks:
             for line in block.splitlines():
                 line = line.strip()
                 if not line.startswith("sovctx "):
                     continue
                 line = re.sub(r"\s+#.*$", "", line)
-                if "my.rl" in line or "/tmp/" in line or ".json" in line or "<" in line:
+                if "my.rl" in line or "/tmp/" in line or ".json" in line or "<" in line or ">" in line:
                     continue
                 args = shlex.split(line)[1:]
                 if [a for a in args if not a.startswith("-")][:1] and next(
@@ -66,6 +70,8 @@ def test_start_from_scratch_flow(tmp_path):
     assert dry.returncode == 0 and '"applied":false' in dry.stdout.replace(" ", "")
     assert sov("--db", "my.rl", "import", mapping, "--apply").returncode == 0
     ag = sov("--db", "my.rl", "--mode", "table", "agenda")
-    assert ag.returncode == 0 and "R1 stale-support" in ag.stdout
+    assert ag.returncode == 0 and "opinion:synthetic:d2" in ag.stdout and "R1" in ag.stdout  # short table for people
+    js = sov("--db", "my.rl", "agenda", "--mode", "json")
+    assert js.returncode == 0 and json.loads(js.stdout)["items"][0]["rule"] == "R1 stale-support"  # all fields
     assert sov("--db", "my.rl", "why", "opinion:synthetic:d2").returncode == 0
     assert sov("init", "my.rl").returncode != 0  # never overwrites
