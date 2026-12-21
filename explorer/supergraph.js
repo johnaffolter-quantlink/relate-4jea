@@ -1,11 +1,11 @@
 // The supergraph: one node/edge store that joins the doc, logic, schema, file and function layers.
 //
 // Everything is data. The static layers (files, functions, schema, queries) come from ontology/supergraph.json, generated from the
-// files that own each fact. The doc layer is the live Builder document, so it is rebuilt on every change and the join stays current:
+// files that own each fact. The doc layer is the live Studio document, so it is rebuilt on every change and the join stays current:
 // edit a block and the edges that tie it to a query, its fields, the component that renders it and the files that declare them move
 // with it. Pure and Node-testable; no DOM.
 const SuperGraph = (() => {
-  // Which catalog component renders each Builder block type. Data, so a new block type is one row.
+  // Which catalog component renders each Studio block type. Data, so a new block type is one row.
   const TYPE_COMPONENT = { heading: 'Text', text: 'Text', stat: 'Kpis', chart: 'Chart', trend: 'Trend', calendar: 'Calendar', doc: 'Doc', table: 'Table', range: 'Range', filter: 'Select', nav: 'Button', decision: 'Callout' }
   const LAYERS = ['doc', 'logic', 'schema', 'file', 'function', 'domain', 'agent']
   // Edges that mean "depends on": impact follows them backwards, reach follows them forwards.
@@ -13,14 +13,14 @@ const SuperGraph = (() => {
 
   const stateOf = (p) => (typeof p === 'string' && p[0] === '$' ? p.slice(1) : null)
 
-  // Live doc layer: nodes and edges derived from the Builder document alone.
+  // Live doc layer: nodes and edges derived from the Studio document alone.
   function docLayer(doc) {
     const nodes = [], edges = []
-    nodes.push({ id: 'doc:builder', layer: 'doc', name: doc.goal || 'Builder document', sub: 'document' })
+    nodes.push({ id: 'doc:studio', layer: 'doc', name: doc.goal || 'Studio document', sub: 'document' })
     const known = new Set()
     for (const pg of doc.pages || []) {
       nodes.push({ id: 'doc:page:' + pg.id, layer: 'doc', name: pg.name, sub: 'page' })
-      edges.push({ s: 'doc:builder', d: 'doc:page:' + pg.id, t: 'CONTAINS' })
+      edges.push({ s: 'doc:studio', d: 'doc:page:' + pg.id, t: 'CONTAINS' })
       for (const b of pg.blocks) {
         const bid = 'doc:block:' + b.id, p = b.props || {}
         nodes.push({ id: bid, layer: 'doc', name: p.title || p.label || p.text || b.type, sub: b.type, page: pg.id })

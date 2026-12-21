@@ -1,4 +1,4 @@
-"""The Builder document schema: generated from the code, accepts what the Builder writes, refuses what it should, and agrees with parseDoc."""
+"""The Studio document schema: generated from the code, accepts what the Studio writes, refuses what it should, and agrees with parseDoc."""
 
 import copy
 import json
@@ -11,7 +11,7 @@ import pytest
 
 jsonschema = pytest.importorskip("jsonschema")
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA = json.loads((ROOT / "spec" / "ui" / "builder-doc.schema.json").read_text())
+SCHEMA = json.loads((ROOT / "spec" / "ui" / "studio-doc.schema.json").read_text())
 sys.path.insert(0, str(ROOT / "tools"))
 import gen_doc_schema as G  # noqa: E402
 
@@ -21,7 +21,7 @@ V = jsonschema.Draft202012Validator(SCHEMA)
 
 def node(js: str):
     r = subprocess.run(
-        ["node", "-e", f"const B=require('{ROOT}/explorer/builder.js');{js}"],
+        ["node", "-e", f"const B=require('{ROOT}/explorer/studio.js');{js}"],
         capture_output=True,
         text=True,
         timeout=30,
@@ -31,7 +31,7 @@ def node(js: str):
 
 
 def starters():
-    """Every starter page, with its data blocks bound the way the Builder binds them on a new page."""
+    """Every starter page, with its data blocks bound the way the Studio binds them on a new page."""
     return node("""const ids=['q:headline','q:asof_counts','q:amend_upto','q:amend_all_years','q:states_flagged'];
     const docs=Object.keys(B.STARTERS).map(k=>({v:1,goal:'',pages:[{...B.newPage('P '+k,k),blocks:B.autoBind(B.newPage('P '+k,k).blocks,ids)}]}));
     console.log(JSON.stringify(docs))""")
@@ -43,13 +43,13 @@ def test_the_file_is_current_and_valid_json_schema():
     assert SCHEMA["$id"].startswith("urn:sovctx:")
 
 
-def test_every_block_type_the_builder_has_is_in_the_schema():
+def test_every_block_type_the_studio_has_is_in_the_schema():
     assert set(SCHEMA["$defs"]["block"]["properties"]["type"]["enum"]) == set(
         node("console.log(JSON.stringify(Object.keys(B.TYPES)))")
     )
 
 
-def test_what_the_builder_writes_is_valid_and_survives_parseDoc_unchanged():
+def test_what_the_studio_writes_is_valid_and_survives_parseDoc_unchanged():
     docs = starters() + [node("console.log(JSON.stringify(B.newDoc()))")]
     assert len(docs) >= 4
     for d in docs:
@@ -113,7 +113,7 @@ def test_parseDoc_refuses_what_is_not_a_document_at_all():
             [
                 "node",
                 "-e",
-                f"const B=require('{ROOT}/explorer/builder.js');try{{B.parseDoc({json.dumps(text)});console.log('ok')}}catch(e){{console.log('refused')}}",
+                f"const B=require('{ROOT}/explorer/studio.js');try{{B.parseDoc({json.dumps(text)});console.log('ok')}}catch(e){{console.log('refused')}}",
             ],
             capture_output=True,
             text=True,

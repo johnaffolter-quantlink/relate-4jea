@@ -455,13 +455,13 @@
    "id": "sources-data",
    "type": "layer",
    "label": "Source descriptions",
-   "what": "What each data source returns and how it lines up with the ontology, shown beside every source in the Builder."
+   "what": "What each data source returns and how it lines up with the ontology, shown beside every source in the Studio."
   },
   {
    "id": "supergraph-data",
    "type": "layer",
    "label": "Supergraph",
-   "what": "The files, functions, schema and queries the Builder rests on, joined live to the document so a block shows what it depends on."
+   "what": "The files, functions, schema and queries the Studio rests on, joined live to the document so a block shows what it depends on."
   },
   {
    "id": "cost-data",

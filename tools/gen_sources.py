@@ -3,7 +3,7 @@
 python3 tools/gen_sources.py          write
 python3 tools/gen_sources.py --check  fail if either file is stale (CI)
 
-WHY: the Builder lets a person bind a block to a query. Before it does, the source has to say what it returns, what the
+WHY: the Studio lets a person bind a block to a query. Before it does, the source has to say what it returns, what the
 ontology knows about it and what running it costs. Each source goes through five hops, and a hop that cannot be answered
 comes back "unresolved" with the reason; nothing is guessed from a column name.
 

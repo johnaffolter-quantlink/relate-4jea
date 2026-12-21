@@ -87,7 +87,7 @@ def test_files_are_current():
     assert r.returncode == 0, r.stdout
 
 
-def test_wired_into_the_page_and_builder():
+def test_wired_into_the_page_and_studio():
     assert "__SOURCES__" in (ROOT / "explorer/wasm_template.html").read_text()
     assert "__SOURCES__" in (ROOT / "src/sovctx/export.py").read_text()
-    assert re.search(r"sources-data", (ROOT / "explorer/builder.js").read_text())
+    assert re.search(r"sources-data", (ROOT / "explorer/studio.js").read_text())

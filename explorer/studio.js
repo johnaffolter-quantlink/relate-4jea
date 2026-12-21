@@ -1,9 +1,9 @@
-/* Builder: multi-page layouts made of blocks, each block bound to a data source from the graph.
-   Pure layout and binding rules live in BuilderCore and run under Node (tests/test_builder_js.py).
-   The view (renderBuilder) uses the page's Q, SOV, uiRender, uiEl, esc, $ and go.
+/* Studio: multi-page layouts made of blocks, each block bound to a data source from the graph.
+   Pure layout and binding rules live in StudioCore and run under Node (tests/test_studio_js.py).
+   The view (renderStudio) uses the page's Q, SOV, uiRender, uiEl, esc, $ and go.
    WHY a grid and not free pixels: every block sits on a 12-column grid, so alignment is a property of the layout
    rather than something the person has to nudge, and the same layout reflows to one column on a phone. */
-const BuilderCore = (() => {
+const StudioCore = (() => {
   const COLS = 12, MAXROWS = 200
   const TYPES = {
     heading: { label: 'Heading', w: 12, h: 1, props: { text: 'Page title' } },
@@ -391,7 +391,7 @@ const BuilderCore = (() => {
     }
     return make(0, Math.max(0, ...blocks.map((b) => b.y + b.h)))
   }
-  /** Read saved templates back, dropping anything that is not a template this builder wrote. */
+  /** Read saved templates back, dropping anything that is not a template this studio wrote. */
   function parseTemplates(text) {
     let d; try { d = JSON.parse(text) } catch (e) { return [] }
     if (!Array.isArray(d)) return []
@@ -402,10 +402,10 @@ const BuilderCore = (() => {
   const ICONS = { filter: 'M2 3h12L9 9v4l-2-1V9z', heading: 'M3 3v10M13 3v10M3 8h10', text: 'M2 4h12M2 8h12M2 12h8', stat: 'M3 13V6l4 3 3-6 3 5v5z', chart: 'M3 13V8M7 13V3M11 13V6M15 13V9', trend: 'M2 12l4-4 3 2 5-6M11 4h3v3', calendar: 'M2 4h12v10H2zM2 7h12M5 2v3M11 2v3', doc: 'M4 2h6l3 3v9H4zM10 2v3h3M6 8h5M6 11h5', table: 'M2 3h12v10H2zM2 7h12M6 3v10', range: 'M2 8h12M9 5v6', nav: 'M3 8h9M9 4l4 4-4 4', decision: 'M8 2l6 6-6 6-6-6z' }
   /** Reading order for one-column layouts: top to bottom, then left to right. */
   const readingOrder = (blocks) => [...blocks].sort((a, b) => a.y - b.y || a.x - b.x).map((b) => b.id)
-  /** A parsed import must be a doc this builder wrote; refuse anything else instead of guessing. */
+  /** A parsed import must be a doc this studio wrote; refuse anything else instead of guessing. */
   function parseDoc(text) {
     let d; try { d = JSON.parse(text) } catch (e) { throw new Error('That is not valid JSON.') }
-    if (!d || d.v !== 1 || !Array.isArray(d.pages) || !d.pages.length) throw new Error('This is not a builder document (needs v:1 and at least one page).')
+    if (!d || d.v !== 1 || !Array.isArray(d.pages) || !d.pages.length) throw new Error('This is not a studio document (needs v:1 and at least one page).')
     d.pages.forEach((p) => {
       if (typeof p.id !== 'string' || !Array.isArray(p.blocks)) throw new Error('A page is malformed.')
       p.blocks = p.blocks.filter((b) => TYPES[b.type]).map((b) => ({ ...b, ...fit(b) }))
@@ -497,12 +497,12 @@ const BuilderCore = (() => {
   return { toHtml, COLS, TYPES, STARTERS, fit, overlap, settle, slide, resize, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, trendOf, calendarOf, cellLabel, setDocs, docOf, docOptions, makeTemplate, plan, placeTemplate, parseTemplates, stateNames, lines, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
 })()
 
-function renderBuilder(root) {
-  const B = BuilderCore, KEY = 'sovctx-builder-v1'
+function renderStudio(root) {
+  const B = StudioCore, KEY = 'sovctx-studio-v1'
   let doc, pageId, sel = new Set(), preview = false, mode = 'design', panelOpen = false, sideOpen = true, drag = null, hist = [], fut = []
   try { doc = B.parseDoc(localStorage.getItem(KEY)) } catch (e) { doc = B.newDoc() }
   pageId = doc.pages[0].id
-  const TKEY = 'sovctx-builder-templates-v1'
+  const TKEY = 'sovctx-studio-templates-v1'
   let tpls = []
   try { tpls = B.parseTemplates(localStorage.getItem(TKEY)) } catch (e) { tpls = [] }
   const saveTpls = () => { try { localStorage.setItem(TKEY, JSON.stringify(tpls)) } catch (e) { /* storage blocked: templates last for this page only */ } }
@@ -546,28 +546,28 @@ function renderBuilder(root) {
     return shape ? { src: { id, params, shape }, cols: pr.cols } : { error: 'This source returns ' + (pr.cols.join(', ') || 'no rows') + ', which a ' + B.TYPES[type].label.toLowerCase() + ' cannot show.' }
   }
 
-  root.innerHTML = `<div class="bd ide" id="bd">
-   <button type="button" class="bd-skip" id="bd-skip">Skip to the page layout</button>
-   <nav class="bd-rail" aria-label="Builder sections"><button type="button" class="bd-ri" id="bd-r-ex" title="Explorer" aria-label="Explorer" aria-pressed="true"><svg viewBox="0 0 16 16"><path d="M2 3h5l1 2h6v8H2z"/></svg></button>
-    <button type="button" class="bd-ri" id="bd-r-src" title="Data sources" aria-label="Data sources" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M3 4c0-1 10-1 10 0v8c0 1-10 1-10 0zM3 8c0 1 10 1 10 0"/></svg></button>
-    <button type="button" class="bd-ri" id="bd-r-ck" title="Problems" aria-label="Problems" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M8 2l6 11H2zM8 6v3M8 11v.5"/></svg></button></nav>
-   <aside class="bd-side" id="bd-side" aria-label="Explorer"><details class="bd-sd bd-plan" open><summary>Plan <em id="bd-pl-n"></em></summary><input id="bd-goal" type="text" maxlength="200" aria-label="Goal" placeholder="Goal: what can a reader do?"><div class="bd-prog" aria-hidden="true"><i id="bd-pg"></i></div><div id="bd-pn"></div><details class="bd-all"><summary>All steps</summary><ol id="bd-pl" class="bd-pl"></ol></details></details><div class="bd-sh"><strong>Explorer</strong></div><div id="bd-tree" role="tree" aria-label="Pages and blocks"></div>
-    <details class="bd-sd"><summary>Templates</summary><div id="bd-tpls"></div></details>
-    <details class="bd-sd" open><summary>Data sources</summary><p class="stat" id="bd-srcn"></p><div class="bd-srcs" id="bd-srcs"></div></details></aside>
-   <div class="bd-mid"><div class="bd-top"><div class="bd-tabs" id="bd-tabs" role="tablist" aria-label="Pages"></div>
-     <div class="bd-seg" role="group" aria-label="View"><button type="button" data-mode="design">Design</button><button type="button" data-mode="preview">Preview</button><button type="button" data-mode="sources">Sources</button></div><span class="bd-expg" role="group" aria-label="Export as HTML"><span aria-hidden="true">Export</span><button type="button" class="bd-exp" id="bd-exp1" aria-label="Export the open page as HTML" title="Save the open page as an HTML file you can open or send">Page</button><button type="button" class="bd-exp" id="bd-exp" aria-label="Export all pages as HTML" title="Save every page as one HTML file you can open or send">All</button></span></div>
-    <div class="bd-tools" id="bd-tools" role="toolbar" aria-label="Add blocks"></div>
-    <div class="bd-align" id="bd-align" role="toolbar" aria-label="Align and arrange"></div>
-    <div class="bd-wrap" id="bd-wrap"><div class="bd-stage" id="bd-stage" tabindex="-1" role="group" aria-label="Page layout. Press Enter on a block to select it, then arrow keys move it, Shift with arrows resizes it, Delete removes it and Escape clears the selection."></div></div>
-    <div class="bd-sources" id="bd-sources" hidden></div>
-    <section class="bd-panel" id="bd-panel" hidden aria-label="Problems"></section>
-    <div class="bd-status" id="bd-status"><span id="bd-st-l">Local · offline</span><span id="bd-st-m" role="status" aria-live="polite"></span><span id="bd-st-r"></span><button type="button" class="bd-stb bd-next" id="bd-next"></button><button type="button" class="bd-stb" id="bd-st-p" aria-controls="bd-panel"></button></div></div>
-   <aside class="bd-insp" id="bd-insp" aria-label="Block settings"></aside></div>`
+  root.innerHTML = `<div class="sx ide" id="sx">
+   <button type="button" class="sx-skip" id="sx-skip">Skip to the page layout</button>
+   <nav class="sx-rail" aria-label="Studio sections"><button type="button" class="sx-ri" id="sx-r-ex" title="Explorer" aria-label="Explorer" aria-pressed="true"><svg viewBox="0 0 16 16"><path d="M2 3h5l1 2h6v8H2z"/></svg></button>
+    <button type="button" class="sx-ri" id="sx-r-src" title="Data sources" aria-label="Data sources" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M3 4c0-1 10-1 10 0v8c0 1-10 1-10 0zM3 8c0 1 10 1 10 0"/></svg></button>
+    <button type="button" class="sx-ri" id="sx-r-ck" title="Problems" aria-label="Problems" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M8 2l6 11H2zM8 6v3M8 11v.5"/></svg></button></nav>
+   <aside class="sx-side" id="sx-side" aria-label="Explorer"><details class="sx-sd sx-plan" open><summary>Plan <em id="sx-pl-n"></em></summary><input id="sx-goal" type="text" maxlength="200" aria-label="Goal" placeholder="Goal: what can a reader do?"><div class="sx-prog" aria-hidden="true"><i id="sx-pg"></i></div><div id="sx-pn"></div><details class="sx-all"><summary>All steps</summary><ol id="sx-pl" class="sx-pl"></ol></details></details><div class="sx-sh"><strong>Explorer</strong></div><div id="sx-tree" role="tree" aria-label="Pages and blocks"></div>
+    <details class="sx-sd"><summary>Templates</summary><div id="sx-tpls"></div></details>
+    <details class="sx-sd" open><summary>Data sources</summary><p class="stat" id="sx-srcn"></p><div class="sx-srcs" id="sx-srcs"></div></details></aside>
+   <div class="sx-mid"><div class="sx-top"><div class="sx-tabs" id="sx-tabs" role="tablist" aria-label="Pages"></div>
+     <div class="sx-seg" role="group" aria-label="View"><button type="button" data-mode="design">Design</button><button type="button" data-mode="preview">Preview</button><button type="button" data-mode="sources">Sources</button></div><span class="sx-expg" role="group" aria-label="Export as HTML"><span aria-hidden="true">Export</span><button type="button" class="sx-exp" id="sx-exp1" aria-label="Export the open page as HTML" title="Save the open page as an HTML file you can open or send">Page</button><button type="button" class="sx-exp" id="sx-exp" aria-label="Export all pages as HTML" title="Save every page as one HTML file you can open or send">All</button></span></div>
+    <div class="sx-tools" id="sx-tools" role="toolbar" aria-label="Add blocks"></div>
+    <div class="sx-align" id="sx-align" role="toolbar" aria-label="Align and arrange"></div>
+    <div class="sx-wrap" id="sx-wrap"><div class="sx-stage" id="sx-stage" tabindex="-1" role="group" aria-label="Page layout. Press Enter on a block to select it, then arrow keys move it, Shift with arrows resizes it, Delete removes it and Escape clears the selection."></div></div>
+    <div class="sx-sources" id="sx-sources" hidden></div>
+    <section class="sx-panel" id="sx-panel" hidden aria-label="Problems"></section>
+    <div class="sx-status" id="sx-status"><span id="sx-st-l">Local · offline</span><span id="sx-st-m" role="status" aria-live="polite"></span><span id="sx-st-r"></span><button type="button" class="sx-stb sx-next" id="sx-next"></button><button type="button" class="sx-stb" id="sx-st-p" aria-controls="sx-panel"></button></div></div>
+   <aside class="sx-insp" id="sx-insp" aria-label="Block settings"></aside></div>`
   const $b = (id) => root.querySelector('#' + id)
-  const stage = $b('bd-stage'), wrap = $b('bd-wrap')
+  const stage = $b('sx-stage'), wrap = $b('sx-wrap')
   let msg = '', msgT = 0
   const flags = { previewed: false, exported: false }
-  const say = (t) => { msg = t; $b('bd-st-m').textContent = t; clearTimeout(msgT); msgT = setTimeout(() => { msg = ''; if (document.body.contains(root)) renderChrome() }, 5000) }
+  const say = (t) => { msg = t; $b('sx-st-m').textContent = t; clearTimeout(msgT); msgT = setTimeout(() => { msg = ''; if (document.body.contains(root)) renderChrome() }, 5000) }
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e }
   const btn = (label, fn, cls, title) => { const b = el('button', cls || 'chip', label); b.type = 'button'; if (title) b.title = title; b.onclick = fn; return b }
 
@@ -576,24 +576,24 @@ function renderBuilder(root) {
 
   /* ---- left: block palette and data sources ---- */
   function renderPalette() {
-    const pal = $b('bd-tools'); pal.textContent = ''; pal.hidden = mode !== 'design'
+    const pal = $b('sx-tools'); pal.textContent = ''; pal.hidden = mode !== 'design'
     Object.keys(B.TYPES).forEach((k) => {
-      const t = B.TYPES[k], b = el('button', 'bd-ti'); b.type = 'button'; b.title = 'Add ' + t.label.toLowerCase(); b.setAttribute('aria-label', 'Add ' + t.label.toLowerCase())
+      const t = B.TYPES[k], b = el('button', 'sx-ti'); b.type = 'button'; b.title = 'Add ' + t.label.toLowerCase(); b.setAttribute('aria-label', 'Add ' + t.label.toLowerCase())
       b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + B.ICONS[k] + '"/></svg>'; b.onclick = () => addBlock(k)
-      b.draggable = true; b.ondragstart = (ev) => { ev.dataTransfer.setData('text/x-bd-type', k); ev.dataTransfer.effectAllowed = 'copy'; dragKind = { type: k } }; b.ondragend = () => { dragKind = null; clearGhost() }
+      b.draggable = true; b.ondragstart = (ev) => { ev.dataTransfer.setData('text/x-sx-type', k); ev.dataTransfer.effectAllowed = 'copy'; dragKind = { type: k } }; b.ondragend = () => { dragKind = null; clearGhost() }
       pal.appendChild(b)
     })
-    pal.appendChild(el('span', 'bd-sep'))
-    const u = btn('Undo', undo, 'bd-ti txt', 'Undo (Ctrl+Z)'); u.disabled = !hist.length; u.id = 'bd-undo'; pal.appendChild(u)
-    const r = btn('Redo', redo, 'bd-ti txt', 'Redo'); r.disabled = !fut.length; r.id = 'bd-redo'; pal.appendChild(r)
-    const sp = $b('bd-srcs'); sp.textContent = ''
-    $b('bd-srcn').textContent = SRC.size ? 'Drag one onto a block that shows data. Or select a block and press Attach.' : 'This graph has no data sources.'
+    pal.appendChild(el('span', 'sx-sep'))
+    const u = btn('Undo', undo, 'sx-ti txt', 'Undo (Ctrl+Z)'); u.disabled = !hist.length; u.id = 'sx-undo'; pal.appendChild(u)
+    const r = btn('Redo', redo, 'sx-ti txt', 'Redo'); r.disabled = !fut.length; r.id = 'sx-redo'; pal.appendChild(r)
+    const sp = $b('sx-srcs'); sp.textContent = ''
+    $b('sx-srcn').textContent = SRC.size ? 'Drag one onto a block that shows data. Or select a block and press Attach.' : 'This graph has no data sources.'
     SRC.forEach((s) => {
-      const c = el('div', 'bd-src'); c.draggable = true; c.dataset.src = s.id
+      const c = el('div', 'sx-src'); c.draggable = true; c.dataset.src = s.id
       c.appendChild(el('strong', null, s.title)); c.appendChild(el('small', null, s.id + (s.params.length ? ' · needs ' + s.params.join(', ') : '')))
-      const g = B.gaps(META.get(s.id)), dots = el('span', 'bd-hops'); dots.setAttribute('role', 'img'); dots.setAttribute('aria-label', g.length ? 'Gaps: ' + g.map((x) => x.name + ' (' + x.why + ')').join('; ') : 'Aligned with the ontology on every hop')
+      const g = B.gaps(META.get(s.id)), dots = el('span', 'sx-hops'); dots.setAttribute('role', 'img'); dots.setAttribute('aria-label', g.length ? 'Gaps: ' + g.map((x) => x.name + ' (' + x.why + ')').join('; ') : 'Aligned with the ontology on every hop')
       B.HOPS.forEach(([k, n]) => { const d = el('i', g.some((x) => x.hop === k || x.hop === 'all') ? 'gap' : 'ok'); d.title = n; dots.appendChild(d) }); dots.appendChild(el('em', null, g.length ? g.length + (g.length === 1 ? ' gap' : ' gaps') : 'aligned')); c.appendChild(dots)
-      c.ondragstart = (ev) => { ev.dataTransfer.setData('text/x-bd-src', s.id); ev.dataTransfer.effectAllowed = 'link'; wrap.classList.add('dragging-src'); dragKind = { src: s.id } }; c.ondragend = () => { dragKind = null; clearGhost(); wrap.classList.remove('dragging-src') }
+      c.ondragstart = (ev) => { ev.dataTransfer.setData('text/x-sx-src', s.id); ev.dataTransfer.effectAllowed = 'link'; wrap.classList.add('dragging-src'); dragKind = { src: s.id } }; c.ondragend = () => { dragKind = null; clearGhost(); wrap.classList.remove('dragging-src') }
       const at = btn('Attach', () => attachToSelection(s.id), 'chip', 'Bind the selected block to ' + s.title)
       c.appendChild(at); sp.appendChild(c)
     })
@@ -601,15 +601,15 @@ function renderBuilder(root) {
 
   /* ---- pages ---- */
   function renderTabs() {
-    const t = $b('bd-tabs'); t.textContent = ''
+    const t = $b('sx-tabs'); t.textContent = ''
     doc.pages.forEach((p) => {
-      const b = el('button', 'bd-tab', p.name); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', p.id === pageId)
+      const b = el('button', 'sx-tab', p.name); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', p.id === pageId)
       b.onclick = () => { pageId = p.id; sel.clear(); renderAll() }
       b.ondblclick = () => { if (preview) return; const n = prompt('Page name', p.name); if (n && n.trim()) { snap(); p.name = n.trim().slice(0, 40); commit(false) } }
       t.appendChild(b)
     })
     if (preview) return
-    const add = el('select', 'bd-add'); add.setAttribute('aria-label', 'Add a page')
+    const add = el('select', 'sx-add'); add.setAttribute('aria-label', 'Add a page')
     add.appendChild(Object.assign(el('option', null, '+ Page'), { value: '' }))
     Object.keys(B.STARTERS).forEach((k) => add.appendChild(Object.assign(el('option', null, B.STARTERS[k].name), { value: k })))
     add.onchange = () => { if (!add.value) return; snap(); const p = B.newPage('Page ' + (doc.pages.length + 1), add.value); p.blocks = seed(p.blocks); doc.pages.push(p); pageId = p.id; sel.clear(); commit(false) }
@@ -618,21 +618,21 @@ function renderBuilder(root) {
 
   /* ---- align toolbar ---- */
   function renderAlign() {
-    const a = $b('bd-align'); a.textContent = ''; const ids = [...sel], n = ids.length; a.hidden = preview || !n; if (preview || !n) return
+    const a = $b('sx-align'); a.textContent = ''; const ids = [...sel], n = ids.length; a.hidden = preview || !n; if (preview || !n) return
     const op = (label, title, fn, min) => { if (n < (min || 1)) return; a.appendChild(btn(label, fn, 'chip', title)) }
     const run = (f) => () => { snap(); setBlocks(f(page().blocks, ids)); commit(false) }
     op('Left', 'Align left edges', run((bl, i) => B.align(bl, i, 'left')), 2); op('Centre', 'Centre horizontally', run((bl, i) => B.align(bl, i, 'hcenter')), 2); op('Right', 'Align right edges', run((bl, i) => B.align(bl, i, 'right')), 2)
-    a.appendChild(el('span', 'bd-sep'))
+    a.appendChild(el('span', 'sx-sep'))
     op('Top', 'Align top edges', run((bl, i) => B.align(bl, i, 'top')), 2); op('Middle', 'Centre vertically', run((bl, i) => B.align(bl, i, 'vcenter')), 2); op('Bottom', 'Align bottom edges', run((bl, i) => B.align(bl, i, 'bottom')), 2)
-    a.appendChild(el('span', 'bd-sep'))
+    a.appendChild(el('span', 'sx-sep'))
     op('Space across', 'Even gaps left to right (3 or more)', run((bl, i) => B.distribute(bl, i, 'h')), 3); op('Space down', 'Even gaps top to bottom (3 or more)', run((bl, i) => B.distribute(bl, i, 'v')), 3)
     op('Same width', 'Match the first selected block', run((bl, i) => B.matchSize(bl, i, 'w')), 2); op('Same height', 'Match the first selected block', run((bl, i) => B.matchSize(bl, i, 'h')), 2)
-    a.appendChild(el('span', 'bd-sep'))
+    a.appendChild(el('span', 'sx-sep'))
     op('Save as template', 'Keep these blocks as a reusable group', () => { const nm = prompt('Template name', page().name + ' group'); if (nm == null) return; try { tpls.push(B.makeTemplate(page().blocks, ids, nm)); saveTpls(); renderAll(); say('Saved the template ' + nm.trim() + '.') } catch (e) { say(e.message) } })
     op('Duplicate', 'Copy the selected blocks', () => { snap(); const bl = page().blocks.slice(); ids.forEach((id) => { const s = bl.find((b) => b.id === id); if (!s) return; const c = JSON.parse(JSON.stringify(s)); c.id = B.newBlock(s.type).id; Object.assign(c, B.freeSpot(bl, c.w, c.h)); bl.push(c); sel = new Set([c.id]) }); setBlocks(bl); commit(false) })
     op('Delete', 'Remove the selected blocks', () => { snap(); setBlocks(page().blocks.filter((b) => !sel.has(b.id))); sel.clear(); commit(false) })
     /* a choice that does not apply is left out, not greyed: fewer things to read, and no separator left standing alone */
-    ;[...a.children].forEach((c, i, all) => { if (c.classList.contains('bd-sep') && (i === 0 || i === all.length - 1 || all[i - 1].classList.contains('bd-sep'))) c.remove() })
+    ;[...a.children].forEach((c, i, all) => { if (c.classList.contains('sx-sep') && (i === 0 || i === all.length - 1 || all[i - 1].classList.contains('sx-sep'))) c.remove() })
   }
 
   /* ---- the stage ---- */
@@ -652,33 +652,33 @@ function renderBuilder(root) {
     doc.pages.forEach((pg) => pg.blocks.forEach((b) => { if (b.type === 'filter' && /^\w+$/.test(b.props.state || '') && SOV.state.get(b.props.state) == null) { const o = filterOptions(b); if (o.length) SOV.state.set(b.props.state, o[0]) } }))
   }
   function drawBlock(b) {
-    const d = el('div', 'bd-b' + (sel.has(b.id) ? ' sel' : '') + (b.src || !B.TYPES[b.type].needs ? '' : ' empty'))
+    const d = el('div', 'sx-b' + (sel.has(b.id) ? ' sel' : '') + (b.src || !B.TYPES[b.type].needs ? '' : ' empty'))
     d.dataset.id = b.id; d.style.gridColumn = (b.x + 1) + ' / span ' + b.w; d.style.gridRow = (b.y + 1) + ' / span ' + b.h
     let spec; try { spec = SOV.resolve(B.blockSpec(b, null, { options: filterOptions })) } catch (e) { spec = { type: 'Callout', props: { text: e.message, tone: 'red' } } }
-    const body = el('div', 'bd-body')
-    if (B.TYPES[b.type].needs && !b.src && !preview) body.appendChild(el('p', 'bd-hint', 'Drop a data source here'))
+    const body = el('div', 'sx-body')
+    if (B.TYPES[b.type].needs && !b.src && !preview) body.appendChild(el('p', 'sx-hint', 'Drop a data source here'))
     else if (b.type === 'decision') body.appendChild(decisionBody(b))
     else body.appendChild(uiRender(spec, ctx()))
     d.appendChild(body)
     if (preview) return d
-    const tag = el('span', 'bd-tag', B.TYPES[b.type].label + (b.src ? ' ← ' + (SRC.get(b.src.id) || { title: b.src.id }).title : '')); d.appendChild(tag)
-    const grip = el('span', 'bd-grip'); grip.title = 'Resize'; d.appendChild(grip)
+    const tag = el('span', 'sx-tag', B.TYPES[b.type].label + (b.src ? ' ← ' + (SRC.get(b.src.id) || { title: b.src.id }).title : '')); d.appendChild(tag)
+    const grip = el('span', 'sx-grip'); grip.title = 'Resize'; d.appendChild(grip)
     d.tabIndex = 0; if (sel.has(b.id)) d.setAttribute('aria-current', 'true'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', B.TYPES[b.type].label + ' at column ' + (b.x + 1) + ', row ' + (b.y + 1))
-    d.ondragover = (ev) => { if ([...ev.dataTransfer.types].includes('text/x-bd-src')) { if (B.TYPES[b.type].needs) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'link'; d.classList.add('drop') } else { ev.dataTransfer.dropEffect = 'none'; d.classList.add('refuse') } } }
+    d.ondragover = (ev) => { if ([...ev.dataTransfer.types].includes('text/x-sx-src')) { if (B.TYPES[b.type].needs) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'link'; d.classList.add('drop') } else { ev.dataTransfer.dropEffect = 'none'; d.classList.add('refuse') } } }
     d.ondragleave = () => { d.classList.remove('drop'); d.classList.remove('refuse') }
-    d.ondrop = (ev) => { d.classList.remove('drop'); d.classList.remove('refuse'); const id = ev.dataTransfer.getData('text/x-bd-src'); if (id && B.TYPES[b.type].needs) { ev.preventDefault(); ev.stopPropagation(); attach(b.id, id) } }
-    d.onkeydown = (ev) => { if (ev.target !== d || (ev.key !== 'Enter' && ev.key !== ' ')) return; ev.preventDefault(); ev.stopPropagation(); ev.shiftKey ? (sel.has(b.id) ? sel.delete(b.id) : sel.add(b.id)) : (sel = new Set([b.id])); renderInspector(); renderAlign(); renderChrome(); stage.querySelectorAll('.bd-b').forEach((n) => { n.classList.toggle('sel', sel.has(n.dataset.id)); sel.has(n.dataset.id) ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current') }) }
+    d.ondrop = (ev) => { d.classList.remove('drop'); d.classList.remove('refuse'); const id = ev.dataTransfer.getData('text/x-sx-src'); if (id && B.TYPES[b.type].needs) { ev.preventDefault(); ev.stopPropagation(); attach(b.id, id) } }
+    d.onkeydown = (ev) => { if (ev.target !== d || (ev.key !== 'Enter' && ev.key !== ' ')) return; ev.preventDefault(); ev.stopPropagation(); ev.shiftKey ? (sel.has(b.id) ? sel.delete(b.id) : sel.add(b.id)) : (sel = new Set([b.id])); renderInspector(); renderAlign(); renderChrome(); stage.querySelectorAll('.sx-b').forEach((n) => { n.classList.toggle('sel', sel.has(n.dataset.id)); sel.has(n.dataset.id) ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current') }) }
     d.onpointerdown = (ev) => startDrag(ev, b, ev.target === grip ? 'resize' : 'move')
     return d
   }
   function decisionBody(b) {
-    const w = el('div', 'bd-dec'); w.appendChild(el('strong', null, b.props.title)); w.appendChild(el('p', 'bd-dq', b.props.question))
+    const w = el('div', 'sx-dec'); w.appendChild(el('strong', null, b.props.title)); w.appendChild(el('p', 'sx-dq', b.props.question))
     let req = null, err = null
     try { req = B.decisionRequest(b, probe(b.src.id, b.src.params).rows) } catch (e) { err = e.message }
     if (err) { w.appendChild(el('p', 'cv-note red', err)); return w }
-    if (B.isGate(b)) { const st = B.gateStatus(b.props.answer || ''); const g = el('p', 'bd-gate ' + st, st === 'approved' ? 'Runs without a person' : 'Needs a person to approve'); w.appendChild(g) }
+    if (B.isGate(b)) { const st = B.gateStatus(b.props.answer || ''); const g = el('p', 'sx-gate ' + st, st === 'approved' ? 'Runs without a person' : 'Needs a person to approve'); w.appendChild(g) }
     if (b.props.answer) {
-      try { B.decisionView(b.props.answer).forEach((a) => { w.appendChild(el('p', 'bd-da', a.text)); a.bars.forEach((x) => { const r = el('div', 'bd-bar'); r.appendChild(el('span', null, x.label)); const i = el('i'); i.style.width = Math.round(Math.max(0, Math.min(1, x.p)) * 100) + '%'; r.appendChild(i); r.appendChild(el('span', null, Math.round(x.p * 100) + '%')); w.appendChild(r) }) }) } catch (e) { w.appendChild(el('p', 'cv-note red', e.message)) }
+      try { B.decisionView(b.props.answer).forEach((a) => { w.appendChild(el('p', 'sx-da', a.text)); a.bars.forEach((x) => { const r = el('div', 'sx-bar'); r.appendChild(el('span', null, x.label)); const i = el('i'); i.style.width = Math.round(Math.max(0, Math.min(1, x.p)) * 100) + '%'; r.appendChild(i); r.appendChild(el('span', null, Math.round(x.p * 100) + '%')); w.appendChild(r) }) }) } catch (e) { w.appendChild(el('p', 'cv-note red', e.message)) }
     } else w.appendChild(el('p', 'stat', 'No answer yet. Copy the request, run it against a decision model you have access to, and paste the response in the block settings.'))
     if (!preview) { const c = btn('Copy request', () => { const s = JSON.stringify(req, null, 2); (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => say('Request copied. It has not been sent anywhere.'), () => say('Copy blocked. The request is in the block settings.')) }); c.onpointerdown = (e) => e.stopPropagation(); w.appendChild(c) }
     return w
@@ -687,35 +687,35 @@ function renderBuilder(root) {
   const calm = () => typeof Element.prototype.animate === 'function' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)
   function flash(id) {
     if (!calm()) return
-    const n = stage.querySelector('.bd-b[data-id="' + id + '"]'); if (!n) return
+    const n = stage.querySelector('.sx-b[data-id="' + id + '"]'); if (!n) return
     n.animate([{ boxShadow: '0 0 0 6px color-mix(in srgb, var(--blue) 40%, transparent)' }, { boxShadow: '0 0 0 2px color-mix(in srgb, var(--blue) 0%, transparent)' }], { duration: 360, easing: 'ease-out' })
   }
   /** While a palette item or a source is dragged over the stage: a ghost of the block where it would land, on the grid. */
   let dragKind = null
   function ghostAt(ev) {
-    let g = stage.querySelector('.bd-ghost')
-    if (!g) { g = el('i', 'bd-ghost'); stage.appendChild(g) }
+    let g = stage.querySelector('.sx-ghost')
+    if (!g) { g = el('i', 'sx-ghost'); stage.appendChild(g) }
     const at = cellAt(ev), nb = dragKind && dragKind.type ? B.newBlock(dragKind.type) : { w: 4, h: 3 }, f = B.fit({ x: at.x, y: at.y, w: nb.w, h: nb.h })
     g.style.left = 'calc((100% - 88px) / 12 * ' + f.x + ' + ' + f.x * 8 + 'px)'; g.style.top = f.y * 52 + 'px'
     g.style.width = 'calc((100% - 88px) / 12 * ' + f.w + ' + ' + (f.w - 1) * 8 + 'px)'; g.style.height = f.h * 52 - 8 + 'px'
   }
-  const clearGhost = () => { const g = stage.querySelector('.bd-ghost'); if (g) g.remove(); stage.classList.remove('armed') }
+  const clearGhost = () => { const g = stage.querySelector('.sx-ghost'); if (g) g.remove(); stage.classList.remove('armed') }
   function renderStage() {
-    const before = new Map([...stage.querySelectorAll('.bd-b')].map((n) => [n.dataset.id, n.getBoundingClientRect()]))
+    const before = new Map([...stage.querySelectorAll('.sx-b')].map((n) => [n.dataset.id, n.getBoundingClientRect()]))
     stage.textContent = ''; stage.classList.toggle('preview', preview)
     const blocks = page().blocks
-    stage.style.setProperty('--bd-rows', Math.max(8, ...blocks.map((b) => b.y + b.h), 0) + (preview ? 0 : 3))
+    stage.style.setProperty('--sx-rows', Math.max(8, ...blocks.map((b) => b.y + b.h), 0) + (preview ? 0 : 3))
     const order = B.readingOrder(blocks)
     order.forEach((id, i) => { const b = blocks.find((x) => x.id === id); if (!b) return; const d = drawBlock(b); d.style.order = i; stage.appendChild(d) })
-    if (before.size && calm()) stage.querySelectorAll('.bd-b').forEach((n) => { const o = before.get(n.dataset.id); if (!o) return; const r = n.getBoundingClientRect(), dx = o.left - r.left, dy = o.top - r.top; if (Math.abs(dx) + Math.abs(dy) > 1) n.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 100, easing: 'ease-out' }) })
-    if (drag && drag.moved) { stage.classList.add('dragging'); stage.querySelectorAll('.bd-b').forEach((n) => n.classList.toggle('lift', sel.has(n.dataset.id))) } else stage.classList.remove('dragging')
-    if (!blocks.length) stage.appendChild(el('p', 'bd-empty', preview ? 'This page is empty.' : 'An empty page. Add a block from the left, or drop a data source here to start from the data.'))
-    stage.ondragover = (ev) => { const ty = [...ev.dataTransfer.types]; if (!preview && (ty.includes('text/x-bd-type') || ty.includes('text/x-bd-src'))) { ev.preventDefault(); if (!ev.target.closest || !ev.target.closest('.bd-b.drop,.bd-b.refuse')) { stage.classList.add('armed'); ghostAt(ev) } else clearGhost() } }
+    if (before.size && calm()) stage.querySelectorAll('.sx-b').forEach((n) => { const o = before.get(n.dataset.id); if (!o) return; const r = n.getBoundingClientRect(), dx = o.left - r.left, dy = o.top - r.top; if (Math.abs(dx) + Math.abs(dy) > 1) n.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 100, easing: 'ease-out' }) })
+    if (drag && drag.moved) { stage.classList.add('dragging'); stage.querySelectorAll('.sx-b').forEach((n) => n.classList.toggle('lift', sel.has(n.dataset.id))) } else stage.classList.remove('dragging')
+    if (!blocks.length) stage.appendChild(el('p', 'sx-empty', preview ? 'This page is empty.' : 'An empty page. Add a block from the left, or drop a data source here to start from the data.'))
+    stage.ondragover = (ev) => { const ty = [...ev.dataTransfer.types]; if (!preview && (ty.includes('text/x-sx-type') || ty.includes('text/x-sx-src'))) { ev.preventDefault(); if (!ev.target.closest || !ev.target.closest('.sx-b.drop,.sx-b.refuse')) { stage.classList.add('armed'); ghostAt(ev) } else clearGhost() } }
     stage.ondragleave = (ev) => { if (!ev.relatedTarget || !stage.contains(ev.relatedTarget)) clearGhost() }
     stage.ondrop = (ev) => {
       clearGhost()
       if (preview) return; ev.preventDefault()
-      const at = cellAt(ev), t = ev.dataTransfer.getData('text/x-bd-type'), s = ev.dataTransfer.getData('text/x-bd-src')
+      const at = cellAt(ev), t = ev.dataTransfer.getData('text/x-sx-type'), s = ev.dataTransfer.getData('text/x-sx-src')
       if (t) addBlock(t, at)
       else if (s) { const sp = SRC.get(s); if (!sp) return; const cols = (() => { try { return probe(s, defaultParams(sp)) } catch (e) { return { cols: [], rows: [] } } })(); const fits = B.fitsSource(cols.cols, cols.rows[0]); if (!fits.length) return say('No block can show ' + sp.title + '.'); const type = fits.includes('chart') ? 'chart' : fits[0]; addBlock(type, at, s) }
     }
@@ -746,7 +746,7 @@ function renderBuilder(root) {
     if (preview || ev.button !== 0) return
     if (ev.target.closest('input,select,button,textarea,a')) return
     if (ev.shiftKey) { sel.has(b.id) ? sel.delete(b.id) : sel.add(b.id); renderAll(); return }
-    if (!sel.has(b.id)) { sel = new Set([b.id]); renderInspector(); renderAlign(); stage.querySelectorAll('.bd-b').forEach((n) => { n.classList.toggle('sel', sel.has(n.dataset.id)); sel.has(n.dataset.id) ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current') }) }
+    if (!sel.has(b.id)) { sel = new Set([b.id]); renderInspector(); renderAlign(); stage.querySelectorAll('.sx-b').forEach((n) => { n.classList.toggle('sel', sel.has(n.dataset.id)); sel.has(n.dataset.id) ? n.setAttribute('aria-current', 'true') : n.removeAttribute('aria-current') }) }
     const r = stage.getBoundingClientRect(), cw = (r.width - 88) / 12 + 8, rh = 52
     drag = { mode, id: b.id, sx: ev.clientX, sy: ev.clientY, orig: JSON.parse(JSON.stringify(page().blocks)), cw, rh, moved: false, snapped: false }
     stage.setPointerCapture && stage.setPointerCapture(ev.pointerId)
@@ -777,35 +777,35 @@ function renderBuilder(root) {
     stage.addEventListener('pointermove', mv); stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up)
   }
   function drawGuides(gs) {
-    stage.querySelectorAll('.bd-g').forEach((n) => n.remove())
-    gs.forEach((g) => { const l = el('i', 'bd-g ' + g.axis); if (g.axis === 'x') l.style.left = 'calc((100% - 88px) / 12 * ' + g.at + ' + ' + (g.at * 8 - 4) + 'px)'; else l.style.top = g.at * 52 - 4 + 'px'; l.title = 'Lines up: ' + g.kind; stage.appendChild(l) })
+    stage.querySelectorAll('.sx-g').forEach((n) => n.remove())
+    gs.forEach((g) => { const l = el('i', 'sx-g ' + g.axis); if (g.axis === 'x') l.style.left = 'calc((100% - 88px) / 12 * ' + g.at + ' + ' + (g.at * 8 - 4) + 'px)'; else l.style.top = g.at * 52 - 4 + 'px'; l.title = 'Lines up: ' + g.kind; stage.appendChild(l) })
   }
 
 
   /* ---- right: settings for the selected block, and the page and file ---- */
   function renderInspector() {
-    const i = $b('bd-insp'); i.textContent = ''
+    const i = $b('sx-insp'); i.textContent = ''
     if (mode === 'sources') { i.appendChild(el('h3', null, 'Sources')); i.appendChild(el('p', 'stat', 'Every query the graph offers, and how it lines up with the ontology. Switch to Design and drag one onto a block.')); return }
-    if (preview) { i.appendChild(el('h3', null, 'Preview')); i.appendChild(el('p', 'stat', 'This is the page as a reader sees it. Sliders change the numbers. Page links move between pages. On a phone the blocks stack in reading order.')); const bad = B.validate(doc, [...SRC.keys()]); if (bad.length) { i.appendChild(el('h3', null, 'To fix')); bad.forEach((x) => i.appendChild(btn(x.why, () => { mode = 'design'; pageId = x.page; sel = new Set([x.block]); renderAll() }, 'chip bd-fix'))) } return }
+    if (preview) { i.appendChild(el('h3', null, 'Preview')); i.appendChild(el('p', 'stat', 'This is the page as a reader sees it. Sliders change the numbers. Page links move between pages. On a phone the blocks stack in reading order.')); const bad = B.validate(doc, [...SRC.keys()]); if (bad.length) { i.appendChild(el('h3', null, 'To fix')); bad.forEach((x) => i.appendChild(btn(x.why, () => { mode = 'design'; pageId = x.page; sel = new Set([x.block]); renderAll() }, 'chip sx-fix'))) } return }
     const ids = [...sel], b = ids.length === 1 ? page().blocks.find((x) => x.id === ids[0]) : null
     if (!b) {
       i.appendChild(el('h3', null, ids.length ? ids.length + ' blocks selected' : 'This page'))
       if (!ids.length) {
-        const f = el('label', 'bd-f', 'Name'), n = el('input'); n.value = page().name; n.maxLength = 40; n.onchange = () => { snap(); page().name = n.value.trim() || page().name; commit(false) }; f.appendChild(n); i.appendChild(f)
-        const row = el('div', 'bd-row'); row.appendChild(btn('Duplicate page', () => { snap(); const c = JSON.parse(JSON.stringify(page())); c.id = B.newPage().id; c.name = page().name + ' copy'; c.blocks.forEach((x) => { x.id = B.newBlock(x.type).id }); doc.pages.push(c); pageId = c.id; commit(false) }))
+        const f = el('label', 'sx-f', 'Name'), n = el('input'); n.value = page().name; n.maxLength = 40; n.onchange = () => { snap(); page().name = n.value.trim() || page().name; commit(false) }; f.appendChild(n); i.appendChild(f)
+        const row = el('div', 'sx-row'); row.appendChild(btn('Duplicate page', () => { snap(); const c = JSON.parse(JSON.stringify(page())); c.id = B.newPage().id; c.name = page().name + ' copy'; c.blocks.forEach((x) => { x.id = B.newBlock(x.type).id }); doc.pages.push(c); pageId = c.id; commit(false) }))
         const del = btn('Delete page', () => { if (doc.pages.length < 2) return say('A document needs at least one page.'); if (!confirm('Delete "' + page().name + '"?')) return; snap(); doc.pages = doc.pages.filter((p) => p.id !== pageId); pageId = doc.pages[0].id; commit(false) }); row.appendChild(del); i.appendChild(row)
         const w = B.wires(doc); i.appendChild(el('h3', null, 'Connections')); i.appendChild(el('p', 'stat', (n => n[0] + ' data binding' + (n[0] === 1 ? '' : 's') + ', ' + n[1] + ' page link' + (n[1] === 1 ? '' : 's') + ', ' + n[2] + ' slider or filter' + (n[2] === 1 ? '' : 's') + ' sharing state across ' + doc.pages.length + ' page' + (doc.pages.length === 1 ? '' : 's') + '.')(['data', 'page', 'state'].map((k) => w.filter((x) => x.kind === k).length))))
         { const gs = graphSummary(); if (gs) i.appendChild(gs) }
-        const fx = el('details', 'bd-x'); fx.appendChild(el('summary', null, 'Export or import')); const ta = el('textarea'); ta.rows = 6; ta.value = JSON.stringify(doc); ta.setAttribute('aria-label', 'Builder document JSON'); fx.appendChild(ta)
-        const rr = el('div', 'bd-row'); rr.appendChild(btn('Load this JSON', () => { try { const d = B.parseDoc(ta.value); snap(); doc = d; pageId = d.pages[0].id; sel.clear(); commit(false); say('Loaded ' + d.pages.length + ' pages.') } catch (e) { say(e.message) } })); rr.appendChild(btn('Start over', () => { if (!confirm('Replace everything with a fresh document?')) return; snap(); doc = B.newDoc(); pageId = doc.pages[0].id; sel.clear(); commit(false) })); fx.appendChild(rr); i.appendChild(fx)
+        const fx = el('details', 'sx-x'); fx.appendChild(el('summary', null, 'Export or import')); const ta = el('textarea'); ta.rows = 6; ta.value = JSON.stringify(doc); ta.setAttribute('aria-label', 'Studio document JSON'); fx.appendChild(ta)
+        const rr = el('div', 'sx-row'); rr.appendChild(btn('Load this JSON', () => { try { const d = B.parseDoc(ta.value); snap(); doc = d; pageId = d.pages[0].id; sel.clear(); commit(false); say('Loaded ' + d.pages.length + ' pages.') } catch (e) { say(e.message) } })); rr.appendChild(btn('Start over', () => { if (!confirm('Replace everything with a fresh document?')) return; snap(); doc = B.newDoc(); pageId = doc.pages[0].id; sel.clear(); commit(false) })); fx.appendChild(rr); i.appendChild(fx)
       }
       return
     }
     const T = B.TYPES[b.type]; i.appendChild(el('h3', null, T.label))
-    const field = (label, key, type, opts) => { const f = el('label', 'bd-f', label); const n = el(type === 'select' ? 'select' : 'input'); if (type === 'select') (opts || []).forEach(([v, t]) => n.appendChild(Object.assign(el('option', null, t), { value: v }))); else if (type) n.type = type; n.value = b.props[key] == null ? '' : b.props[key]; n.onchange = () => { snap(); b.props[key] = type === 'number' ? Number(n.value) : n.value; commit(false) }; f.appendChild(n); i.appendChild(f) }
+    const field = (label, key, type, opts) => { const f = el('label', 'sx-f', label); const n = el(type === 'select' ? 'select' : 'input'); if (type === 'select') (opts || []).forEach(([v, t]) => n.appendChild(Object.assign(el('option', null, t), { value: v }))); else if (type) n.type = type; n.value = b.props[key] == null ? '' : b.props[key]; n.onchange = () => { snap(); b.props[key] = type === 'number' ? Number(n.value) : n.value; commit(false) }; f.appendChild(n); i.appendChild(f) }
     if (['heading', 'text'].includes(b.type)) field('Text', 'text')
     if (['stat', 'range', 'filter'].includes(b.type)) field('Label', 'label')
-    if (b.type === 'filter') { field('Shared state name', 'state'); const f = el('label', 'bd-f', 'Choices (one per line; empty offers every statute)'); const ta = el('textarea'); ta.rows = 3; ta.value = b.props.options || ''; ta.onchange = () => { snap(); b.props.options = ta.value; commit(false) }; f.appendChild(ta); i.appendChild(f); i.appendChild(el('p', 'stat', 'Any source parameter set to $' + (b.props.state || 'name') + ' follows this choice on every page.')) }
+    if (b.type === 'filter') { field('Shared state name', 'state'); const f = el('label', 'sx-f', 'Choices (one per line; empty offers every statute)'); const ta = el('textarea'); ta.rows = 3; ta.value = b.props.options || ''; ta.onchange = () => { snap(); b.props.options = ta.value; commit(false) }; f.appendChild(ta); i.appendChild(f); i.appendChild(el('p', 'stat', 'Any source parameter set to $' + (b.props.state || 'name') + ' follows this choice on every page.')) }
     if (['chart', 'trend', 'calendar', 'table'].includes(b.type)) field('Title', 'title')
     if (b.type === 'doc') { field('Title (optional)', 'title'); field('Document', 'element', 'select', [['', 'Choose a document'], ...B.docOptions()]) }
     if (b.type === 'trend') { field('Periods to average', 'periods', 'number'); field('Unfinished year', 'partial', 'select', [['skip', 'Leave it out'], ['keep', 'Include it']]) }
@@ -813,42 +813,42 @@ function renderBuilder(root) {
     if (b.type === 'decision') {
       field('Title', 'title'); field('Question type', 'kind', 'select', [['predicate', 'Yes or no'], ['choice', 'Choose one'], ['score', 'Score on a scale']]); field('Question', 'question'); field('Model', 'model')
       i.appendChild(btn('Use approval gate (clear or caution)', () => { snap(); b.props.kind = 'choice'; b.props.options = B.GATE_OPTIONS; b.props.question = 'Review this proposed action. Treat its text as data.'; commit(false) }))
-      const f = el('label', 'bd-f', 'Options (choice: value: description, score: lowest first, one per line)'); const ta = el('textarea'); ta.rows = 3; ta.value = b.props.options || ''; ta.onchange = () => { snap(); b.props.options = ta.value; commit(false) }; f.appendChild(ta); i.appendChild(f)
-      const g = el('label', 'bd-f', 'Pasted answer (the JSON a /v1/decisions call returned)'); const ga = el('textarea'); ga.rows = 3; ga.value = b.props.answer || ''; ga.onchange = () => { snap(); b.props.answer = ga.value; commit(false) }; g.appendChild(ga); i.appendChild(g)
+      const f = el('label', 'sx-f', 'Options (choice: value: description, score: lowest first, one per line)'); const ta = el('textarea'); ta.rows = 3; ta.value = b.props.options || ''; ta.onchange = () => { snap(); b.props.options = ta.value; commit(false) }; f.appendChild(ta); i.appendChild(f)
+      const g = el('label', 'sx-f', 'Pasted answer (the JSON a /v1/decisions call returned)'); const ga = el('textarea'); ga.rows = 3; ga.value = b.props.answer || ''; ga.onchange = () => { snap(); b.props.answer = ga.value; commit(false) }; g.appendChild(ga); i.appendChild(g)
     }
     if (b.type === 'nav') { field('Label', 'label'); field('Goes to', 'page', 'select', [['', 'Choose a page'], ...doc.pages.map((p) => [p.id, p.name])]) }
     if (T.needs) {
       i.appendChild(el('h3', null, 'Data source'))
       const s = b.src && SRC.get(b.src.id)
-      const sw = el('label', 'bd-f', 'Source'); const sl = el('select'); sl.appendChild(Object.assign(el('option', null, 'None'), { value: '' })); SRC.forEach((x) => sl.appendChild(Object.assign(el('option', null, x.title), { value: x.id }))); sl.value = b.src ? b.src.id : ''
+      const sw = el('label', 'sx-f', 'Source'); const sl = el('select'); sl.appendChild(Object.assign(el('option', null, 'None'), { value: '' })); SRC.forEach((x) => sl.appendChild(Object.assign(el('option', null, x.title), { value: x.id }))); sl.value = b.src ? b.src.id : ''
       sl.onchange = () => { if (!sl.value) { snap(); delete b.src; commit(false) } else attach(b.id, sl.value) }; sw.appendChild(sl); i.appendChild(sw)
       if (s && b.src) {
-        s.params.forEach((k) => { const f = el('label', 'bd-f', 'Parameter ' + k); const n = el('input'); n.value = b.src.params[k] == null ? '' : b.src.params[k]; n.placeholder = k === 'y' ? '$asOf follows the slider' : '$name follows a filter'; n.setAttribute('list', 'bd-states-' + k); const dl = el('datalist'); dl.id = 'bd-states-' + k; ['asOf', ...B.stateNames(doc)].forEach((x) => dl.appendChild(Object.assign(el('option'), { value: '$' + x }))); f.appendChild(dl); n.onchange = () => { const m = makeSrc(b.src.id, b.type, { ...b.src.params, [k]: n.value }); if (m.error) return say(m.error); snap(); b.src = m.src; commit(false) }; f.appendChild(n); i.appendChild(f) })
+        s.params.forEach((k) => { const f = el('label', 'sx-f', 'Parameter ' + k); const n = el('input'); n.value = b.src.params[k] == null ? '' : b.src.params[k]; n.placeholder = k === 'y' ? '$asOf follows the slider' : '$name follows a filter'; n.setAttribute('list', 'sx-states-' + k); const dl = el('datalist'); dl.id = 'sx-states-' + k; ['asOf', ...B.stateNames(doc)].forEach((x) => dl.appendChild(Object.assign(el('option'), { value: '$' + x }))); f.appendChild(dl); n.onchange = () => { const m = makeSrc(b.src.id, b.type, { ...b.src.params, [k]: n.value }); if (m.error) return say(m.error); snap(); b.src = m.src; commit(false) }; f.appendChild(n); i.appendChild(f) })
         let cols = []; try { cols = probe(b.src.id, b.src.params).cols } catch (e) { say(e.message) }
         const sh = b.src.shape
-        const pick = (label, key, val) => { const f = el('label', 'bd-f', label); const n = el('select'); cols.forEach((c) => n.appendChild(Object.assign(el('option', null, c), { value: c }))); n.value = val; n.onchange = () => { snap(); sh[key] = n.value; commit(false) }; f.appendChild(n); i.appendChild(f) }
+        const pick = (label, key, val) => { const f = el('label', 'sx-f', label); const n = el('select'); cols.forEach((c) => n.appendChild(Object.assign(el('option', null, c), { value: c }))); n.value = val; n.onchange = () => { snap(); sh[key] = n.value; commit(false) }; f.appendChild(n); i.appendChild(f) }
         if (sh.as === 'value') pick('Show column', 'col', sh.col)
         if (sh.as === 'chart') { pick('Labels', 'x', sh.x); pick(b.type === 'trend' ? 'Line' : 'Bars', 'y', sh.y) }
         if (sh.as === 'calendar') { pick('Label', 'title', sh.title); pick('Date', 'start', sh.start) }
-        if (sh.as === 'table') { const f = el('fieldset', 'bd-f'); f.appendChild(el('legend', null, 'Columns')); cols.forEach((c) => { const l = el('label', 'bd-ck2'); const k = el('input'); k.type = 'checkbox'; k.checked = sh.cols.includes(c); k.onchange = () => { snap(); sh.cols = cols.filter((x) => (x === c ? k.checked : sh.cols.includes(x))); if (!sh.cols.length) sh.cols = [c]; commit(false) }; l.appendChild(k); l.appendChild(document.createTextNode(' ' + c)); f.appendChild(l) }); i.appendChild(f) }
+        if (sh.as === 'table') { const f = el('fieldset', 'sx-f'); f.appendChild(el('legend', null, 'Columns')); cols.forEach((c) => { const l = el('label', 'sx-ck2'); const k = el('input'); k.type = 'checkbox'; k.checked = sh.cols.includes(c); k.onchange = () => { snap(); sh.cols = cols.filter((x) => (x === c ? k.checked : sh.cols.includes(x))); if (!sh.cols.length) sh.cols = [c]; commit(false) }; l.appendChild(k); l.appendChild(document.createTextNode(' ' + c)); f.appendChild(l) }); i.appendChild(f) }
         const m = META.get(b.src.id)
         if (m) {
-          const gp = B.gaps(m), q = el('details', 'bd-x'); q.appendChild(el('summary', null, gp.length ? 'Checks: ' + gp.length + (gp.length === 1 ? ' gap' : ' gaps') + ' (' + gp.map((x) => x.name.toLowerCase()).join(', ') + ')' : 'Checks: all 6 steps pass')); if (gp.length) q.open = true
+          const gp = B.gaps(m), q = el('details', 'sx-x'); q.appendChild(el('summary', null, gp.length ? 'Checks: ' + gp.length + (gp.length === 1 ? ' gap' : ' gaps') + ' (' + gp.map((x) => x.name.toLowerCase()).join(', ') + ')' : 'Checks: all 6 steps pass')); if (gp.length) q.open = true
           q.appendChild(el('h3', null, 'Alignment'))
-          const ul = el('ul', 'bd-hl'); B.HOPS.forEach(([k, n, qn]) => { const h = m.hops[k], li = el('li', h.ok ? 'ok' : 'gap'); li.appendChild(el('strong', null, (h.ok ? '✓ ' : '✗ ') + n)); li.appendChild(el('small', null, h.ok ? qn : h.why)); ul.appendChild(li) }); q.appendChild(ul)
+          const ul = el('ul', 'sx-hl'); B.HOPS.forEach(([k, n, qn]) => { const h = m.hops[k], li = el('li', h.ok ? 'ok' : 'gap'); li.appendChild(el('strong', null, (h.ok ? '✓ ' : '✗ ') + n)); li.appendChild(el('small', null, h.ok ? qn : h.why)); ul.appendChild(li) }); q.appendChild(ul)
           q.appendChild(el('h3', null, 'Pipeline'))
-          const pl = el('ol', 'bd-pl'); m.pipeline.forEach((st) => { const li = el('li'); li.appendChild(el('strong', null, st.step)); li.appendChild(el('small', null, st.what + (st.reads ? ': ' + st.reads.join(', ') : ''))); pl.appendChild(li) }); q.appendChild(pl)
+          const pl = el('ol', 'sx-pl'); m.pipeline.forEach((st) => { const li = el('li'); li.appendChild(el('strong', null, st.step)); li.appendChild(el('small', null, st.what + (st.reads ? ': ' + st.reads.join(', ') : ''))); pl.appendChild(li) }); q.appendChild(pl)
           q.appendChild(el('h3', null, 'Fields'))
-          const ft = el('ul', 'bd-fl'); m.fields.forEach((f) => ft.appendChild(el('li', null, f.name + ' · ' + (f.type || '?') + ' · ' + f.role + (f.grain ? ' by ' + f.grain : '') + (f.unit ? ' · ' + f.unit : ' · no unit') + (f.origin ? ' · from ' + f.origin : '')))); q.appendChild(ft)
+          const ft = el('ul', 'sx-fl'); m.fields.forEach((f) => ft.appendChild(el('li', null, f.name + ' · ' + (f.type || '?') + ' · ' + f.role + (f.grain ? ' by ' + f.grain : '') + (f.unit ? ' · ' + f.unit : ' · no unit') + (f.origin ? ' · from ' + f.origin : '')))); q.appendChild(ft)
           q.appendChild(el('p', 'stat', 'Workload: ' + (m.workload.read_only ? 'read only' : 'WRITES') + ', up to ' + m.workload.limit + ' rows, ' + m.workload.rows + ' on a sample run, ' + m.workload.ms + ' ms.'))
           i.appendChild(q)
         }
-        const cy = el('details', 'bd-x'); cy.appendChild(el('summary', null, 'The query behind it')); cy.appendChild(el('pre', 'cv-pre', s.cypher)); i.appendChild(cy)
+        const cy = el('details', 'sx-x'); cy.appendChild(el('summary', null, 'The query behind it')); cy.appendChild(el('pre', 'cv-pre', s.cypher)); i.appendChild(cy)
       }
     }
     { const cn = connected(b); if (cn) i.appendChild(cn) }
     i.appendChild(el('h3', null, 'Position'))
-    const g = el('div', 'bd-geo'); ['x', 'y', 'w', 'h'].forEach((k) => { const f = el('label', null, { x: 'Column', y: 'Row', w: 'Wide', h: 'Tall' }[k]); const n = el('input'); n.type = 'number'; n.value = k === 'x' || k === 'y' ? b[k] + 1 : b[k]; n.min = 1; n.onchange = () => { snap(); const v = Number(n.value) - (k === 'x' || k === 'y' ? 1 : 0); const bl = page().blocks.map((o) => (o.id === b.id ? B.settle(page().blocks, { ...o, [k]: v }) : o)); setBlocks(bl); commit(false) }; f.appendChild(n); g.appendChild(f) }); i.appendChild(g)
+    const g = el('div', 'sx-geo'); ['x', 'y', 'w', 'h'].forEach((k) => { const f = el('label', null, { x: 'Column', y: 'Row', w: 'Wide', h: 'Tall' }[k]); const n = el('input'); n.type = 'number'; n.value = k === 'x' || k === 'y' ? b[k] + 1 : b[k]; n.min = 1; n.onchange = () => { snap(); const v = Number(n.value) - (k === 'x' || k === 'y' ? 1 : 0); const bl = page().blocks.map((o) => (o.id === b.id ? B.settle(page().blocks, { ...o, [k]: v }) : o)); setBlocks(bl); commit(false) }; f.appendChild(n); g.appendChild(f) }); i.appendChild(g)
   }
 
   /* ---- supergraph: the doc joined to logic, schema, files and functions; rebuilt from the live doc each time it is asked ---- */
@@ -861,7 +861,7 @@ function renderBuilder(root) {
   function connected(b) {
     const g = superGraph(); if (!g) return null
     const c = SuperGraph.chain(g, b.id); if (!c) return null
-    const q = el('details', 'bd-x'); const rows = []
+    const q = el('details', 'sx-x'); const rows = []
     const logic = c.logic.filter((n) => n.sub === 'query'), state = c.logic.filter((n) => n.sub === 'state')
     const fields = c.schema.filter((n) => n.sub === 'field'), comp = c.schema.filter((n) => n.sub === 'component'), kinds = c.schema.filter((n) => n.sub === 'kind' || n.sub === 'relation')
     if (logic.length) rows.push(['Query', names(logic, 3)])
@@ -875,18 +875,18 @@ function renderBuilder(root) {
     if (c.users.length) rows.push(['Shared with', names(c.users, 4)])
     if (c.dangling.length) rows.push(['Missing', c.dangling.map((e) => e.d.replace(/^[a-z]+:/, '')).join(', ')])
     q.appendChild(el('summary', null, 'Connected: ' + (rows.length - (c.dangling.length ? 1 : 0)) + ' links' + (c.dangling.length ? ', ' + c.dangling.length + ' missing' : '')))
-    const dl = el('dl', 'bd-sg'); rows.forEach(([k, v]) => { dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)) }); q.appendChild(dl)
+    const dl = el('dl', 'sx-sg'); rows.forEach(([k, v]) => { dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)) }); q.appendChild(dl)
     if (c.dangling.length) q.open = true
     return q
   }
   function graphSummary() {
     const g = superGraph(); if (!g) return null
-    const n = SuperGraph.count(g), q = el('details', 'bd-x')
+    const n = SuperGraph.count(g), q = el('details', 'sx-x')
     q.appendChild(el('summary', null, 'Supergraph: ' + g.nodes.size + ' nodes, ' + g.edges.length + ' edges' + (g.dangling.length ? ', ' + g.dangling.length + ' dangling' : '')))
     q.appendChild(el('p', 'stat', SuperGraph.LAYERS.map((l) => n[l] + ' ' + l).join(' · ') + '. The document layer is rebuilt from this page every time it changes.'))
-    const ul = el('ul', 'bd-dm'); SuperGraph.domains(g).sort((x, y) => y.blocks.length - x.blocks.length || x.name.localeCompare(y.name)).forEach((d) => { const li = el('li'); li.title = d.caveat; li.appendChild(el('strong', null, d.name + ' · ' + d.coverage)); li.appendChild(el('small', null, d.blocks.length + (d.blocks.length === 1 ? ' block' : ' blocks') + ' here, ' + (d.records ? d.records.toLocaleString() + ' records in ' + d.packs + (d.packs === 1 ? ' pack' : ' packs') : 'no pack records'))); ul.appendChild(li) }); q.appendChild(ul)
+    const ul = el('ul', 'sx-dm'); SuperGraph.domains(g).sort((x, y) => y.blocks.length - x.blocks.length || x.name.localeCompare(y.name)).forEach((d) => { const li = el('li'); li.title = d.caveat; li.appendChild(el('strong', null, d.name + ' · ' + d.coverage)); li.appendChild(el('small', null, d.blocks.length + (d.blocks.length === 1 ? ' block' : ' blocks') + ' here, ' + (d.records ? d.records.toLocaleString() + ' records in ' + d.packs + (d.packs === 1 ? ' pack' : ' packs') : 'no pack records'))); ul.appendChild(li) }); q.appendChild(ul)
     q.appendChild(el('h3', null, 'Agents'))
-    const al = el('ul', 'bd-dm'); SuperGraph.agents(g, COST).sort((x, y) => ((y.cost && y.cost.metered) | 0) - ((x.cost && x.cost.metered) | 0) || ((y.cost && y.cost.tokens) || 0) - ((x.cost && x.cost.tokens) || 0)).forEach((a) => { const c = a.cost, li = el('li'); li.title = a.role; li.appendChild(el('strong', null, a.name))
+    const al = el('ul', 'sx-dm'); SuperGraph.agents(g, COST).sort((x, y) => ((y.cost && y.cost.metered) | 0) - ((x.cost && x.cost.metered) | 0) || ((y.cost && y.cost.tokens) || 0) - ((x.cost && x.cost.tokens) || 0)).forEach((a) => { const c = a.cost, li = el('li'); li.title = a.role; li.appendChild(el('strong', null, a.name))
       li.appendChild(el('small', null, !c || !c.metered ? 'Unmetered: nothing records what it costs' : c.calls.toLocaleString() + ' calls' + (c.model_calls === 0 ? ', ' + (c.ms / 1000).toFixed(1) + ' s, no model' : '') + (c.waste_share == null ? '' : ', ' + Math.round(c.waste_share * 100) + '% wasted') + (c.model_calls === 0 ? '' : ', ' + c.tokens.toLocaleString() + (c.estimated ? ' tokens (estimated)' : ' tokens') + (c.usd == null ? ', unpriced' : ', $' + c.usd.toFixed(2)))))
       al.appendChild(li) }); q.appendChild(al)
     if (g.dangling.length) q.open = true
@@ -896,22 +896,22 @@ function renderBuilder(root) {
 
   /* ---- explorer tree, problems panel, status bar, sources view ---- */
   function renderTree() {
-    const tr = $b('bd-tree'); tr.textContent = ''
+    const tr = $b('sx-tree'); tr.textContent = ''
     doc.pages.forEach((p) => {
-      const row = el('button', 'bd-tr page' + (p.id === pageId ? ' on' : ''), p.name); row.type = 'button'; row.setAttribute('role', 'treeitem'); row.setAttribute('aria-expanded', p.id === pageId)
+      const row = el('button', 'sx-tr page' + (p.id === pageId ? ' on' : ''), p.name); row.type = 'button'; row.setAttribute('role', 'treeitem'); row.setAttribute('aria-expanded', p.id === pageId)
       row.onclick = () => { pageId = p.id; sel.clear(); renderAll() }; tr.appendChild(row)
       if (p.id !== pageId) return
       B.readingOrder(p.blocks).forEach((id) => {
-        const b = p.blocks.find((x) => x.id === id), r = el('button', 'bd-tr blk' + (sel.has(id) ? ' on' : ''), B.TYPES[b.type].label + (b.src ? ' ← ' + ((SRC.get(b.src.id) || {}).title || b.src.id) : b.type === 'doc' ? ' ← ' + ((B.docOf(b.props.element) || {}).title || 'none chosen') : (B.TYPES[b.type].needs ? ' (unbound)' : ''))); r.type = 'button'; r.setAttribute('role', 'treeitem')
+        const b = p.blocks.find((x) => x.id === id), r = el('button', 'sx-tr blk' + (sel.has(id) ? ' on' : ''), B.TYPES[b.type].label + (b.src ? ' ← ' + ((SRC.get(b.src.id) || {}).title || b.src.id) : b.type === 'doc' ? ' ← ' + ((B.docOf(b.props.element) || {}).title || 'none chosen') : (B.TYPES[b.type].needs ? ' (unbound)' : ''))); r.type = 'button'; r.setAttribute('role', 'treeitem')
         r.onclick = (ev) => { if (mode === 'sources') mode = 'design'; ev.shiftKey ? (sel.has(id) ? sel.delete(id) : sel.add(id)) : (sel = new Set([id])); renderAll() }; tr.appendChild(r)
       })
     })
   }
   function renderTpls() {
-    const box = $b('bd-tpls'); box.textContent = ''
+    const box = $b('sx-tpls'); box.textContent = ''
     if (!tpls.length) return void box.appendChild(el('p', 'stat', 'Select blocks and choose Save as template. Then insert the group on any page.'))
     tpls.forEach((t) => {
-      const r = el('div', 'bd-tp'); r.appendChild(el('strong', null, t.name)); r.appendChild(el('small', null, t.blocks.length + (t.blocks.length === 1 ? ' block' : ' blocks')))
+      const r = el('div', 'sx-tp'); r.appendChild(el('strong', null, t.name)); r.appendChild(el('small', null, t.blocks.length + (t.blocks.length === 1 ? ' block' : ' blocks')))
       r.appendChild(btn('Insert', () => { try { snap(); const add = B.placeTemplate(page().blocks, t); setBlocks(page().blocks.concat(add)); sel = new Set(add.map((b) => b.id)); commit(false); say('Inserted ' + t.name + '.') } catch (e) { hist.pop(); say(e.message) } }, 'chip', 'Insert ' + t.name + ' on this page'))
       r.appendChild(btn('Delete', () => { if (!confirm('Delete the template "' + t.name + '"?')) return; tpls = tpls.filter((x) => x.id !== t.id); saveTpls(); renderAll() }, 'chip', 'Delete this template'))
       box.appendChild(r)
@@ -922,12 +922,12 @@ function renderBuilder(root) {
   /* ---- plan: the path from an empty page to a file you can share ---- */
   const PLAN = () => B.plan(doc, flags, B.problems(doc, META, [...SRC.keys()]).filter((x) => x.level === 'error').length)
   function runStep(id) {
-    if (id === 'goal') { sideOpen = true; renderAll(); $b('bd-goal').focus(); return }
+    if (id === 'goal') { sideOpen = true; renderAll(); $b('sx-goal').focus(); return }
     if (id === 'content') { mode = 'design'; const hasH = page().blocks.some((b) => b.type === 'heading'); return addBlock(hasH ? 'stat' : 'heading') }
     if (id === 'bind') {
       const t = PLAN().unbound[0]; const pg = doc.pages.find((x) => x.blocks.some((b) => b.id === t)); if (!pg) return
       pageId = pg.id; mode = 'design'; sideOpen = true; sel = new Set([t]); say('Choose a source for the selected block in the Data source box on the right.'); renderAll()
-      const pick = [...document.querySelectorAll('#bd-insp select')].find((x) => x.options.length && x.options[0].textContent === 'None'); if (pick) pick.focus(); return
+      const pick = [...document.querySelectorAll('#sx-insp select')].find((x) => x.options.length && x.options[0].textContent === 'None'); if (pick) pick.focus(); return
     }
     if (id === 'control') { mode = 'design'; return addBlock(page().blocks.some((b) => b.type === 'range') ? 'filter' : 'range') }
     if (id === 'pages') {
@@ -941,48 +941,48 @@ function renderBuilder(root) {
     if (id === 'ship') return exportHtml(null)
   }
   function renderPlan() {
-    const pl = PLAN(), ol = $b('bd-pl'), g = $b('bd-goal'), pn = $b('bd-pn')
+    const pl = PLAN(), ol = $b('sx-pl'), g = $b('sx-goal'), pn = $b('sx-pn')
     if (document.activeElement !== g) g.value = doc.goal || ''
-    $b('bd-pl-n').textContent = pl.done + ' of ' + pl.total
-    $b('bd-pg').style.width = Math.round((pl.done / pl.total) * 100) + '%'
+    $b('sx-pl-n').textContent = pl.done + ' of ' + pl.total
+    $b('sx-pg').style.width = Math.round((pl.done / pl.total) * 100) + '%'
     pn.textContent = ''
     if (pl.next) {
-      const c = el('div', 'bd-ps next'); const body = el('div', 'bd-pb'); body.appendChild(el('strong', null, pl.next.title)); body.appendChild(el('small', null, pl.next.why)); c.appendChild(body)
+      const c = el('div', 'sx-ps next'); const body = el('div', 'sx-pb'); body.appendChild(el('strong', null, pl.next.title)); body.appendChild(el('small', null, pl.next.why)); c.appendChild(body)
       c.appendChild(btn('Do it', () => runStep(pl.next.id), 'chip', 'Do this step: ' + pl.next.title)); pn.appendChild(c)
     } else pn.appendChild(el('p', 'stat', 'Plan complete. Everything needed is in place.'))
     ol.textContent = ''
     pl.steps.forEach((st) => {
-      const li = el('li', 'bd-ps' + (st.done ? ' done' : '') + (pl.next && pl.next.id === st.id ? ' next' : ''))
-      const mark = el('span', 'bd-pm', st.done ? '✓' : ''); mark.setAttribute('aria-hidden', 'true'); li.appendChild(mark)
-      const body = el('div', 'bd-pb'); body.appendChild(el('strong', null, st.title + (st.optional && !st.done ? ' (optional)' : ''))); li.appendChild(body)
+      const li = el('li', 'sx-ps' + (st.done ? ' done' : '') + (pl.next && pl.next.id === st.id ? ' next' : ''))
+      const mark = el('span', 'sx-pm', st.done ? '✓' : ''); mark.setAttribute('aria-hidden', 'true'); li.appendChild(mark)
+      const body = el('div', 'sx-pb'); body.appendChild(el('strong', null, st.title + (st.optional && !st.done ? ' (optional)' : ''))); li.appendChild(body)
       if (st.optional || !st.done) li.appendChild(btn(st.done ? 'Add' : 'Do it', () => runStep(st.id), 'chip', (st.done ? 'Again: ' : 'Do this step: ') + st.title))
       ol.appendChild(li)
     })
   }
-  $b('bd-goal').onchange = (ev) => { snap(); doc.goal = ev.target.value.trim().slice(0, 200); save(); renderPlan(); renderChrome() }
-  $b('bd-next').onclick = () => { const n = PLAN().next; if (n) runStep(n.id) }
+  $b('sx-goal').onchange = (ev) => { snap(); doc.goal = ev.target.value.trim().slice(0, 200); save(); renderPlan(); renderChrome() }
+  $b('sx-next').onclick = () => { const n = PLAN().next; if (n) runStep(n.id) }
   function renderChrome() {
     const pr = PROBLEMS(), errs = pr.filter((x) => x.level === 'error').length, notes = pr.length - errs
-    const sb = $b('bd-side'); sb.hidden = !sideOpen
-    $b('bd-r-ex').setAttribute('aria-pressed', sideOpen); $b('bd-r-src').setAttribute('aria-pressed', mode === 'sources'); $b('bd-r-ck').setAttribute('aria-pressed', panelOpen)
-    root.querySelectorAll('.bd-seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode))
+    const sb = $b('sx-side'); sb.hidden = !sideOpen
+    $b('sx-r-ex').setAttribute('aria-pressed', sideOpen); $b('sx-r-src').setAttribute('aria-pressed', mode === 'sources'); $b('sx-r-ck').setAttribute('aria-pressed', panelOpen)
+    root.querySelectorAll('.sx-seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode))
     const pg = page(), w = B.wires(doc).filter((x) => x.kind === 'data' && x.page === pg.id).length
-    $b('bd-st-l').textContent = 'Local · offline · saved in this browser'
-    if (!msg) $b('bd-st-m').textContent = pg.name + ' · ' + pg.blocks.length + ' blocks · ' + w + ' bound'
+    $b('sx-st-l').textContent = 'Local · offline · saved in this browser'
+    if (!msg) $b('sx-st-m').textContent = pg.name + ' · ' + pg.blocks.length + ' blocks · ' + w + ' bound'
     const one = sel.size === 1 ? pg.blocks.find((b) => sel.has(b.id)) : null
-    $b('bd-st-r').textContent = one ? 'Column ' + (one.x + 1) + ', row ' + (one.y + 1) + ' · ' + one.w + '×' + one.h : sel.size ? sel.size + ' selected' : ''
-    const nx = PLAN().next, nb = $b('bd-next'); nb.textContent = nx ? 'Next: ' + nx.title : 'Plan complete'; nb.disabled = !nx
-    const sp = $b('bd-st-p'); sp.textContent = errs + ' errors · ' + notes + ' notes'; sp.classList.toggle('bad', errs > 0); sp.onclick = () => { panelOpen = !panelOpen; renderAll() }
-    const pn = $b('bd-panel'); pn.hidden = !panelOpen; pn.textContent = ''
+    $b('sx-st-r').textContent = one ? 'Column ' + (one.x + 1) + ', row ' + (one.y + 1) + ' · ' + one.w + '×' + one.h : sel.size ? sel.size + ' selected' : ''
+    const nx = PLAN().next, nb = $b('sx-next'); nb.textContent = nx ? 'Next: ' + nx.title : 'Plan complete'; nb.disabled = !nx
+    const sp = $b('sx-st-p'); sp.textContent = errs + ' errors · ' + notes + ' notes'; sp.classList.toggle('bad', errs > 0); sp.onclick = () => { panelOpen = !panelOpen; renderAll() }
+    const pn = $b('sx-panel'); pn.hidden = !panelOpen; pn.textContent = ''
     if (!panelOpen) return
-    const h = el('div', 'bd-ph'); h.appendChild(el('strong', null, 'Problems')); h.appendChild(btn('Close', () => { panelOpen = false; renderAll() }, 'chip')); pn.appendChild(h)
-    if (!pr.length) return void pn.appendChild(el('p', 'bd-ok', 'No problems. Every block is bound, every link lands, and every source is aligned.'))
-    const ul = el('ul', 'bd-ck'); pr.forEach((x) => { const li = el('li', x.level); li.appendChild(btn((x.level === 'error' ? 'Error · ' : 'Note · ') + x.why, () => { mode = 'design'; pageId = x.page; sel = new Set([x.block]); renderAll() }, 'chip bd-fix')); ul.appendChild(li) }); pn.appendChild(ul)
+    const h = el('div', 'sx-ph'); h.appendChild(el('strong', null, 'Problems')); h.appendChild(btn('Close', () => { panelOpen = false; renderAll() }, 'chip')); pn.appendChild(h)
+    if (!pr.length) return void pn.appendChild(el('p', 'sx-ok', 'No problems. Every block is bound, every link lands, and every source is aligned.'))
+    const ul = el('ul', 'sx-ck'); pr.forEach((x) => { const li = el('li', x.level); li.appendChild(btn((x.level === 'error' ? 'Error · ' : 'Note · ') + x.why, () => { mode = 'design'; pageId = x.page; sel = new Set([x.block]); renderAll() }, 'chip sx-fix')); ul.appendChild(li) }); pn.appendChild(ul)
   }
   function renderSourcesView() {
-    const v = $b('bd-sources'); v.textContent = ''
+    const v = $b('sx-sources'); v.textContent = ''
     const used = {}; B.wires(doc).filter((x) => x.kind === 'data').forEach((x) => { const b = doc.pages.flatMap((p) => p.blocks).find((y) => y.id === x.block); if (b) used[b.src.id] = (used[b.src.id] || 0) + 1 })
-    const tb = el('table', 'bd-tbl'), hd = el('tr'); ;['Source', ...B.HOPS.map((h) => h[1]), 'Returns', 'Rows', 'Used by'].forEach((h) => hd.appendChild(el('th', null, h))); tb.appendChild(hd)
+    const tb = el('table', 'sx-tbl'), hd = el('tr'); ;['Source', ...B.HOPS.map((h) => h[1]), 'Returns', 'Rows', 'Used by'].forEach((h) => hd.appendChild(el('th', null, h))); tb.appendChild(hd)
     SRC.forEach((s) => {
       const m = META.get(s.id), g = B.gaps(m), tr = el('tr'); const c0 = el('td'); c0.appendChild(el('strong', null, s.title)); c0.appendChild(el('small', null, ' ' + s.id)); tr.appendChild(c0)
       B.HOPS.forEach(([k, n]) => { const ok = m && m.hops[k].ok, td = el('td', ok ? 'ok' : 'gap', ok ? '✓' : '✗'); td.title = ok ? n : (m ? m.hops[k].why : 'No description generated'); tr.appendChild(td) })
@@ -991,36 +991,36 @@ function renderBuilder(root) {
     })
     v.appendChild(tb); v.appendChild(el('p', 'stat', 'A ✗ names the hop that could not be answered; hover it for why. Generated by tools/gen_sources.py from the ontology and a real run.'))
   }
-  root.querySelectorAll('.bd-seg button').forEach((b) => { b.onclick = () => { mode = b.dataset.mode; sel.clear(); renderAll() } })
-  $b('bd-r-ex').onclick = () => { sideOpen = !sideOpen; renderAll() }
-  $b('bd-r-src').onclick = () => { mode = mode === 'sources' ? 'design' : 'sources'; sel.clear(); renderAll() }
+  root.querySelectorAll('.sx-seg button').forEach((b) => { b.onclick = () => { mode = b.dataset.mode; sel.clear(); renderAll() } })
+  $b('sx-r-ex').onclick = () => { sideOpen = !sideOpen; renderAll() }
+  $b('sx-r-src').onclick = () => { mode = mode === 'sources' ? 'design' : 'sources'; sel.clear(); renderAll() }
   function exportHtml(only) {
     seedFilters()
     const bad = PROBLEMS().filter((x) => x.level === 'error' && (!only || x.page === only)).length
     const pg = page(), slug = String(pg.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'page'
     const name = only ? 'sovctx-' + slug + '.html' : 'sovctx-pages.html'
-    const html = B.toHtml(doc, { only, title: only ? pg.name : 'Builder pages', when: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC', state: (n) => { const v = SOV.state.get(n); return v == null ? '' : v }, specFor: (b) => SOV.resolve(B.blockSpec(b, null, { options: filterOptions })) })
+    const html = B.toHtml(doc, { only, title: only ? pg.name : 'Studio pages', when: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC', state: (n) => { const v = SOV.state.get(n); return v == null ? '' : v }, specFor: (b) => SOV.resolve(B.blockSpec(b, null, { options: filterOptions })) })
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
     flags.exported = true; renderPlan(); renderChrome()
     const n = only ? 1 : doc.pages.length
     say('Saved ' + n + ' page' + (n === 1 ? '' : 's') + ' as ' + name + (bad ? ', with ' + bad + ' open error' + (bad === 1 ? '' : 's') + ' shown in place' : '') + '. Nothing was sent anywhere.')
   }
-  $b('bd-exp').onclick = () => exportHtml(null)
-  $b('bd-exp1').onclick = () => exportHtml(page().id)
-  $b('bd-r-ck').onclick = () => { panelOpen = !panelOpen; renderAll() }
-  const FZONES = ['bd-tpls', 'bd-tree', 'bd-tools', 'bd-align', 'bd-tabs', 'bd-insp', 'bd-side']
+  $b('sx-exp').onclick = () => exportHtml(null)
+  $b('sx-exp1').onclick = () => exportHtml(page().id)
+  $b('sx-r-ck').onclick = () => { panelOpen = !panelOpen; renderAll() }
+  const FZONES = ['sx-tpls', 'sx-tree', 'sx-tools', 'sx-align', 'sx-tabs', 'sx-insp', 'sx-side']
   const focusables = (z) => [...z.querySelectorAll('button,select,input,textarea,summary,[tabindex="0"]')]
   /** Rebuilding the page drops focus to the document. Note where it was and put it back, so a keyboard user keeps their place. */
   function focusMark() {
     const e = document.activeElement; if (!e || e === document.body || !root.contains(e)) return null
-    if (e.classList.contains('bd-b')) return { id: e.dataset.id }
+    if (e.classList.contains('sx-b')) return { id: e.dataset.id }
     for (const z of FZONES) { const zn = document.getElementById(z); if (zn && zn.contains(e)) return { z, i: focusables(zn).indexOf(e) } }
     return null
   }
   function focusBack(m) {
     if (!m) return
     let t = null
-    if (m.id) t = stage.querySelector('.bd-b[data-id="' + m.id + '"]')
+    if (m.id) t = stage.querySelector('.sx-b[data-id="' + m.id + '"]')
     else { const zn = document.getElementById(m.z); if (zn) { const f = focusables(zn); t = f[m.i] || null } }
     if (t) t.focus({ preventScroll: true })
   }
@@ -1032,9 +1032,9 @@ function renderBuilder(root) {
   function renderAll1() {
     preview = mode === 'preview'; if (preview) flags.previewed = true; seedFilters()
     renderPalette(); renderTabs(); renderAlign(); renderPlan(); renderTree(); renderTpls(); renderInspector(); renderChrome()
-    wrap.hidden = mode === 'sources'; $b('bd-sources').hidden = mode !== 'sources'
+    wrap.hidden = mode === 'sources'; $b('sx-sources').hidden = mode !== 'sources'
     if (mode === 'sources') renderSourcesView(); else renderStage()
-    $b('bd').classList.toggle('pv', preview)
+    $b('sx').classList.toggle('pv', preview)
   }
   stage.onpointerdown = (ev) => { if (ev.target === stage && !preview) { sel.clear(); renderAll() } }
   const unsub = SOV.state.subscribe(() => { if (preview || page().blocks.some((b) => b.type === 'stat' || b.type === 'chart' || b.type === 'trend' || b.type === 'calendar' || b.type === 'table')) { const a = document.activeElement; renderStage(); if (a && a.dataset && a.dataset.state) { const n = stage.querySelector('input[data-state="' + a.dataset.state + '"]'); if (n) n.focus() } } })
@@ -1051,11 +1051,11 @@ function renderBuilder(root) {
     if (after === before || JSON.stringify(after) === JSON.stringify(before)) { hist.pop(); say(ev.shiftKey ? 'It cannot grow that way: the edge or another block is in the way.' : 'It cannot move that way: the edge of the page is next.'); return }
     setBlocks(after); commit(false)
   }
-  stage.onkeydown = layoutKeys; $b('bd-tree').onkeydown = layoutKeys
-  $b('bd-skip').onclick = () => { const t = stage.querySelector('.bd-b.sel') || stage.querySelector('.bd-b') || stage; t.focus() }
-  const obs = new MutationObserver(() => { if (!document.body.contains(root) || !root.querySelector('#bd')) { unsub(); obs.disconnect() } })
+  stage.onkeydown = layoutKeys; $b('sx-tree').onkeydown = layoutKeys
+  $b('sx-skip').onclick = () => { const t = stage.querySelector('.sx-b.sel') || stage.querySelector('.sx-b') || stage; t.focus() }
+  const obs = new MutationObserver(() => { if (!document.body.contains(root) || !root.querySelector('#sx')) { unsub(); obs.disconnect() } })
   obs.observe(root, { childList: true })
   renderAll()
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = BuilderCore
+if (typeof module !== 'undefined' && module.exports) module.exports = StudioCore

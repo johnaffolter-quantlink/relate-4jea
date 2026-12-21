@@ -6,7 +6,7 @@ python3 tools/gen_doc_elements.py --check  fail if the file is stale
 WHY: the specs (openspec/), the docs (docs/, guides/) and the schemas (spec/, openapi/, ontology/*.json) were files a person had to
 open one at a time. Each is now an element with a stable id (`file:<path>`), a kind, the parts a reader asks for (requirements and
 scenarios, headings, schema keys), and links to the other elements it points at. The shape is Obsidian-like (frontmatter, wiki
-links, relative links) and graph-like (nodes and edges, as the Relate store holds them), so a Builder block, a page slot or the
+links, relative links) and graph-like (nodes and edges, as the Relate store holds them), so a Studio block, a page slot or the
 store can read the same file. Nothing is invented: every field is read from the file, and `sha` lets a consumer see that a
 file changed after the element was made. No dates, so the output is the same on every run.
 """

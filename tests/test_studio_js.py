@@ -1,4 +1,4 @@
-"""The builder's layout and binding rules run under Node; the template is wired to inline the file."""
+"""The studio's layout and binding rules run under Node; the template is wired to inline the file."""
 
 import json
 import shutil
@@ -13,7 +13,7 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 
 def run(js: str):
     r = subprocess.run(
-        ["node", "-e", f"const B=require('{ROOT}/explorer/builder.js');{js}"],
+        ["node", "-e", f"const B=require('{ROOT}/explorer/studio.js');{js}"],
         capture_output=True,
         text=True,
         timeout=30,
@@ -23,8 +23,8 @@ def run(js: str):
 
 
 def test_placeholder_and_export_are_wired():
-    assert "__BUILDER_JS__" in (ROOT / "explorer/wasm_template.html").read_text()
-    assert "__BUILDER_JS__" in (ROOT / "src/sovctx/export.py").read_text()
+    assert "__STUDIO_JS__" in (ROOT / "explorer/wasm_template.html").read_text()
+    assert "__STUDIO_JS__" in (ROOT / "src/sovctx/export.py").read_text()
 
 
 @node

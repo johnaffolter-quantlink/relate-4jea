@@ -76,7 +76,7 @@
    "path": "docs/DATA-CHAIN.md",
    "kind": "doc",
    "title": "The data-shape chain: OpenAPI, logic, document, spec, SDK",
-   "sha": "616b76d20bec",
+   "sha": "6922e3e455c0",
    "frontmatter": {},
    "headings": [
     "Where the chain breaks, in the order a client would hit it",
@@ -1478,27 +1478,6 @@
    "statements": 2
   },
   {
-   "id": "file:spec/ui/builder-doc.schema.json",
-   "path": "spec/ui/builder-doc.schema.json",
-   "kind": "schema",
-   "format": "json",
-   "title": "builder-doc.schema.json",
-   "sha": "c7d646c4705f",
-   "bytes": 11376,
-   "keys": [
-    "$defs",
-    "$id",
-    "$schema",
-    "description",
-    "properties",
-    "required",
-    "title",
-    "type"
-   ],
-   "declares_id": "urn:sovctx:schema:builder-doc:1",
-   "declares_title": "sovctx Builder document, version 1"
-  },
-  {
    "id": "file:spec/ui/page-slots.schema.json",
    "path": "spec/ui/page-slots.schema.json",
    "kind": "schema",
@@ -1539,6 +1518,27 @@
     "target_pattern"
    ],
    "declares_schema": "page-slots/0.1"
+  },
+  {
+   "id": "file:spec/ui/studio-doc.schema.json",
+   "path": "spec/ui/studio-doc.schema.json",
+   "kind": "schema",
+   "format": "json",
+   "title": "studio-doc.schema.json",
+   "sha": "6254bd047026",
+   "bytes": 11373,
+   "keys": [
+    "$defs",
+    "$id",
+    "$schema",
+    "description",
+    "properties",
+    "required",
+    "title",
+    "type"
+   ],
+   "declares_id": "urn:sovctx:schema:studio-doc:1",
+   "declares_title": "sovctx Studio document, version 1"
   },
   {
    "id": "change:add-answer-trace",

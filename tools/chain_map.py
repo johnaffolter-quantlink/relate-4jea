@@ -61,9 +61,9 @@ def main() -> None:
         f"  sources not served        {sorted(ops(gen) - served) or 'none: all served at /api/<operationId>'}; as MCP tools: {len(gen_tools & mcp)}"
     )
     print("Document")
-    doc_schema = json.loads((ROOT / "spec" / "ui" / "builder-doc.schema.json").read_text())
+    doc_schema = json.loads((ROOT / "spec" / "ui" / "studio-doc.schema.json").read_text())
     print(
-        f"  Builder doc               {{v:1, goal, pages[{{id, blocks[]}}]}}; JSON Schema {doc_schema['$id']} ({len(doc_schema['$defs']['block']['properties']['type']['enum'])} block types), parseDoc stays hand-written"
+        f"  Studio doc               {{v:1, goal, pages[{{id, blocks[]}}]}}; JSON Schema {doc_schema['$id']} ({len(doc_schema['$defs']['block']['properties']['type']['enum'])} block types), parseDoc stays hand-written"
     )
     print(
         f"  page-slots schema         {page_schema['$schema'].rsplit('/', 2)[-2]} $id {page_schema['$id']} (a different document)"

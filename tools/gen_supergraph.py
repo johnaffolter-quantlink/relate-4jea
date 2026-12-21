@@ -6,7 +6,7 @@ Five layers, one node/edge shape. Nothing here is hand-written: every node is re
   function  top-level Python defs/classes (ast) and JS functions/modules (regex), each DEFINED_IN a file
   schema    ui-catalog components and their props, ontology kinds, relations, query fields
   logic     named queries from sources.json (params, fields, kinds read, relations read)
-  doc       NOT here: the Builder document is live data, joined in the browser by explorer/supergraph.js
+  doc       NOT here: the Studio document is live data, joined in the browser by explorer/supergraph.js
 
 Edges: DEFINES, IMPORTS, TESTS, DECLARED_IN (logic/schema -> the file that states it), RENDERED_BY (component -> template),
 READS (logic -> kind/relation), RETURNS (logic -> field), HAS_PROP (component -> prop).

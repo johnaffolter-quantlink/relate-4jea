@@ -184,7 +184,7 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
         .replace("__COST__", json.dumps(cost_collect()).replace("</", "<\\/"))
         .replace("__DOCS__", (ROOT / "ontology" / "doc-elements.json").read_text().replace("</", "<\\/"))
         .replace("__SUPERGRAPH__", (ROOT / "ontology" / "supergraph.json").read_text().replace("</", "<\\/"))
-        .replace("__BUILDER_JS__", (ROOT / "explorer" / "builder.js").read_text().replace("</", "<\\/"))
+        .replace("__STUDIO_JS__", (ROOT / "explorer" / "studio.js").read_text().replace("</", "<\\/"))
         .replace("__WORKSPACE_JS__", (ROOT / "explorer" / "workspace.js").read_text().replace("</", "<\\/"))
         .replace("__QUESTION_JS__", (ROOT / "explorer" / "question.js").read_text().replace("</", "<\\/"))
         .replace("__TRACE_EXAMPLE__", (ROOT / "docs" / "trace-example.json").read_text().replace("</", "<\\/"))
