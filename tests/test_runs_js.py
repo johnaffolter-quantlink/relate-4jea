@@ -114,6 +114,6 @@ def test_run_table_lists_each_run_with_its_calls(monkeypatch):
 
 def test_entry_points_and_the_built_page_are_connected():
     assert "SOV.openRuns" in (ROOT / "explorer" / "workspace.js").read_text()
-    assert "SOV.openRuns" in (ROOT / "explorer" / "agents.js").read_text()
+    assert "'openRuns'" in (ROOT / "explorer" / "schedule.js").read_text()  # the shared switcher lists it
     page = (ROOT / "explorer" / "standalone.html").read_text()
     assert "installRuns(AGENT_BOARD)" in page and "function installRuns(board)" in page

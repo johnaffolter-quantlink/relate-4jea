@@ -141,5 +141,5 @@ function installRuns(board) {
     render()
   }
 
-  SOV.openRuns = () => SOV.panel(T('title'), (body) => open(body))
+  SOV.openRuns = () => SOV.panel(T('title'), (body) => open(body), 'runs')
 }

@@ -104,5 +104,5 @@ function installReview(board) {
     render()
   }
 
-  SOV.openReview = () => SOV.panel(T('title'), (body) => open(body))
+  SOV.openReview = () => SOV.panel(T('title'), (body) => open(body), 'review')
 }

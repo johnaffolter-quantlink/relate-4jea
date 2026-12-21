@@ -150,5 +150,5 @@ function installCalendar() {
     draw()
   }
 
-  SOV.openCalendar = () => SOV.panel(T('title'), (body) => open(body))
+  SOV.openCalendar = () => SOV.panel(T('title'), (body) => open(body), 'calendar')
 }

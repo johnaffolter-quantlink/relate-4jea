@@ -79,6 +79,6 @@ function installForecasts(data) {
     ;(data.length ? data : []).forEach((c) => body.append(drawCard(c)))
     if (!data.length) body.append(el('p', 'stat', T('none')))
     body.append(el('p', 'stat', T('foot')))
-  })
+  }, 'forecasts')
   SOV.forecasts = () => data.slice()
 }

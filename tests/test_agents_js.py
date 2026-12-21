@@ -147,7 +147,7 @@ def test_end_to_end_a_traced_run_reaches_the_board_and_the_page_data(monkeypatch
 def test_entry_points_and_the_built_page_are_connected():
     """The board opens from the palette and the Schedules dialog, and the built page carries the board and its code."""
     assert "SOV.openAgents" in (ROOT / "explorer" / "workspace.js").read_text()
-    assert "SOV.openAgents" in (ROOT / "explorer" / "schedule.js").read_text()
+    assert "'openAgents'" in (ROOT / "explorer" / "schedule.js").read_text()  # the shared switcher lists it
     page = (ROOT / "explorer" / "standalone.html").read_text()
     assert "installAgents(AGENT_BOARD)" in page and "function installAgents(b)" in page
     assert "const AGENT_BOARD=__" not in page and "const AGENT_BOARD={" in page

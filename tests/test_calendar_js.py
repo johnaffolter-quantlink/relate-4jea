@@ -97,6 +97,6 @@ def test_up_next_skips_paused_and_is_sorted():
 def test_range_text_and_entry_points():
     assert run(f"m.rangeText(m.weekStart(now,'{TZ}'),'{TZ}')") == "Dec 14 – Dec 20"
     assert "SOV.openCalendar" in (ROOT / "explorer" / "workspace.js").read_text()
-    assert "SOV.openCalendar" in (ROOT / "explorer" / "schedule.js").read_text()
+    assert "'openCalendar'" in (ROOT / "explorer" / "schedule.js").read_text()  # the shared switcher lists it
     page = (ROOT / "explorer" / "standalone.html").read_text()
     assert "installCalendar();" in page and "function installCalendar()" in page

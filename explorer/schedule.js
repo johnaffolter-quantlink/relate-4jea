@@ -337,7 +337,9 @@ function installSchedule() {
   }
 
   /** The one dialog shell, for other layers too (forecast cards): a title, a close button, the focus trap, the scroll lock. */
-  SOV.panel = (title, fill) => {
+  /** The six panels that open from one another: [id, opener, label group, label key]. Each panel's dialog lists the other five. */
+  const PANEL_NAV = [['agents', 'openAgents', 'ag', 'btn'], ['runs', 'openRuns', 'ru', 'btn'], ['review', 'openReview', 'rq', 'btn'], ['calendar', 'openCalendar', 'cal', 'btn'], ['forecasts', 'openForecasts', 'fc', 'btn'], ['schedules', 'openSchedules', 'sched', 'list.title']]
+  SOV.panel = (title, fill, id) => {
     if (onLeave) { const f = onLeave; onLeave = null; f() } // another panel is open: stop what it was running
     back = back && !host.hidden ? back : document.activeElement
     host.textContent = ''; onLeave = null
@@ -347,19 +349,18 @@ function installSchedule() {
     head.append(el('h2', null, title), x)
     const stop = fill(body, close, head, x)
     if (typeof stop === 'function') onLeave = stop
-    host.append(head, body); host.hidden = false; lockScroll(true); x.focus()
+    const nav = el('nav', 'sched-nav'); nav.setAttribute('aria-label', T('nav'))
+    PANEL_NAV.filter(([k, fn]) => k !== id && SOV[fn]).forEach(([, fn, g, key]) => { const b = el('button', 'sched-link'); b.type = 'button'; b.append(SOV.labelFor(key, false, g) || key); b.onclick = () => SOV[fn](); nav.append(b) })
+    host.append(head, nav, body); host.hidden = false; lockScroll(true); x.focus()
   }
 
   /** The list in its own dialog, opened from the header button or the palette. */
-  SOV.openSchedules = () => SOV.panel(T('list.title'), (box, _close, head) => {
-    if (SOV.openAgents) { const ab = el('button', 'sched-link'); ab.type = 'button'; ab.append(SOV.labelFor('btn', false, 'ag') || 'Agents'); ab.onclick = () => SOV.openAgents(); head.insertBefore(ab, head.lastChild) }
-    if (SOV.openCalendar) { const cb = el('button', 'sched-link'); cb.type = 'button'; cb.append(SOV.labelFor('btn', false, 'cal') || 'Calendar'); cb.onclick = () => SOV.openCalendar(); head.insertBefore(cb, head.lastChild) }
-    if (SOV.openForecasts) { const fb = el('button', 'sched-link'); fb.type = 'button'; fb.append(SOV.labelFor('btn', false, 'fc') || 'Forecasts'); fb.onclick = () => SOV.openForecasts(); head.insertBefore(fb, head.lastChild) }
+  SOV.openSchedules = () => SOV.panel(T('list.title'), (box) => {
     const stop = SOV.mountSchedules(box)
     box.querySelector('h2') && box.querySelector('h2').remove()
     markSeen()
     return stop
-  })
+  }, 'schedules')
 
   /* a visible way in: an icon in the header with a count of changes you have not looked at */
   const unseen = () => store.all.filter((s) => { const h = (s.history || [])[0]; return h && h.state === 'changed' && h.at > (localStorage.getItem(KEY + '-seen') || '') }).length

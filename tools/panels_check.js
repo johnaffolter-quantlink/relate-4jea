@@ -39,6 +39,10 @@ const audit = () => {
       if (fg.length >= 3 && (fg[3] === undefined || fg[3] > 0.5)) { const a = lum(fg) + 0.05, b = lum(bg) + 0.05, ratio = Math.max(a, b) / Math.min(a, b); if (ratio < 4.5 && !n.disabled) bad.push('contrast ' + name(n) + ' ' + ratio.toFixed(2) + ' "' + n.textContent.trim().slice(0, 20) + '"') }
     }
   }
+  const nav = [...host.querySelectorAll('.sched-nav button')].map((b) => b.textContent.trim())
+  if (nav.length !== 5) bad.push('nav has ' + nav.length + ' links: ' + nav.join(','))
+  const nb = host.querySelector('.sched-nav button'), h2 = host.querySelector('h2')
+  if (nb && h2 && Math.abs(nb.getBoundingClientRect().left - h2.getBoundingClientRect().left) > 1) bad.push('switcher is not aligned with the title')
   const words = host.innerText.match(/\b1 (days|calls|runs|flags|schedules|agents)\b|\b(statute|opinion|order|event):[A-Za-z]/g)
   if (words) bad.push('wording ' + [...new Set(words)].join(', '))
   if (document.documentElement.scrollWidth > innerWidth) bad.push('page overflows horizontally')

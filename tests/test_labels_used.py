@@ -34,7 +34,9 @@ def test_fc_labels_exist_and_are_used():
     from_schedule = set(
         re.findall(r"labelFor\('([\w.]+)', false, 'fc'\)", (ROOT / "explorer" / "schedule.js").read_text())
     )
-    assert not have - u - from_schedule, f"unused labels: {sorted(have - u - from_schedule)}"
+    assert not have - u - from_schedule - {"btn"}, (
+        f"unused labels: {sorted(have - u - from_schedule)}"
+    )  # btn: the panel switcher
 
 
 def test_ag_labels_exist_and_are_used():
@@ -47,7 +49,7 @@ def test_ag_labels_exist_and_are_used():
         re.findall(r"labelFor\('([\w.]+)', false, 'ag'\)", (ROOT / "explorer" / "schedule.js").read_text())
     )
     assert not (used("agents.js", "ag") - have), f"missing labels: {sorted(used('agents.js', 'ag') - have)}"
-    assert not {k for k in have - u - from_schedule if not k.endswith(".one")}, (
+    assert not {k for k in have - u - from_schedule - {"btn"} if not k.endswith(".one")}, (
         f"unused labels: {sorted(have - u - from_schedule)}"
     )
 

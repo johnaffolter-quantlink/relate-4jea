@@ -698,6 +698,7 @@
   {"id": "label:ru:range.one", "term": "range.one", "text": "{a}\u2013{b} of 1 run", "plural": "{a}\u2013{b} of 1 run", "hint": "", "group": "ru"},
   {"id": "label:ru:more.one", "term": "more.one", "text": "1 more call not shown", "plural": "1 more call not shown", "hint": "", "group": "ru"},
   {"id": "label:rq:age.days.one", "term": "age.days.one", "text": "1 day after the source changed", "plural": "1 day after the source changed", "hint": "", "group": "rq"},
+  {"id": "label:sched:nav", "term": "nav", "text": "Other panels", "plural": "Other panels", "hint": "", "group": "sched"},
   {"id": "label:sched:test.first", "term": "test.first", "text": "First look saved for comparison.", "plural": "First look saved for comparison.", "hint": "", "group": "sched"},
   {"id": "label:sched:test.same", "term": "test.same", "text": "Nothing changed.", "plural": "Nothing changed.", "hint": "", "group": "sched"},
   {"id": "label:sched:test.changed", "term": "test.changed", "text": "Something changed.", "plural": "Something changed.", "hint": "", "group": "sched"},
