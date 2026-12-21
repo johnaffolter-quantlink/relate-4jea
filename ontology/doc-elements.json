@@ -347,8 +347,8 @@
    "kind": "schema",
    "format": "json",
    "title": "ui-catalog.json",
-   "sha": "c384985a3347",
-   "bytes": 11904,
+   "sha": "05854dc2c588",
+   "bytes": 12272,
    "keys": [
     "$bindings",
     "$schema",
@@ -1483,8 +1483,8 @@
    "kind": "schema",
    "format": "json",
    "title": "builder-doc.schema.json",
-   "sha": "6968a39d093c",
-   "bytes": 10814,
+   "sha": "c7d646c4705f",
+   "bytes": 11376,
    "keys": [
     "$defs",
     "$id",

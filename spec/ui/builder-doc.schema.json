@@ -73,6 +73,7 @@
       "trend",
       "calendar",
       "table",
+      "doc",
       "range",
       "filter",
       "nav",
@@ -380,6 +381,40 @@
            }
           }
          }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "doc"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "properties": {
+       "props": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "element": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": {
+         "type": [
+          "string",
+          "number",
+          "boolean"
+         ]
         }
        }
       }

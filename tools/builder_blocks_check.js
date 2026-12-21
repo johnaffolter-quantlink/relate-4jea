@@ -17,6 +17,8 @@ const { chromium } = require('playwright');
     { id: 'tr', type: 'trend', x: 0, y: 0, w: 6, h: 5, props: { title: 'Amendments per year', periods: 3 }, src: { id: 'q:amend_all_years', shape: { as: 'chart', x: 'y', y: 'n' } } },
     { id: 'ca', type: 'calendar', x: 6, y: 0, w: 6, h: 6, props: { title: 'Dated amendments' }, src: { id: 'q:amend_dates', shape: { as: 'calendar', title: 'id', start: 'at' } } },
   ] }] };
+  const idx = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'ontology', 'doc-elements.json'), 'utf8')), spec = idx.nodes.find((n) => n.kind === 'openspec_spec')
+  doc.pages[0].blocks.push({ id: 'dc', type: 'doc', x: 0, y: 6, w: 6, h: 6, props: { title: '', element: spec.id } })
   await p.goto('file://' + file);
   await p.waitForFunction(() => document.documentElement.dataset.ready === 'true', null, { timeout: 120000 });
   await p.evaluate((d) => { localStorage.clear(); localStorage.setItem('sovctx-builder-v1', JSON.stringify(d)) }, doc);
@@ -30,6 +32,13 @@ const { chromium } = require('playwright');
   assert.match(head, /^[A-Z][a-z]+ \d{4} \(\d+\)$/, 'month heading: ' + head); assert.ok(!/ \(0\)$/.test(head))
   const trendKeys = await p.locator('.cv-trend-k').textContent(); const yr = new Date().getUTCFullYear(); assert.ok(!trendKeys.includes('Latest (' + yr + ')'), 'the unfinished year is not the latest figure'); assert.match(trendKeys, /Latest \(\d{4}\)/); assert.match(await p.locator('.cv-trend').textContent(), new RegExp(yr + ' left out: the year is not over')); assert.match(trendKeys, /Next, average of last 3/)
   const cells = await p.locator('.cv-cal-i').evaluateAll((l) => l.map((x) => [x.textContent, x.title])); assert.ok(cells.length >= 2, 'event labels are drawn'); assert.equal(new Set(cells.map((c) => c[0])).size, cells.length, 'two days do not read alike: ' + JSON.stringify(cells)); cells.forEach(([t, full]) => { assert.ok(!/^C\.R/.test(t), 'cell shows the tail, not the shared start: ' + t); assert.ok(full.length >= t.replace('\u2026', '').length && full.length > 0, 'tooltip keeps the full title') })
+  const dtxt = await p.locator('.cv-doc').innerText(); assert.ok(dtxt.toLowerCase().includes(spec.title.toLowerCase()), 'doc block names the element'); spec.requirements.forEach((r) => assert.ok(dtxt.includes(r.name), 'requirement shown: ' + r.name))
+  assert.equal(await p.locator('.cv-doc > ul').first().locator('li').count(), spec.requirements.length, 'one line per requirement'); assert.ok(dtxt.includes('Links to'), 'the spec shows what it belongs to')
+  await p.locator('.bd-b').filter({ has: p.locator('.cv-doc') }).click({ position: { x: 20, y: 20 } })
+  const picker = p.locator('select').filter({ has: p.locator('option', { hasText: 'Choose a document' }) }); await picker.waitFor()
+  assert.equal(await picker.locator('option').count(), idx.nodes.length + 1, 'the picker lists every element'); assert.equal(await picker.inputValue(), spec.id, 'the picker shows the chosen document')
+  const other = idx.nodes.find((n) => n.kind === 'schema'); await picker.selectOption(other.id); await p.waitForFunction((t) => document.querySelector('.cv-doc .cv-bt').textContent.toLowerCase() === t.toLowerCase(), other.title)
+  await picker.selectOption(spec.id); await p.waitForFunction((t) => document.querySelector('.cv-doc .cv-bt').textContent.toLowerCase() === t.toLowerCase(), spec.title); step('Doc picker lists every element and changes the block')
   assert.equal(await p.locator('.bd-b .cv-note').count(), 0, 'a block fell back to its empty message'); step('Trend and Calendar draw the real store: ' + head)
 
   // 2. month paging goes only to months that have rows, by mouse and keyboard
@@ -55,7 +64,7 @@ const { chromium } = require('playwright');
   await p.getByRole('button', { name: 'Page', exact: true }).click().catch(() => {})
   const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.locator('#bd-exp1').click()])
   const out = fs.readFileSync(await dl.path(), 'utf8')
-  assert.match(out, /<table class="cal">/); assert.match(out, /<td class="has">/); assert.match(out, /Latest \(\d{4}\)/); assert.match(out, new RegExp(new Date().getUTCFullYear() + ' left out: the year is not over')); assert.match(out, /<polyline /)
+  assert.ok(out.includes('<figcaption>' + spec.title + '</figcaption>') && out.includes(spec.requirements[0].name), 'exported HTML has the doc block'); assert.match(out, /<table class="cal">/); assert.match(out, /<td class="has">/); assert.match(out, /Latest \(\d{4}\)/); assert.match(out, new RegExp(new Date().getUTCFullYear() + ' left out: the year is not over')); assert.match(out, /<polyline /)
   assert.ok(!/No dated rows|Not enough history/.test(out)); step('exported HTML has the month grid and the trend: ' + out.length + ' bytes')
 
   // 6. with the bindings removed, a dated source dropped on the Calendar binds it; a source with no date column is refused

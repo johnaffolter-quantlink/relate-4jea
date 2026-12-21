@@ -468,6 +468,12 @@
    "type": "layer",
    "label": "Agent cost",
    "what": "What each agent has cost, from the repo's own records: calls, wasted calls, tokens and dollars where a price is known, and which agents are not metered at all."
+  },
+  {
+   "id": "doc-elements",
+   "type": "layer",
+   "label": "Spec, doc and schema files",
+   "what": "Every spec, doc and schema file in the repo as one element with its parts and links, so a Doc block can show a file without opening it."
   }
  ],
  "pages": {

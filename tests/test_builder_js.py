@@ -315,6 +315,41 @@ def test_calendar_cell_label_keeps_the_part_that_tells_days_apart():
 
 
 @node
+def test_doc_block_shows_parts_links_and_backlinks_from_the_index():
+    out = run("""B.setDocs({nodes:[
+      {id:'file:s',kind:'openspec_spec',title:'s spec',path:'openspec/s.md',change:'c1',requirements:[{name:'A',scenarios:[{},{}]},{name:'B',scenarios:[{}]}]},
+      {id:'file:t',kind:'openspec_tasks',title:'tasks',path:'t.md',tasks:{done:1,total:3}},
+      {id:'file:k',kind:'schema',title:'k.json',path:'k.json',keys:['a','b']},{id:'change:c1',kind:'openspec_change',title:'c1',path:'openspec/c1'}],
+      edges:[{from:'file:s',to:'change:c1',type:'part_of'},{from:'file:t',to:'file:s',type:'links_to'}]});
+    const d=B.docOf('file:s'),blk={...B.newBlock('doc'),props:{title:'',element:'file:s'}};
+    const doc=(el)=>({v:1,pages:[{id:'p',name:'P',blocks:[{...B.newBlock('doc'),props:{title:'',element:el}}]}]});
+    console.log(JSON.stringify({d,t:B.docOf('file:t').parts,k:B.docOf('file:k').parts,ch:B.docOf('change:c1').linkedFrom,none:B.docOf('nope'),
+      spec:B.blockSpec(blk,[],{}).children[0],needs:B.TYPES.doc.needs||null,
+      empty:B.validate(doc(''),[]).map(x=>x.why),gone:B.validate(doc('file:zz'),[]).map(x=>x.why),ok:B.validate(doc('file:s'),[]),
+      html:B.toHtml(doc('file:s'),{title:'x',when:'now',state:()=>2001,specFor:(b)=>B.blockSpec(b)}).includes('A <small>2 scenarios</small>'),opts:B.docOptions().map(o=>o[0])}))""")
+    assert out["d"]["parts"] == [{"name": "A", "note": "2 scenarios"}, {"name": "B", "note": "1 scenario"}]
+    assert out["d"]["kind"] == "OpenSpec spec" and out["d"]["links"] == [{"id": "change:c1", "title": "c1", "type": "part_of"}]
+    assert out["d"]["linkedFrom"] == [{"id": "file:t", "title": "tasks", "type": "links_to"}]
+    assert out["t"] == [{"name": "Tasks", "note": "1 of 3 done"}] and [x["name"] for x in out["k"]] == ["a", "b"]
+    assert out["ch"] == [{"id": "file:s", "title": "s spec", "type": "part_of"}] and out["none"] is None
+    assert out["spec"] == {"type": "Doc", "props": {"title": "", "element": "file:s"}} and out["needs"] is None
+    assert out["empty"] and "no document" in out["empty"][0] and out["gone"] and "not in this build" in out["gone"][0] and out["ok"] == []
+    assert out["html"] and out["opts"] == ["change:c1", "file:s", "file:t", "file:k"]  # options are sorted by kind label, then title
+
+
+@node
+def test_doc_block_agrees_with_the_real_index_and_the_spec_text():
+    import re
+    d = json.loads((ROOT / "ontology/doc-elements.json").read_text())
+    spec = next(n for n in d["nodes"] if n["kind"] == "openspec_spec")
+    text = (ROOT / spec["path"]).read_text()
+    out = run("B.setDocs(" + json.dumps(d) + ");console.log(JSON.stringify(B.docOf(" + json.dumps(spec["id"]) + ")))")
+    assert [p["name"] for p in out["parts"]] == re.findall(r"^### Requirement:\s*(.*)$", text, re.M)
+    assert sum(int(p["note"].split()[0]) for p in out["parts"]) == len(re.findall(r"^#### Scenario:", text, re.M))
+    assert out["path"] == spec["path"] and out["linkedFrom"] == [] and out["links"][0]["id"] == "change:" + spec["change"]
+
+
+@node
 def test_trend_leaves_out_an_unfinished_year_unless_asked_to_keep_it():
     out = run("""const d=[['2022',10],['2023',20],['2024',30],['2025',40],['2026',3]].map(([label,value])=>({label,value}));
     const skip=B.trendOf(d,3,{year:2026}),keep=B.trendOf(d,3,{year:2026,partial:'keep'}),past=B.trendOf(d,3,{year:2027}),

@@ -545,6 +545,28 @@
           "month"
         ]
       }
+    },
+    "Doc": {
+      "props": {
+        "title": {
+          "type": "string"
+        },
+        "element": {
+          "type": "string"
+        }
+      },
+      "slots": [],
+      "refs": [],
+      "relations": {
+        "parent": [
+          "*"
+        ],
+        "children": []
+      },
+      "state": {
+        "persisted": [],
+        "derived": []
+      }
     }
   },
   "card": {

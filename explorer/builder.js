@@ -13,6 +13,7 @@ const BuilderCore = (() => {
     trend: { label: 'Trend', w: 6, h: 5, props: { title: 'Trend', periods: 3, partial: 'skip' }, needs: 'chart' },
     calendar: { label: 'Calendar', w: 6, h: 6, props: { title: 'Calendar' }, needs: 'calendar' },
     table: { label: 'Table', w: 6, h: 5, props: { title: 'Table' }, needs: 'table' },
+    doc: { label: 'Doc', w: 6, h: 6, props: { title: '', element: '' } },
     range: { label: 'Slider', w: 6, h: 1, props: { label: 'As-of year', state: 'asOf', min: 1980, max: 2026 } },
     filter: { label: 'Filter', w: 6, h: 1, props: { label: 'Statute', state: 'statute', options: '' } },
     nav: { label: 'Page link', w: 3, h: 1, props: { label: 'Next page', page: '' } },
@@ -144,6 +145,22 @@ const BuilderCore = (() => {
     const projected = last.reduce((a, v) => a + v, 0) / k, latest = d[d.length - 1].value
     return { points: d, latest, projected, low: Math.min(...last), high: Math.max(...last), periods: k, skipped, change: latest ? (projected - latest) / Math.abs(latest) : null }
   }
+  /** The spec, doc and schema file elements (ontology/doc-elements.json) a Doc block can show. The page sets them once at start. */
+  let DOCS = {}, EDGES = []
+  function setDocs(d) { DOCS = {}; EDGES = []; if (d && Array.isArray(d.nodes)) { d.nodes.forEach((n) => { DOCS[n.id] = n }); EDGES = d.edges || [] } }
+  const DOC_KINDS = { openspec_spec: 'OpenSpec spec', openspec_change: 'OpenSpec change', openspec_proposal: 'OpenSpec proposal', openspec_tasks: 'OpenSpec tasks', openspec_design: 'OpenSpec design', openspec_project: 'OpenSpec project', doc: 'Doc', schema: 'Schema' }
+  /** One element as a reader sees it: what it is, its parts (requirements and their scenarios, task count, schema keys or headings), what it links to and what links to it. */
+  function docOf(id) {
+    const n = DOCS[id]; if (!n) return null
+    const one = (m, k) => m + ' ' + k + (m === 1 ? '' : 's')
+    const parts = n.requirements ? n.requirements.map((r) => ({ name: r.name, note: one(r.scenarios.length, 'scenario') }))
+      : n.tasks ? [{ name: 'Tasks', note: n.tasks.done + ' of ' + n.tasks.total + ' done' }]
+      : (n.keys || n.shapes || n.headings || []).slice(0, 12).map((k) => ({ name: String(k), note: '' }))
+    const ref = (e, side) => ({ id: e[side], title: (DOCS[e[side]] || {}).title || e[side], type: e.type })
+    return { id, title: n.title, kind: DOC_KINDS[n.kind] || n.kind, path: n.path, parts,
+      links: EDGES.filter((e) => e.from === id).slice(0, 8).map((e) => ref(e, 'to')), linkedFrom: EDGES.filter((e) => e.to === id).slice(0, 8).map((e) => ref(e, 'from')) }
+  }
+  function docOptions() { return Object.values(DOCS).sort((a, c) => (DOC_KINDS[a.kind] || a.kind).localeCompare(DOC_KINDS[c.kind] || c.kind) || a.title.localeCompare(c.title) || a.id.localeCompare(c.id)).map((n) => [n.id, (DOC_KINDS[n.kind] || n.kind) + ' / ' + n.title + (n.kind === 'openspec_spec' && n.change ? ' (' + n.change + ')' : '')]) }
   /** What a narrow calendar cell shows for an event title: the part that tells days apart. A kind prefix (`statute:`) and everything up to a section sign
    *  go, and a long remainder keeps its last four characters ("...105", the width a cell holds), because titles in one source share their start. The full title stays in the day list and the tooltip. */
   function cellLabel(t) {
@@ -190,6 +207,7 @@ const BuilderCore = (() => {
       case 'nav': return { type: 'Button', props: { label: p.label || 'Open', action: 'go-page', id: p.page || '' } }
       case 'stat': return { type: 'Kpis', props: { items: [{ label: p.label || '', value: b.src ? asBinding(b.src) : '–' }] } }
       case 'chart': return { type: 'Stack', children: [{ type: 'Chart', props: { title: p.title || '', data: b.src ? asBinding(b.src) : [] } }] }
+      case 'doc': return { type: 'Stack', children: [{ type: 'Doc', props: { title: p.title || '', element: String(p.element || '') } }] }
       case 'calendar': return { type: 'Stack', children: [{ type: 'Calendar', props: { title: p.title || '', events: b.src ? asBinding(b.src) : [] } }] }
       case 'trend': return { type: 'Stack', children: [{ type: 'Trend', props: { title: p.title || '', periods: Number(p.periods) || 3, partial: p.partial === 'keep' ? 'keep' : 'skip', data: b.src ? asBinding(b.src) : [] } }] }
       case 'table': return { type: 'Stack', children: [{ type: 'Text', props: { text: p.title || '', size: 'title' } }, { type: 'Table', props: b.src ? { columns: b.src.shape.cols, rows: asBinding(b.src) } : { columns: [], rows: [] } }] }
@@ -312,6 +330,7 @@ const BuilderCore = (() => {
       if (TYPES[b.type] && TYPES[b.type].needs && !b.src) bad.push({ page: pg.id, block: b.id, why: at + ' has no data source yet' })
       if (b.src && sourceIds && !sourceIds.includes(b.src.id)) bad.push({ page: pg.id, block: b.id, why: at + ' uses ' + b.src.id + ', which is not in the graph' })
       if (b.src) Object.keys(b.src.params || {}).forEach((k) => { const v = b.src.params[k]; if (typeof v === 'string' && v[0] === '$' && !known.has(v.slice(1))) bad.push({ page: pg.id, block: b.id, why: at + ' follows ' + v + ', but no slider or filter in this document sets it' }) })
+      if (b.type === 'doc') { const el = b.props.element; if (!el) bad.push({ page: pg.id, block: b.id, why: at + ' has no document chosen yet' }); else if (Object.keys(DOCS).length && !DOCS[el]) bad.push({ page: pg.id, block: b.id, why: at + ' uses ' + el + ', which is not in this build' }) }
       if (b.type === 'filter' && !/^\w+$/.test(b.props.state || '')) bad.push({ page: pg.id, block: b.id, why: at + ' needs a state name made of letters, digits or underscores' })
       if (b.x < 0 || b.x + b.w > COLS) bad.push({ page: pg.id, block: b.id, why: at + ' sits outside the grid' })
     }))
@@ -380,7 +399,7 @@ const BuilderCore = (() => {
       .map((t) => ({ ...t, blocks: t.blocks.map((b) => ({ ...b, ...fit(b) })) }))
   }
   /** Tiny line icons (16 grid) for the toolbar. */
-  const ICONS = { filter: 'M2 3h12L9 9v4l-2-1V9z', heading: 'M3 3v10M13 3v10M3 8h10', text: 'M2 4h12M2 8h12M2 12h8', stat: 'M3 13V6l4 3 3-6 3 5v5z', chart: 'M3 13V8M7 13V3M11 13V6M15 13V9', trend: 'M2 12l4-4 3 2 5-6M11 4h3v3', calendar: 'M2 4h12v10H2zM2 7h12M5 2v3M11 2v3', table: 'M2 3h12v10H2zM2 7h12M6 3v10', range: 'M2 8h12M9 5v6', nav: 'M3 8h9M9 4l4 4-4 4', decision: 'M8 2l6 6-6 6-6-6z' }
+  const ICONS = { filter: 'M2 3h12L9 9v4l-2-1V9z', heading: 'M3 3v10M13 3v10M3 8h10', text: 'M2 4h12M2 8h12M2 12h8', stat: 'M3 13V6l4 3 3-6 3 5v5z', chart: 'M3 13V8M7 13V3M11 13V6M15 13V9', trend: 'M2 12l4-4 3 2 5-6M11 4h3v3', calendar: 'M2 4h12v10H2zM2 7h12M5 2v3M11 2v3', doc: 'M4 2h6l3 3v9H4zM10 2v3h3M6 8h5M6 11h5', table: 'M2 3h12v10H2zM2 7h12M6 3v10', range: 'M2 8h12M9 5v6', nav: 'M3 8h9M9 4l4 4-4 4', decision: 'M8 2l6 6-6 6-6-6z' }
   /** Reading order for one-column layouts: top to bottom, then left to right. */
   const readingOrder = (blocks) => [...blocks].sort((a, b) => a.y - b.y || a.x - b.x).map((b) => b.id)
   /** A parsed import must be a doc this builder wrote; refuse anything else instead of guessing. */
@@ -418,6 +437,14 @@ const BuilderCore = (() => {
         if (!c) return '<figure><figcaption>' + esc(p.title) + '</figcaption><p class="note">No dated rows.</p></figure>'
         return '<figure><figcaption>' + esc(p.title) + ' - ' + esc(c.label) + ' (' + c.count + ')</figcaption><table class="cal"><thead><tr>' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => '<th scope="col">' + d + '</th>').join('') + '</tr></thead><tbody>' +
           c.weeks.map((w) => '<tr>' + w.map((d) => d ? '<td' + (d.items.length ? ' class="has"' : '') + '><b>' + d.day + '</b>' + d.items.slice(0, 2).map((t) => '<span title="' + esc(String(t)) + '">' + esc(cellLabel(t)) + '</span>').join('') + (d.items.length > 2 ? '<span>+' + (d.items.length - 2) + ' more</span>' : '') + '</td>' : '<td></td>').join('') + '</tr>').join('') + '</tbody></table></figure>'
+      }
+      case 'Doc': {
+        const d = docOf(p.element)
+        if (!d) return '<figure><figcaption>' + esc(p.title) + '</figcaption><p class="note">No document chosen.</p></figure>'
+        const li = (a) => a.map((x) => '<li>' + esc(x.title) + ' <small>' + esc(x.type) + '</small></li>').join('')
+        return '<figure><figcaption>' + esc(p.title || d.title) + '</figcaption><p class="note">' + esc(d.kind) + ' - ' + esc(d.path) + '</p>' +
+          (d.parts.length ? '<ul>' + d.parts.map((x) => '<li>' + esc(x.name) + (x.note ? ' <small>' + esc(x.note) + '</small>' : '') + '</li>').join('') + '</ul>' : '') +
+          (d.links.length ? '<p class="note">Links to</p><ul>' + li(d.links) + '</ul>' : '') + (d.linkedFrom.length ? '<p class="note">Linked from</p><ul>' + li(d.linkedFrom) + '</ul>' : '') + '</figure>'
       }
       case 'Trend': {
         const t = trendOf(p.data, p.periods, { partial: p.partial })
@@ -467,7 +494,7 @@ const BuilderCore = (() => {
     const nav = doc.pages.length > 1 ? '<nav aria-label="Pages">' + doc.pages.map((pg) => '<a href="#page-' + esc(pg.id) + '">' + esc(pg.name) + '</a>').join('') + '</nav>' : ''
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><style>' + EXPORT_CSS + '</style></head><body><header><h1>' + title + '</h1><p class="snap">A snapshot taken ' + esc(ctx.when || '') + '. Sliders and filters show the value they held; nothing here runs or connects anywhere.</p>' + nav + '</header><main>' + pages + '</main></body></html>'
   }
-  return { toHtml, COLS, TYPES, STARTERS, fit, overlap, settle, slide, resize, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, trendOf, calendarOf, cellLabel, makeTemplate, plan, placeTemplate, parseTemplates, stateNames, lines, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
+  return { toHtml, COLS, TYPES, STARTERS, fit, overlap, settle, slide, resize, freeSpot, align, distribute, matchSize, guides, suggestShape, fitsSource, asBinding, autoBind, PRESETS, HOPS, gaps, problems, ICONS, trendOf, calendarOf, cellLabel, setDocs, docOf, docOptions, makeTemplate, plan, placeTemplate, parseTemplates, stateNames, lines, blockSpec, decisionRequest, decisionView, gateStatus, isGate, GATE_OPTIONS, newBlock, newPage, newDoc, wires, validate, readingOrder, parseDoc }
 })()
 
 function renderBuilder(root) {
@@ -780,6 +807,7 @@ function renderBuilder(root) {
     if (['stat', 'range', 'filter'].includes(b.type)) field('Label', 'label')
     if (b.type === 'filter') { field('Shared state name', 'state'); const f = el('label', 'bd-f', 'Choices (one per line; empty offers every statute)'); const ta = el('textarea'); ta.rows = 3; ta.value = b.props.options || ''; ta.onchange = () => { snap(); b.props.options = ta.value; commit(false) }; f.appendChild(ta); i.appendChild(f); i.appendChild(el('p', 'stat', 'Any source parameter set to $' + (b.props.state || 'name') + ' follows this choice on every page.')) }
     if (['chart', 'trend', 'calendar', 'table'].includes(b.type)) field('Title', 'title')
+    if (b.type === 'doc') { field('Title (optional)', 'title'); field('Document', 'element', 'select', [['', 'Choose a document'], ...B.docOptions()]) }
     if (b.type === 'trend') { field('Periods to average', 'periods', 'number'); field('Unfinished year', 'partial', 'select', [['skip', 'Leave it out'], ['keep', 'Include it']]) }
     if (b.type === 'range') { field('Shared state', 'state', 'select', [['asOf', 'asOf (year)']]); field('From', 'min', 'number'); field('To', 'max', 'number') }
     if (b.type === 'decision') {
@@ -874,7 +902,7 @@ function renderBuilder(root) {
       row.onclick = () => { pageId = p.id; sel.clear(); renderAll() }; tr.appendChild(row)
       if (p.id !== pageId) return
       B.readingOrder(p.blocks).forEach((id) => {
-        const b = p.blocks.find((x) => x.id === id), r = el('button', 'bd-tr blk' + (sel.has(id) ? ' on' : ''), B.TYPES[b.type].label + (b.src ? ' ← ' + ((SRC.get(b.src.id) || {}).title || b.src.id) : (B.TYPES[b.type].needs ? ' (unbound)' : ''))); r.type = 'button'; r.setAttribute('role', 'treeitem')
+        const b = p.blocks.find((x) => x.id === id), r = el('button', 'bd-tr blk' + (sel.has(id) ? ' on' : ''), B.TYPES[b.type].label + (b.src ? ' ← ' + ((SRC.get(b.src.id) || {}).title || b.src.id) : b.type === 'doc' ? ' ← ' + ((B.docOf(b.props.element) || {}).title || 'none chosen') : (B.TYPES[b.type].needs ? ' (unbound)' : ''))); r.type = 'button'; r.setAttribute('role', 'treeitem')
         r.onclick = (ev) => { if (mode === 'sources') mode = 'design'; ev.shiftKey ? (sel.has(id) ? sel.delete(id) : sel.add(id)) : (sel = new Set([id])); renderAll() }; tr.appendChild(r)
       })
     })
