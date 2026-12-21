@@ -146,7 +146,15 @@ def make_handler(db, port, read_only=False):
                 return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
             if u.path == "/api/ping":
                 return self._send(
-                    200, {"ok": True, "get": sorted(GET), "post": sorted(POST), "sources": sorted(sources()), "geo": sorted(geo_ops()), "writable": not read_only}
+                    200,
+                    {
+                        "ok": True,
+                        "get": sorted(GET),
+                        "post": sorted(POST),
+                        "sources": sorted(sources()),
+                        "geo": sorted(geo_ops()),
+                        "writable": not read_only,
+                    },
                 )
             if u.path == "/api/demo":
                 from . import cli, cookbookapi, usecases

@@ -25,12 +25,18 @@ def sources() -> dict:
     global _SOURCES
     if _SOURCES is None:
         cy = {b["id"]: b for b in json.loads((ROOT / "ontology" / "ui-bindings.json").read_text())["queries"]}
-        by_op = {s["operationId"]: s["id"] for s in json.loads((ROOT / "ontology" / "sources.json").read_text())["sources"]}
+        by_op = {
+            s["operationId"]: s["id"] for s in json.loads((ROOT / "ontology" / "sources.json").read_text())["sources"]
+        }
         out = {}
         for item in spec()["paths"].values():
             op = item["get"]
             b = cy[by_op[op["operationId"]]]
-            out[op["operationId"]] = (b["cypher"], {p["name"]: p["schema"]["type"] for p in op["parameters"]}, b["limit"])
+            out[op["operationId"]] = (
+                b["cypher"],
+                {p["name"]: p["schema"]["type"] for p in op["parameters"]},
+                b["limit"],
+            )
         _SOURCES = out
     return _SOURCES
 
@@ -99,7 +105,9 @@ def mcp_tools() -> dict:
     out = {}
     for name, (desc, props, req) in geospec.mcp_tools(s).items():
         op = name.removeprefix("sovctx_")
-        ref = next(i["get"] for i in s["paths"].values() if i["get"]["operationId"] == op)["responses"]["200"]["content"]["application/json"]["schema"]["items"]["$ref"]
+        ref = next(i["get"] for i in s["paths"].values() if i["get"]["operationId"] == op)["responses"]["200"][
+            "content"
+        ]["application/json"]["schema"]["items"]["$ref"]
         cols = list(s["components"]["schemas"][ref.rsplit("/", 1)[1]]["properties"])
         out[name] = (f"{desc}. Read-only. Rows have: {', '.join(cols)}.", props, req)
     return out

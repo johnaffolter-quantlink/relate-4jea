@@ -17,6 +17,7 @@ OPS = [(i["get"]["operationId"], [p["name"] for p in i["get"]["parameters"]]) fo
 
 def rpc(method, params=None, env=None):
     import os
+
     old = os.environ.get("SOVCTX_TOOLS")
     try:
         if env:
@@ -53,7 +54,11 @@ def test_listed_only_with_tools_all_and_marked_read_only():
     assert set(sources.MCP_TOOLS) <= names(out)
     for t in out["tools"]:
         if t["name"] in sources.MCP_TOOLS:
-            assert t["annotations"]["readOnlyHint"] and t["annotations"]["idempotentHint"] and not t["annotations"]["destructiveHint"]
+            assert (
+                t["annotations"]["readOnlyHint"]
+                and t["annotations"]["idempotentHint"]
+                and not t["annotations"]["destructiveHint"]
+            )
 
 
 @pytest.mark.parametrize("op,names", OPS)
@@ -65,12 +70,21 @@ def test_each_tool_returns_the_rows_the_http_route_and_the_schema_describe(op, n
     cypher, _types, limit = sources.sources()[op]
     with open_store(m.DEFAULT_DB, read_only=True) as c:
         direct = q.run(c, cypher, {n: args[n] for n in names}, limit)["rows"]
-    assert out["source"] == op and out["rows"] == json.loads(json.dumps(direct, default=str)) and out["count"] == len(direct)
-    item = next(i["get"] for i in API["paths"].values() if i["get"]["operationId"] == op)["responses"]["200"]["content"]["application/json"]["schema"]
+    assert (
+        out["source"] == op
+        and out["rows"] == json.loads(json.dumps(direct, default=str))
+        and out["count"] == len(direct)
+    )
+    item = next(i["get"] for i in API["paths"].values() if i["get"]["operationId"] == op)["responses"]["200"][
+        "content"
+    ]["application/json"]["schema"]
     jsonschema.Draft202012Validator({**item, "components": API["components"]}).validate(out["rows"])
 
 
-API_TYPES = {i["get"]["operationId"]: {p["name"]: p["schema"]["type"] for p in i["get"]["parameters"]} for i in API["paths"].values()}
+API_TYPES = {
+    i["get"]["operationId"]: {p["name"]: p["schema"]["type"] for p in i["get"]["parameters"]}
+    for i in API["paths"].values()
+}
 
 
 def test_bad_calls_are_refused_with_a_reason_and_nothing_runs():

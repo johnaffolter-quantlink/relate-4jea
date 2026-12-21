@@ -16,8 +16,8 @@ import re
 import urllib.request
 
 from . import decide as dc
-from . import meter
 from . import mcp_server as M
+from . import meter
 from . import queries as q
 
 READ = (
@@ -281,7 +281,12 @@ def answer_model(conn, text, url, history=None):
         with meter.timed("chat", "model-call", model=model) as mt:
             r = dc._post(url + "/chat/completions", body, h, 120)
             u = r.get("usage") or {}
-            mt.update(tokens_in=u.get("prompt_tokens"), tokens_out=u.get("completion_tokens"), chars_in=len(json.dumps(body)), chars_out=len(json.dumps(r)))
+            mt.update(
+                tokens_in=u.get("prompt_tokens"),
+                tokens_out=u.get("completion_tokens"),
+                chars_in=len(json.dumps(body)),
+                chars_out=len(json.dumps(r)),
+            )
         m = r["choices"][0]["message"]
         calls = m.get("tool_calls") or []
         if not calls:

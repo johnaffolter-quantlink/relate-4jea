@@ -1,6 +1,10 @@
 """The builder's layout and binding rules run under Node; the template is wired to inline the file."""
-import json, shutil, subprocess
+
+import json
+import shutil
+import subprocess
 from pathlib import Path
+
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -8,7 +12,12 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 
 
 def run(js: str):
-    r = subprocess.run(["node", "-e", f"const B=require('{ROOT}/explorer/builder.js');{js}"], capture_output=True, text=True, timeout=30)
+    r = subprocess.run(
+        ["node", "-e", f"const B=require('{ROOT}/explorer/builder.js');{js}"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
     assert r.returncode == 0, r.stderr
     return json.loads(r.stdout)
 
@@ -31,18 +40,28 @@ def test_align_distribute_and_match():
     const l=B.align(bl,['a','b','c'],'left').map(b=>b.x),r=B.align(bl,['a','b','c'],'right').map(b=>b.x),d=B.distribute(bl,['a','b','c'],'h').map(b=>b.x),
     one=B.align(bl,['a'],'left'),w=B.matchSize([{...bl[0],w:5},bl[1]],['a','b'],'w').map(b=>b.w);
     console.log(JSON.stringify({l,r,d,noop:one===bl,w}))""")
-    assert out["l"] == [0, 0, 0] and out["r"] == [10, 10, 10] and out["d"] == [0, 5, 10] and out["noop"] and out["w"] == [5, 5]
+    assert (
+        out["l"] == [0, 0, 0]
+        and out["r"] == [10, 10, 10]
+        and out["d"] == [0, 5, 10]
+        and out["noop"]
+        and out["w"] == [5, 5]
+    )
 
 
 @node
 def test_guides_name_what_lines_up():
-    out = run("""const bl=[{id:'a',x:0,y:0,w:4,h:2},{id:'b',x:6,y:0,w:4,h:2}];console.log(JSON.stringify(B.guides(bl,bl[1]).map(g=>g.axis+':'+g.kind)))""")
+    out = run(
+        """const bl=[{id:'a',x:0,y:0,w:4,h:2},{id:'b',x:6,y:0,w:4,h:2}];console.log(JSON.stringify(B.guides(bl,bl[1]).map(g=>g.axis+':'+g.kind)))"""
+    )
     assert "y:top" in out and "y:bottom" in out and not any(g.startswith("x:left") for g in out)
 
 
 @node
 def test_source_shapes_follow_the_columns():
-    out = run("""const s={y:'2013',n:36};console.log(JSON.stringify({chart:B.suggestShape('chart',['y','n'],s),stat:B.suggestShape('stat',['y','n'],s),none:B.suggestShape('chart',['t'],{t:'x'}),fits:B.fitsSource(['t'],{t:'x'})}))""")
+    out = run(
+        """const s={y:'2013',n:36};console.log(JSON.stringify({chart:B.suggestShape('chart',['y','n'],s),stat:B.suggestShape('stat',['y','n'],s),none:B.suggestShape('chart',['t'],{t:'x'}),fits:B.fitsSource(['t'],{t:'x'})}))"""
+    )
     assert out["chart"] == {"as": "chart", "x": "y", "y": "n"} and out["stat"] == {"as": "value", "col": "n"}
     assert out["none"] is None and out["fits"] == ["stat", "table"]
 
@@ -82,8 +101,14 @@ def test_decision_request_matches_the_decisions_api_shape():
     const rows=[{id:'a'}];const t=f=>{try{return f()}catch(e){return e.message}};
     console.log(JSON.stringify({p:B.decisionRequest(mk('predicate',''),rows),c:B.decisionRequest(mk('choice','keep: still good\\nreview: check it'),rows).questions[0].choices,
      s:B.decisionRequest(mk('score','low\\nhigh'),rows).questions[0].levels,bad:t(()=>B.decisionRequest(mk('choice','one'),rows)),none:t(()=>B.decisionRequest({props:{kind:'predicate',question:' '}},rows))}))""")
-    assert out["p"]["questions"][0] == {"type": "predicate", "name": "decision", "instructions": "Is it stale?"} and out["p"]["input"] == '[{"id":"a"}]'
-    assert out["c"][0] == {"value": "keep", "description": "still good"} and out["s"] == [{"label": "low"}, {"label": "high"}]
+    assert (
+        out["p"]["questions"][0] == {"type": "predicate", "name": "decision", "instructions": "Is it stale?"}
+        and out["p"]["input"] == '[{"id":"a"}]'
+    )
+    assert out["c"][0] == {"value": "keep", "description": "still good"} and out["s"] == [
+        {"label": "low"},
+        {"label": "high"},
+    ]
     assert out["bad"].startswith("A choice needs") and out["none"].startswith("Write the question")
 
 
@@ -110,7 +135,17 @@ def test_gate_fails_closed():
     out = run("""const a=c=>JSON.stringify({answers:[{type:'choice',name:'decision',choice:c}]});
     console.log(JSON.stringify([B.gateStatus(a('clear')),B.gateStatus(a('caution')),B.gateStatus(a('Clear ')),B.gateStatus(''),B.gateStatus('{bad'),B.gateStatus('{"answers":[]}'),B.gateStatus(JSON.stringify({answers:[{type:'predicate',probability:1}]})),
       B.isGate({props:{kind:'choice',options:B.GATE_OPTIONS}}),B.isGate({props:{kind:'choice',options:'a\\nb'}})]))""")
-    assert out == ["approved", "user-approval", "user-approval", "user-approval", "user-approval", "user-approval", "user-approval", True, False]
+    assert out == [
+        "approved",
+        "user-approval",
+        "user-approval",
+        "user-approval",
+        "user-approval",
+        "user-approval",
+        "user-approval",
+        True,
+        False,
+    ]
 
 
 @node
@@ -170,7 +205,18 @@ def test_exported_html_is_static_escaped_and_keeps_page_links():
     const h=B.toHtml(d,{title:'A & B',when:'now',state:n=>2001,specFor});
     console.log(JSON.stringify({script:/<script/i.test(h),img:h.includes('<img'),esc:h.includes('&lt;img src=x'),link:h.includes('href="#page-'+p2.id+'"'),lost:h.includes('link target missing'),
       dec:h.includes('83% yes'),sl:h.includes('<b>2001</b>'),title:h.includes('<title>A &amp; B</title>'),pages:(h.match(/<section class="page"/g)||[]).length,nav:h.includes('Two &lt;b&gt;')}))""")
-    assert out == {"script": False, "img": False, "esc": True, "link": True, "lost": True, "dec": True, "sl": True, "title": True, "pages": 2, "nav": True}
+    assert out == {
+        "script": False,
+        "img": False,
+        "esc": True,
+        "link": True,
+        "lost": True,
+        "dec": True,
+        "sl": True,
+        "title": True,
+        "pages": 2,
+        "nav": True,
+    }
 
 
 @node
@@ -181,7 +227,15 @@ def test_single_page_export_holds_only_that_page_and_says_what_it_left_out():
     const one=B.toHtml(d,{only:d.pages[0].id,title:'One',state:st,specFor}),all=B.toHtml(d,{title:'All',state:st,specFor});
     console.log(JSON.stringify({pages:(one.match(/<section class="page"/g)||[]).length,left:one.includes('Second page text'),note:one.includes('on a page not in this export'),nav:one.includes('<nav'),allPages:(all.match(/<section class="page"/g)||[]).length,allLink:all.includes('href="#page-'+p2.id+'"'),
       none:(()=>{try{B.toHtml(d,{only:'zz',state:st,specFor})}catch(e){return e.message}})()}))""")
-    assert out == {"pages": 1, "left": False, "note": True, "nav": False, "allPages": 2, "allLink": True, "none": "That page is not in this document."}
+    assert out == {
+        "pages": 1,
+        "left": False,
+        "note": True,
+        "nav": False,
+        "allPages": 2,
+        "allLink": True,
+        "none": "That page is not in this document.",
+    }
 
 
 @node
@@ -193,8 +247,21 @@ def test_plan_reads_steps_from_the_document_and_names_the_next_one():
     d.pages[0].blocks[1].src={id:'q:a',params:{},shape:{as:'value',col:'n'}};const p2=B.plan(d,{},2);const p3=B.plan(d,{},0);const p4=B.plan(d,{previewed:true},0);const p5=B.plan(d,{previewed:true,exported:true},0);
     d.pages.push(B.newPage('Two'));const p6=B.plan(d,{previewed:true,exported:true},0);d.pages[0].blocks.push({...B.newBlock('nav'),id:'n',props:{label:'Go',page:d.pages[1].id}});const p7=B.plan(d,{},0);
     console.log(JSON.stringify({n0:nx(p0),n1:nx(p1),u1:p1.unbound,d1:ids(p1),n2:nx(p2),n3:nx(p3),n4:nx(p4),n5:nx(p5),total:p5.total,loose:p6.loose.length,l7:p7.loose.length,pages7:p7.steps.find(s=>s.id==='pages').done,opt:p5.steps.filter(s=>s.optional).map(s=>s.id)}))""")
-    assert out == {"n0": "goal", "n1": "bind", "u1": ["s"], "d1": "goal,content,clean", "n2": "clean", "n3": "review", "n4": "ship", "n5": None,
-                   "total": 8, "loose": 1, "l7": 0, "pages7": True, "opt": ["control", "pages"]}
+    assert out == {
+        "n0": "goal",
+        "n1": "bind",
+        "u1": ["s"],
+        "d1": "goal,content,clean",
+        "n2": "clean",
+        "n3": "review",
+        "n4": "ship",
+        "n5": None,
+        "total": 8,
+        "loose": 1,
+        "l7": 0,
+        "pages7": True,
+        "opt": ["control", "pages"],
+    }
 
 
 @node
@@ -239,16 +306,21 @@ def test_supergraph_is_current_and_wired():
 def test_supergraph_has_every_layer_and_edges_resolve():
     out = sg("""const g=G.build(S,null);const c=G.count(g);console.log(JSON.stringify({c,dangling:g.dangling.length,
     fn:[...g.nodes.values()].some(n=>n.layer==='function'&&n.lang==='js'),py:[...g.nodes.values()].some(n=>n.layer==='function'&&n.lang==='py')}))""")
-    assert out["c"]["file"] and out["c"]["function"] and out["c"]["schema"] and out["c"]["logic"] and out["c"]["doc"] == 0
+    assert (
+        out["c"]["file"] and out["c"]["function"] and out["c"]["schema"] and out["c"]["logic"] and out["c"]["doc"] == 0
+    )
     assert out["dangling"] == 0 and out["fn"] and out["py"]
 
 
 @node
 def test_doc_joins_logic_schema_files_dynamically():
-    out = sg(DOC + """const g=G.build(S,doc),ch=G.chain(g,'c');
+    out = sg(
+        DOC
+        + """const g=G.build(S,doc),ch=G.chain(g,'c');
     console.log(JSON.stringify({q:ch.logic.filter(n=>n.sub==='query').map(n=>n.id),st:ch.logic.filter(n=>n.sub==='state').map(n=>n.name),
     comp:ch.schema.filter(n=>n.sub==='component').map(n=>n.name),fields:ch.schema.filter(n=>n.sub==='field').map(n=>n.name).sort(),
-    files:ch.files.map(f=>f.path),fnNames:G.reach(g,'doc:block:c').filter(n=>n.layer==='function').map(n=>n.name),drivers:ch.drivers.map(u=>u.id),fns:ch.functions>0}))""")
+    files:ch.files.map(f=>f.path),fnNames:G.reach(g,'doc:block:c').filter(n=>n.layer==='function').map(n=>n.name),drivers:ch.drivers.map(u=>u.id),fns:ch.functions>0}))"""
+    )
     assert out["q"] == ["logic:q:amend_by_statute"] and out["st"] == ["$statute"] and out["comp"] == ["Chart"]
     assert out["fields"] == ["n", "y"] and "ontology/sources.json" in out["files"] and "uiRender" in out["fnNames"]
     assert out["drivers"] == ["doc:block:f"]  # the filter that sets $statute is joined to the chart that reads it
@@ -256,29 +328,58 @@ def test_doc_joins_logic_schema_files_dynamically():
 
 @node
 def test_missing_query_is_dangling_not_dropped_and_edit_moves_the_join():
-    out = sg(DOC + """const g=G.build(S,doc);const before=G.chain(g,'z').dangling.map(e=>e.d);
+    out = sg(
+        DOC
+        + """const g=G.build(S,doc);const before=G.chain(g,'z').dangling.map(e=>e.d);
     doc.pages[0].blocks[3].src={id:'q:headline',params:{},shape:{as:'value',col:'total'}};const h=G.build(S,doc);
-    console.log(JSON.stringify({before,after:G.chain(h,'z').dangling.length,bound:G.chain(h,'z').logic.map(n=>n.id)}))""")
+    console.log(JSON.stringify({before,after:G.chain(h,'z').dangling.length,bound:G.chain(h,'z').logic.map(n=>n.id)}))"""
+    )
     assert "logic:q:gone" in out["before"] and out["after"] == 0 and "logic:q:headline" in out["bound"]
 
 
 @node
 def test_path_and_impact_cross_layers():
-    out = sg(DOC + """const g=G.build(S,doc);const p=G.path(g,'doc:block:c','file:ontology/sources.json');
+    out = sg(
+        DOC
+        + """const g=G.build(S,doc);const p=G.path(g,'doc:block:c','file:ontology/sources.json');
     const imp=G.impact(g,'logic:q:amend_by_statute').filter(n=>n.layer==='doc').map(n=>n.id);
-    console.log(JSON.stringify({p,imp,none:G.path(g,'doc:block:c','nope')}))""")
-    assert out["p"][0] == "doc:block:c" and out["p"][-1] == "file:ontology/sources.json" and "doc:block:c" in out["imp"] and out["none"] is None
+    console.log(JSON.stringify({p,imp,none:G.path(g,'doc:block:c','nope')}))"""
+    )
+    assert (
+        out["p"][0] == "doc:block:c"
+        and out["p"][-1] == "file:ontology/sources.json"
+        and "doc:block:c" in out["imp"]
+        and out["none"] is None
+    )
 
 
 @node
 def test_domains_align_blocks_kinds_and_packs():
-    out = sg(DOC + """const g=G.build(S,doc),ds=G.domains(g),by=Object.fromEntries(ds.map(d=>[d.id.slice(7),d]));
+    out = sg(
+        DOC
+        + """const g=G.build(S,doc),ds=G.domains(g),by=Object.fromEntries(ds.map(d=>[d.id.slice(7),d]));
     const ch=G.chain(g,'c').domains.map(d=>d.id);
     console.log(JSON.stringify({ids:Object.keys(by).sort(),cov:Object.fromEntries(ds.map(d=>[d.id.slice(7),d.coverage])),
     chart:ch.sort(),logicBlocks:by.logic.blocks.map(b=>b.id),fin:by.finance.records>0,re:by.real_estate.records>0,inn:by.innovation.records,
-    finBlocks:by.finance.blocks.length}))""")
-    assert out["ids"] == ["finance", "health", "hypotheses", "innovation", "ip", "learning", "logic", "proofs", "real_estate", "rewards"]
-    assert out["cov"]["real_estate"] == "partial" and out["cov"]["innovation"] == "declared" and out["cov"]["rewards"] == "declared"
+    finBlocks:by.finance.blocks.length}))"""
+    )
+    assert out["ids"] == [
+        "finance",
+        "health",
+        "hypotheses",
+        "innovation",
+        "ip",
+        "learning",
+        "logic",
+        "proofs",
+        "real_estate",
+        "rewards",
+    ]
+    assert (
+        out["cov"]["real_estate"] == "partial"
+        and out["cov"]["innovation"] == "declared"
+        and out["cov"]["rewards"] == "declared"
+    )
     assert out["inn"] == 0 and out["fin"] and out["re"]
     assert "domain:logic" in out["chart"]  # the chart reads Event, which law packs carry
     assert "doc:block:c" in out["logicBlocks"] and out["finBlocks"] >= 1  # Event is shared, so finance sees it too
@@ -286,7 +387,10 @@ def test_domains_align_blocks_kinds_and_packs():
 
 def test_every_domain_kind_is_a_known_label():
     import re
-    known = set(re.findall(r'"(\w+)",', (ROOT / "src/sovctx/queries.py").read_text().split("LABELS = [")[1].split("]")[0]))
+
+    known = set(
+        re.findall(r'"(\w+)",', (ROOT / "src/sovctx/queries.py").read_text().split("LABELS = [")[1].split("]")[0])
+    )
     for f in (ROOT / "packs").glob("*/nodes.jsonl"):
         known |= {(json.loads(l).get("label") or "") for l in f.read_text().splitlines()}
     ont = (ROOT / "src/sovctx/schema_data/ontology.yaml").read_text()
@@ -307,7 +411,9 @@ def test_trend_projection_is_a_labelled_average_with_an_honest_range():
 
 @node
 def test_calendar_cell_label_keeps_the_part_that_tells_days_apart():
-    out = run("""const L=B.cellLabel;console.log(JSON.stringify([L('statute:C.R.S. \u00a7 39-26-105'),L('statute:C.R.S. \u00a7 39-11-128'),L('Standup'),L('Quarterly planning review'),L(''),L(null),L('a:b')]))""")
+    out = run(
+        """const L=B.cellLabel;console.log(JSON.stringify([L('statute:C.R.S. \u00a7 39-26-105'),L('statute:C.R.S. \u00a7 39-11-128'),L('Standup'),L('Quarterly planning review'),L(''),L(null),L('a:b')]))"""
+    )
     assert out == ["\u2026105", "\u2026128", "\u2026ndup", "\u2026view", "", "", "b"]
     assert out[0] != out[1]  # two statutes no longer read alike
     assert out[4] == "" and out[5] == "" and out[6] == "b"  # empties and short titles are untouched
@@ -328,25 +434,41 @@ def test_doc_block_shows_parts_links_and_backlinks_from_the_index():
       empty:B.validate(doc(''),[]).map(x=>x.why),gone:B.validate(doc('file:zz'),[]).map(x=>x.why),ok:B.validate(doc('file:s'),[]),
       html:B.toHtml(doc('file:s'),{title:'x',when:'now',state:()=>2001,specFor:(b)=>B.blockSpec(b)}).includes('A <small>2 scenarios</small>'),opts:B.docOptions().map(o=>o[0])}))""")
     assert out["d"]["parts"] == [{"name": "A", "note": "2 scenarios"}, {"name": "B", "note": "1 scenario"}]
-    assert out["d"]["kind"] == "OpenSpec spec" and out["d"]["links"] == [{"id": "change:c1", "title": "c1", "type": "part_of"}]
+    assert out["d"]["kind"] == "OpenSpec spec" and out["d"]["links"] == [
+        {"id": "change:c1", "title": "c1", "type": "part_of"}
+    ]
     assert out["d"]["linkedFrom"] == [{"id": "file:t", "title": "tasks", "type": "links_to"}]
     assert out["t"] == [{"name": "Tasks", "note": "1 of 3 done"}] and [x["name"] for x in out["k"]] == ["a", "b"]
     assert out["ch"] == [{"id": "file:s", "title": "s spec", "type": "part_of"}] and out["none"] is None
     assert out["spec"] == {"type": "Doc", "props": {"title": "", "element": "file:s"}} and out["needs"] is None
-    assert out["empty"] and "no document" in out["empty"][0] and out["gone"] and "not in this build" in out["gone"][0] and out["ok"] == []
-    assert out["html"] and out["opts"] == ["change:c1", "file:s", "file:t", "file:k"]  # options are sorted by kind label, then title
+    assert (
+        out["empty"]
+        and "no document" in out["empty"][0]
+        and out["gone"]
+        and "not in this build" in out["gone"][0]
+        and out["ok"] == []
+    )
+    assert out["html"] and out["opts"] == [
+        "change:c1",
+        "file:s",
+        "file:t",
+        "file:k",
+    ]  # options are sorted by kind label, then title
 
 
 @node
 def test_doc_block_agrees_with_the_real_index_and_the_spec_text():
     import re
+
     d = json.loads((ROOT / "ontology/doc-elements.json").read_text())
     spec = next(n for n in d["nodes"] if n["kind"] == "openspec_spec")
     text = (ROOT / spec["path"]).read_text()
     out = run("B.setDocs(" + json.dumps(d) + ");console.log(JSON.stringify(B.docOf(" + json.dumps(spec["id"]) + ")))")
     assert [p["name"] for p in out["parts"]] == re.findall(r"^### Requirement:\s*(.*)$", text, re.M)
     assert sum(int(p["note"].split()[0]) for p in out["parts"]) == len(re.findall(r"^#### Scenario:", text, re.M))
-    assert out["path"] == spec["path"] and out["linkedFrom"] == [] and out["links"][0]["id"] == "change:" + spec["change"]
+    assert (
+        out["path"] == spec["path"] and out["linkedFrom"] == [] and out["links"][0]["id"] == "change:" + spec["change"]
+    )
 
 
 @node
@@ -359,11 +481,18 @@ def test_trend_leaves_out_an_unfinished_year_unless_asked_to_keep_it():
     console.log(JSON.stringify({skip:pick(skip),keep:pick(keep),past:pick(past),two,named:pick(named),def:B.TYPES.trend.props.partial,
       spec:B.blockSpec(blk,[],{}).children[0].props.partial,keepSpec:B.blockSpec({...blk,props:{...blk.props,partial:'keep'}},[],{}).children[0].props.partial,
       junk:B.blockSpec({...blk,props:{...blk.props,partial:'later'}},[],{}).children[0].props.partial}))""")
-    assert out["skip"] == {"latest": 40, "projected": 30, "skipped": "2026", "n": 4}  # 2026 is dropped, 2025 is the latest
+    assert out["skip"] == {
+        "latest": 40,
+        "projected": 30,
+        "skipped": "2026",
+        "n": 4,
+    }  # 2026 is dropped, 2025 is the latest
     assert out["keep"] == {"latest": 3, "projected": 73 / 3, "skipped": None, "n": 5}
     assert out["past"]["skipped"] is None and out["past"]["latest"] == 3  # the year has ended by then
     assert out["two"] is None  # after leaving the part year out, two periods are too few to project
-    assert out["named"]["skipped"] is None and out["named"]["latest"] == 9  # labels that are not years are never dropped
+    assert (
+        out["named"]["skipped"] is None and out["named"]["latest"] == 9
+    )  # labels that are not years are never dropped
     assert out["def"] == "skip" and out["spec"] == "skip" and out["keepSpec"] == "keep" and out["junk"] == "skip"
 
 
@@ -372,7 +501,13 @@ def test_trend_block_binds_like_a_chart_and_exports_its_numbers():
     out = run("""const b={...B.newBlock('trend'),src:{id:'q:x',shape:{as:'chart',x:'y',y:'n'}}};
     const spec=B.blockSpec(b,[],{});console.log(JSON.stringify({needs:B.TYPES.trend.needs,fits:B.fitsSource(['y','n'],{y:'a',n:1}),
     comp:spec.children[0].type,bind:spec.children[0].props.data.as,periods:spec.children[0].props.periods}))""")
-    assert out == {"needs": "chart", "fits": ["stat", "chart", "trend", "table"], "comp": "Trend", "bind": "chart:y,n", "periods": 3}
+    assert out == {
+        "needs": "chart",
+        "fits": ["stat", "chart", "trend", "table"],
+        "comp": "Trend",
+        "bind": "chart:y,n",
+        "periods": 3,
+    }
 
 
 @node
@@ -382,7 +517,21 @@ def test_calendar_grid_matches_the_real_calendar_and_skips_bad_dates():
     console.log(JSON.stringify({ym:c.ym,label:c.label,count:c.count,prev:c.prev,next:c.next,lead:c.weeks[0].findIndex((x)=>x),first:c.weeks[0].find((x)=>x).items,
     cells:c.weeks.flat().filter((x)=>x).length,rows:c.weeks.length,mayPrev:may.prev,mayNext:may.next,none:B.calendarOf([{title:'x',start:'n/a'}],''),unknown:B.calendarOf(ev,'1999-01').ym}))""")
     # 1 June 2026 is a Monday, so the first cell is empty (Sunday) and the month has 30 days over 5 weeks
-    assert out == {"ym": "2026-06", "label": "June 2026", "count": 3, "prev": "2026-05", "next": None, "lead": 1, "first": ["a", "b"], "cells": 30, "rows": 5, "mayPrev": "2026-02", "mayNext": "2026-06", "none": None, "unknown": "2026-06"}
+    assert out == {
+        "ym": "2026-06",
+        "label": "June 2026",
+        "count": 3,
+        "prev": "2026-05",
+        "next": None,
+        "lead": 1,
+        "first": ["a", "b"],
+        "cells": 30,
+        "rows": 5,
+        "mayPrev": "2026-02",
+        "mayNext": "2026-06",
+        "none": None,
+        "unknown": "2026-06",
+    }
 
 
 @node
@@ -392,12 +541,28 @@ def test_calendar_block_needs_a_date_column_and_binds_to_the_calendar_form():
     const spec=B.blockSpec(b,[],{});
     console.log(JSON.stringify({needs:B.TYPES.calendar.needs,shape:b.src.shape,fits:B.fitsSource(cols,row),nodate:B.suggestShape('calendar',['a','n'],{a:'x',n:1}),
     bind:spec.children[0].props.events.as,comp:spec.children[0].type}))""")
-    assert out == {"needs": "calendar", "shape": {"as": "calendar", "title": "id", "start": "at"}, "fits": ["stat", "calendar", "table"], "nodate": None, "bind": "calendar:id,at", "comp": "Calendar"}
+    assert out == {
+        "needs": "calendar",
+        "shape": {"as": "calendar", "title": "id", "start": "at"},
+        "fits": ["stat", "calendar", "table"],
+        "nodate": None,
+        "bind": "calendar:id,at",
+        "comp": "Calendar",
+    }
 
 
 @node
 def test_calendar_binding_form_resolves_rows_and_drops_undated_ones():
-    r = subprocess.run(["node", "-e", f"""const w=require('{ROOT}/explorer/workspace.js');
-    console.log(JSON.stringify(w.shapeRows([{{id:'s1',at:'2026-06-04'}},{{id:'s2',at:null}},{{id:'s3',at:'2026-06-01T10:00'}}],'calendar:id,at')))"""], capture_output=True, text=True, timeout=30)
+    r = subprocess.run(
+        [
+            "node",
+            "-e",
+            f"""const w=require('{ROOT}/explorer/workspace.js');
+    console.log(JSON.stringify(w.shapeRows([{{id:'s1',at:'2026-06-04'}},{{id:'s2',at:null}},{{id:'s3',at:'2026-06-01T10:00'}}],'calendar:id,at')))""",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
     assert r.returncode == 0, r.stderr
     assert json.loads(r.stdout) == [{"title": "s1", "start": "2026-06-04"}, {"title": "s3", "start": "2026-06-01"}]

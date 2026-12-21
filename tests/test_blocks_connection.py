@@ -4,6 +4,7 @@ The page is driven in a real browser (Playwright, skipped when absent); the expe
 sources through the MCP tools, with its own arithmetic, so a wrong binding, a wrong year rule or a wrong month shows up as a
 disagreement between the two, not as two copies of one mistake.
 """
+
 import datetime
 import json
 import os
@@ -46,7 +47,9 @@ def _quiet(monkeypatch):
 
 
 def tool(name):
-    r = m.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": {}}}, m.DEFAULT_DB)
+    r = m.handle(
+        {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": {}}}, m.DEFAULT_DB
+    )
     out = json.loads(r["content"][0]["text"])
     return out["rows"] if isinstance(out, dict) else out
 

@@ -1,4 +1,5 @@
 """Generated source descriptions: current, honest about gaps, and aligned with the ontology and the binding catalog."""
+
 import json
 import re
 import subprocess
@@ -80,7 +81,9 @@ def test_classifier_marks_planted_breaks():
 def test_files_are_current():
     if not (ROOT / "store" / "sovctx.rl").exists():
         pytest.skip("no store")
-    r = subprocess.run([sys.executable, str(ROOT / "tools" / "gen_sources.py"), "--check"], capture_output=True, text=True)
+    r = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "gen_sources.py"), "--check"], capture_output=True, text=True
+    )
     assert r.returncode == 0, r.stdout
 
 

@@ -12,6 +12,7 @@ Edges: DEFINES, IMPORTS, TESTS, DECLARED_IN (logic/schema -> the file that state
 READS (logic -> kind/relation), RETURNS (logic -> field), HAS_PROP (component -> prop).
 Deterministic (sorted), no network, no model. Run: python3 tools/gen_supergraph.py [--check]
 """
+
 from __future__ import annotations
 
 import ast
@@ -23,7 +24,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "ontology" / "supergraph.json"
 SELF = "ontology/supergraph.json"
-GLOBS = ["bench/*.py", "harness/src/sovharness/*.py", "src/sovctx/*.py", "explorer/*.js", "explorer/wasm_template.html", "tools/*.py", "tools/*.js", "tests/*.py", "ontology/*.json"]
+GLOBS = [
+    "bench/*.py",
+    "harness/src/sovharness/*.py",
+    "src/sovctx/*.py",
+    "explorer/*.js",
+    "explorer/wasm_template.html",
+    "tools/*.py",
+    "tools/*.js",
+    "tests/*.py",
+    "ontology/*.json",
+]
 JS_FN = re.compile(r"^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|^const\s+([A-Z][A-Za-z0-9_]*)\s*=\s*\(\(\)\s*=>", re.M)
 
 
@@ -34,14 +45,23 @@ def build() -> dict:
     def node(i: str, layer: str, name: str, **kw):
         nodes.setdefault(i, {"id": i, "layer": layer, "name": name, **kw})
 
-    files = sorted({p for g in GLOBS for p in ROOT.glob(g) if p.is_file() and "__pycache__" not in p.parts and p.relative_to(ROOT).as_posix() != SELF})
+    files = sorted(
+        {
+            p
+            for g in GLOBS
+            for p in ROOT.glob(g)
+            if p.is_file() and "__pycache__" not in p.parts and p.relative_to(ROOT).as_posix() != SELF
+        }
+    )
     texts = {}
     for p in files:
         rel = p.relative_to(ROOT).as_posix()
         t = p.read_text(errors="ignore")
         texts[rel] = t
         node("file:" + rel, "file", p.name, path=rel)
-    mods = {r[len("src/") : -3].replace("/", "."): r for r in texts if r.startswith("src/sovctx/") and r.endswith(".py")}
+    mods = {
+        r[len("src/") : -3].replace("/", "."): r for r in texts if r.startswith("src/sovctx/") and r.endswith(".py")
+    }
     for rel, t in texts.items():
         fid = "file:" + rel
         if rel.endswith(".py"):
@@ -127,7 +147,9 @@ def build() -> dict:
             for lb in labels:
                 node("schema:kind:" + lb, "schema", lb, sub="kind")
                 edges.add((pid, "schema:kind:" + lb, "HAS_KIND"))
-                if lb not in d["kinds"]:  # a kind a domain's data carries belongs to it too, so shared kinds such as Event join several
+                if (
+                    lb not in d["kinds"]
+                ):  # a kind a domain's data carries belongs to it too, so shared kinds such as Event join several
                     edges.add(("schema:kind:" + lb, did, "IN_DOMAIN"))
     # agents: declared in ontology/agents.json; each one lives in a file and calls into others
     for a in json.loads(texts["ontology/agents.json"])["agents"]:
@@ -158,9 +180,17 @@ if __name__ == "__main__":
         # Functions come and go with every edit; the check covers the layers that are declared (files, schema, logic and their edges).
         def stable(g):
             fn = {n["id"] for n in g["nodes"] if n["layer"] == "function"}
-            return ([n for n in g["nodes"] if n["layer"] != "function"], [e for e in g["edges"] if e["d"] not in fn and e["s"] not in fn])
+            return (
+                [n for n in g["nodes"] if n["layer"] != "function"],
+                [e for e in g["edges"] if e["d"] not in fn and e["s"] not in fn],
+            )
+
         have = json.loads(OUT.read_text()) if OUT.exists() else None
-        sys.exit(0 if have and stable(have) == stable(json.loads(out)) else "ontology/supergraph.json is stale: run tools/gen_supergraph.py")
+        sys.exit(
+            0
+            if have and stable(have) == stable(json.loads(out))
+            else "ontology/supergraph.json is stale: run tools/gen_supergraph.py"
+        )
     OUT.write_text(out)
     g = json.loads(out)
     print(len(g["nodes"]), "nodes", len(g["edges"]), "edges")

@@ -44,8 +44,20 @@ def build() -> dict:
             "if": {"properties": {"type": {"const": t}}, "required": ["type"]},
             "then": {
                 "properties": {
-                    "props": {"type": "object", "properties": {k: prop_schema(k, x) for k, x in d["props"].items()}, "additionalProperties": {"type": ["string", "number", "boolean"]}},
-                    **({"src": {"properties": {"shape": {"properties": {"as": {"const": SHAPE_FOR_NEED[d["needs"]]}}}}}} if d.get("needs") else {}),
+                    "props": {
+                        "type": "object",
+                        "properties": {k: prop_schema(k, x) for k, x in d["props"].items()},
+                        "additionalProperties": {"type": ["string", "number", "boolean"]},
+                    },
+                    **(
+                        {
+                            "src": {
+                                "properties": {"shape": {"properties": {"as": {"const": SHAPE_FOR_NEED[d["needs"]]}}}}
+                            }
+                        }
+                        if d.get("needs")
+                        else {}
+                    ),
                 },
             },
         }
@@ -66,7 +78,11 @@ def build() -> dict:
             "page": {
                 "type": "object",
                 "required": ["id", "name", "blocks"],
-                "properties": {"id": {"type": "string", "minLength": 1}, "name": {"type": "string"}, "blocks": {"type": "array", "items": {"$ref": "#/$defs/block"}}},
+                "properties": {
+                    "id": {"type": "string", "minLength": 1},
+                    "name": {"type": "string"},
+                    "blocks": {"type": "array", "items": {"$ref": "#/$defs/block"}},
+                },
             },
             "block": {
                 "type": "object",
@@ -91,10 +107,37 @@ def build() -> dict:
                     "params": {"type": "object", "additionalProperties": {"type": ["string", "number"]}},
                     "shape": {
                         "oneOf": [
-                            {"type": "object", "required": ["as", "col"], "properties": {"as": {"const": "value"}, "col": {"type": "string"}}},
-                            {"type": "object", "required": ["as", "x", "y"], "properties": {"as": {"const": "chart"}, "x": {"type": "string"}, "y": {"type": "string"}}},
-                            {"type": "object", "required": ["as", "title", "start"], "properties": {"as": {"const": "calendar"}, "title": {"type": "string"}, "start": {"type": "string"}}},
-                            {"type": "object", "required": ["as", "cols"], "properties": {"as": {"const": "table"}, "cols": {"type": "array", "items": {"type": "string"}, "minItems": 1}}},
+                            {
+                                "type": "object",
+                                "required": ["as", "col"],
+                                "properties": {"as": {"const": "value"}, "col": {"type": "string"}},
+                            },
+                            {
+                                "type": "object",
+                                "required": ["as", "x", "y"],
+                                "properties": {
+                                    "as": {"const": "chart"},
+                                    "x": {"type": "string"},
+                                    "y": {"type": "string"},
+                                },
+                            },
+                            {
+                                "type": "object",
+                                "required": ["as", "title", "start"],
+                                "properties": {
+                                    "as": {"const": "calendar"},
+                                    "title": {"type": "string"},
+                                    "start": {"type": "string"},
+                                },
+                            },
+                            {
+                                "type": "object",
+                                "required": ["as", "cols"],
+                                "properties": {
+                                    "as": {"const": "table"},
+                                    "cols": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+                                },
+                            },
                         ]
                     },
                 },
@@ -107,7 +150,11 @@ def main() -> int:
     text = json.dumps(build(), indent=1, ensure_ascii=False) + "\n"
     if "--check" in sys.argv:
         ok = OUT.exists() and OUT.read_text() == text
-        print("builder-doc.schema.json is current" if ok else "builder-doc schema is stale: run python3 tools/gen_doc_schema.py")
+        print(
+            "builder-doc.schema.json is current"
+            if ok
+            else "builder-doc schema is stale: run python3 tools/gen_doc_schema.py"
+        )
         return 0 if ok else 1
     OUT.write_text(text)
     print("wrote", OUT.relative_to(ROOT))

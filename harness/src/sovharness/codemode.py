@@ -169,7 +169,9 @@ def _mac_run(argv, request, timeout_s):
                 raise OSError("memory monitor failed; program stopped") from None
 
 
-def run(code: str, db: str | Path, timeout_s: float = WALL_S, max_rows: int = ROW_CAP, params: dict | None = None) -> dict:
+def run(
+    code: str, db: str | Path, timeout_s: float = WALL_S, max_rows: int = ROW_CAP, params: dict | None = None
+) -> dict:
     """Run a program and count it in the shared agent meter (sovctx.meter): one row per run, with milliseconds and whether it failed."""
     t = time.perf_counter()
     res = _run(code, db, timeout_s, max_rows, params)

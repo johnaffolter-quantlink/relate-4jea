@@ -23,11 +23,32 @@ def path() -> Path:
     return Path(os.environ.get("SOVCTX_METER_PATH") or DEFAULT)
 
 
-def record(agent: str, kind: str, *, model=None, tokens_in=None, tokens_out=None, chars_in=None, chars_out=None, ms=None, ok=True) -> None:
+def record(
+    agent: str,
+    kind: str,
+    *,
+    model=None,
+    tokens_in=None,
+    tokens_out=None,
+    chars_in=None,
+    chars_out=None,
+    ms=None,
+    ok=True,
+) -> None:
     if os.environ.get("SOVCTX_METER", "").lower() == "off":
         return
-    row = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "agent": agent, "kind": kind, "model": model, "tokens_in": tokens_in,
-           "tokens_out": tokens_out, "chars_in": chars_in, "chars_out": chars_out, "ms": None if ms is None else round(ms, 1), "ok": bool(ok)}
+    row = {
+        "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "agent": agent,
+        "kind": kind,
+        "model": model,
+        "tokens_in": tokens_in,
+        "tokens_out": tokens_out,
+        "chars_in": chars_in,
+        "chars_out": chars_out,
+        "ms": None if ms is None else round(ms, 1),
+        "ok": bool(ok),
+    }
     try:
         p = path()
         p.parent.mkdir(parents=True, exist_ok=True)

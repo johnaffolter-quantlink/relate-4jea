@@ -14,9 +14,8 @@ from pathlib import Path
 
 from . import context as ctx_
 from . import cookbookapi as cb_
-from . import coord
+from . import coord, meter
 from . import decide as dc_
-from . import meter
 from . import geo as geo_
 from . import queries as q
 from . import reason as rs_
@@ -362,7 +361,8 @@ def handle(msg, db):
         try:
             with open_store(
                 working_db(db, os.environ.get("SOVCTX_AGENT", "mcp"), p["name"] in WRITES),
-                read_only=p["name"] == "sovctx_cypher" or p["name"] in src_.MCP_TOOLS,  # the engine refuses writes; no keyword list to bypass
+                read_only=p["name"] == "sovctx_cypher"
+                or p["name"] in src_.MCP_TOOLS,  # the engine refuses writes; no keyword list to bypass
             ) as conn:
                 out = call(conn, p["name"], p.get("arguments") or {})
             return {"content": [{"type": "text", "text": json.dumps(out, default=str)}]}

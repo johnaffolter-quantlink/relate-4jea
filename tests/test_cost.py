@@ -1,7 +1,12 @@
 """Agent cost: the numbers must match the records they come from, and what is not recorded must not look like zero."""
-import json, shutil, subprocess
+
+import json
+import shutil
+import subprocess
 from pathlib import Path
+
 import pytest
+
 from sovctx import cost
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,7 +20,10 @@ def test_decide_ledger_matches_the_file_line_by_line():
     assert A["decide"]["wasted_calls"] == sum(1 for r in rows if not r["ok"])
     # estimated tokens are characters / 4, and the agent says so
     assert A["decide"]["estimated"] is True
-    assert abs(A["decide"]["tokens"] - sum(r["chars_in"] + r["chars_out"] for r in rows) / 4) <= len({(r["stage"], r["model"]) for r in rows}) * 2
+    assert (
+        abs(A["decide"]["tokens"] - sum(r["chars_in"] + r["chars_out"] for r in rows) / 4)
+        <= len({(r["stage"], r["model"]) for r in rows}) * 2
+    )
 
 
 def test_desk_agents_match_the_published_bench_numbers():
@@ -54,6 +62,7 @@ def test_an_agent_with_no_recorded_calls_is_not_reported_as_free(tmp_path):
 
 def test_metered_calls_are_counted_per_agent(tmp_path, monkeypatch):
     from sovctx import meter
+
     monkeypatch.setenv("SOVCTX_METER_PATH", str(tmp_path / "improve" / "agent-calls.jsonl"))
     meter.record("chat", "model-call", model="m", tokens_in=100, tokens_out=20, ms=5, ok=True)
     meter.record("chat", "model-call", model="m", chars_in=400, chars_out=80, ms=5, ok=False)
@@ -73,6 +82,7 @@ def test_metered_calls_are_counted_per_agent(tmp_path, monkeypatch):
 
 def test_metering_never_raises_on_an_unwritable_path(monkeypatch):
     from sovctx import meter
+
     monkeypatch.setenv("SOVCTX_METER_PATH", "/proc/nope/agent-calls.jsonl")
     meter.record("mcp", "x")
     with meter.timed("mcp", "x"):
@@ -86,7 +96,10 @@ def test_a_model_with_no_listed_price_has_no_dollar_figure():
     priced = {m["match"] for m in json.loads((ROOT / "ontology/pricing.json").read_text())["models"]}
     for r in cost.collect()["rows"]:
         if r["model"] is None:
-            assert r["usd"] in (None, 0.0)  # a tool with no model (mcp, codemode) costs nothing; it is not priced, it has no price
+            assert r["usd"] in (
+                None,
+                0.0,
+            )  # a tool with no model (mcp, codemode) costs nothing; it is not priced, it has no price
         elif r["usd"] is not None:
             assert r["model"] in priced
 
@@ -99,10 +112,19 @@ def test_every_declared_agent_file_exists_and_meters_are_known():
 
 @node
 def test_agents_join_the_supergraph_with_their_cost():
-    r = subprocess.run(["node", "-e", f"""const G=require('{ROOT}/explorer/supergraph.js'),S=require('{ROOT}/ontology/supergraph.json');
+    r = subprocess.run(
+        [
+            "node",
+            "-e",
+            f"""const G=require('{ROOT}/explorer/supergraph.js'),S=require('{ROOT}/ontology/supergraph.json');
     const C={json.dumps(cost.collect())};const g=G.build(S,null);const a=G.agents(g,C);
     console.log(JSON.stringify({{n:a.length,desk:a.find(x=>x.id==='desk-agents').cost.calls,chat:a.find(x=>x.id==='chat').cost.metered,
-    files:a.find(x=>x.id==='decide').files,dangling:g.dangling.length}}))"""], capture_output=True, text=True, timeout=30)
+    files:a.find(x=>x.id==='decide').files,dangling:g.dangling.length}}))""",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
     assert r.returncode == 0, r.stderr
     o = json.loads(r.stdout)
     assert o["n"] == 6 and o["desk"] == 55 and o["chat"] is False and o["dangling"] == 0

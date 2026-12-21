@@ -1,4 +1,5 @@
 """The generated sources are served from the spec that describes them: same routes, same parameter types, same row shapes."""
+
 import json
 import threading
 import urllib.error
@@ -50,19 +51,25 @@ def test_the_server_serves_exactly_the_operations_the_spec_declares(port):
     assert set(serve.sources()) == {o for o, _ in ops()}
     with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/ping") as r:
         assert json.load(r)["sources"] == sorted(o for o, _ in ops())
-    assert API["servers"][0]["url"].endswith(f":8765/api")
+    assert API["servers"][0]["url"].endswith(":8765/api")
 
 
 @pytest.mark.parametrize("op,names", ops())
 def test_each_response_matches_its_declared_schema_and_the_query_run_directly(port, op, names):
     code, rows = get(port, op, **{n: SAMPLE[n] for n in names})
     assert code == 200
-    schema = next(i["get"]["responses"]["200"]["content"]["application/json"]["schema"] for i in API["paths"].values() if i["get"]["operationId"] == op)
+    schema = next(
+        i["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+        for i in API["paths"].values()
+        if i["get"]["operationId"] == op
+    )
     validator(schema).validate(rows)
     assert len(rows) <= schema["maxItems"]
     cypher, types, limit = serve.sources()[op]
     with open_store(ROOT / "store" / "sovctx.rl", read_only=True) as c:
-        direct = q.run(c, cypher, {n: (int(SAMPLE[n]) if types[n] == "integer" else SAMPLE[n]) for n in names}, limit)["rows"]
+        direct = q.run(c, cypher, {n: (int(SAMPLE[n]) if types[n] == "integer" else SAMPLE[n]) for n in names}, limit)[
+            "rows"
+        ]
     assert rows == json.loads(json.dumps(direct, default=str))
 
 

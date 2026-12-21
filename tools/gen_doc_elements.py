@@ -25,8 +25,15 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "ontology" / "doc-elements.json"
 MD_DIRS = ["docs", "guides", "openspec"]
 MD_TOP = ["README.md", "AGENTS.md", "USE-CASES.md"]
-SCHEMA_GLOBS = ["spec/**/*", "openapi/*", "ontology/ui-catalog.json", "ontology/ui-bindings.json", "ontology/sources.json",
-                "ontology/openapi.json", "docs/contracts/*.json"]
+SCHEMA_GLOBS = [
+    "spec/**/*",
+    "openapi/*",
+    "ontology/ui-catalog.json",
+    "ontology/ui-bindings.json",
+    "ontology/sources.json",
+    "ontology/openapi.json",
+    "docs/contracts/*.json",
+]
 SCHEMA_EXT = {".json": "json", ".yaml": "yaml", ".yml": "yaml", ".ttl": "shacl", ".cypher": "cypher", ".md": None}
 
 FRONT = re.compile(r"\A---\n(.*?)\n---\n", re.S)
@@ -50,7 +57,7 @@ def split_front(text: str) -> tuple[dict, str]:
         fm = yaml.safe_load(m.group(1)) or {}
     except yaml.YAMLError:
         return {}, text
-    return (fm if isinstance(fm, dict) else {}), text[m.end():]
+    return (fm if isinstance(fm, dict) else {}), text[m.end() :]
 
 
 def requirements(body: str) -> list[dict]:
@@ -79,9 +86,16 @@ def md_element(p: Path) -> dict:
     r = rel(p)
     heads = [(len(h), t.strip()) for h, t in re.findall(r"^(#{1,4})\s+(.*)$", body, re.M)]
     title = str(fm.get("title") or next((t for lv, t in heads if lv == 1), p.stem))
-    el: dict = {"id": "file:" + r, "path": r, "kind": "doc", "title": title, "sha": sha(raw), "frontmatter": fm,
-                "headings": [t for lv, t in heads if lv in (2, 3) and not t.startswith(("Requirement:", "Scenario:"))][:40]}
-    parts = p.parts[len(ROOT.parts):]
+    el: dict = {
+        "id": "file:" + r,
+        "path": r,
+        "kind": "doc",
+        "title": title,
+        "sha": sha(raw),
+        "frontmatter": fm,
+        "headings": [t for lv, t in heads if lv in (2, 3) and not t.startswith(("Requirement:", "Scenario:"))][:40],
+    }
+    parts = p.parts[len(ROOT.parts) :]
     if parts[0] == "openspec" and len(parts) > 1:
         if p.name == "spec.md":
             el["kind"], el["capability"] = "openspec_spec", p.parent.name
@@ -91,7 +105,10 @@ def md_element(p: Path) -> dict:
         elif p.name in ("proposal.md", "tasks.md", "design.md"):
             el["kind"], el["change"] = "openspec_" + p.stem, parts[2] if parts[1] == "changes" else None
             if p.name == "tasks.md":
-                el["tasks"] = {"done": len(re.findall(r"^\s*- \[x\]", body, re.M | re.I)), "total": len(re.findall(r"^\s*- \[[ x]\]", body, re.M | re.I))}
+                el["tasks"] = {
+                    "done": len(re.findall(r"^\s*- \[x\]", body, re.M | re.I)),
+                    "total": len(re.findall(r"^\s*- \[[ x]\]", body, re.M | re.I)),
+                }
         elif p.name == "project.md":
             el["kind"] = "openspec_project"
     prose = re.sub(r"```.*?```|`[^`\n]*`", "", body, flags=re.S)  # a code sample is not a link
@@ -107,7 +124,15 @@ def schema_element(p: Path) -> dict | None:
         return None
     raw = p.read_bytes()
     r = rel(p)
-    el: dict = {"id": "file:" + r, "path": r, "kind": "schema", "format": fmt, "title": p.name, "sha": sha(raw), "bytes": len(raw)}
+    el: dict = {
+        "id": "file:" + r,
+        "path": r,
+        "kind": "schema",
+        "format": fmt,
+        "title": p.name,
+        "sha": sha(raw),
+        "bytes": len(raw),
+    }
     try:
         data = json.loads(raw) if fmt == "json" else yaml.safe_load(raw) if fmt == "yaml" else None
     except (ValueError, yaml.YAMLError):
@@ -147,7 +172,11 @@ def build() -> dict:
         base = (ROOT / e["path"]).parent
         for w in wiki:
             hit = by_stem.get(Path(w).stem.lower(), [])
-            (edges.append({"from": e["id"], "to": hit[0], "type": "wikilink"}) if len(hit) == 1 else dangling.append({"from": e["id"], "link": w, "why": "unknown" if not hit else "ambiguous"}))
+            (
+                edges.append({"from": e["id"], "to": hit[0], "type": "wikilink"})
+                if len(hit) == 1
+                else dangling.append({"from": e["id"], "link": w, "why": "unknown" if not hit else "ambiguous"})
+            )
         for m in md:
             if m.startswith(("http:", "https:", "mailto:")):
                 continue
@@ -165,13 +194,20 @@ def build() -> dict:
             edges.append({"from": e["id"], "to": "change:" + e["change"], "type": "part_of"})
     changes = sorted({e["change"] for e in els.values() if e.get("change")})
     nodes = sorted(els.values(), key=lambda x: x["id"])
-    nodes += [{"id": "change:" + c, "kind": "openspec_change", "title": c, "path": "openspec/changes/" + c} for c in changes]
+    nodes += [
+        {"id": "change:" + c, "kind": "openspec_change", "title": c, "path": "openspec/changes/" + c} for c in changes
+    ]
     uniq = sorted({(x["from"], x["to"], x["type"]) for x in edges})
     kinds: dict = {}
     for n in nodes:
         kinds[n["kind"]] = kinds.get(n["kind"], 0) + 1
-    return {"schema": "doc-elements/0.1", "kinds": dict(sorted(kinds.items())), "nodes": nodes,
-            "edges": [{"from": a, "to": b, "type": t} for a, b, t in uniq], "dangling": sorted(dangling, key=lambda d: (d["from"], d["link"]))}
+    return {
+        "schema": "doc-elements/0.1",
+        "kinds": dict(sorted(kinds.items())),
+        "nodes": nodes,
+        "edges": [{"from": a, "to": b, "type": t} for a, b, t in uniq],
+        "dangling": sorted(dangling, key=lambda d: (d["from"], d["link"])),
+    }
 
 
 def main() -> int:
@@ -184,7 +220,9 @@ def main() -> int:
         return 0
     OUT.write_text(text)
     d = json.loads(text)
-    print(f"{OUT.name}: {len(d['nodes'])} elements, {len(d['edges'])} links, {len(d['dangling'])} dangling; {d['kinds']}")
+    print(
+        f"{OUT.name}: {len(d['nodes'])} elements, {len(d['edges'])} links, {len(d['dangling'])} dangling; {d['kinds']}"
+    )
     return 0
 
 
