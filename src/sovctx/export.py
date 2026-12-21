@@ -175,6 +175,7 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
     js = (WASM_PKG / "relate.js").read_text()
     js = re.sub(r"^import \{[^}]*\} from './snippets/[^']*';\n", "", js, count=1, flags=re.M)
     js = opfs + "\n" + js
+    from .cost import collect as cost_collect
     from .events_geo import TYPED_STATEMENTS
 
     tpl = (ROOT / "explorer" / "wasm_template.html").read_text()
@@ -207,6 +208,12 @@ def export_wasm(db=ROOT / "store" / "sovctx.rl", out=ROOT / "explorer" / "standa
         .replace("__DOOR_JS__", (ROOT / "explorer" / "door.js").read_text().replace("</", "<\\/"))
         .replace("__MEASURED__", json.dumps(measured_line()).replace("</", "<\\/"))
         .replace("__UI_GRAPH__", (ROOT / "ontology" / "ui-bindings.json").read_text().replace("</", "<\\/"))
+        .replace("__SOURCES__", (ROOT / "ontology" / "sources.json").read_text().replace("</", "<\\/"))
+        .replace("__SUPERGRAPH_JS__", (ROOT / "explorer" / "supergraph.js").read_text().replace("</", "<\\/"))
+        .replace("__COST__", json.dumps(cost_collect()).replace("</", "<\\/"))
+        .replace("__DOCS__", (ROOT / "ontology" / "doc-elements.json").read_text().replace("</", "<\\/"))
+        .replace("__SUPERGRAPH__", (ROOT / "ontology" / "supergraph.json").read_text().replace("</", "<\\/"))
+        .replace("__STUDIO_JS__", (ROOT / "explorer" / "studio.js").read_text().replace("</", "<\\/"))
         .replace("__WORKSPACE_JS__", (ROOT / "explorer" / "workspace.js").read_text().replace("</", "<\\/"))
         .replace("__WORKSPACE_DOC_JS__", (ROOT / "explorer" / "workspace_doc.js").read_text().replace("</", "<\\/"))
         .replace("__QUESTION_JS__", (ROOT / "explorer" / "question.js").read_text().replace("</", "<\\/"))

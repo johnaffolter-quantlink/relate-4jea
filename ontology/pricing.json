@@ -1,0 +1,10 @@
+{
+ "$schema": "sovctx-pricing/0.1",
+ "note": "Dollar prices per million tokens, only where the repo documents them. A model that is not listed is unpriced: its cost is reported in tokens and never guessed. Add a hosted model here with its source and the date you read the price.",
+ "models": [
+  {"match": "nvidia/nemotron-3.5-lightning:free", "usd_per_mtok_in": 0, "usd_per_mtok_out": 0, "basis": "free tier, stated in bench/AGENTS-LIVE.md ($0)"},
+  {"match": "qwen3b.gguf", "usd_per_mtok_in": 0, "usd_per_mtok_out": 0, "basis": "local model on this machine; no per-token fee (compute and time are not priced here)"},
+  {"match": "stub-1b", "usd_per_mtok_in": 0, "usd_per_mtok_out": 0, "basis": "local stub endpoint in the tests"},
+  {"match": "deterministic", "usd_per_mtok_in": 0, "usd_per_mtok_out": 0, "basis": "rules stage, no model"}
+ ]
+}

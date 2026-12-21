@@ -23,6 +23,7 @@ from . import reason as R
 from . import render as rd
 from .db import open_store
 from .fork import working_db
+from .sources import geo_ops, run_geo, run_source, sources  # shared with the MCP server
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "explorer" / "standalone.html"
@@ -145,7 +146,15 @@ def make_handler(db, port, read_only=False):
                 return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
             if u.path == "/api/ping":
                 return self._send(
-                    200, {"ok": True, "get": sorted(GET), "post": sorted(POST), "writable": not read_only}
+                    200,
+                    {
+                        "ok": True,
+                        "get": sorted(GET),
+                        "post": sorted(POST),
+                        "sources": sorted(sources()),
+                        "geo": sorted(geo_ops()),
+                        "writable": not read_only,
+                    },
                 )
             if u.path == "/api/demo":
                 from . import cli, cookbookapi, usecases
@@ -184,6 +193,10 @@ def make_handler(db, port, read_only=False):
             name = u.path.removeprefix("/api/")
             if name in GET:
                 return self._run(GET[name], a)
+            if name in sources():
+                return self._run(lambda c, args: run_source(c, name, args), a)
+            if name in geo_ops():
+                return self._run(lambda c, args: run_geo(c, name, args), a)
             self._send(404, {"error": "not found", "hint": "/api/ping lists routes"})
 
         def do_POST(self):

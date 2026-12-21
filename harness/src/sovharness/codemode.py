@@ -172,6 +172,24 @@ def _mac_run(argv, request, timeout_s):
 def run(
     code: str, db: str | Path, timeout_s: float = WALL_S, max_rows: int = ROW_CAP, params: dict | None = None
 ) -> dict:
+    """Run a program and count it in the shared agent meter (sovctx.meter): one row per run, with milliseconds and whether it failed."""
+    t = time.perf_counter()
+    res = _run(code, db, timeout_s, max_rows, params)
+    try:  # metering must never change what a run returns
+        src = str(find_sovctx_src())
+        if src not in sys.path:
+            sys.path.insert(0, src)
+        from sovctx import meter
+
+        meter.record("codemode", "run", chars_in=len(code), ms=(time.perf_counter() - t) * 1000, ok="error" not in res)
+    except Exception:
+        pass
+    return res
+
+
+def _run(
+    code: str, db: str | Path, timeout_s: float = WALL_S, max_rows: int = ROW_CAP, params: dict | None = None
+) -> dict:
     """`params` is bound as a read-only dict named `params` (values passed as data, never spliced into the program)."""
     probs = check(code)
     if probs:

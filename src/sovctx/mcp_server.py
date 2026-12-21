@@ -17,7 +17,7 @@ from pathlib import Path
 from . import compact as cp_
 from . import context as ctx_
 from . import cookbookapi as cb_
-from . import coord
+from . import coord, meter
 from . import decide as dc_
 from . import geo as geo_
 from . import lookup as lk_
@@ -25,6 +25,7 @@ from . import queries as q
 from . import reason as rs_
 from . import render as rd_
 from . import sim as sim_
+from . import sources as src_
 from . import templates as tpl_
 from .db import open_store
 from .fork import working_db
@@ -214,6 +215,8 @@ TOOLS.update(cb_.MCP_TOOLS)  # cookbook verbs: same names and arguments as the C
 TOOLS.update(ctx_.MCP_TOOLS)  # saved paths and add-data
 TOOLS.update(tpl_.MCP_TOOLS)  # query templates: list, run by id, agent-led ask
 TOOLS.update(geo_.MCP_TOOLS)  # geo verbs bbox and stale_near (nearby is above)
+TOOLS.update(src_.MCP_TOOLS)  # the generated data sources, one read-only tool each, read from ontology/openapi.json
+
 
 CORE = (
     "sovctx_schema",
@@ -295,7 +298,7 @@ def _cached_call(path, name, args):
         if hit is not None:
             return hit
     with open_store(
-        path, read_only=name == "sovctx_cypher"
+        path, read_only=name == "sovctx_cypher" or name in src_.MCP_TOOLS
     ) as conn:  # the engine refuses writes; no keyword list to bypass
         out = call(conn, name, args)
     hit = (out, json.dumps(out, default=str))
@@ -329,6 +332,11 @@ def _text(out, full_text, full):
 
 
 def call(conn, name, a):
+    with meter.timed("mcp", name):
+        return _call(conn, name, a)
+
+
+def _call(conn, name, a):
     f = {
         "sovctx_summary": lambda: q.summary(conn),
         "sovctx_domains": lambda: q.domains(conn),
@@ -401,6 +409,7 @@ def call(conn, name, a):
         "sovctx_jurisdictions": lambda: q.jurisdictions(conn),
         "sovctx_cypher": lambda: q.cypher(conn, a["statement"]),
     }.get(name)
+    f = src_.lookup(conn, name, a) or f
     f = ctx_.lookup(conn, name, a) or f
     f = tpl_.lookup(conn, name, a) or f
     f = cb_.lookup(conn, name, a) or f  # the registry wins: traced review/remember, resolve with fuzzy fallback

@@ -27,3 +27,8 @@ def conn(db):
 
     with open_store(db) as c:
         yield c
+
+
+@pytest.fixture(autouse=True)
+def _meter_to_tmp(tmp_path, monkeypatch):
+    monkeypatch.setenv("SOVCTX_METER_PATH", str(tmp_path / "agent-calls.jsonl"))
