@@ -84,6 +84,6 @@ relate, relate-wasm, python, cypher, mcp, three.js, openspec
 
 **Repo:** https://github.com/johnaffolter-quantlink/relate-4jea (topics `relate`, `relate-neo4j-hackathon`)
 
-**Video:** <2-minute screen recording: John records>
+**Video:** <paste the public YouTube or Vimeo link here>. Recording: `bash video/pipeline/make-demo.sh main` writes a 1080p mp4 (about 114 s, captioned, zoom-ins). Storyboard: `video/STORYBOARD.md`. The mp4 is not in git.
 
-**Status (fill before submit):** repo public? [ ] topics set? [ ] video recorded? [ ]
+**Status (fill before submit):** repo public? [ ] topics set? [ ] video recorded? [x] (uploaded and linked? [ ])
