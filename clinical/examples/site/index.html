@@ -2,7 +2,6 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>localguide reasoning explorer</title>
 <meta name="claude:search" content="A live clinical reasoning explorer for synthetic patients. Pick a patient and a date, read plain-language decision cards with the evidence behind each one, change a lab value to watch the engine re-reason in the browser, follow results over four years, step through the trace of every rule and proof, and check the Lean 4 proofs and hash-chained ledger. Built in an app frame with a patient rail, tabs, an inspector and an ask panel.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a clinical-grade instrument; calm, exact, every claim one click from its evidence
    IDEA: an app frame (rail, tabs, header, page + side, bottom bar) holding a live reasoning engine
@@ -167,7 +166,11 @@ const fmt=v=>typeof v==='number'?(+v.toFixed(2)).toString():v;
 const MMTABS=['myeloma','research'];const TABS=[['summary','Summary'],['reports','Reports'],['systems','Systems'],['predictions','Predictions'],['reasoning','Reasoning'],['timeline','Timeline'],['trace','Trace'],['sources','Sources'],['proofs','Proofs'],['myeloma','Myeloma'],['research','Research']];
 const ICON={summary:'<path d="M4 5h16M4 12h10M4 19h7"/><circle cx="18" cy="17" r="3"/>',reports:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',systems:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8M8.5 6h7"/>',predictions:'<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/><path d="M3 21h18" stroke-dasharray="2 3"/>',reasoning:'<rect x="3" y="4" width="6" height="16" rx="0"/><rect x="10.5" y="4" width="4.5" height="16" rx="0"/><rect x="16.5" y="4" width="4.5" height="16" rx="0"/>',timeline:'<path d="M3 12h18M7 8v8M12 5v14M17 9v6"/>',trace:'<path d="M4 6h8M7 11h10M10 16h10"/><path d="M4 6v12"/>',sources:'<path d="M4 5a2 2 0 012-2h12v18H6a2 2 0 01-2-2z"/><path d="M8 7h6M8 11h6"/>',proofs:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',theme:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
 const svgI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
-const PYO=new URLSearchParams(location.search).get('pyodide')||'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
+const PYO_CDN='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
+/* local first: a copy of Pyodide beside the page (pyo/) is used when there is one; the CDN is the fallback */
+const PYO_ASKED=new URLSearchParams(location.search).get('pyodide');
+let PYO=PYO_ASKED||PYO_CDN;
+const findEngine=async()=>{if(PYO_ASKED)return;try{if((await fetch('pyo/pyodide.js',{method:'HEAD'})).ok)PYO=new URL('pyo/',location.href).href}catch{}};
 const KEY=['egfr','uacr','potassium','hba1c','sbp','ldl'];
 const S={pid:'p1',i:0,tab:'summary',panel:'inspect',sel:null,wi:{},cache:{},eng:{st:'idle'},play:null,traceMode:'engine',col:new Set(),cohort:'synthetic',agentsOn:null,grain:'report',doc:null,kinds:null,arm:'open',target:'egfr',reveal:false,open:[],evx:null,pair:0,q:''};
 let NH=null,TR=null;const lazy={};const once=f=>lazy[f]||(lazy[f]=J(f));
@@ -217,7 +220,7 @@ function predictEngine(){const n=mbps();const s=ENGINE.wire*8/n.v+ENGINE.init_s;
 function measuredDownload(){let b=0,n=0,hidden=0;for(const r of performance.getEntriesByType('resource')){if(!r.name.startsWith(PYO))continue;n++;if(r.transferSize)b+=r.transferSize;else if(r.encodedBodySize)b+=r.encodedBodySize;else hidden++}return {mb:b/1e6,n,hidden}}
 /* ---------- live engine (the project's own Python, in Pyodide) ---------- */
 async function loadEngine(){if(S.eng.st!=='idle')return;S.eng.pred=predictEngine();S.eng.st='loading';bottom();
- try{const py=await J('py.json');await new Promise((ok,no)=>{const s=document.createElement('script');s.src=PYO+'pyodide.js';s.onload=ok;s.onerror=()=>no(new Error('could not load Pyodide from '+PYO));document.head.appendChild(s)});
+ try{await findEngine();const py=await J('py.json');await new Promise((ok,no)=>{const s=document.createElement('script');s.src=PYO+'pyodide.js';s.onload=ok;s.onerror=()=>no(new Error('could not load Pyodide from '+PYO));document.head.appendChild(s)});
   const t=performance.now();const pyo=await loadPyodide({indexURL:PYO});pyo.FS.mkdirTree('/home/pyodide/localguide');for(const[f,src]of Object.entries(py))pyo.FS.writeFile('/home/pyodide/localguide/'+f,src);
   pyo.runPython("import sys; sys.path.insert(0,'/home/pyodide')");S.eng.run=pyo.runPython('from localguide.live import run_json; run_json');S.eng.st='ready';S.eng.ms=Math.round(performance.now()-t);S.eng.dl=measuredDownload();S.eng.py=pyo;S.cache={};refresh()}
  catch(err){S.eng.st='failed';S.eng.err=err.message;bottom()}}

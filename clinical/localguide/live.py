@@ -216,8 +216,9 @@ def snapshot(
                     check_proof(p, rb, set(base))
                     event("proof.ok", _show(p.fact), uses=[f"fact:{_show(p.fact)}", f"rule:{p.rule}"])
             with span("determinism", "decision points: exhaustive and exclusive"):
-                parts = [check_partition(g) for g in partitions(rb)]
-            lean_text = to_lean(rb, base, list(derived.values()), partitions(rb)) if lean else None
+                groups = partitions(rb)
+                parts = [check_partition(g) for g in groups]
+            lean_text = to_lean(rb, base, list(derived.values()), groups) if lean else None
 
     layer_of = {r.id: r.layer for r in rb.rules}
     concl = []
