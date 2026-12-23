@@ -22,10 +22,11 @@ import ctypes
 import json
 import re
 import subprocess
-import sys
 import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
+
+from ..stable import top
 
 AA = "ACDEFGHIKLMNPQRSTVWY"
 # repo -> (label, how its files are read). Splits are named as the repo names them.
@@ -180,7 +181,11 @@ def kmer_pairs(seqs: list[str], k: int = 3, share: int = 4) -> list[tuple[int, i
         for a in range(len(ids)):
             for b in range(a + 1, len(ids)):
                 cnt[(ids[a], ids[b])] += 1
-    return [p for p, n in cnt.items() if n >= share]
+    # Sorted, not in the order the counter happens to hold them. The k-mers of a sequence are collected in a
+    # set, so the order they are inserted into the index changes with the hash seed, and that order reached
+    # the output: two runs of this pipeline produced the same 699 near-duplicate pairs in different orders,
+    # and so two different files.
+    return sorted(p for p, n in cnt.items() if n >= share)
 
 
 def near_duplicates(seqs: list[str], thresh: float = 0.9) -> list[tuple[int, int, float]]:
@@ -256,6 +261,13 @@ def _dedup(rows):
 
 def analyze(root: Path, thresh: float = 0.9) -> dict:
     rows, log = load(root)
+    if not rows:
+        raise ValueError(
+            f"no peptide records under {root}. This argument is the directory the benchmark repositories "
+            "were cloned into, each with its own fasta or csv files, not a file produced by an earlier "
+            "stage. Passing a peptides.json here left every later step with an empty feature matrix and "
+            "failed several frames away from the cause."
+        )
     by_seq = defaultdict(list)
     for r in rows:
         by_seq[r["seq"]].append(r)
@@ -275,7 +287,7 @@ def analyze(root: Path, thresh: float = 0.9) -> dict:
             "unique": len(c),
             "duplicates": sum(n - 1 for n in c.values()),
             "positives": sum(r["label"] for r in rs),
-            "benchmarks": dict(Counter(r["benchmark"] for r in rs if r["benchmark"]).most_common(12)),
+            "benchmarks": dict(top(Counter(r["benchmark"] for r in rs if r["benchmark"]), 12)),
             "median_length": sorted(len(r["seq"]) for r in rs)[len(rs) // 2],
         }
 
@@ -377,9 +389,15 @@ def analyze(root: Path, thresh: float = 0.9) -> dict:
 
 
 if __name__ == "__main__":
-    res = analyze(Path(sys.argv[1]))
+    from localguide.cliargs import paths
+
+    repos, out = paths("python -m localguide.research.peptides <peptide-repos-dir> <out.json>", 2, 2)
+    res = analyze(repos)
+    # The whole result is written, private keys included. They hold the sequences, the unique list and the
+    # near-duplicate pairs, which is what the next stage in the pipeline reads; writing only the summary
+    # produced a file that graphlearn opened and then failed inside, far from the cause.
+    out.write_text(json.dumps(res))
     pub = {k: v for k, v in res.items() if not k.startswith("_") and v is not None}
-    Path(sys.argv[2]).write_text(json.dumps(pub))
     print(
         json.dumps(
             {k: pub[k] for k in ("records", "unique_sequences", "leakage", "near_duplicate_leakage", "cross_repo")},

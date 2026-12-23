@@ -1,6 +1,8 @@
 """Generate rules_myeloma.yaml: plasma-cell disorder criteria as stratified rules with declared partitions.
 
-Run `python -m localguide.ontology.gen_myeloma` to rewrite the YAML. The output is committed so a reviewer
+Run `PYTHONPATH=. python3 localguide/ontology/gen_myeloma.py` to rewrite the YAML. It is run as a
+script rather than with `-m` because this directory holds the ontology's data files and shares its
+name with localguide/ontology.py; making it a package as well would shadow that module. The output is committed so a reviewer
 can read every rule; this script exists because some groups (R2-ISS, the 2/20/20 and Mayo MGUS models)
 are every combination of a few yes/no inputs, which is easier to check when written by one loop.
 

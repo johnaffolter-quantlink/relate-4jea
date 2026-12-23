@@ -194,3 +194,32 @@ def test_a_fasta_with_no_shortcut_is_reported_as_having_none(tmp_path):
     assert r["shift"]["same_population"] is True
     assert r["shortcut"]["length_auc"] < 0.65
     assert r["test"]["largest_source_share"] < 0.4 and r["test"]["positive_sources"] == 7
+
+
+@need_repos
+def test_what_peptides_writes_is_what_graphlearn_reads(tmp_path):
+    """The two stages have to compose. They did not: the first wrote a summary with the private keys
+    stripped, and the second opened it and failed several frames deep on an empty feature matrix."""
+    import json
+    import subprocess
+    import sys
+
+    out = tmp_path / "peptides.json"
+    r = subprocess.run(
+        [sys.executable, "-m", "localguide.research.peptides", str(REPOS), str(out)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        env={"PYTHONPATH": str(ROOT), "PATH": "/usr/bin:/bin"},
+    )
+    assert r.returncode == 0, r.stderr
+    written = json.loads(out.read_text())
+    uniq, adj = gl.peptide_graph(written)  # the real reason this file exists
+    assert len(uniq) > 1000 and any(adj.values())
+
+
+def test_a_summary_without_the_sequences_is_refused_by_name():
+    with pytest.raises(ValueError, match="no _uniq, _rows, _near"):
+        gl.peptide_graph({"records": 10})
+    with pytest.raises(ValueError, match="localguide.research.peptides"):
+        gl.peptide_graph({"_uniq": [], "_rows": []})

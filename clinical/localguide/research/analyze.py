@@ -16,10 +16,11 @@ from __future__ import annotations
 import json
 import math
 import re
-import sys
 from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
+
+from ..stable import top as most_common
 
 DISEASE = re.compile(r"myeloma|gammopath|plasma.?cell|amyloidosis|plasmacytoma|waldenstr", re.IGNORECASE)
 
@@ -170,12 +171,13 @@ def analyze(raw: Path) -> dict:
             continue
         insts = Counter()
         for x in members:
-            insts.update(dict(A[x]["inst"].most_common(2)))
+            insts.update(dict(most_common(A[x]["inst"], 2)))
         communities.append(
             {
                 "members": sorted(members, key=lambda x: -A[x]["cites"]),
                 "names": [A[x]["name"] for x in sorted(members, key=lambda x: -A[x]["cites"])][:12],
-                "institutions": [n for n, _ in insts.most_common(6)],
+                # most_common breaks ties in insertion order, which is not stable between runs; name is
+                "institutions": [n for n, _ in sorted(insts.items(), key=lambda kv: (-kv[1], kv[0]))[:6]],
                 "cites": sum(A[x]["cites"] for x in members),
             }
         )
@@ -332,7 +334,7 @@ def analyze(raw: Path) -> dict:
                 "label": labelx,
                 "trials": len(hit),
                 "share": round(len(hit) / max(1, len(p3)), 3),
-                "thresholds": vals.most_common(6),
+                "thresholds": most_common(vals, 6),
                 "examples": [t["nct"] for t in hit[:6]],
             }
         )
@@ -362,16 +364,16 @@ def analyze(raw: Path) -> dict:
                 "first": r["first"],
                 "last": r["last"],
                 "span": [min(r["years"]), max(r["years"])],
-                "institutions": [n for n, _ in r["inst"].most_common(3)],
-                "topics": [n for n, _ in r["topics"].most_common(4)],
-                "coauthors": [A[b]["name"] for b, _ in nbr[r["id"]].most_common(6)],
+                "institutions": [n for n, _ in most_common(r["inst"], 3)],
+                "topics": [n for n, _ in most_common(r["topics"], 4)],
+                "coauthors": [A[b]["name"] for b, _ in most_common(nbr[r["id"]], 6)],
                 "community": comm_of.get(r["id"]),
             }
             for r in top
         ],
         "communities": [{k: v for k, v in c.items() if k != "members"} | {"ids": c["members"]} for c in communities],
         "citation_flow": [[a, b, k] for (a, b), k in sorted(flow.items(), key=lambda kv: -kv[1])[:60]],
-        "author_cites": [[x, y, k] for (x, y), k in cites_edges.most_common(200)],
+        "author_cites": [[x, y, k] for (x, y), k in most_common(cites_edges, 200)],
         "institutions": sorted(
             (
                 {
@@ -386,22 +388,22 @@ def analyze(raw: Path) -> dict:
             ),
             key=lambda x: -x["cites"],
         )[:60],
-        "funders": [{"name": n, "works": k, "examples": fund_w[n][:5]} for n, k in fund.most_common(40)],
+        "funders": [{"name": n, "works": k, "examples": fund_w[n][:5]} for n, k in most_common(fund, 40)],
         "topics": {t: {"group": group_of[t], "works": topic_n[t], "top": top_works[t]} for t in W["topics"]},
-        "topic_pairs": [[x, y, k] for (x, y), k in pair.most_common(80)],
+        "topic_pairs": [[x, y, k] for (x, y), k in most_common(pair, 80)],
         "sponsors": {
             "by_phase_era": {f"{k[0]}|{k[1]}": dict(v) for k, v in sorted(spon.items())},
-            "leads": lead.most_common(40),
-            "industry_academic": [[a, b, k] for (a, b), k in pair_ia.most_common(40)],
+            "leads": most_common(lead, 40),
+            "industry_academic": [[a, b, k] for (a, b), k in most_common(pair_ia, 40)],
         },
         "officials": [
             {
                 "name": n,
                 "trials": k,
-                "affiliations": [a for a, _ in off_aff[n].most_common(3)],
+                "affiliations": [a for a, _ in most_common(off_aff[n], 3)],
                 "nct": off_trials[n][:12],
             }
-            for n, k in officials.most_common(80)
+            for n, k in most_common(officials, 80)
         ],
         "eligibility": elig,
         "therapies": therapies(trials),
@@ -504,7 +506,7 @@ def therapies(trials: list[dict]) -> dict:
             "phase3": v["phase3"],
             "industry_share": round(v["industry"] / v["trials"], 3),
             "first_start": v["since"],
-            "sponsors": v["sponsors"].most_common(6),
+            "sponsors": most_common(v["sponsors"], 6),
             "nct": v["nct"][:20],
             "exclusion_share": {x: round(n / v["trials"], 3) for x, n in v["excl"].items()},
         }
@@ -682,7 +684,9 @@ def cite_graph(works: list[dict], internal: Counter) -> dict:
 
 
 if __name__ == "__main__":
-    raw = Path(sys.argv[1])
+    from localguide.cliargs import paths
+
+    raw, dest = paths("python -m localguide.research.analyze <harvest-dir> <out.json>", 2, 2)
     out = analyze(raw)
-    Path(sys.argv[2]).write_text(json.dumps(out))
+    dest.write_text(json.dumps(out))
     print(json.dumps(out["counts"]))

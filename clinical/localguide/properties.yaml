@@ -1,0 +1,207 @@
+# What this system claims about itself, and how each claim is settled.
+#
+# A row here is a claim plus the knobs its check needs. Adding a claim is a row; adding a *kind* of claim is
+# one function in localguide/checks.py. Run them with:
+#
+#     PYTHONPATH=. python3 -m localguide.cli audit            # all of them
+#     PYTHONPATH=. python3 -m localguide.cli audit reproducible   # one kind, or one name
+#
+# `needs` lists what a check requires to mean anything. A property whose needs are absent is reported as not
+# checked, never as holding: a green row for a check that could not run is the failure these audits exist to
+# catch.
+properties:
+
+  # ---- the artefacts are the same on every run ------------------------------
+  - name: rules-reproducible
+    kind: reproducible
+    claim: The generated ontology is the same bytes however the rules are generated.
+    knobs:
+      steps: [["localguide/ontology/gen_myeloma.py"]]
+      artifact: localguide/ontology/rules_myeloma.yaml
+      seeds: [0, 1, 2]
+    note: >-
+      Hash seeds differ on purpose. Set iteration is salted per process, so running a stage twice inside one
+      interpreter and comparing it with itself passes whatever the stage does.
+
+  - name: peptides-reproducible
+    kind: reproducible
+    claim: The peptide analysis is the same bytes on every run.
+    needs: [numpy, /home/claude/peptide_repos]
+    knobs:
+      steps: [["-m", "localguide.research.peptides", "/home/claude/peptide_repos", "{tmp}/peptides.json"]]
+      artifact: "{tmp}/peptides.json"
+      seeds: [0, 1, 2]
+    note: >-
+      This is the stage that was wrong. Each sequence's k-mers are collected in a set, and the order they
+      were inserted into the index reached the list of near-duplicate pairs: the same 699 pairs, a different
+      order, a different file.
+
+  - name: research-reproducible
+    kind: reproducible
+    needs: [numpy, networkx, /home/claude/research_raw]
+    claim: The research record is the same bytes on every run.
+    knobs:
+      steps: [["-m", "localguide.research.analyze", "/home/claude/research_raw", "{tmp}/research.json"]]
+      artifact: "{tmp}/research.json"
+      seeds: [0, 1]
+    note: A community's institutions came out in whatever order ties fell in.
+
+  - name: review-reproducible
+    kind: reproducible
+    needs: [numpy, networkx, /home/claude/research_raw]
+    claim: The review layers are the same bytes on every run.
+    knobs:
+      timeout: 2400
+      steps:
+        - ["-m", "localguide.research.analyze", "/home/claude/research_raw", "{tmp}/research.json"]
+        - ["-m", "localguide.research.review", "/home/claude/research_raw", "{tmp}/research.json",
+           "localguide/packs/claims/myeloma.yaml", "{tmp}/review.json"]
+      artifact: "{tmp}/review.json"
+      seeds: [0, 1]
+    note: A theme's tags were sorted by count over a frozenset, so equal counts named the theme differently.
+
+  - name: rules-idempotent
+    kind: idempotent
+    claim: Regenerating the ontology over its own output changes nothing.
+    knobs:
+      step: ["localguide/ontology/gen_myeloma.py"]
+      artifact: localguide/ontology/rules_myeloma.yaml
+      times: 3
+
+  # ---- the engine's answer does not depend on how it was asked ---------------
+  - name: engine-order-invariant
+    kind: order_invariant
+    claim: What the engine concludes does not depend on the order the facts arrive in.
+    knobs:
+      rules: [rules.yaml, rules_myeloma.yaml]
+      cohort: myeloma
+      people: 4
+      shuffles: 8
+    note: >-
+      A fixpoint that depends on input order is a fixpoint in name only, and nothing downstream would be
+      reproducible either: not the proofs, not the ledger, not the explorer.
+
+  # ---- the proofs prove something ------------------------------------------
+  - name: partitions-sound
+    kind: sound_partitions
+    claim: Every partition covers every input exactly once, and a corrupted one is reported.
+    knobs:
+      rules: [rules.yaml, rules_myeloma.yaml]
+      multi_groups: 3
+      shift: 1000
+    note: >-
+      The second half is the point. Proving the rules as written is worth nothing if the checker would pass
+      a partition with a hole in it. The full sweep was 1,920 mutations of the multi-variable groups: 1,890
+      reported, and the 30 that were not are guards restating a bound the domain already enforces, where
+      moving the guard changes nothing.
+
+  - name: predictions-tamper-evident
+    kind: tamper_evident
+    claim: A sealed prediction cannot be altered without breaking its seal or the chain over all of them.
+    knobs:
+      cohort: cohort
+      pack: localguide/packs/health.yaml
+      fields: [point, lo, hi]
+      positions: 25
+      chain: true
+
+  # ---- every number can be traced back -------------------------------------
+  - name: myeloma-evidence-grounded
+    kind: grounded
+    claim: Every figure in the myeloma pack cites a claim with a source and the date it was checked.
+    knobs:
+      pack: localguide/packs/myeloma.yaml
+      claims: localguide/packs/claims/myeloma.yaml
+      fields: [outcome]
+      ignore: [5, 3, 2, 1, 4, 6, 12, 18, 24, 36, 48, 60]
+    note: >-
+      The numbers are walked out of the prose a clinician would read and each one has to be in the ledger
+      with the page it came from. Small integers are ignored: they are the units in phrases like "5-year"
+      and "36 months", not findings.
+
+  # ---- the measures carry identifiers anyone else could read -----------------
+  - name: myeloma-measures-coded
+    kind: coded
+    claim: Every LOINC code the myeloma pack records is well formed, unique and sourced.
+    knobs:
+      pack: localguide/packs/myeloma.yaml
+      codes: localguide/packs/codes/myeloma.yaml
+      at_least: 5
+    note: >-
+      LOINC is what FHIR uses for Observation.code, so these are what let a pack be read by anything that
+      speaks FHIR, including HL7's mCODE profiles for oncology. The check digit is verified offline; whether
+      a code is the right one for its measure is settled by the page each entry cites.
+
+  - name: health-measures-coded
+    kind: coded
+    claim: Every LOINC code the health pack records is well formed, unique and sourced.
+    knobs:
+      pack: localguide/packs/health.yaml
+      codes: localguide/packs/codes/health.yaml
+      at_least: 4
+    note: >-
+      The myeloma pack shares calcium, creatinine and haemoglobin with this one, so their codes are reached
+      through that sharing rather than restated.
+
+  # ---- the stages fit together ---------------------------------------------
+  - name: peptides-into-graphlearn
+    kind: composes
+    needs: [numpy, /home/claude/peptide_repos, /home/claude/research_raw]
+    claim: What the peptide stage writes is what the learning stage reads.
+    knobs:
+      timeout: 3000
+      steps:
+        - ["-m", "localguide.research.analyze", "/home/claude/research_raw", "{tmp}/research.json"]
+        - ["-m", "localguide.research.review", "/home/claude/research_raw", "{tmp}/research.json",
+           "localguide/packs/claims/myeloma.yaml", "{tmp}/review.json"]
+        - ["-m", "localguide.research.graphlearn", "/home/claude/peptide_repos", "{tmp}/review.json",
+           "{tmp}/research.json", "{tmp}/learned.json"]
+      artifact: "{tmp}/learned.json"
+      least_bytes: 500
+    note: >-
+      These two did not compose. The first wrote a summary with the sequences stripped out and the second
+      opened it and failed several frames deep on an empty feature matrix, so the pipeline had never run
+      end to end.
+
+  # ---- run wrongly, each entry point says what it wanted ---------------------
+  - name: peptides-explains-itself
+    kind: explains_itself
+    needs: [numpy]
+    claim: The peptide stage, run with no arguments, prints the command line it expects.
+    knobs: {target: localguide.research.peptides}
+
+  - name: graphlearn-explains-itself
+    kind: explains_itself
+    needs: [numpy]
+    claim: The learning stage, run with no arguments, prints the command line it expects.
+    knobs: {target: localguide.research.graphlearn}
+
+  - name: guard-explains-itself
+    kind: explains_itself
+    claim: The model guard, run with no arguments, prints the command line it expects.
+    knobs: {target: localguide.research.llm_guard}
+
+  - name: graph-explains-itself
+    kind: explains_itself
+    claim: The graph loader, run with no arguments, prints the command line it expects.
+    knobs: {target: localguide.research.graph}
+
+  # ---- nothing about a real person is in anything committed ------------------
+  - name: no-identifying-terms
+    kind: private
+    claim: None of the words that would identify the person behind the worked example appear in the tree.
+    knobs:
+      paths: ["localguide/**/*.py", "localguide/**/*.yaml", "examples/**/*.py", "tests/**/*.py",
+              "examples/site/*.html", "*.md"]
+      sha256_prefixes: ["1f9fbd028c61", "5abdab406bbd", "7749f91650a1", "898fa2c62735"]
+    note: >-
+      The terms are stored as hashes so this file can say what it checks without being where the details
+      leak from.
+
+  # ---- it finishes ----------------------------------------------------------
+  - name: rules-build-bounded
+    kind: bounded
+    claim: Generating the ontology finishes in under half a minute.
+    knobs:
+      steps: [["localguide/ontology/gen_myeloma.py"]]
+      seconds: 30

@@ -18,9 +18,10 @@ from __future__ import annotations
 import glob
 import json
 import math
-import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+
+from ..stable import top
 
 UNITS = {  # GDC lab name -> (rule measure, factor to rule unit, rule unit)
     "Hemoglobin": ("hgb", 1.611, "g/dL"),  # mmol/L (Fe4) -> g/dL
@@ -250,21 +251,23 @@ def analyze(raw: Path, rb) -> dict:
         "logrank_p": float(lr.p_value),
         "trial_limits_excluding": excl,
         "crab_at_baseline": crab,
-        "first_line_agents": agents.most_common(15),
+        "first_line_agents": top(agents, 15),
     }
 
 
 if __name__ == "__main__":
     import yaml
 
+    from localguide.cliargs import paths
     from localguide.reasoning import RuleBase
 
     root = Path(__file__).resolve().parents[1] / "ontology"
     rb = RuleBase.from_files(
         yaml.safe_load((root / "rules.yaml").read_text()), yaml.safe_load((root / "rules_myeloma.yaml").read_text())
     )
-    out = analyze(Path(sys.argv[1]), rb)
-    Path(sys.argv[2]).write_text(json.dumps(out, default=dict))
+    src, dest = paths("python -m localguide.research.commpass <commpass-dir> <out.json>", 2, 2)
+    out = analyze(src, rb)
+    dest.write_text(json.dumps(out, default=dict))
     print(
         json.dumps(
             {

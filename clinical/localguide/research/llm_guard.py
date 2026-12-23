@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import json
 import re
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -206,5 +205,8 @@ def demo(review_path: Path, n: int = 400) -> dict:
 
 
 if __name__ == "__main__":
-    r = demo(Path(sys.argv[1]))
+    from localguide.cliargs import paths
+
+    (src,) = paths("python -m localguide.research.llm_guard <review.json>", 1, 1)
+    r = demo(src)
     print(json.dumps(r, indent=1))

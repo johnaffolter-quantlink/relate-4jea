@@ -9,8 +9,6 @@ Every node keeps its source id (OpenAlex or NCT) as `src` so any answer can link
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
 from localguide.db import GraphStore
 
@@ -100,8 +98,11 @@ def load(store: GraphStore, R: dict) -> dict:
 
 
 if __name__ == "__main__":
-    R = json.loads(Path(sys.argv[1]).read_text())
-    s = GraphStore(sys.argv[2])
+    from localguide.cliargs import paths
+
+    src, store = paths("python -m localguide.research.graph <research.json> <store.rl>", 2, 2)
+    R = json.loads(src.read_text())
+    s = GraphStore(str(store))
     print(load(s, R))
     print(
         s.q(

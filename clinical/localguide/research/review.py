@@ -19,11 +19,12 @@ import glob
 import json
 import re
 import statistics
-import sys
 import unicodedata
 from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
+
+from ..stable import top
 
 DISEASE = re.compile(r"myeloma|gammopath|plasma.?cell|amyloidosis|plasmacytoma", re.IGNORECASE)
 
@@ -403,7 +404,9 @@ def run(raw: Path, research: dict, commpass: dict | None) -> dict:
         if k >= 5 and k > 1.5 * exp:  # lift above 1.5: together more than chance
             G.add_edge(a, b, weight=k / exp)
     comms = [
-        sorted(c, key=lambda t: -cnt[t])
+        # c is a frozenset, so equal counts came out in hash order and two runs labelled the same theme
+        # differently. The tag itself breaks the tie.
+        sorted(c, key=lambda t: (-cnt[t], t))
         for c in nx.algorithms.community.greedy_modularity_communities(G, weight="weight")
     ]
     comms = [c for c in comms if len(c) >= 2]
@@ -462,7 +465,7 @@ def run(raw: Path, research: dict, commpass: dict | None) -> dict:
                     "cites": a["cites"],
                     "trials": sorted({x[0] for x in ts}),
                     "affiliations": sorted({x[1] for x in ts if x[1]})[:3],
-                    "sponsors": Counter(x[2] for x in ts).most_common(5),
+                    "sponsors": top(Counter(x[2] for x in ts), 5),
                     "industry_share": round(sum(x[3] == "INDUSTRY" for x in ts) / len(ts), 3),
                     "first_names_for_key": sorted(full[k])[:6],
                     "match": "likely"
@@ -587,8 +590,11 @@ def run(raw: Path, research: dict, commpass: dict | None) -> dict:
         "bridges": sorted(bridges, key=lambda b: -len(b["trials"])),
         "trial_chains": insights[:80],
         "comorbidity_gaps": gaps,
-        "class_by_year": {c: dict(sorted(v.items())) for c, v in cls_year.items()},
-        "class_hr": {c: {"hr_records": v[0], "significant": v[1]} for c, v in cls_hr.items()},
+        # Keyed by therapy class, which comes out of a set, so these dicts filled in whatever order the hash
+        # seed gave. Same contents, different key order, different file: sorted here so the artefact is the
+        # same bytes on every run.
+        "class_by_year": {c: dict(sorted(cls_year[c].items())) for c in sorted(cls_year)},
+        "class_hr": {c: {"hr_records": cls_hr[c][0], "significant": cls_hr[c][1]} for c in sorted(cls_hr)},
         "enrolment": enrol_sum,
         "enrolment_rows": enrol,
         "papers": papers,
@@ -649,8 +655,34 @@ def enrolment(raw_results: Path) -> list[dict]:
     return out
 
 
+def _claims(path: Path):
+    """The claims ledger, whichever way it is written.
+
+    This argument used to be read as JSON whatever its name, and the only claims ledger in the tree is YAML,
+    so the real file could never be passed: every run of this stage silently went ahead with no claims at
+    all, or stopped on a decoder error. The ledger decides whether a figure in the pack is grounded, so
+    running without it is worse than not running.
+    """
+    import yaml
+
+    if not path.exists():
+        return None
+    text = path.read_text()
+    if path.suffix.lower() in (".yaml", ".yml"):
+        return yaml.safe_load(text)
+    return json.loads(text)
+
+
 if __name__ == "__main__":
-    raw, rjson, cjson, outp = map(Path, sys.argv[1:5])
+    from localguide.cliargs import paths
+
+    got = paths(
+        "python -m localguide.research.review <harvest-dir> <research.json> <claims.yaml|claims.json> "
+        "<out.json> [enrolment-dir]",
+        4,
+        5,
+    )
+    raw, rjson, cjson, outp = got[:4]
     research = json.loads(rjson.read_text())
     T = json.loads((raw / "trials.json").read_text())
     research["_age_cap"] = {
@@ -659,8 +691,8 @@ if __name__ == "__main__":
         .get("maximumAge")
         for s in T
     }
-    research["_enrolment"] = enrolment(Path(sys.argv[5])) if len(sys.argv) > 5 else []
-    out = run(raw, research, json.loads(cjson.read_text()) if cjson.exists() else None)
+    research["_enrolment"] = enrolment(got[4]) if len(got) > 4 else []
+    out = run(raw, research, _claims(cjson))
     outp.write_text(json.dumps(out))
     print(json.dumps({k: out[k] for k in ("counts", "enrolment")}, indent=1))
     for t in out["themes"]:

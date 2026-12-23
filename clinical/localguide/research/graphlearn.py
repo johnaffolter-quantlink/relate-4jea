@@ -144,6 +144,12 @@ def auc(y, p) -> float:
 
 def peptide_graph(res: dict):
     """Nodes are unique peptides; edges join near-duplicates and peptides sharing a dataset (capped)."""
+    missing = [k for k in ("_uniq", "_rows", "_near") if k not in res]
+    if missing:
+        raise ValueError(
+            f"this peptide analysis is a summary, not the full result: it has no {', '.join(missing)}. "
+            "Regenerate it with: python -m localguide.research.peptides <peptide-repos-dir> <out.json>"
+        )
     uniq, rows, near = res["_uniq"], res["_rows"], res["_near"]
     idx = {s: i for i, s in enumerate(uniq)}
     adj = defaultdict(set)
@@ -626,7 +632,12 @@ def main(pep_root: Path, review_p: Path, research_p: Path, out_p: Path) -> dict:
 
 
 if __name__ == "__main__":
-    r = main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]))
+    from localguide.cliargs import paths
+
+    a, b, c, d = paths(
+        "python -m localguide.research.graphlearn <peptide-repos-dir> <review.json> <research.json> <out.json>", 4, 4
+    )
+    r = main(a, b, c, d)
     print(
         json.dumps(
             {
