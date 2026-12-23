@@ -74,7 +74,12 @@ def _available(needs: list[str]) -> str:
     import importlib.util
 
     for item in needs:
-        if item.startswith("/") or "/" in item:
+        if item == "lean":
+            from .reasoning import _lean_bin
+
+            if not _lean_bin():
+                return "lean is not installed"
+        elif item.startswith("/") or "/" in item:
             if not (Path(item) if item.startswith("/") else ROOT / item).exists():
                 return f"{item} is not present"
         elif importlib.util.find_spec(item) is None:
@@ -88,7 +93,17 @@ def run(properties: list[Property], only: set[str] | None = None) -> list[Result
         if only and p.kind not in only and p.name not in only:
             continue
         if p.kind not in CHECKS:
-            out.append(Result(p.name, p.kind, p.claim, None, {}, 0.0, f"no checker for kind {p.kind!r}"))
+            out.append(
+                Result(
+                    p.name,
+                    p.kind,
+                    p.claim,
+                    None,
+                    {},
+                    0.0,
+                    f"no checker for kind {p.kind!r}",
+                )
+            )
             continue
         missing = _available(p.needs)
         if missing:
@@ -98,7 +113,10 @@ def run(properties: list[Property], only: set[str] | None = None) -> list[Result
         try:
             held, evidence = CHECKS[p.kind](p.knobs)
         except Exception as e:  # a checker that breaks is a failed audit, not a crash
-            held, evidence = False, {"the check itself failed": f"{type(e).__name__}: {e}"}
+            held, evidence = (
+                False,
+                {"the check itself failed": f"{type(e).__name__}: {e}"},
+            )
         out.append(Result(p.name, p.kind, p.claim, held, evidence, time.time() - t))
     return out
 

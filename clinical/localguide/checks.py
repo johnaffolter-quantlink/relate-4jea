@@ -22,7 +22,14 @@ def _run(args: list[str], seed: int | None = None, timeout: int = 3000):
     env = {"PYTHONPATH": str(ROOT), "PATH": "/usr/bin:/bin", "HOME": "/root"}
     if seed is not None:
         env["PYTHONHASHSEED"] = str(seed)
-    return subprocess.run([sys.executable, *args], cwd=ROOT, capture_output=True, text=True, env=env, timeout=timeout)
+    return subprocess.run(
+        [sys.executable, *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=timeout,
+    )
 
 
 def _digest(path: Path | str) -> str:
@@ -52,7 +59,10 @@ def reproducible(k: dict):
         for step in k["steps"]:
             r = _run(_fill(step, tmp), seed=seed, timeout=k.get("timeout", 3000))
             if r.returncode != 0:
-                return False, {"stage failed": " ".join(step)[:120], "stderr": r.stderr.strip()[-200:]}
+                return False, {
+                    "stage failed": " ".join(step)[:120],
+                    "stderr": r.stderr.strip()[-200:],
+                }
         digests[seed] = _digest(_fill([k["artifact"]], tmp)[0])
     same = len(set(digests.values())) == 1
     return same, {
@@ -90,7 +100,11 @@ def order_invariant(k: dict):
     for person in people[: k.get("people", 4)]:
         for asof in person["dates"][: k.get("dates", 2)]:
             base, _ = facts_from_records(
-                person["observations"], person.get("events", []), person.get("shared", []), asof, person.get("cpms", [])
+                person["observations"],
+                person.get("events", []),
+                person.get("shared", []),
+                asof,
+                person.get("cpms", []),
             )
             base = list(base)
             if not base:
@@ -162,9 +176,10 @@ def sound_partitions(k: dict):
                     m["guards"][gi][ci] = (op, moved, isvar)
                     applied += 1
                     missed += sound(_check_single(m))
-    for g in sorted((x for x in groups if "conj" in x), key=lambda x: len(x["vars"]) * len(x["conj"]))[
-        : k.get("multi_groups", 3)
-    ]:
+    for g in sorted(
+        (x for x in groups if "conj" in x),
+        key=lambda x: len(x["vars"]) * len(x["conj"]),
+    )[: k.get("multi_groups", 3)]:
         for ci in range(len(g["conj"])):
             m = copy.deepcopy(g)
             del m["conj"][ci]
@@ -176,6 +191,105 @@ def sound_partitions(k: dict):
         "mutations applied": applied,
         "reported": applied - missed,
         "went unseen": missed,
+    }
+
+
+@check("proved")
+def proved(k: dict):
+    """The rule-base theorems compile, rest only on Lean's standard axioms, and agree with the engine."""
+    import tempfile
+
+    import yaml
+
+    from . import rulebook
+    from .reasoning import RuleBase, lean_check
+
+    o = ROOT / "localguide/ontology"
+    rb = RuleBase.from_files(*[yaml.safe_load((o / f).read_text()) for f in k["rules"]])
+    dead = rulebook.dead_rules(rb)
+    with tempfile.TemporaryDirectory() as tmp:
+        f = Path(tmp) / "rules.lean"
+        # the differential file contains the whole rule book, so one compile checks both
+        text, cases = rulebook.differential(rb, k.get("per_group", 60))
+        f.write_text(text)
+        r = lean_check(f)
+    return r["ok"] and not dead, {
+        "theorems": r["theorems"],
+        "audited for axioms": r["audited"],
+        "engine cases agreed with": len(cases) if r["ok"] else 0,
+        "rules that cannot fire": dead,
+        **({} if r["ok"] else {"untrusted": r["untrusted"], "lean said": r["output"][-500:]}),
+    }
+
+
+@check("concepts")
+def concepts_sound(k: dict):
+    """A concept network is well formed, every consequence of it has a proof, and the proofs check.
+
+    Well formed means acyclic, no restated property, no concept under two classes declared disjoint, and every
+    link to a pack or a FIBO class either resolves or says why not. The FIBO classes were read off the published
+    modules when the network was written; `concepts.verify_fibo` repeats that on request, because doing it here
+    would make a local audit depend on the network.
+    """
+    import yaml
+
+    from . import concepts as C
+
+    net = C.load(ROOT / k["network"])
+    cons = {}
+    for ref in sorted({c.pack.partition(".")[0] for c in net.concepts.values() if c.pack}):
+        doc = yaml.safe_load((ROOT / "localguide/packs" / f"{ref}.yaml").read_text())
+        cons[ref] = {x["id"] for x in doc.get("concerns", [])}
+    found = C.problems(net, cons)
+    d = C.Derived(net)
+    n = d.counts()
+    least = k.get("derived_at_least", 0)
+    proved = d.check() if not found else 0
+    mapped = sum(1 for c in net.concepts.values() if c.fibo)
+    ok = not found and n["derived beyond stated"] >= least
+    return ok, {
+        **n,
+        "proofs checked": proved,
+        "mapped to FIBO": f"{mapped} of {n['concepts']}",
+        **({"problems": found[:5]} if found else {}),
+    }
+
+
+@check("annotations")
+def annotations(k: dict):
+    """A Gene Ontology snapshot is pinned, carries evidence for every row, and its closure derives with proofs.
+
+    What this checks is provenance and consequence, not biology: that each kept annotation names its evidence
+    code, its source and who asserted it; that the snapshot says which GO release and which day it came from;
+    and that the true path rule's consequences each have a proof that the independent checker accepts. Whether
+    an annotation is correct is settled by the paper it cites, not here.
+    """
+    import json
+
+    from . import concepts as C
+    from .research import geneont as G
+
+    snap = json.loads((ROOT / k["snapshot"]).read_text())
+    rows = snap["annotations"]
+    net = G.network(snap)
+    found = C.problems(net)
+    weak = [r for r in rows if r["evidence"] not in G.EXPERIMENTAL]
+    unsourced = [r for r in rows if not (r["reference"] and r["assigned_by"] and r["date"])]
+    d = C.Derived(net)
+    n = d.counts()
+    if not snap.get("ontology_version") or not snap.get("fetched"):
+        found.append("the snapshot does not say which GO release or which day it came from")
+    ok = not found and not weak and not unsourced and n["derived beyond stated"] >= k.get("derived_at_least", 0)
+    return ok, {
+        "GO release": snap.get("ontology_version", "?"),
+        "fetched": snap.get("fetched", "?"),
+        "genes": len(snap["genes"]),
+        "annotations kept": len(rows),
+        "dropped as not experimental": sum(snap["dropped_by_evidence"].values()),
+        **n,
+        "proofs checked": d.check() if ok else 0,
+        **({"problems": found[:5]} if found else {}),
+        **({"rows without evidence or source": len(weak) + len(unsourced)} if weak or unsourced else {}),
     }
 
 
@@ -222,7 +336,8 @@ def tamper_evident(k: dict):
         # The chain folds the commits, not the predictions: altering a point without recomputing its
         # commit is what the per-row seal above catches, and leaves the chain untouched by design.
         bad["rows"][middle]["commit"] = seal(
-            {f: bad["rows"][middle][f] + 1 for f in ("point", "lo", "hi")}, bad["rows"][middle]["nonce"]
+            {f: bad["rows"][middle][f] + 1 for f in ("point", "lo", "hi")},
+            bad["rows"][middle]["nonce"],
         )
         rebuilt = _chain(bad["rows"])
         head_moved = rebuilt != _chain(trials["rows"])
@@ -350,7 +465,10 @@ def composes(k: dict):
     for step in k["steps"]:
         r = _run(_fill(step, tmp), timeout=k.get("timeout", 3000))
         if r.returncode != 0:
-            return False, {"failed at": " ".join(_fill(step, tmp))[:140], "stderr": r.stderr.strip()[-250:]}
+            return False, {
+                "failed at": " ".join(_fill(step, tmp))[:140],
+                "stderr": r.stderr.strip()[-250:],
+            }
     out = Path(_fill([k["artifact"]], tmp)[0])
     return out.exists() and out.stat().st_size > k.get("least_bytes", 1), {
         "stages": len(k["steps"]),
@@ -396,7 +514,10 @@ def bounded(k: dict):
     for step in k["steps"]:
         r = _run(_fill(step, tmp), timeout=k["seconds"] * 3)
         if r.returncode != 0:
-            return False, {"failed": " ".join(step)[:120], "stderr": r.stderr.strip()[-150:]}
+            return False, {
+                "failed": " ".join(step)[:120],
+                "stderr": r.stderr.strip()[-150:],
+            }
     took = time.time() - t
     return took <= k["seconds"], {"took": f"{took:.1f}s", "budget": f"{k['seconds']}s"}
 
@@ -424,7 +545,10 @@ def private(k: dict):
                 if hashlib.sha256(clean.encode()).hexdigest()[:12] in wanted:
                     hits.append(str(path.relative_to(ROOT)))
                     break
-    return not hits, {"files scanned": scanned, "files containing a banned term": hits[:5] or "none"}
+    return not hits, {
+        "files scanned": scanned,
+        "files containing a banned term": hits[:5] or "none",
+    }
 
 
 # ----------------------------------------------------------------- idempotent
@@ -440,7 +564,11 @@ def idempotent(k: dict):
         if r.returncode != 0:
             return False, {"generator failed": r.stderr.strip()[-200:]}
     after = _digest(target)
-    return before == after, {"before": before, "after": after, "runs": k.get("times", 2)}
+    return before == after, {
+        "before": before,
+        "after": after,
+        "runs": k.get("times", 2),
+    }
 
 
 def installed(module: str) -> bool:

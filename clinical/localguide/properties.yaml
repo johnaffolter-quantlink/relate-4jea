@@ -95,6 +95,41 @@ properties:
       reported, and the 30 that were not are guards restating a bound the domain already enforces, where
       moving the guard changes nothing.
 
+  - name: rules-proved-in-lean
+    kind: proved
+    claim: Lean proves every partition exhaustive and exclusive for any record, on its standard axioms only.
+    needs: [lean]
+    knobs:
+      rules: [rules.yaml, rules_myeloma.yaml]
+      per_group: 60
+    note: >-
+      Not proved: that two derivations of a functional predicate agree for an arbitrary record. That also
+      needs single-valued inputs, which the engine checks at run time.
+
+  # ---- concept networks: what follows from the definitions, with proofs ---------
+  - name: finance-concepts-sound
+    kind: concepts
+    claim: The finance concept network is well formed, and each property it derives has a proof that checks.
+    knobs:
+      network: localguide/packs/concepts/finance.yaml
+      derived_at_least: 100
+    note: >-
+      Definitions only: nothing in the network is a price, a rate or advice. A property with an exception sits
+      below the exception (a zero coupon bond has no coupon, so the coupon belongs to the fixed coupon bond).
+      FIBO alignment shows the class exists in the published module, not that it is the right one.
+
+  - name: gene-annotations-grounded
+    kind: annotations
+    claim: Every Gene Ontology annotation kept is experimental and sourced, and the true path rule derives with proofs.
+    knobs:
+      snapshot: examples/site/data/geneont.json
+      derived_at_least: 1000
+    note: >-
+      Experimental evidence only (EXP, IDA, IPI, IMP, IGI, IEP): annotations a program assigned or inferred
+      from similarity are dropped and counted, because a network built on them would state a computational
+      guess as fact. Pinned to a GO release and a fetch date, since GO is updated regularly. Nothing in the
+      clinical rules reads these facts; they describe what gene products do, not what to do for a patient.
+
   - name: predictions-tamper-evident
     kind: tamper_evident
     claim: A sealed prediction cannot be altered without breaking its seal or the chain over all of them.
