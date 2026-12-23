@@ -19,7 +19,6 @@ from __future__ import annotations
 import json
 import math
 import random
-import sys
 from pathlib import Path
 
 import pandas as pd
@@ -264,6 +263,9 @@ def build(raw: Path, n_sample: int = 240, seed: int = 2018) -> dict:
 
 
 if __name__ == "__main__":
-    out = build(Path(sys.argv[1]))
-    Path(sys.argv[2]).write_text(json.dumps(out, separators=(",", ":")))
+    from localguide.cliargs import paths
+
+    src, dest = paths("python examples/nhanes.py <nhanes-dir> <out.json>", 2, 2)
+    out = build(src)
+    dest.write_text(json.dumps(out, separators=(",", ":")))
     print(out["adults"], "adults;", len(out["people"]), "sampled;", len(out["corr"]["cols"]), "measures correlated")

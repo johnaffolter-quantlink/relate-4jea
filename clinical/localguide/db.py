@@ -126,6 +126,17 @@ class GraphStore:
                 v=p["version"],
             )
             for m in p["measures"]:
+                if m.get("shared"):  # defined by another pack; link it here without overwriting it
+                    self.q(
+                        "MATCH (d:Domain {id:$dom}) MERGE (m:Measure {id:$id}) ON CREATE SET m.label=$label, "
+                        "m.unit=$unit, m.domain=$owner MERGE (m)-[:IN_DOMAIN]->(d)",
+                        dom=p["id"],
+                        id=m["id"],
+                        label=m["label"],
+                        unit=m["unit"],
+                        owner=m["shared"],
+                    )
+                    continue
                 self.q(
                     "MATCH (d:Domain {id:$dom}) MERGE (m:Measure {id:$id}) "
                     "SET m.label=$label, m.unit=$unit, m.code_system=$cs, m.code=$code, m.domain=$dom, m.aliases=$aliases "

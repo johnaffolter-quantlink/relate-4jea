@@ -14,6 +14,8 @@ predicate and every care-model decision point has exactly one applicable branch 
 from __future__ import annotations
 
 import ast
+import bisect
+import functools
 import hashlib
 import itertools
 import json
@@ -63,7 +65,8 @@ class Guard:
     @staticmethod
     def parse(s: str) -> Guard:
         m = re.fullmatch(
-            r"\s*(\?[A-Za-z_]\w*|-?\d+(?:\.\d+)?)\s*(>=|<=|==|!=|>|<)\s*(\?[A-Za-z_]\w*|-?\d+(?:\.\d+)?)\s*", s
+            r"\s*(\?[A-Za-z_]\w*|-?\d+(?:\.\d+)?)\s*(>=|<=|==|!=|>|<)\s*(\?[A-Za-z_]\w*|-?\d+(?:\.\d+)?)\s*",
+            s,
         )
         if not m:
             raise RuleBaseError(f"bad guard {s!r}")
@@ -76,7 +79,14 @@ class Guard:
     def holds(self, env: dict) -> bool:
         a = env[self.left] if isinstance(self.left, str) else self.left
         b = env[self.right] if isinstance(self.right, str) else self.right
-        return {">=": a >= b, "<=": a <= b, ">": a > b, "<": a < b, "==": a == b, "!=": a != b}[self.op]
+        return {
+            ">=": a >= b,
+            "<=": a <= b,
+            ">": a > b,
+            "<": a < b,
+            "==": a == b,
+            "!=": a != b,
+        }[self.op]
 
     def vars(self) -> set[str]:
         return {t for t in (self.left, self.right) if isinstance(t, str)}
@@ -131,6 +141,7 @@ class RuleBase:
         version: str = "",
     ):
         self.rules, self.functional = rules, list(functional)
+        self.multi: list[dict] = []
         self.meta, self.flags, self.version = meta or {}, flags or {}, version
         self._check()
 
@@ -154,8 +165,37 @@ class RuleBase:
                         tuple(Guard.parse(g) for g in r.get("guard", [])),
                     )
                 )
-                meta[r["id"]] = {k: r[k] for k in ("explain",) if k in r}
-        return cls(rules + list(extra), d.get("functional", []), meta, d.get("flags", {}), str(d.get("version", "")))
+                meta[r["id"]] = {k: r[k] for k in ("explain", "src") if k in r}
+        rb = cls(
+            rules + list(extra),
+            d.get("functional", []),
+            meta,
+            d.get("flags", {}),
+            str(d.get("version", "")),
+        )
+        rb.multi = list(d.get("multi_partitions", []))
+        return rb
+
+    @classmethod
+    def from_files(cls, *docs: dict, extra: list[Rule] = ()) -> RuleBase:
+        """Merge several rule documents (layers, functional, flags, multi_partitions) into one rule base."""
+        merged: dict = {
+            "layers": {},
+            "functional": [],
+            "flags": {},
+            "multi_partitions": [],
+            "version": [],
+        }
+        for d in docs:
+            for k, spec in d["layers"].items():
+                lay = merged["layers"].setdefault(int(k), {"name": spec.get("name", ""), "rules": []})
+                lay["rules"] += spec["rules"]
+            merged["functional"] += [f for f in d.get("functional", []) if f not in merged["functional"]]
+            merged["flags"].update(d.get("flags", {}))
+            merged["multi_partitions"] += d.get("multi_partitions", [])
+            merged["version"].append(str(d.get("version", "")))
+        merged["version"] = "+".join(merged["version"])
+        return cls.from_dict(merged, extra)
 
     def _check(self):
         ids = [r.id for r in self.rules]
@@ -174,6 +214,11 @@ class RuleBase:
                 if a[0] in defined and defined[a[0]] > r.layer:
                     raise RuleBaseError(f"{r.id} (layer {r.layer}) uses {a[0]} from a higher layer: not stratified")
 
+    def by_id(self) -> dict[str, Rule]:
+        if len(getattr(self, "_ids", ())) != len(self.rules):
+            self._ids = {r.id: r for r in self.rules}
+        return self._ids
+
     def layers(self) -> list[int]:
         return sorted({r.layer for r in self.rules})
 
@@ -182,33 +227,93 @@ def _norm(atom) -> tuple:
     return tuple(a if is_var(a) or isinstance(a, str) else to_int(a) for a in atom)
 
 
-# ---- engine: naive bottom-up fixpoint per layer, deterministic order ---------------------------------
+# ---- engine: bottom-up fixpoint per layer, each rule compiled on first use, deterministic order ----------
+@functools.lru_cache(maxsize=4096)
+def _compile(head: tuple, body: tuple, guards: tuple):
+    """Turn one rule into a Python function of nested loops over the facts its body can match.
+
+    `bucket(pred, arity)` returns those facts in `repr` order as an immutable tuple, read again each time a
+    loop is entered. Every constant is written with `repr` and every variable is a checked identifier, so no
+    text from a rule file is executed.
+    """
+    lines, bound, waiting, pad = ["def match(bucket, emit):"], set(), list(guards), "    "
+
+    def term(t):
+        return "x_" + t[1:] if is_var(t) else repr(t)
+
+    for i, atom in enumerate(body):
+        lines.append(f"{pad}for f{i} in bucket({atom[0]!r}, {len(atom)}):")
+        pad += "    "
+        for k, t in enumerate(atom[1:], 1):
+            if is_var(t) and t not in bound:
+                lines.append(f"{pad}x_{t[1:]} = f{i}[{k}]")
+                bound.add(t)
+            else:
+                lines.append(f"{pad}if f{i}[{k}] != {term(t)}: continue")
+        # a guard only filters, so it can run as soon as its variables are bound
+        for g in [g for g in waiting if g.vars() <= bound]:
+            lines.append(f"{pad}if not {term(g.left)} {_OPS[g.op]} {term(g.right)}: continue")
+            waiting.remove(g)
+    names = Rule("", 0, head, body, guards).vars()
+    lines.append(
+        f"{pad}emit(({', '.join(term(t) for t in head)},), "
+        f"{{{', '.join(f'{v!r}: x_{v[1:]}' for v in names)}}}, "
+        f"({''.join(f'f{i}, ' for i in range(len(body)))}))"
+    )
+    scope: dict = {}
+    exec(compile("\n".join(lines), "<rule>", "exec"), {"__builtins__": {}}, scope)
+    return scope["match"]
+
+
 def evaluate(rb: RuleBase, base: list[tuple]) -> dict[tuple, Proof]:
     facts: dict[tuple, Proof] = {}
+    index: dict[tuple, tuple] = {}
+
+    def add(fact, proof):
+        facts[fact] = proof
+        key = (fact[0], len(fact))
+        old = index.get(key, ())
+        at = bisect.bisect_right(old, repr(fact), key=repr)
+        index[key] = (*old[:at], fact, *old[at:])
+
+    def bucket(pred, arity):
+        return index.get((pred, arity), ())
+
     for i, f in enumerate(sorted(set(base), key=repr)):
-        facts[f] = Proof(f, f"base:{i}")
+        add(f, Proof(f, f"base:{i}"))
     for layer in rb.layers():
         rules = [r for r in rb.rules if r.layer == layer]
         with span("reason.layer", f"layer {layer}", uses=[f"rule:{r.id}" for r in rules]) as sp:
+            compiled = [(r, _compile(r.head, r.body, r.guards), {(a[0], len(a)) for a in r.body}) for r in rules]
+            seen: dict[str, int] = {}
             n0, rounds, changed = len(facts), 0, True
             while changed:
                 changed, rounds = False, rounds + 1
-                for r in rules:
-                    for env, prem in _matches(r.body, facts, {}, []):
-                        if all(g.holds(env) for g in r.guards):
-                            head = tuple(env.get(t, t) if is_var(t) else t for t in r.head)
-                            if head not in facts:
-                                facts[head] = Proof(head, r.id, {k: env[k] for k in r.vars()}, prem)
-                                changed = True
-                                if active():
-                                    event(
-                                        "rule.fire",
-                                        _show(head),
-                                        uses=[f"rule:{r.id}"] + [f"fact:{_show(q.fact)}" for q in prem],
-                                        produces=[f"fact:{_show(head)}"],
-                                        layer=layer,
-                                        guards=[_guard_text(g, env) for g in r.guards],
-                                    )
+                for r, match, reads in compiled:
+                    # buckets only grow, so an unchanged total means this rule has nothing new to match
+                    size = sum(len(index.get(k, ())) for k in reads)
+                    if seen.get(r.id) == size:
+                        continue
+                    seen[r.id] = size
+
+                    def emit(head, env, matched, r=r, layer=layer):
+                        nonlocal changed
+                        if head in facts:
+                            return
+                        prem = [facts[f] for f in matched]
+                        add(head, Proof(head, r.id, env, prem))
+                        changed = True
+                        if active():
+                            event(
+                                "rule.fire",
+                                _show(head),
+                                uses=[f"rule:{r.id}"] + [f"fact:{_show(q.fact)}" for q in prem],
+                                produces=[f"fact:{_show(head)}"],
+                                layer=layer,
+                                guards=[_guard_text(g, env) for g in r.guards],
+                            )
+
+                    match(bucket, emit)
             if isinstance(sp, dict):
                 sp["attrs"] = {"new_facts": len(facts) - n0, "fixpoint_rounds": rounds}
     for p in rb.functional:  # runtime functional check
@@ -225,27 +330,6 @@ def _guard_text(g: Guard, env: dict) -> str:
     return f"{val(g.left)} {g.op} {val(g.right)} ✓"
 
 
-def _matches(body, facts, env, prem):
-    if not body:
-        yield dict(env), list(prem)
-        return
-    atom, rest = body[0], body[1:]
-    for f in sorted((f for f in facts if f[0] == atom[0] and len(f) == len(atom)), key=repr):
-        e = dict(env)
-        ok = True
-        for t, v in zip(atom[1:], f[1:]):
-            if is_var(t):
-                if t in e and e[t] != v:
-                    ok = False
-                    break
-                e[t] = v
-            elif t != v:
-                ok = False
-                break
-        if ok:
-            yield from _matches(rest, facts, e, prem + [facts[f]])
-
-
 # ---- independent proof checker ----------------------------------------------------------------------
 def check_proof(p: Proof, rb: RuleBase, base: set[tuple]) -> None:
     """Raise AssertionError unless `p` is a valid derivation. Independent of `evaluate`."""
@@ -253,7 +337,7 @@ def check_proof(p: Proof, rb: RuleBase, base: set[tuple]) -> None:
         assert p.fact in base, f"not a base fact: {p.fact}"
         assert not p.premises
         return
-    rule = next((r for r in rb.rules if r.id == p.rule), None)
+    rule = rb.by_id().get(p.rule)
     assert rule is not None, f"unknown rule {p.rule}"
     env = p.bindings
     assert set(env) == set(rule.vars()), f"{p.rule}: bindings {sorted(env)} != {rule.vars()}"
@@ -278,8 +362,11 @@ def partitions(rb: RuleBase) -> list[dict]:
     """Groups of rules that must partition one numeric input: all rules for a functional predicate
     (or one CPM decision node) reading the same single number. Returns guards for each group."""
     groups: dict[tuple, list[Rule]] = {}
+    declared = {x for m in getattr(rb, "multi", []) for x in m["rules"]}
     for r in rb.rules:
         key = None
+        if r.id in declared:
+            continue
         if r.head[0] in rb.functional and len(r.body) == 1 and len(r.int_vars()) == 1:
             key = (r.head[0], r.body[0][:2])
         if r.head[0] == "reach" and r.id.count("__") == 2:  # compiled CPM edge
@@ -296,23 +383,151 @@ def partitions(rb: RuleBase) -> list[dict]:
                 "key": key,
                 "rules": [r.id for r in rules],
                 "guards": [
-                    [(g.op, g.left if isinstance(g.left, int) else g.right, isinstance(g.left, str)) for g in r.guards]
+                    [
+                        (
+                            g.op,
+                            g.left if isinstance(g.left, int) else g.right,
+                            isinstance(g.left, str),
+                        )
+                        for g in r.guards
+                    ]
                     for r in rules
                 ],
+            }
+        )
+    return out + multi_partitions(rb)
+
+
+_OPS = {">=": ">=", "<=": "<=", ">": ">", "<": "<", "==": "==", "!=": "!="}
+
+
+def _guard_triple(g: Guard) -> tuple[str, str, int]:
+    """(var, op, const) with the variable on the left; multi-variable partitions allow only var-vs-const guards."""
+    flip = {">=": "<=", "<=": ">=", ">": "<", "<": ">", "==": "==", "!=": "!="}
+    if isinstance(g.left, str) and isinstance(g.right, int):
+        return g.left, g.op, g.right
+    if isinstance(g.right, str) and isinstance(g.left, int):
+        return g.right, flip[g.op], g.left
+    raise RuleBaseError(f"multi-variable partition guards must compare a variable with a constant: {g}")
+
+
+def multi_partitions(rb: RuleBase) -> list[dict]:
+    """Declared groups (rules file key `multi_partitions`): rules for one functional predicate whose guards,
+    over several variables read from the same functional facts, must cover every input exactly once."""
+    out = []
+    by_id = {r.id: r for r in rb.rules}
+    for m in getattr(rb, "multi", []):
+        missing = [x for x in m["rules"] if x not in by_id]
+        if missing:
+            raise RuleBaseError(f"partition {m['name']} names unknown rules {missing}")
+        conj = [[_guard_triple(g) for g in by_id[x].guards] for x in m["rules"]]
+        dom = [_guard_triple(Guard.parse(s)) for s in m.get("domain", [])]
+        names = sorted({v for c in conj for v, _, _ in c} | {v for v, _, _ in dom})
+        out.append(
+            {
+                "key": ("multi", m["name"]),
+                "kind": "multi",
+                "vars": names,
+                "rules": list(m["rules"]),
+                "conj": conj,
+                "domain": dom,
+                "note": m.get("note", ""),
             }
         )
     return out
 
 
-def _sat(guards, x):
-    for op, c, var_left in guards:
-        a, b = (x, c) if var_left else (c, x)
-        if not {">=": a >= b, "<=": a <= b, ">": a > b, "<": a < b, "==": a == b, "!=": a != b}[op]:
+def _sat3(conj, env):
+    for v, op, c in conj:
+        a = env[v]
+        if not {
+            ">=": a >= c,
+            "<=": a <= c,
+            ">": a > c,
+            "<": a < c,
+            "==": a == c,
+            "!=": a != c,
+        }[op]:
             return False
     return True
 
 
+@functools.lru_cache(maxsize=1024)
+def _compile_guards(names: tuple, groups: tuple):
+    """`(inside, hits)`: whether a point is in the domain (groups[0]) and how many other groups hold there."""
+    at = {v: f"a{i}" for i, v in enumerate(names)}
+
+    def conj(g):
+        return "(" + (" and ".join(f"{at[v]} {_OPS[op]} {int(c)!r}" for v, op, c in g) or "True") + ")"
+
+    head = f"lambda {', '.join(at.values())}: "
+    env = {"__builtins__": {}}
+    return eval(head + conj(groups[0]), env), eval(head + (" + ".join(map(conj, groups[1:])) or "0"), env)
+
+
+def check_multi(group: dict) -> dict:
+    """Exact for conjunctions of variable-vs-constant guards: each variable's behaviour is constant between its
+    critical points, so the product of every variable's critical points decides gaps and overlaps."""
+    pts = {}
+    for v in group["vars"]:
+        cs = {c for conj in [*group["conj"], group["domain"]] for w, _, c in conj if w == v}
+        s = sorted({c + d for c in cs for d in (-1, 0, 1)}) or [0]
+        pts[v] = [s[0] - 10**9, *s, s[-1] + 10**9]
+    names = group["vars"]
+    inside, hits_at = _compile_guards(tuple(names), tuple(map(tuple, [group["domain"], *group["conj"]])))
+    gaps, overlaps, n_pts = [], [], 0
+    for combo in itertools.product(*(pts[v] for v in names)):
+        if not inside(*combo):
+            continue
+        n_pts += 1
+        hits = hits_at(*combo)
+        if hits != 1:
+            env = {k: v / SCALE for k, v in zip(names, combo)}
+            if not hits and not gaps:
+                gaps.append(env)
+            if hits > 1 and not overlaps:
+                who = [group["rules"][i] for i, c in enumerate(group["conj"]) if _sat3(c, dict(zip(names, combo)))]
+                overlaps.append({"point": env, "rules": who})
+    return {
+        "key": list(group["key"]),
+        "kind": "multi",
+        "exhaustive": not gaps,
+        "exclusive": not overlaps,
+        "gap_example": gaps[:1] and gaps[0],
+        "overlap_example": overlaps[:1] and overlaps[0],
+        "rules": len(group["rules"]),
+        "points_checked": n_pts,
+        "note": group.get("note", ""),
+    }
+
+
+def _sat(guards, x):
+    for op, c, var_left in guards:
+        a, b = (x, c) if var_left else (c, x)
+        if not {
+            ">=": a >= b,
+            "<=": a <= b,
+            ">": a > b,
+            "<": a < b,
+            "==": a == b,
+            "!=": a != b,
+        }[op]:
+            return False
+    return True
+
+
+_CHECKED: dict[str, dict] = {}
+
+
 def check_partition(group: dict) -> dict:
+    # a pure function of the group's guards, so each snapshot need not repeat it
+    k = repr(group)
+    if k not in _CHECKED:
+        _CHECKED[k] = check_multi(group) if group.get("kind") == "multi" else _check_single(group)
+    return dict(_CHECKED[k])
+
+
+def _check_single(group: dict) -> dict:
     """Exact over the integers: behaviour is constant between consecutive critical points, so testing
     each critical point, its neighbours and both far sides decides exhaustiveness and exclusivity."""
     pts = sorted({c + d for g in group["guards"] for _, c, _ in g for d in (-1, 0, 1)})
@@ -337,7 +552,14 @@ def check_partition(group: dict) -> dict:
 def compile_cpm(kb, cpm_id: str, layer: int = 4) -> list[Rule]:
     """reach(cpm, start) holds; each edge becomes reach(cpm, dst) :- reach(cpm, src), latest(m, V), guards."""
     g = kb.cpm_graph(cpm_id)
-    rules = [Rule(f"{cpm_id}__start", layer, ("reach", cpm_id, g["start"]), (("cpm_active", cpm_id),))]
+    rules = [
+        Rule(
+            f"{cpm_id}__start",
+            layer,
+            ("reach", cpm_id, g["start"]),
+            (("cpm_active", cpm_id),),
+        )
+    ]
     for e in g["edges"]:
         body, guards = [("reach", cpm_id, e["src"])], []
         if e["when"]:
@@ -349,7 +571,13 @@ def compile_cpm(kb, cpm_id: str, layer: int = 4) -> list[Rule]:
             if len({a[1] for a in body if a[0] == "latest"}) > 1:
                 raise RuleBaseError(f"{cpm_id}: edge {e['src']}->{e['dst']} reads more than one measure")
         rules.append(
-            Rule(f"{cpm_id}__{e['src']}__{e['dst']}", layer, ("reach", cpm_id, e["dst"]), tuple(body), tuple(guards))
+            Rule(
+                f"{cpm_id}__{e['src']}__{e['dst']}",
+                layer,
+                ("reach", cpm_id, e["dst"]),
+                tuple(body),
+                tuple(guards),
+            )
         )
     return rules
 
@@ -358,7 +586,14 @@ def _parse_when(expr: str) -> list[tuple]:
     tree = ast.parse(expr, mode="eval").body
     parts = tree.values if isinstance(tree, ast.BoolOp) and isinstance(tree.op, ast.And) else [tree]
     out = []
-    ops = {ast.Lt: "<", ast.LtE: "<=", ast.Gt: ">", ast.GtE: ">=", ast.Eq: "==", ast.NotEq: "!="}
+    ops = {
+        ast.Lt: "<",
+        ast.LtE: "<=",
+        ast.Gt: ">",
+        ast.GtE: ">=",
+        ast.Eq: "==",
+        ast.NotEq: "!=",
+    }
     for p in parts:
         if not (
             isinstance(p, ast.Compare)
@@ -380,7 +615,14 @@ def base_facts(
     from .live import facts_from_records
 
     obs = [
-        {"id": r["id"], "measure": r["m"], "value": r["v"], "date": r["t"], "lo": r["lo"], "hi": r["hi"]}
+        {
+            "id": r["id"],
+            "measure": r["m"],
+            "value": r["v"],
+            "date": r["t"],
+            "lo": r["lo"],
+            "hi": r["hi"],
+        }
         for r in store.q(
             "MATCH (:Subject {name:$s})-[:HAS_OBS]->(o:Observation)-[:OF]->(m:Measure {domain:$d}) "
             "RETURN o.id AS id, m.id AS m, o.value AS v, o.observed_at AS t, o.ref_low AS lo, o.ref_high AS hi "
@@ -416,12 +658,19 @@ def decide(
     with span("reason", f"layered reasoning for {subject}", uses=[f"cpm:{c}" for c in cpms]) as sp:
         r = _decide(store, subject, kb, cpms, domain, lean_dir, persist)
         if isinstance(sp, dict):
-            sp["attrs"] = {"conclusions": r["proofs_checked"], "deterministic": r["deterministic"]}
+            sp["attrs"] = {
+                "conclusions": r["proofs_checked"],
+                "deterministic": r["deterministic"],
+            }
         return r
 
 
 def _decide(store, subject, kb, cpms, domain, lean_dir, persist) -> dict:
-    with span("reason.compile", f"compile {len(cpms)} care model(s) to rules", uses=[f"cpm:{c}" for c in cpms]) as sp:
+    with span(
+        "reason.compile",
+        f"compile {len(cpms)} care model(s) to rules",
+        uses=[f"cpm:{c}" for c in cpms],
+    ) as sp:
         extra = [r for c in cpms for r in compile_cpm(kb, c)] if cpms else []
         rb = RuleBase.load(extra=extra)
         if isinstance(sp, dict):
@@ -431,7 +680,10 @@ def _decide(store, subject, kb, cpms, domain, lean_dir, persist) -> dict:
         base, obs_ids = base_facts(store, subject, domain, cpms)
         for f in sorted(base, key=repr):
             event(
-                "fact.base", _show(f), uses=[f"obs:{obs_ids[f]}"] if f in obs_ids else [], produces=[f"fact:{_show(f)}"]
+                "fact.base",
+                _show(f),
+                uses=[f"obs:{obs_ids[f]}"] if f in obs_ids else [],
+                produces=[f"fact:{_show(f)}"],
             )
     facts = evaluate(rb, base)
     derived = {f: p for f, p in facts.items() if not p.rule.startswith("base:")}
@@ -439,7 +691,12 @@ def _decide(store, subject, kb, cpms, domain, lean_dir, persist) -> dict:
     with span("proof.check", f"re-verify {len(derived)} proofs independently"):
         for p in derived.values():
             check_proof(p, rb, baseset)
-            event("proof.ok", _show(p.fact), uses=[f"fact:{_show(p.fact)}", f"rule:{p.rule}"], depth=p.depth())
+            event(
+                "proof.ok",
+                _show(p.fact),
+                uses=[f"fact:{_show(p.fact)}", f"rule:{p.rule}"],
+                depth=p.depth(),
+            )
     with span("determinism", "decision points: exhaustive and exclusive"):
         parts = [check_partition(g) for g in partitions(rb)]
         for pt in parts:
@@ -473,7 +730,10 @@ def _decide(store, subject, kb, cpms, domain, lean_dir, persist) -> dict:
             result["lean"] = lean_check(path)
             if isinstance(sp, dict):
                 sp["status"] = "ok" if result["lean"].get("ok") else "not compiled"
-                sp["attrs"] = {"theorems": path.read_text().count("\ntheorem "), **result["lean"]}
+                sp["attrs"] = {
+                    "theorems": path.read_text().count("\ntheorem "),
+                    **result["lean"],
+                }
     if persist:
         _persist(store, subject, derived, obs_ids, rb)
     return result
@@ -541,6 +801,30 @@ def _lean_guard(g: Guard) -> str:
     return f"{side(g.left)} {_CMP[g.op]} {side(g.right)}"
 
 
+MAX_LEAN_PAIRS_RULES = 14
+
+
+def _split_tactic(g: dict) -> str:
+    """Exhaustiveness by cases: split every variable at each threshold its guards use, then in each cell pick
+    the disjunct that holds (omega closes cells the domain hypotheses rule out). A single omega call on the
+    whole disjunction blows up on decision lists with many variables."""
+    cuts = []
+    for c3 in g["conj"]:
+        for v, op, c in c3:
+            ts = {
+                ">=": [c],
+                ">": [c + 1],
+                "<": [c],
+                "<=": [c + 1],
+                "==": [c, c + 1],
+                "!=": [c, c + 1],
+            }[op]
+            cuts += [(v, t) for t in ts]
+    splits = [f"by_cases s{i} : {lv(v)} < {_lint(t)}" for i, (v, t) in enumerate(sorted(set(cuts)))]
+    leaf = "(repeat (first | (left; omega) | right)) <;> omega"
+    return " <;> ".join([*splits, leaf]) if splits else "omega"
+
+
 def to_lean(rb: RuleBase, base: list[tuple], proofs: list[Proof], groups: list[dict]) -> str:
     base_sorted = sorted(set(base), key=repr)
     L = [
@@ -586,6 +870,25 @@ def to_lean(rb: RuleBase, base: list[tuple], proofs: list[Proof], groups: list[d
         L.append(f"  {term(p)}")
         L.append("")
     for k, g in enumerate(groups):
+        if g.get("kind") == "multi":
+            if len(g["rules"]) > MAX_LEAN_PAIRS_RULES:
+                L.append(f"-- {g['key'][1]}: {len(g['rules'])} rules; checked exactly in Python, not exported pairwise")
+                L.append("")
+                continue
+            vs = " ".join(lv(v) for v in g["vars"])
+            hyp = " ".join(f"(h{j} : {lv(v)} {_CMP[op]} {_lint(c)})" for j, (v, op, c) in enumerate(g["domain"]))
+            cj = [
+                "(" + (" ∧ ".join(f"{lv(v)} {_CMP[op]} {_lint(c)}" for v, op, c in c3) or "True") + ")"
+                for c3 in g["conj"]
+            ]
+            name = _safe(g["key"][1])
+            L.append(f"-- {g['key'][1]}: exactly one of {len(cj)} rules applies to every input in the domain")
+            L.append(f"theorem exhaustive_{name} ({vs} : Int) {hyp} : {' ∨ '.join(cj)} := by")
+            L.append("  " + _split_tactic(g))
+            for a, b in itertools.combinations(range(len(cj)), 2):
+                L.append(f"theorem exclusive_{name}_{a}_{b} ({vs} : Int) {hyp} : ¬ ({cj[a]} ∧ {cj[b]}) := by omega")
+            L.append("")
+            continue
         conj = []
         for gs in g["guards"]:
             parts = [(f"v {_CMP[op]} {_lint(c)}" if vl else f"{_lint(c)} {_CMP[op]} v") for op, c, vl in gs] or ["True"]
@@ -600,15 +903,80 @@ def to_lean(rb: RuleBase, base: list[tuple], proofs: list[Proof], groups: list[d
     return "\n".join(L)
 
 
-def lean_check(path: Path) -> dict:
-    """Type-check with the Lean 4 compiler if it is installed; otherwise say so plainly."""
+# The three axioms of Lean's standard logic. Anything else widens what has to be trusted: `sorryAx` is a
+# hole, a `_native` axiom trusts the compiler, and any other name was assumed rather than proved.
+LEAN_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+
+
+def _lean_bin() -> str | None:
     import shutil
+
+    home = Path.home() / ".elan/bin/lean"
+    return shutil.which("lean") or (str(home) if home.exists() else None)
+
+
+def _lean_cache(lean: str, text: str) -> Path | None:
+    """Where the verdict on exactly this source, toolchain and gate is kept. LOCALGUIDE_LEAN_CACHE="" turns it off."""
+    import hashlib
+    import inspect
+    import os
     import subprocess
 
-    lean = shutil.which("lean") or (
-        str(Path.home() / ".elan/bin/lean") if (Path.home() / ".elan/bin/lean").exists() else None
-    )
+    root = os.environ.get("LOCALGUIDE_LEAN_CACHE", str(Path.home() / ".cache/localguide/lean"))
+    if not root:
+        return None
+    version = subprocess.run([lean, "--version"], capture_output=True, text=True, timeout=60).stdout
+    key = "\0".join([version, inspect.getsource(lean_check), repr(sorted(LEAN_AXIOMS)), text])
+    return Path(root) / f"{hashlib.sha256(key.encode()).hexdigest()}.json"
+
+
+def lean_check(path: Path, timeout: int = 600) -> dict:
+    """Compile with Lean 4, then audit what each theorem rests on.
+
+    A zero exit code is not enough: Lean exits 0 on `sorry` and on `native_decide`. So every theorem is
+    followed by `#print axioms`, and one that depends on anything outside `LEAN_AXIOMS` fails the check.
+    """
+    import subprocess
+    import tempfile
+
+    lean = _lean_bin()
     if not lean:
-        return {"checked": False, "reason": "lean not installed here; run `lean " + str(path) + "` where it is"}
-    r = subprocess.run([lean, str(path)], capture_output=True, text=True, timeout=300)
-    return {"checked": True, "ok": r.returncode == 0, "output": (r.stdout + r.stderr)[-4000:]}
+        return {
+            "checked": False,
+            "reason": "lean not installed here; run `lean " + str(path) + "` where it is",
+        }
+    text = Path(path).read_text()
+    cache = _lean_cache(lean, text)
+    if cache and cache.exists():
+        return {**json.loads(cache.read_text()), "cached": True}
+    names = re.findall(r"^theorem\s+([^\s(:{]+)", text, re.M)
+    opened = re.findall(r"^namespace\s+(\S+)", text, re.M)
+    prefix = f"{opened[0]}." if opened else ""
+    # `debug.skipKernelTC` adds declarations the kernel never saw, and `#print axioms` cannot tell
+    banned = sorted(set(re.findall(r"debug\.skipKernelTC|\bimplemented_by\b|^\s*unsafe\b", text, re.M)))
+    with tempfile.TemporaryDirectory() as tmp:
+        audit = Path(tmp) / "Audit.lean"
+        audit.write_text(text + "\n" + "".join(f"#print axioms {prefix}{n}\n" for n in names))
+        r = subprocess.run([lean, str(audit)], capture_output=True, text=True, timeout=timeout)
+    out = r.stdout + r.stderr
+    used: dict[str, list[str]] = {}
+    for name, axioms in re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", out):
+        used[name] = [a.strip() for a in axioms.split(",") if a.strip()]
+    clean = re.findall(r"'([^']+)' does not depend on any axioms", out)
+    untrusted = {n: bad for n, ax in used.items() if (bad := sorted(set(ax) - LEAN_AXIOMS))}
+    audited = len(used) + len(clean)
+    ok = r.returncode == 0 and not untrusted and not banned and audited == len(names)
+    noise = [x for x in out.splitlines() if "axioms" not in x]
+    result = {
+        "checked": True,
+        "ok": ok,
+        "theorems": len(names),
+        "audited": audited,
+        "untrusted": untrusted,
+        "banned": banned,
+        "output": "\n".join(noise)[-4000:],
+    }
+    if cache and r.returncode >= 0:  # a killed compiler says nothing about the source
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(result))
+    return {**result, "cached": False}

@@ -29,7 +29,7 @@ browser tab too. Agents get steps 1 and 2 as MCP tools (`sovctx_agenda`, `sovctx
 
 ## Quick start (fresh clone, Python 3.10+)
 ```bash
-make setup && . .venv/bin/activate   # venv with relate-db 1.6.0; adds the sovctx and sovctx-mcp commands
+make setup && . .venv/bin/activate   # venv with relate-db 1.7.0; adds the sovctx and sovctx-mcp commands
 make first                           # sovctx why "18 P.3d 1277": Dept. of Revenue v. Cray, with its proof
 make brief                           # sovctx check examples/brief.txt: every citation in a sample brief
 sovctx agenda --domain law           # what to re-read first: 10 of 291 law flags, interpreting decisions first
