@@ -1,0 +1,70 @@
+# LOINC identifiers for the measures in packs/myeloma.yaml.
+#
+# A measure id is local: `b2m` means nothing to anyone else's system. These are the published identifiers for
+# the same observations, which is what makes a pack readable by anything that speaks FHIR -- HL7's mCODE
+# profiles for oncology, a CQL library, a quality measure -- since LOINC is what FHIR uses for
+# Observation.code.
+#
+# Each entry carries the page it was read from and the day it was read, the same contract the claims ledger
+# uses for figures, because the check digit can only tell you a code is well formed, never that it is the
+# right code for the measure.
+#
+# calcium, creatinine and haemoglobin are not here: the pack shares them with packs/health.yaml rather than
+# declaring its own, so their codes are in codes/health.yaml and reached through that sharing.
+#
+# Measures with no entry have none on purpose. Several have no single published code: a cytogenetic finding,
+# an attribution judgement, a count of lesions on imaging, or the involved free light chain, which is
+# whichever of kappa or lambda is the clonal one rather than an observation in its own right.
+checked_by: read from the pages cited, 2026-12-22
+system: loinc
+codes:
+
+  mspike:
+    code: "51435-6"
+    display: Protein.monoclonal band 1 [Mass/volume] in Serum or Plasma by Electrophoresis
+    source: https://www.findacode.com/loinc/90992-9--monoclonal-gammopathy-pnl-serpl.html
+    checked: 2026-12-22
+    note: >-
+      LOINC has no term called M-spike. This is the first monoclonal band of the electrophoresis, which is
+      what a report quantifies when it gives an M-spike; a second band has its own code, 35559-4.
+
+  flc_kl:
+    code: "48378-4"
+    display: Kappa light chains.free/Lambda light chains.free [Mass Ratio] in Serum
+    source: https://www.findacode.com/loinc/90992-9--monoclonal-gammopathy-pnl-serpl.html
+    checked: 2026-12-22
+    note: >-
+      The kappa-to-lambda ratio as a laboratory reports it. The rules use flc_ratio, the involved to
+      uninvolved ratio, which is this one or its reciprocal depending on which chain is clonal, so the two
+      are kept apart.
+
+
+
+  albumin:
+    code: "1751-7"
+    display: Albumin [Mass/volume] in Serum or Plasma
+    source: https://hcup-us.ahrq.gov/datainnovations/clinicalcontentenhancementtoolkit/hi9.jsp
+    checked: 2026-12-22
+    note: >-
+      The plain serum albumin the staging systems use. Not 2862-1, which is the albumin fraction of a
+      protein electrophoresis and a different number.
+
+  b2m:
+    code: "1952-1"
+    display: Beta-2-Microglobulin [Mass/volume] in Serum or Plasma
+    source: https://packages2.fhir.org/xig/hl7.fhir.us.mcode%7Ccurrent/ValueSet/mcode-tumor-marker-test-vs
+    checked: 2026-12-22
+    note: >-
+      Taken from HL7's mCODE tumour-marker value set, so a record built from this pack lines up with the
+      oncology profiles rather than only with LOINC.
+
+  ldh:
+    code: "2532-0"
+    display: Lactate dehydrogenase [Enzymatic activity/volume] in Serum or Plasma
+    source: https://www.fhir.org/guides/stats2/valueset-us.nlm.vsac-2.16.840.1.113883.3.3616.200.110.102.5029.html
+    checked: 2026-12-22
+    note: >-
+      LOINC marks this term discouraged in favour of the method-specific 14804-9 and 14805-6, which say
+      whether the reaction ran lactate to pyruvate or the reverse. It is recorded anyway, with the caveat,
+      because value sets and lab formularies still publish it as the LDH code and a record arriving from a
+      laboratory will carry it.

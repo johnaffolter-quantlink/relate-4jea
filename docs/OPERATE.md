@@ -1,11 +1,11 @@
 # Keep the store safe: version, upgrade, durability
 
-## We pin Relate 1.6.0
+## We pin Relate 1.7.0
 
-The committed store was built and checked with 1.6.0. Check what you have:
+The committed store was built with 1.6.0 and is unchanged. Checked on copies on 2026-12-23: 1.7.0 passes the same tests, and after 1.7.0 writes to a copy (or builds a new store), 1.6.0 can still read and write it. Only the Python package was checked; the CLI, the vendored WASM engine, the JS example and the serve image stay on 1.6.0. Check what you have:
 
 ```bash
-relate --version                       # Relate v1.6.0
+relate --version                       # Relate v1.6.0 (CLI, not re-checked)
 relate info --database store/sovctx.rl # reads metadata only, never migrates
 ```
 

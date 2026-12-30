@@ -1,11 +1,20 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  # Run by hand from the Actions tab to include macOS (see the matrix below).
+  workflow_dispatch:
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # macOS is off the push and pull request path. Since mid-December it has not been assigned a runner on
+        # this repo: each job waits 15 minutes, runs no steps and is cancelled, which left every pull request
+        # unstable for a reason unrelated to the code. A manual run still includes it, and there it cannot block.
+        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["ubuntu-latest", "macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

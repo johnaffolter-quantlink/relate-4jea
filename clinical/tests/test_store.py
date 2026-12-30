@@ -11,7 +11,13 @@ def store():
 
 
 def test_packs_load_all_domains(store):
-    assert {r["id"] for r in store.q("MATCH (d:Domain) RETURN d.id AS id")} == {"health", "finance", "legal", "career"}
+    assert {r["id"] for r in store.q("MATCH (d:Domain) RETURN d.id AS id")} == {
+        "health",
+        "finance",
+        "legal",
+        "career",
+        "myeloma",
+    }
     assert store.one("MATCH (c:ConcernType {domain:'health'}) RETURN count(c) AS n")["n"] == 5
 
 

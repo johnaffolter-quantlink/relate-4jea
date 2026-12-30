@@ -1,0 +1,67 @@
+# Does the peptide graph add anything beyond amino-acid composition?
+#
+# Three rounds, each sealed before it ran. Round 1 asked the question; round 2 asked whether the surprising
+# answer was shrinkage; round 3 removed the graph entirely while keeping every shape. Adding a fourth round
+# means adding arms here, not changing the harness.
+#
+#   round 1  f3e62668642ff8bb
+#   round 2  8d92f14ec3cf32da
+#   round 3  137c7397fe7c5114
+question: >-
+  Does the peptide graph add predictive signal beyond amino-acid composition, and if the answer is no, what
+  is the measured GraphSAGE gain actually made of?
+unit: peptide in the held-out set
+metric: AUC
+baseline: logistic
+primary: sage_all
+mde: 0.02
+seeds: [11, 23, 37, 51, 67]
+arms:
+  - name: logistic
+    note: composition only, no graph
+    knobs: {model: logistic}
+  - name: sage_all
+    note: the real graph, similarity and dataset edges
+    knobs: {model: sage, edges: all}
+  - name: sage_similarity
+    note: near-duplicate edges only
+    knobs: {model: sage, edges: similarity}
+  - name: sage_dataset
+    note: shared-dataset edges only
+    knobs: {model: sage, edges: dataset}
+  - name: sage_none
+    note: the same network with no edges, which makes it a plain multilayer network
+    knobs: {model: sage, edges: none}
+  - name: sage_rewired
+    note: degree-preserving shuffle, the null graph
+    knobs: {model: sage, edges: rewired}
+  - name: sage_rewired_half
+    note: half as many edges, shuffled
+    knobs: {model: sage, edges: rewired, scale: 0.5}
+  - name: sage_uniform_4
+    note: four neighbours per node drawn uniformly at random
+    knobs: {model: sage, edges: uniform, k: 4}
+  - name: sage_uniform_12
+    note: twelve neighbours drawn uniformly at random
+    knobs: {model: sage, edges: uniform, k: 12}
+  - name: sage_uniform_48
+    note: forty-eight neighbours drawn uniformly at random
+    knobs: {model: sage, edges: uniform, k: 48}
+  - name: shrunk_25
+    note: no graph, features pulled a quarter of the way to the global mean
+    knobs: {model: shrunk, alpha: 0.25}
+  - name: shrunk_50
+    note: no graph, features pulled half way to the global mean
+    knobs: {model: shrunk, alpha: 0.50}
+  - name: logistic_C0.05
+    note: the baseline, regularised twenty times harder
+    knobs: {model: logistic, C: 0.05}
+  - name: fixed_const
+    note: the neighbour aggregate replaced by ones, which removes the graph and keeps every shape
+    knobs: {model: fixed, fill: const}
+  - name: fixed_mean
+    note: the aggregate replaced by the global mean, the same for every node
+    knobs: {model: fixed, fill: mean}
+  - name: fixed_noise
+    note: the aggregate replaced by fixed noise, which varies across nodes but carries nothing
+    knobs: {model: fixed, fill: noise}

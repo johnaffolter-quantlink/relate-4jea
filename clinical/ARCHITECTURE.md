@@ -14,7 +14,7 @@ A personal guidance assistant that runs entirely on the user's machine. It answe
 
 | Component | File | Default | Swappable for |
 |---|---|---|---|
-| Graph store | `db.py`, `schema.cypher` | Relate 1.6.0 (embedded, one `.rl` file, Cypher, built-in vector index) | Neo4j server (same Cypher) |
+| Graph store | `db.py`, `schema.cypher` | Relate 1.7.0 (embedded, one `.rl` file, Cypher, built-in vector index) | Neo4j server (same Cypher) |
 | Embedder | `models.py` | EmbeddingGemma 2, 256-d Matryoshka | `HashEmbedder` in tests |
 | Generator | `models.py` | MedGemma 2 E4B (health), Gemma 4 E4B (others) via Ollama | `ExtractiveGenerator` (no model) |
 | Ingestion | `ingest.py` | lab-line parser, CSV, chunker | add PDF/FHIR parsers |

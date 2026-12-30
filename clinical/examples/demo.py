@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from importlib.metadata import version
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,7 +89,7 @@ def phase(n, name):
 
 phase(1, "Open the graph and load domain packs")
 store, packs, emb = timed("open_store_and_load_packs", world, str(tmp / "demo.rl"))
-out["store"] = {"file": "demo.rl", "relate": __import__("relate").__name__ + "-db 1.6.0"}
+out["store"] = {"file": "demo.rl", "relate": "relate-db " + version("relate-db")}
 
 # ---- records ------------------------------------------------------------------------------------
 phase(2, "Ingest the patient's records")

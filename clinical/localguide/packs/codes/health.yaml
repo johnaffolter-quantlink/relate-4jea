@@ -1,0 +1,40 @@
+# LOINC identifiers for the measures in packs/health.yaml.
+#
+# The myeloma pack shares calcium, creatinine and haemoglobin with this one rather than redeclaring them, so
+# their codes live here and are reached through that sharing. Each entry carries the page it was read from
+# and the day it was read; the Mod 10 check digit says a code is well formed, never that it is the right one
+# for the measure.
+checked_by: read from the pages cited, 2026-12-22
+system: loinc
+codes:
+
+  egfr:
+    code: "33914-3"
+    display: Glomerular filtration rate/1.73 sq M.predicted
+    source: https://mdm.mi.uni-heidelberg.de/36142
+    checked: 2026-12-22
+    note: >-
+      The pack's own renal guard is creatinine clearance, which the diagnostic criteria state; this is here
+      because the CoMMpass work computes an estimated rate and the two are not the same quantity.
+
+  calcium:
+    code: "17861-6"
+    display: Calcium [Mass/volume] in Serum or Plasma
+    source: https://hcup-us.ahrq.gov/datainnovations/clinicalcontentenhancementtoolkit/hi9.jsp
+    checked: 2026-12-22
+    note: >-
+      The mass-concentration term, matching the mg/dL the packs and the hypercalcaemia threshold use.
+      2000-8 is the same analyte in mmol/L, and reading one as the other would put the 11 mg/dL guard out
+      by a factor of four.
+
+  creatinine:
+    code: "2160-0"
+    display: Creatinine [Mass/volume] in Serum or Plasma
+    source: https://hcup-us.ahrq.gov/datainnovations/clinicalcontentenhancementtoolkit/hi9.jsp
+    checked: 2026-12-22
+
+  hgb:
+    code: "718-7"
+    display: Hemoglobin [Mass/volume] in Blood
+    source: https://hcup-us.ahrq.gov/datainnovations/clinicalcontentenhancementtoolkit/hi9.jsp
+    checked: 2026-12-22

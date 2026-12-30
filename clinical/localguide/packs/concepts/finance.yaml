@@ -1,0 +1,177 @@
+# Financial instruments as a concept network (see localguide/concepts.py).
+#
+# Definitions only: what a kind of instrument is and what follows from that. Nothing here says what anyone
+# should buy, hold or owe, and nothing is a rate, a price or a threshold, so there is nothing to go out of date.
+# Each property is stated on the highest concept it is true of, and nothing below restates it.
+#
+# fibo: the class in the Financial Industry Business Ontology (EDM Council, MIT license), written as
+# <module path>/<Class>. Read off the published module files on 2026-12-23: each class exists there, which
+# is all that was checked. Whether it is the right class for the concept is a judgment these entries do not
+# prove. FIBO's own subclass links were not compared with the ISA links below.
+#
+# pack: "<pack>.<concern>", the concern in localguide/packs/ that this concept describes.
+id: finance_instruments
+version: "0.1.0"
+checked: 2026-12-23
+relations:
+  is: down
+  can: down
+  has: down
+disjoint:
+  - [equity, debt_instrument, derivative, fund_share, deposit]
+concepts:
+  financial_instrument:
+    label: Financial instrument
+    fibo: FBC/FinancialInstruments/FinancialInstruments/FinancialInstrument
+    has: [holder]
+    can: [be_valued]
+
+  equity:
+    label: Equity
+    isa: financial_instrument
+    fibo: FBC/FinancialInstruments/FinancialInstruments/EquityInstrument
+    is: [ownership_claim, residual_claim, junior_to_debt]
+    can: [pay_dividend]
+  common_stock:
+    label: Common stock
+    isa: equity
+    fibo: SEC/Equities/EquityInstruments/CommonShare
+    is: [junior_to_preferred_stock]
+  preferred_stock:
+    label: Preferred stock
+    isa: equity
+    fibo: SEC/Equities/EquityInstruments/PreferredShare
+    is: [senior_to_common_stock]
+    can: [pay_fixed_dividend]
+
+  debt_instrument:
+    label: Debt instrument
+    isa: financial_instrument
+    fibo: FBC/FinancialInstruments/FinancialInstruments/DebtInstrument
+    is: [creditor_claim, senior_to_equity]
+    has: [principal, borrower, creditor]
+    can: [accrue_interest]
+  bond:
+    label: Bond
+    isa: debt_instrument
+    fibo: SEC/Debt/Bonds/Bond
+    has: [issuer, face_value]
+  fixed_coupon_bond:
+    label: Fixed coupon bond
+    isa: bond
+    fibo: SEC/Debt/Bonds/FixedCouponBond
+    has: [fixed_coupon_rate]
+    can: [pay_coupon]
+  zero_coupon_bond:
+    label: Zero coupon bond
+    isa: bond
+    fibo: SEC/Debt/Bonds/ZeroCouponBond
+    is: [sold_at_discount]
+  convertible_bond:
+    label: Convertible bond
+    isa: bond
+    fibo: SEC/Debt/Bonds/ConvertibleBond
+    can: [convert_to_equity]
+  government_bond:
+    label: Government bond
+    isa: bond
+    fibo: SEC/Debt/Bonds/GovernmentBond
+    is: [government_issued]
+  treasury_bond:
+    label: Treasury bond
+    isa: government_bond
+    fibo: SEC/Debt/Bonds/TreasuryBond
+    is: [us_government_issued]
+  corporate_bond:
+    label: Corporate bond
+    isa: bond
+    fibo: SEC/Debt/Bonds/CorporateBond
+    is: [corporate_issued]
+  loan:
+    label: Loan
+    isa: debt_instrument
+    fibo: LOAN/LoansGeneral/Loans/Loan
+    has: [lender]
+  secured_loan:
+    label: Secured loan
+    isa: loan
+    fibo: LOAN/LoansGeneral/Loans/SecuredLoan
+    is: [secured]
+    has: [collateral]
+  unsecured_loan:
+    label: Unsecured loan
+    isa: loan
+    fibo: LOAN/LoansGeneral/Loans/UnsecuredLoan
+    is: [unsecured]
+  mortgage:
+    label: Mortgage
+    isa: secured_loan
+    fibo_note: No mortgage class in the FIBO modules read; the loan modules for real estate returned nothing.
+    pack: finance.mortgage
+    is: [secured_by_real_property]
+  credit_card_debt:
+    label: Credit card debt
+    isa: unsecured_loan
+    fibo_note: FIBO models revolving credit as a credit facility (FBC/DebtAndEquities/Debt/CreditFacility), a wider concept than this one; not mapped.
+    pack: finance.card_debt
+    can: [revolve]
+
+  derivative:
+    label: Derivative
+    isa: financial_instrument
+    fibo: FBC/FinancialInstruments/FinancialInstruments/DerivativeInstrument
+    is: [value_derived_from_underlying]
+    has: [underlying]
+    can: [be_used_to_hedge, be_used_to_speculate]
+  option:
+    label: Option
+    isa: derivative
+    fibo: FBC/FinancialInstruments/FinancialInstruments/Option
+    is: [right_without_obligation_for_buyer]
+    has: [strike_price, expiration]
+  call_option:
+    label: Call option
+    isa: option
+    fibo: DER/DerivativesContracts/Options/CallOption
+    is: [right_to_buy]
+  put_option:
+    label: Put option
+    isa: option
+    fibo: DER/DerivativesContracts/Options/PutOption
+    is: [right_to_sell]
+  future:
+    label: Future
+    isa: derivative
+    fibo: FBC/FinancialInstruments/FinancialInstruments/Future
+    is: [standardized, obligation_for_both_parties]
+    has: [expiration]
+  interest_rate_swap:
+    label: Interest rate swap
+    isa: derivative
+    fibo: DER/RateDerivatives/IRSwaps/InterestRateSwap
+    has: [notional_amount]
+    can: [exchange_cash_flows]
+
+  fund_share:
+    label: Fund share
+    isa: financial_instrument
+    fibo_note: No matching class found in the FIBO modules read.
+    has: [net_asset_value]
+  mutual_fund:
+    label: Mutual fund share
+    isa: fund_share
+    fibo_note: No matching class found in the FIBO modules read.
+    is: [priced_once_per_day]
+  etf:
+    label: Exchange-traded fund share
+    isa: fund_share
+    fibo_note: No matching class found in the FIBO modules read.
+    is: [exchange_traded]
+    can: [trade_intraday]
+
+  deposit:
+    label: Deposit
+    isa: financial_instrument
+    fibo_note: No matching class found in the FIBO modules read.
+    has: [depository_institution]
+    can: [earn_interest]

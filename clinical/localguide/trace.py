@@ -37,7 +37,8 @@ def _safe(v, depth=0):
 def _caller(skip: int = 3) -> str:
     for fr in inspect.stack()[skip : skip + 6]:
         p = Path(fr.filename).resolve()
-        if p.name not in ("trace.py", "contextlib.py") and _ROOT in p.parents:
+        # generated code (a compiled rule) has a "<...>" name and no file to point at
+        if not fr.filename.startswith("<") and p.name not in ("trace.py", "contextlib.py") and _ROOT in p.parents:
             return f"{p.relative_to(_ROOT)}:{fr.lineno} {fr.function}"
     return ""
 

@@ -62,6 +62,11 @@ def main(argv=None):
     s.add_argument("--subject", required=True)
     s.add_argument("--domain")
     s.add_argument("question")
+    s = sub.add_parser("audit", help="check the properties this system claims about itself")
+    s.add_argument("only", nargs="*", help="a kind (reproducible, grounded, ...) or a property name")
+    s.add_argument("--verbose", action="store_true", help="show the evidence behind the ones that hold too")
+    s.add_argument("--properties", help="a properties file other than the built-in one")
+
     s = sub.add_parser("kb-load")
     s.add_argument("--author", required=True)
     s.add_argument("file")
@@ -86,6 +91,16 @@ def main(argv=None):
     s = sub.add_parser("ontology")
     s.add_argument("--lean", metavar="FILE")
     a = ap.parse_args(argv)
+
+    if a.cmd == "audit":
+        # The audit reads the rules and the packs off disk and runs the pipeline in subprocesses; it needs
+        # neither the graph store nor an embedder, so it is answered before either is built.
+        from . import checks  # noqa: F401  importing it registers the checkers
+        from .audit import load, run, table
+
+        results = run(load(a.properties), set(a.only) or None)
+        print(table(results, verbose=a.verbose))
+        return 0 if all(r.held is not False for r in results) else 1
 
     if a.cmd in ("kb-load", "kb-review", "kb-ask", "cpm", "alerts", "reason", "ontology"):
         from .kb import KnowledgeBase
