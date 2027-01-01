@@ -11,6 +11,13 @@
 const usd = (v) => (v === 0 ? '$0.00' : v < 0.01 ? '<$0.01' : '$' + v.toFixed(2))
 const nf = (n) => Number(n).toLocaleString('en-US')
 
+/** Shell word: plain ids stay bare, anything else is single-quoted. */
+const shq = (x) => (/^[\w:.@+\/-]+$/.test(String(x)) ? String(x) : "'" + String(x).replace(/'/g, "'\\''") + "'")
+/** The commands the page shows (it never writes): `sovctx control ...`, run in the repository. */
+const pauseCommand = (agent) => 'sovctx control pause ' + shq(agent)
+const resumeCommand = (agent) => 'sovctx control resume ' + shq(agent) + ' --usd DOLLARS_A_MONTH'
+const decideCommand = (decision, runId) => 'sovctx control ' + (decision === 'approved' ? 'approve ' : 'decline ') + shq(runId) + ' --by YOUR_NAME'
+
 /** A sparkline as polyline points inside w x h with a pad p; a flat or single series draws a level line. */
 function sparkPoints(values, w, h, p) {
   if (!values.length) return ''
@@ -38,7 +45,7 @@ function litRuns(b, agentId) {
   return new Set(b.runs.filter((r) => r.agent === agentId).map((r) => r.id))
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { usd, nf, sparkPoints, statCards, litRuns }
+if (typeof module !== 'undefined' && module.exports) module.exports = { shq, pauseCommand, resumeCommand, decideCommand, usd, nf, sparkPoints, statCards, litRuns }
 
 /* ------------------------------------------------------------------ the board (page only) */
 function installAgents(b) {
@@ -58,6 +65,17 @@ function installAgents(b) {
     return card
   }
 
+  /** A command the person runs themselves: the text, and a Copy button. The page never writes. */
+  SOV.cmdBlock = (text, helpKey, group) => {
+    const box = el('div', 'ag-cmd'), code = el('code', null, text), b = el('button', 'ru-page', SOV.labelFor('cmd.copy', false, 'ag') || 'Copy'); b.type = 'button'
+    b.onclick = async () => {
+      try { await navigator.clipboard.writeText(text); b.textContent = SOV.labelFor('cmd.copied', false, 'ag') || 'Copied' } catch (e) { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r) }
+    }
+    box.append(code, b)
+    const wrap = el('div'); wrap.append(box); if (helpKey) wrap.append(el('p', 'stat', SOV.labelFor(helpKey, false, group || 'ag') || helpKey))
+    return wrap
+  }
+
   function draw(body) {
     const stats = el('div', 'ag-stats'); statCards(b).forEach((c) => stats.append(stat(c))); body.append(stats)
     const board = el('div', 'ag-board'), info = el('div', 'ag-info'); info.setAttribute('aria-live', 'polite')
@@ -71,18 +89,19 @@ function installAgents(b) {
       runEls.forEach((r) => { r.el.dataset.lit = !id || on.has(r.id) ? '1' : '0' })
     }
     const facts = (pairs) => { const dl = el('dl', 'ag-facts'); pairs.forEach(([k, v]) => { const d = el('div'); d.append(el('dt', null, k), el('dd', null, v)); dl.append(d) }); return dl }
-    const show = (node, title, pairs) => { info.textContent = ''; if (!node) return; info.append(el('h3', null, title), facts(pairs)) }
-    const toggle = (id, node, title, pairs) => {
+    const show = (node, title, pairs, extra) => { info.textContent = ''; if (!node) return; info.append(el('h3', null, title), facts(pairs)); if (extra) info.append(extra()) }
+    const toggle = (id, node, title, pairs, extra) => {
       pinned = pinned === id ? null : id
       cards.forEach((c) => c.el.setAttribute('aria-pressed', String(pinned === c.id)))
       runEls.forEach((r) => r.el.setAttribute('aria-pressed', String(pinned === r.id)))
-      show(pinned ? node : null, title, pairs)
+      show(pinned ? node : null, title, pairs, extra)
     }
     b.agents.forEach((a) => {
       const c = el('button', 'ag-card'); c.type = 'button'; c.setAttribute('aria-pressed', 'false'); c.dataset.state = a.state
       c.append(el('b', null, a.id), el('span', 'ag-sub', T('calls', { n: nf(a.calls) }) + (a.failed ? ' · ' + T('failed.n', { n: nf(a.failed) }) : '')), el('span', 'ag-state', T('state.' + a.state)))
       const pairs = [[T('f.calls'), nf(a.calls)], [T('f.failed'), nf(a.failed)], [T('f.spent'), usd(a.cost_usd)], [T('f.budget'), a.cap_usd == null ? T('f.nocap') : usd(a.cap_usd)], [T('f.state'), T('state.' + a.state)]]
-      c.onclick = () => toggle(a.id, c, a.id, pairs)
+      const extra = () => a.cap_usd === 0 ? SOV.cmdBlock(resumeCommand(a.id), 'resume.help') : SOV.cmdBlock(pauseCommand(a.id), 'pause.help')
+      c.onclick = () => toggle(a.id, c, a.id, pairs, extra)
       c.onpointerenter = c.onfocus = () => { if (!pinned) trace(a.id) }
       c.onpointerleave = c.onblur = () => { if (!pinned) trace(null) }
       cards.push({ id: a.id, el: c }); agentRow.append(c)

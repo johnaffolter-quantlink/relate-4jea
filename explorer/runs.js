@@ -89,7 +89,7 @@ function installRuns(board) {
       const tb = el('tbody'); table.append(tb)
       const rowEls = pg.slice.map((r, i) => {
         const row = el('tr', 'ru-row'); row.tabIndex = i === cursor ? 0 : -1
-        const first = el('td'); first.append(el('b', null, r.purpose || r.id), el('small', null, r.agent + (r.failed ? ' · ' + T('failed.n', { n: r.failed }) : '')))
+        const first = el('td'); first.append(el('b', null, r.purpose || r.id), el('small', null, r.agent + (r.failed ? ' · ' + T('failed.n', { n: r.failed }) : '') + (r.wait === 'waiting' ? ' · ' + T('dec.waiting') : '')))
         const cells = [first, el('td', 'ru-num', String(r.calls)), el('td', 'ru-num ru-opt', String(r.failed)), el('td', 'ru-num ru-opt', r.ms + ' ms'), el('td', 'ru-num', usd(r.cost_usd)), el('td', 'ru-opt', runWhen(r.at))]
         cells.forEach((c) => row.append(c))
         row.onclick = () => { cursor = i; show(r, row) }
@@ -134,7 +134,10 @@ function installRuns(board) {
         if (!c.ok) li.dataset.bad = ''
         ul.append(li)
       })
-      detail.append(back, el('h3', 'ru-h', r.purpose || r.id), dl, el('h4', 'ag-h', T('calls.h')), ul)
+      if (r.wait) { const d = el('div'); d.append(el('dt', null, T('d.decision')), el('dd', null, T('dec.' + r.wait))); dl.append(d) }
+      detail.append(back, el('h3', 'ru-h', r.purpose || r.id), dl)
+      if (r.wait === 'waiting') detail.append(el('h4', 'ag-h', T('dec.h')), SOV.cmdBlock(decideCommand('approved', r.id)), SOV.cmdBlock(decideCommand('declined', r.id), 'dec.help', 'ru'))
+      detail.append(el('h4', 'ag-h', T('calls.h')), ul)
       if (r.more) detail.append(el('p', 'stat', T('more', { n: r.more })))
       back.focus()
     }

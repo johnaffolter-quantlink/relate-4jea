@@ -189,7 +189,7 @@ def board(rs=None, table=None, days: int = 10, runs: int = 12):
         x["failed"] += 0 if r.get("ok", True) else 1
         x["at"] = r.get("at", x["at"])
     latest = sorted(by_run.values(), key=lambda x: x["at"], reverse=True)[:runs]
-    table = _run_table(rs, by_run)
+    table = _run_table(rs, by_run, states=_run_states())
     return {
         "asof": last,
         "cap_usd": gcap,
@@ -204,7 +204,17 @@ def board(rs=None, table=None, days: int = 10, runs: int = 12):
     }
 
 
-def _run_table(rs, by_run, max_runs: int = 200, max_calls: int = 20):
+def _run_states():
+    """runId -> waiting / approved / declined from the schedule run log; {} when it cannot be read."""
+    try:
+        from . import controls
+
+        return controls.run_states()
+    except Exception:
+        return {}
+
+
+def _run_table(rs, by_run, max_runs: int = 200, max_calls: int = 20, states=None):
     """Every run (newest first, up to max_runs) with its calls as a tree: the data behind the page's runs table."""
     mine: dict[str, list] = {}
     for r in sorted(rs, key=lambda r: str(r.get("at", ""))):
@@ -226,6 +236,7 @@ def _run_table(rs, by_run, max_runs: int = 200, max_calls: int = 20):
         out.append(
             {
                 **x,
+                "wait": (states or {}).get(x["id"], ""),
                 "list": [
                     {
                         "what": r.get("purpose") or r.get("stage") or "-",

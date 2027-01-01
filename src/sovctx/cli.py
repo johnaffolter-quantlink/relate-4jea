@@ -234,6 +234,10 @@ def main(argv=None):
         from . import costs as co_
 
         return co_.main(raw[1:])
+    if raw[:1] == ["control"]:  # writes behind the Agents screen; own flags, skips the store options
+        from . import controls as ct_
+
+        return ct_.main(raw[1:])
     if raw[:1] == ["run-due"]:  # own flags; skip the store options
         from . import schedule_run as sr_
 

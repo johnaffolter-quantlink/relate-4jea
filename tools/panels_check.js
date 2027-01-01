@@ -67,11 +67,16 @@ const audit = () => {
         await p.evaluate((f) => window.SOV[f](), fn); await p.waitForTimeout(250);
         const open = await p.evaluate(() => !document.querySelector('#sov-sched').hidden);
         if (!open) { failures.push(tag + ': did not open'); continue }
-        if (id === 'runs') await p.click('.ru-row').catch(() => {});
+        if (id === 'agents') { await p.click('.ag-card:not(.ag-run)').catch(() => {}); await p.waitForTimeout(100) }
+        if (id === 'runs') { const w = p.locator('.ru-row', { hasText: 'waiting for a decision' }); await ((await w.count()) ? w : p.locator('.ru-row')).first().click().catch(() => {}) }
         if (id === 'review') await p.click('.rq-card').catch(() => {});
         await p.waitForTimeout(150);
         await p.screenshot({ path: path.join(out, `${id}-${theme}-${width}.png`) });
         for (const f of await p.evaluate(audit)) failures.push(tag + ': ' + f);
+        // step 4: the page only shows commands. A paused or capped agent shows pause / resume; a waiting run shows approve and decline.
+        const cmds = await p.evaluate(() => [...document.querySelectorAll('#sov-sched .ag-cmd code')].map((c) => c.textContent));
+        if (id === 'agents' && !cmds.some((c) => /^sovctx control (pause|resume) [a-z0-9-]+/.test(c))) failures.push(tag + ': no pause or resume command');
+        if (id === 'runs' && process.env.PANELS_EXPECT_WAITING && !(cmds.length === 2 && /control approve \S+ --by YOUR_NAME$/.test(cmds[0]) && /control decline \S+ --by YOUR_NAME$/.test(cmds[1]))) failures.push(tag + ': waiting run lacks approve/decline commands: ' + cmds.join(' | '));
         await p.keyboard.press('Escape'); await p.waitForTimeout(150);
         if (await p.evaluate(() => !document.querySelector('#sov-sched').hidden)) failures.push(tag + ': Escape did not close');
       }

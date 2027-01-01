@@ -151,3 +151,29 @@ def test_entry_points_and_the_built_page_are_connected():
     page = (ROOT / "explorer" / "standalone.html").read_text()
     assert "installAgents(AGENT_BOARD)" in page and "function installAgents(b)" in page
     assert "const AGENT_BOARD=__" not in page and "const AGENT_BOARD={" in page
+
+
+def test_commands_the_page_shows_match_the_cli(monkeypatch):
+    """The page only shows `sovctx control ...` text; it must parse with the real CLI and quote anything odd."""
+    from sovctx import controls
+
+    out = node(
+        "[m.pauseCommand('decide'),m.resumeCommand('decide'),m.decideCommand('approved','s1@2026-12-02T09:00:00.000Z'),m.decideCommand('declined','a b'),m.shq(\"it's\")]",
+        {},
+    )
+    assert out[0] == "sovctx control pause decide"
+    assert out[1] == "sovctx control resume decide --usd DOLLARS_A_MONTH"
+    assert out[2] == "sovctx control approve s1@2026-12-02T09:00:00.000Z --by YOUR_NAME"
+    assert out[3] == "sovctx control decline 'a b' --by YOUR_NAME" and out[4] == "'it'\\''s'"
+    import shlex
+
+    ap_args = shlex.split(out[2])[2:]
+    assert ap_args[0] == "approve" and controls.argparse and ap_args[2] == "--by"
+
+
+def test_run_table_carries_the_decision_state(monkeypatch):
+    from sovctx import controls
+
+    monkeypatch.setattr(controls, "run_states", lambda log=None: {"r2": "waiting"})
+    t = costs.board(LOG, TABLE)["run_table"]
+    assert {r["id"]: r["wait"] for r in t}["r2"] == "waiting" and {r["id"]: r["wait"] for r in t}["r1"] == ""

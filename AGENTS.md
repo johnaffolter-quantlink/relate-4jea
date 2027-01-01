@@ -12,6 +12,8 @@ sovctx why opinion:cap:9488519                       # rule, path through the gr
 ## MCP (stdio, read-only by default)
 `python3 -m sovctx.mcp_server` with `PYTHONPATH=src` (see `mcp.json`). Call order: `sovctx_schema`, then `sovctx_agenda`, `sovctx_why`, `sovctx_dependents`, `sovctx_timeline`. Write tools (`sovctx_review`, `sovctx_claim`, `sovctx_remember`) are marked as non-read-only. `SOVCTX_TOOLS=all` lists every tool.
 
+The Agents screen never writes. Its four writes are `sovctx control pause|resume <agent>` (ontology/agent-budgets.json) and `sovctx control approve|decline <run> --by NAME` (one line in improve/schedule-runs.jsonl); run them yourself. Resume needs `--usd` and never raises the shared cap.
+
 ## Rules
 - A flag means "a source this rests on changed after it". It does not mean the decision is wrong. Quote the strength and basis when you report one.
 - Prefer a tool over raw Cypher. For Cypher, use `sovctx cypher "<query>"` (read-only unless `--write`).

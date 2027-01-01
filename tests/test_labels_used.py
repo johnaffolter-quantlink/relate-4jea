@@ -44,7 +44,15 @@ def test_ag_labels_exist_and_are_used():
     u |= {f"state.{k}" for k in ("local", "over", "ready")} | {
         f"stat.{k}" for k in ("calls", "spend", "failed", "agents")
     }
-    u |= {"note.calls", "note.cap", "note.nocap", "note.failed", "note.agents"}  # keys the pure core returns as data
+    u |= {
+        "note.calls",
+        "note.cap",
+        "note.nocap",
+        "note.failed",
+        "note.agents",
+        "pause.help",
+        "resume.help",
+    }  # keys the pure core returns as data
     from_schedule = set(
         re.findall(r"labelFor\('([\w.]+)', false, 'ag'\)", (ROOT / "explorer" / "schedule.js").read_text())
     )
